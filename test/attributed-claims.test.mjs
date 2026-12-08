@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {attributedAnswer,attributedEvidence} from '../attributed-claims.mjs';
-import {MemoryEngine} from '../engine.mjs';
-import {selectMemory} from '../selection.mjs';
-import {responseContext} from '../plugin.mjs';
-import {directMemoryAnswer} from '../answer-check.mjs';
+import {attributedAnswer,attributedEvidence} from '../lib/language/attributed-claims.js';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {selectMemory} from '../lib/retrieval/selection.js';
+import {responseContext} from '../lib/harness/plugin.js';
+import {directMemoryAnswer} from '../lib/answer/answer-check.js';
 
 test('Chinese possessives retain the speaker, the predicate and its direction',()=>{
   const quote='我叫陶然，沈岸是我的搭档。';

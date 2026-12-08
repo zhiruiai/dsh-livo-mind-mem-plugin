@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { MemoryEngine } from '../engine.mjs';
-import { apply } from '../plugin.mjs';
+import { MemoryEngine } from '../lib/memory/engine.js';
+import { apply } from '../lib/harness/plugin.js';
 
 const worker=new URL('../bench/reliability/worker.mjs',import.meta.url);
 const scope={role:'studio',subject:'author',speaker:'author',audience:['author']};

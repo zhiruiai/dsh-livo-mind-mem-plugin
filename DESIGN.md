@@ -10,9 +10,9 @@
 
 ## 0.11 怎样找到原话
 
-中文关系有方向。“顾遥是我的校对搭档”，可以回答搭档的姓名。要回答“顾遥是谁的搭档”，还要知道说话人是谁。插件在当前身份、角色和时间范围内查找原话，必要时用第二条自我介绍核对姓名。遇到后来明确撤回这一关系的发言，就停止引用失效的陈述。这里取了 Graphiti 对关系、时间和出处的处理思路，运行时沿用 DSH 的 Node.js 和 SQLite。[Graphiti](https://github.com/getzep/graphiti) · [中文实现](attributed-claims.mjs)
+中文关系有方向。“顾遥是我的校对搭档”，可以回答搭档的姓名。要回答“顾遥是谁的搭档”，还要知道说话人是谁。插件在当前身份、角色和时间范围内查找原话，必要时用第二条自我介绍核对姓名。遇到后来明确撤回这一关系的发言，就停止引用失效的陈述。这里取了 Graphiti 对关系、时间和出处的处理思路，运行时沿用 DSH 的 Node.js 和 SQLite。[Graphiti](https://github.com/getzep/graphiti) · [中文实现](src/language/attributed-claims.ts)
 
-英文回忆同时使用 BM25 和语义向量。例如一次对话提到几本书时，书名的稀有词帮助定位那一本，向量帮助匹配换了一种说法的问题。相邻发言只提供少量排序信息，读者最终看到的是具备出处的原话。Hindsight 的多路检索和 Livo 论文从状态返回原始片段的做法，分别对应这里的候选排序和证据呈现。[Hindsight](https://github.com/vectorize-io/hindsight) · [MindMem 论文第 3 节](https://arxiv.org/html/2611.16223v4#S3) · [英文实现](english-recall.mjs)
+英文回忆同时使用 BM25 和语义向量。例如一次对话提到几本书时，书名的稀有词帮助定位那一本，向量帮助匹配换了一种说法的问题。相邻发言只提供少量排序信息，读者最终看到的是具备出处的原话。Hindsight 的多路检索和 Livo 论文从状态返回原始片段的做法，分别对应这里的候选排序和证据呈现。[Hindsight](https://github.com/vectorize-io/hindsight) · [MindMem 论文第 3 节](https://arxiv.org/html/2611.16223v4#S3) · [英文实现](src/retrieval/english-recall.ts)
 
 ## Livo 做到了什么
 
@@ -44,10 +44,10 @@ Livo 团队的 MindMem 在后台把对话整理成带原文出处的状态，涉
 
 ## 在本机试一遍
 
-在本目录用 Python 3.12 运行以下命令。程序用标准库创建临时 SQLite 数据库，每个场景会显示实际选中的动作和来源 ID；行为与预期有差异时，程序返回失败。
+在源码仓库根目录用 Python 3.12 运行以下命令。示例用标准库创建临时 SQLite 数据库，显示每个场景选中的动作和来源 ID。行为与预期有差异时，程序返回失败。
 
 ```powershell
-python -X utf8 -B demo.py
+python -X utf8 -B examples/python/demo.py
 ```
 
 | 原型接口 | 已有行为 |

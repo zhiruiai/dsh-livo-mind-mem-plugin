@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {groundedAnswerCandidate as candidate, recoverGroundedAnswer as recover} from '../grounded-answer.mjs';
+import {groundedAnswerCandidate as candidate, recoverGroundedAnswer as recover} from '../lib/answer/grounded-answer.js';
 const raw=s=>({memory:s});
 function fact(key,value,quote,extra={}) {
   return {items:[{key,value,evidence:[{id:'source-1',quote}],action:'explicit',...extra}]};

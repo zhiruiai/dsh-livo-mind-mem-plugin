@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createServer} from 'node:http';
-import {MemoryEngine,extractFacts} from '../engine.mjs';
-import {selectMemory} from '../selection.mjs';
-import {responseContext} from '../plugin.mjs';
-import {directMemoryAnswer,installAnswerCheck} from '../answer-check.mjs';
-import {renderMemoryContext} from '../presentation.mjs';
-import {realizeConversationAct} from '../conversation-act.mjs';
-import {spokenAgreementSource} from '../cue-agreement.mjs';
+import {MemoryEngine,extractFacts} from '../lib/memory/engine.js';
+import {selectMemory} from '../lib/retrieval/selection.js';
+import {responseContext} from '../lib/harness/plugin.js';
+import {directMemoryAnswer,installAnswerCheck} from '../lib/answer/answer-check.js';
+import {renderMemoryContext} from '../lib/answer/presentation.js';
+import {realizeConversationAct} from '../lib/language/conversation-act.js';
+import {spokenAgreementSource} from '../lib/language/cue-agreement.js';
 
 const scope={role:'伴读',subject:'楠',speaker:'楠',audience:['楠']};
 function setup(t) {

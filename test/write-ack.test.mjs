@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {installWriteAcknowledgment} from '../write-ack.mjs';
-import {apply} from '../plugin.mjs';
+import {installWriteAcknowledgment} from '../lib/harness/write-ack.js';
+import {apply} from '../lib/harness/plugin.js';
 
 const human=(id='u1')=>({id,role:'user',source:{kind:'user'},content:[{type:'text',text:'我的工艺记录放在书桌上。'}]});
 const usage={type:'usage',usage:{inputTokens:8,outputTokens:3}};

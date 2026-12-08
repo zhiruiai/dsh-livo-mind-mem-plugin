@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {MemoryEngine,extractFacts} from '../engine.mjs';
+import {MemoryEngine,extractFacts} from '../lib/memory/engine.js';
 
 const scope={role:'排练搭档',subject:'甲',audience:['甲']};
 function fixture(t) {

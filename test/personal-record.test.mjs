@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {personalRecord,recordIndex,calendarAnchor} from '../personal-record.mjs';
-import {MemoryEngine} from '../engine.mjs';
-import {factsForWrite,selectMemory} from '../selection.mjs';
-import {renderMemoryContext} from '../presentation.mjs';
+import {personalRecord,recordIndex,calendarAnchor} from '../lib/language/personal-record.js';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {factsForWrite,selectMemory} from '../lib/retrieval/selection.js';
+import {renderMemoryContext} from '../lib/answer/presentation.js';
 
 const scope={role:'r',subject:'甲',speaker:'甲',audience:['甲']};
 function entry(title,body,start='2025-06-04 15:26:11',end='2025-06-04 15:26:52'){

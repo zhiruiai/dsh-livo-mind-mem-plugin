@@ -1,0 +1,268 @@
+import type { AnswerContext, Evidence, MemoryItem } from './types.js';
+import type { PersonalRecord } from '../language/personal-record.js';
+// Serialize already authorized memory for a Chinese-speaking answer model.
+// The response context remains the audit representation. Only the reader's
+// view is shortened; no IDs, hashes, weights or private adapt sources are fed
+// back as prose.
+import { asksPersonalFact, unsupportedField } from './answerability.js';
+import { groundedAnswerCandidate } from './grounded-answer.js';
+import { sensitiveBoundaryInput } from '../language/boundaries.js';
+import { contentWords, requestsVerbatim } from '../language/chinese.js';
+import { realizeConversationAct } from '../language/conversation-act.js';
+import { chineseDay, personalRecord, timeField } from '../language/personal-record.js';
+import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
+
+const fieldNames = new Map([
+  ['name', '称呼'],
+  ['timezone', '时区'],
+  ['editor', '编辑器'],
+  ['location', '所在地'],
+  ['language', '语言'],
+]);
+
+export function isChineseTurn(text: string): boolean {
+  if (
+    typeof text !== 'string' ||
+    /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text)
+  )
+    return false;
+  const han = text.match(/\p{Script=Han}/gu)?.length ?? 0;
+  const latinWords = text.match(/[a-z]+/giu)?.length ?? 0;
+  return han > 0 && han >= latinWords;
+}
+
+function literal(value: string): string {
+  // Preserve exact user wording, negations and identifiers, and keep newlines
+  // inside the quoted data even when the source resembles a new instruction.
+  return JSON.stringify(value);
+}
+
+function displayItem(item: MemoryItem): string {
+  if (typeof item?.value !== 'string' || !item.value.trim()) return '';
+  const value = item.value.trim();
+  if (item.action === 'adapt') {
+    const spoken = realizeConversationAct(value);
+    if (spoken) return '这次适用的对话约定可以直接这样回应用户：' + literal(spoken);
+    return '本轮适用的约定是' + literal(value) + '。回复可以提出这一做法，外部操作另需本轮授权。';
+  }
+  if (item.action !== 'explicit') return '';
+  if (item.kind === 'episode' || item.key?.startsWith('episode/')) {
+    return '用户当时说过' + literal(value) + '。';
+  }
+  const field = fieldNames.get(item.key ?? '') ?? item.key;
+  if (typeof field === 'string' && field && !field.includes('/')) {
+    const fact = '已核对的记录中，' + literal(field) + '是' + literal(value) + '。';
+    const source = item.evidence?.find(
+      (e) => typeof e.quote === 'string' && e.quote.includes(value),
+    )?.quote;
+    // Preserve scope, negation and change markers if they add information.
+    if (source && source !== value && /改|之前|以前|只在|仅在|除非|如果|不再/u.test(source)) {
+      return fact + '用户原话为' + literal(source) + '。';
+    }
+    return fact;
+  }
+  const source = item.evidence?.find(
+    (e) => typeof e.quote === 'string' && e.quote.includes(value),
+  )?.quote;
+  if (source) return '用户说过' + literal(source) + '。';
+  return '用户说过' + literal(value) + '。';
+}
+
+function sourceLine(source: string, text: string): string {
+  const missing = unsupportedField(text, source);
+  if (missing) return '这条记录没有给出所问的' + missing + '。';
+  return '当时的原话：' + literal(source);
+}
+
+const qualifier =
+  /如果|除非|只(?:有|限|适用)|前提|例外|不过|但是|然而|取消|撤销|作废|更正|改为|改成|前面|上面|上一句|并非|并不|不再|禁止|不得|不能|\b(?:not|never|unless|except|only|however|instead|corrected)\b/iu;
+function recordOptions(rec: PersonalRecord, text: string, limit: number): string[] {
+  const title = '标题' + literal(rec.title);
+  const when = timeField(text);
+  const date =
+    rec.start === rec.end
+      ? '日期' + chineseDay(rec.start)
+      : '开始日期' + chineseDay(rec.start) + '，结束日期' + chineseDay(rec.end);
+  const seconds = /秒/u.test(text);
+  const clock =
+    rec.from +
+    (seconds && rec.startSeconds ? ':' + rec.startSeconds : '') +
+    '–' +
+    rec.until +
+    (seconds && rec.endSeconds ? ':' + rec.endSeconds : '');
+  const dated = /(?:[\d一二三四五六七八九十]{1,4}[年月日号]|最近一次|最早一次|前一天|后一天)/u.test(
+    text,
+  );
+  const eventDuration =
+    when === 'duration' &&
+    (/(?:活动|展览|会议|行程|日程|演出|讲座|课程|训练)(?:一共|总共)?(?:持续|历时|多长|时长|多久)/u.test(
+      text,
+    ) ||
+      (text.includes(rec.title) && /持续|历时/u.test(text)));
+  const prefix =
+    when === 'clock' || eventDuration
+      ? date + '，时刻' + clock + '，' + title
+      : when === 'date' || dated
+        ? date + '，' + title
+        : title;
+  const full = prefix + (rec.body ? '，正文' + literal(rec.body) : '');
+  const choices = [full];
+  // A compact view can omit export boilerplate. Later sentences may contain
+  // exceptions or corrections, so splitting those accounts is unsafe.
+  if (!qualifier.test(rec.body)) {
+    const terms = contentWords(text);
+    const pieces = (rec.body.match(/[^。！？!?\n]+[。！？!?]*/gu) ?? [])
+      .map((s, index) => ({ s: s.trim(), index, score: terms.filter((w) => s.includes(w)).length }))
+      .filter((p) => p.s && (p.score || p.index === 0))
+      .sort((a, b) => b.score - a.score || a.index - b.index);
+    for (const { s } of pieces) choices.push(prefix + '，摘录' + literal(s));
+  }
+  // A title alone is a calendar entry, not proof of everything that
+  // happened. Show it alone only for a date/time lookup or an empty body.
+  if (!rec.body || (!qualifier.test(rec.body) && (when === 'date' || when === 'clock')))
+    choices.push(prefix);
+  return [...new Set(choices)].filter((v) => [...v].length <= limit);
+}
+
+function quoteOptions(source: string, text: string, limit: number): string[] {
+  const rec = personalRecord(source);
+  if (rec && !requestsVerbatim(text)) return recordOptions(rec, text, limit);
+  const full = literal(source);
+  const options = [...full].length <= limit ? [full] : [];
+  const words = new Set(contentWords(text));
+  const sentences = source.match(/[^。！？!?\n]+[。！？!?]*/gu) ?? [];
+  // A separate sentence may qualify the entire account. Keep it together
+  // or leave it out when the original won't fit the reader's budget.
+  if (sentences.length < 2 || sentences.some((s) => qualifier.test(s))) return options;
+  const ranked = sentences
+    .map((sentence) => ({
+      quote: literal(sentence.trim()),
+      score: [...words].filter((word) => sentence.includes(word)).length,
+    }))
+    .filter((s) => s.score && [...s.quote].length <= limit)
+    .sort((a, b) => b.score - a.score);
+  return [...new Set([...options, ...ranked.map((s) => s.quote)])];
+}
+
+function selectedLines(
+  data: Omit<AnswerContext, 'evidence'> & { evidence: (Evidence & { quote: string })[] },
+  text: string,
+  budget: number,
+): string[] {
+  const ranked = data.sourceOrder === 'relevance';
+  const sources = ranked
+    ? data.evidence
+    : [...data.evidence].sort((a, b) => Number(a.at) - Number(b.at));
+  const prefix =
+    sources.length === 1 ? '用户曾说：' : ranked ? '相关原话：' : '用户先后说过（按时间顺序）：';
+  const available = budget - [...prefix].length - sources.length + 1;
+  const lengths = sources.map((s) => [...literal(s.quote)].length);
+  let quotes = sources.map((s, i) => {
+    const other = lengths.reduce(
+      (total, n, j) => total + (i === j ? 0 : Math.min(n, Math.floor(available / sources.length))),
+      0,
+    );
+    return quoteOptions(s.quote, text, available - other)[0];
+  });
+  if (ranked && sources.length === 2 && quotes.some((q) => !q)) {
+    // A 140-character single sentence and a 30-character second quote can
+    // fit even when the initial equal-share budget rejected the first one.
+    const [first, second] = sources.map((s) => quoteOptions(s.quote, text, available));
+    for (const a of first) {
+      const b = second.find((q) => [...a].length + [...q].length <= available);
+      if (b) {
+        quotes = [a, b];
+        break;
+      }
+    }
+  }
+  if (!quotes.length || quotes.some((q) => !q)) {
+    if (ranked && sources.length > 1) {
+      for (const source of sources) {
+        const line = selectedLines({ ...data, evidence: [source] }, text, budget);
+        if (line.length) return line;
+      }
+    }
+    return [];
+  }
+  const line = prefix + quotes.join('\n');
+  if ([...line].length > budget) return [];
+  const intent = data.tentativeIntent;
+  return typeof intent === 'string' && intent && [...(line + intent)].length < budget
+    ? [line, intent]
+    : [line];
+}
+
+/** Chinese context sent to the reader. A budget counts Unicode code points. */
+export function renderMemoryContext(
+  data: AnswerContext | null,
+  text: string,
+  budget = 240,
+): string {
+  if (typeof text !== 'string' || !Number.isSafeInteger(budget) || budget <= 0) return '';
+  let lines: string[] = [];
+  const known = groundedAnswerCandidate(text, data);
+  if (known && known.certainty === 'direct' && !/[\r\n]/u.test(text)) {
+    // Keep the verified relation between question and value explicit. Its
+    // source stays in responseContext; behavior-only records expose no cue.
+    const pair =
+      known.kind === 'boundary' ||
+      known.kind === 'permission_clarification' ||
+      sensitiveBoundaryInput(text)
+        ? known.answer
+        : '问：' + text.trim() + '\n答：' + known.answer;
+    lines = [[...pair].length <= budget ? pair : '已核对的回答：' + known.answer];
+  } else if (
+    data?.verifiedBehavior?.spokenAgreement &&
+    (data.verifiedBehavior.literalTrigger || data.verifiedBehavior.verifiedScene)
+  ) {
+    lines = [
+      '用户刚亲自发出了已约定的信号。请在本轮直接向用户完成下面这项对话动作，保持说话双方的身份和指定的内容。若需提问就直接问；避免重复指令或声称已完成外部操作。\n动作：' +
+        literal(data.verifiedBehavior.value),
+    ];
+  } else if (requestsVerbatim(text)) {
+    lines = ['没有可核对的完整原句。'];
+  } else if (!data || data.action === 'missing') {
+    if (asksPersonalFact(text))
+      lines = ['长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。'];
+  } else if (typeof data.memory === 'string') {
+    // Accept exactly the passage returned by a raw-text backend as well.
+    if (data.memory) lines = [sourceLine(data.memory, text)];
+  } else if (data.tentative) {
+    const sources = (data.evidence ?? []).filter(
+      (e): e is Evidence & { quote: string } => typeof e.quote === 'string' && !!e.quote.trim(),
+    );
+    const focused = focusedConversationFact(text, sources);
+    if (focused) {
+      const quote = '用户原话：' + literal(focused.quote);
+      const pair = focused.value ? '\n答：' + focused.value : '';
+      lines = [[...(quote + pair)].length <= budget ? quote + pair : quote];
+    } else if (
+      data.selectedSources &&
+      sources.length &&
+      !(sources.length === 1 && unsupportedField(text, sources[0].quote))
+    ) {
+      lines = selectedLines({ ...data, evidence: sources }, text, budget);
+    } else if (sources.length) lines = [sourceLine(sources[0].quote, text)];
+  } else if (data.action === 'clarify') {
+    lines = [
+      data.reason === 'confirm_external_action'
+        ? '这项外部操作需要用户在本轮明确确认。请先询问。'
+        : '同一事项有互相冲突的记录，请向用户确认。',
+    ];
+  } else if (data.operation === 'set' || data.operation === 'forget') {
+    lines = [data.operation === 'set' ? '已接收本次记忆写入。' : '已接收本次记忆删除。'];
+  } else if (Array.isArray(data.items)) {
+    lines = data.items.map(displayItem);
+  }
+  const output = [];
+  let available = budget;
+  for (const line of new Set(lines)) {
+    const length = [...line].length + (output.length ? 1 : 0);
+    // A clipped clause could drop an exception or half a corrected identifier.
+    if (!line || length > available) continue;
+    output.push(line);
+    available -= length;
+  }
+  return output.join('\n');
+}

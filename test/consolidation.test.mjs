@@ -3,9 +3,9 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {MemoryEngine} from '../engine.mjs';
-import {consolidateEpisodes,resolveConsolidatedState} from '../consolidation.mjs';
-import {topicProposer} from '../topic-proposer.mjs';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {consolidateEpisodes,resolveConsolidatedState} from '../lib/memory/consolidation.js';
+import {topicProposer} from '../lib/retrieval/topic-proposer.js';
 
 const scope={role:'coach',subject:'Lin',audience:['Lin']};
 const read={...scope,at:100,text:'周末去哪里？'};

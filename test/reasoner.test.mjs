@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { planTurn } from '../reasoner.mjs';
+import { planTurn } from '../lib/retrieval/reasoner.js';
 
 const input = {provider:'test', model:'test', text:'My timezone is UTC. Call me Jo.',
   states:[{key:'name',value:'Kai',mode:'explicit'}]};

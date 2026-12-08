@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {focusedConversationFact} from '../chinese-factual-evidence.mjs';
-import {MemoryEngine} from '../engine.mjs';
-import {factsForWrite} from '../selection.mjs';
-import {renderMemoryContext} from '../presentation.mjs';
+import {focusedConversationFact} from '../lib/language/chinese-factual-evidence.js';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {factsForWrite} from '../lib/retrieval/selection.js';
+import {renderMemoryContext} from '../lib/answer/presentation.js';
 const evidence=(...quotes)=>quotes.map((quote,i)=>({id:String(i),quote}));
 
 test('only the matching person, action and topic can yield a carried item',()=>{

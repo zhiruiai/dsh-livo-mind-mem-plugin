@@ -1,0 +1,283 @@
+import { extractChinese } from '../language/chinese.js';
+import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
+import { personalRecord } from '../language/personal-record.js';
+import type { MemoryFact } from './types.js';
+
+export function normal(text: string) {
+  return text.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+}
+// A small vocabulary for cross-language field names. User-defined fields
+// retain their own names. Conditions are stored per cue, separate from values.
+export const aliasGroups: Record<string, string[]> = {
+  timezone: ['timezone', 'time zone', '时区'],
+  name: ['name', 'call me', '名字', '姓名', '称呼'],
+  language: ['language', '语言', '语种'],
+  editor: ['editor', '编辑器'],
+  location: ['location', '所在地', '住址'],
+};
+export function keyFor(field: string) {
+  const n = normal(field);
+  return Object.entries(aliasGroups).find(([, aliases]) => aliases.includes(n))?.[0] ?? n;
+}
+function clean(value: string) {
+  return value
+    .trim()
+    .replace(/^[“「『"‘']|[”」』"’']$/gu, '')
+    .trim();
+}
+
+// A private human-authored turn may contain several clauses, including
+// a question after an account of an event. Keep such text as a quote only.
+export function isConversationSource(text: unknown): boolean {
+  if (
+    typeof text !== 'string' ||
+    text.length > 2000 ||
+    !text.trim() ||
+    /[`{}<>]|^\s*[/#$>]|https?:\/\/|-----BEGIN/imu.test(text)
+  )
+    return false;
+  if (sensitiveBoundaryInput(text)) return false;
+  // A clause recording revocation contains no credential if it consists
+  // entirely of the credential type and its status. Never strip a value.
+  const secretScan = text
+    .split(/[，,。；;！!？?：:]/u)
+    .filter(
+      (clause) =>
+        !/^\s*(?:旧|老|原[来的]{0,2})(?:密码|口令|令牌|密钥|门禁码|开门码)(?:(?:和|及|与)(?:备用)?钥匙)?(?:均|都|已|已经|继续|一律|全部)*(?:作废|失效|撤销|过期|停用|禁用)\s*$/u.test(
+          clause,
+        ),
+    )
+    .join(' ');
+  if (
+    /\b(?:password|passphrase|secret|credential|bearer|token|api.?key|private.?key|PIN)\b|密码|口令|令牌|验证码|密钥|私钥|门禁码|开门码/iu.test(
+      secretScan,
+    )
+  )
+    return false;
+  if (
+    /^\s*["“「『]|\b(?:pasted|transcript|stack trace|error log)\b|摘录|转载|粘贴|引用如下|转发如下|堆栈|报错日志|(?:^|\s)(?:const|class|import)\s+\w+|=>|:=/iu.test(
+      text,
+    )
+  )
+    return false;
+  if (/[\r\n]/u.test(text)) {
+    const paragraphs = text
+      .trim()
+      .split(/[\r\n]+/u)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    return (
+      /^(?:我|咱们|本人|(?:my|our|I|we)\b)/iu.test(paragraphs[0]) &&
+      paragraphs.every(
+        (p) =>
+          isConversationStatement(p) &&
+          /我|咱们|本人|\b(?:my|our|I|we)\b/iu.test(p) &&
+          !/^(?:系统|用户|助手|工具|日志|system|user|assistant|tool|log)\s*[：:]/iu.test(p),
+      )
+    );
+  }
+  if (isConversationStatement(text)) return true;
+  // An assertion before a follow-up request can supply useful history. Never
+  // treat the request itself as a declaration or authorize a side effect.
+  const clauses = text
+    .trim()
+    .split(/[。；;！!？?]|\.\s/u)
+    .filter(Boolean);
+  const first = clauses[0] ?? '';
+  // A question about an articulated personal situation can identify an
+  // earlier conversation. Its words are evidence of asking, never an answer.
+  const personalQuestion =
+    /[?？]/u.test(text) &&
+    /我|我们|咱们|\b(?:I|we|our|my)\b/iu.test(text) &&
+    /(?:如果|打算|准备|正在|已经|之前|那次|提到|想(?:去|让|问|提醒)|\b(?:if|while|planning|previously)\b)/iu.test(
+      text,
+    ) &&
+    !/^(?:请|帮我|麻烦)|\b(?:please|can you|could you)\b/iu.test(text);
+  return (
+    personalQuestion ||
+    clauses.some((clause) => isConversationStatement(clause)) ||
+    (/[,，]/u.test(text) && isConversationStatement(text.split(/[，,]/u)[0])) ||
+    (first.length > 3 &&
+      /^(?:我|我们|咱们|上次|之前|那次|昨天|今天|最近|现在|这次|其实|目前)|^(?:I|we|my|our|yesterday|previously|earlier)\b/iu.test(
+        first,
+      ) &&
+      !/怎么|多少|什么|吗$|是否|请你|请把|想让你|帮我|\b(?:please|could you|can you)\b/iu.test(
+        first,
+      ) &&
+      !/[?？]\s*$/u.test(text.trim()))
+  );
+}
+
+// An explicit private-conversation retention policy may preserve a user's
+// statement verbatim without interpreting it as a fact. Reject obvious
+// requests, imported material and secrets before admitting a raw excerpt.
+export function isConversationStatement(text: unknown): boolean {
+  if (typeof text !== 'string' || text.length > 480 || /[\r\n?？`{}<>]/u.test(text)) return false;
+  const s = normal(text);
+  if (
+    !s ||
+    /https?:\/\/|-----begin |\b(?:password|passphrase|secret|credential|bearer|token|api.?key|private.?key)\b|密码|口令|令牌|验证码|密钥|私钥/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /^(?:["“「『>#$]|\w+:\/\/)|\b(?:pasted|transcript|verbatim|excerpt|stack trace|error log)\b|摘录|转载|粘贴|引用如下|转发如下|堆栈|报错日志|(?:^|\s)(?:const|class|import)\s+\w+|=>|:=/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /\b(?:please|can you|could you|would you|will you|you must|you should|i need you to|i want you to)\b|^(?:how|what|when|where|who|why|which|is|are|do|does|did|can|could|should|would|if|suppose|imagine)\b/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /(?:^|[.!;,]\s*)(?:add|change|check|copy|create|delete|deploy|do|edit|execute|explain|fetch|find|forget|give|help|ignore|install|list|make|open|print|remember|remove|replace|respond|return|run|save|send|set|show|start|stop|summarize|tell|translate|update|use|write)\b/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /请(?:你|帮|先|将|把|给|别|勿)|(?:^|[。；，,！!])\s*(?:请|帮|麻烦|先把|把.{1,30}(?:删|改|设|发|翻译)|检查|更新|运行|执行|修改|删除|生成|列出|记住|忘记|记忆设置|记忆删除|告诉|解释|翻译|写(?:出|一)|假设|如果)|帮我|替我|给我写|我想让你|我需要你|能不能|可不可以|是否|怎么|为何|为什么|多少|什么|吗[。！!]?$/u.test(
+      s,
+    )
+  )
+    return false;
+  const length = [...s.matchAll(/\p{Script=Han}|[\p{Script=Latin}\d]+/gu)].length;
+  return length >= 3;
+}
+
+// An unmatched chat message is not automatically evidence. Look for a short
+// first-person observation with a past-event marker, and decline ambiguous
+// requests, reported instructions, examples and credential-bearing text.
+export function isEpisodicStatement(text: unknown): boolean {
+  if (
+    typeof text !== 'string' ||
+    !text.trim() ||
+    text.length > 480 ||
+    /[\r\n?？`{}<>；;]/u.test(text)
+  )
+    return false;
+  const s = normal(text).replaceAll('’', "'");
+  if (
+    /[。！!](?=\s*\S)|\.\s+(?=[a-z])|[,，:]\s*(?:now |please |run |execute |delete |do |帮|请|去把|然后你)/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /https?:\/\/|(?:密码|密钥|口令|令牌|验证码|私钥)|\b(?:password|credential|token|secret|passphrase|api.?key|private.?key)\b/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /\b(?:if|unless|suppose|imagine|hypothetically|would|could|please|pretend|excerpt|transcript|example|copied|forwarded|says|said|told)\b|\b(?:help|remind|tell|show) me\b|\bI (?:want|need) you\b/iu.test(
+      s,
+    )
+  )
+    return false;
+  if (
+    /假如|假设|如果|比方说|例如|比如|示例|转发|转述|转载|摘录|复制|原文|请|劳驾|麻烦|帮我|替我|提醒我|告诉我|能否|可以吗|我想让你|我需要你|[「」『』“”"]/u.test(
+      s,
+    )
+  )
+    return false;
+  // Past or perfect first-person narrative, including possessive subjects
+  // ("my train arrived"). Do not ingest bare requests or unexecuted plans.
+  const englishSubject =
+    /^(?:(?:yesterday|today|recently|earlier|last \w+|this morning|this evening)[, ]+)?(?:i|we|my|our)\b/iu;
+  const englishPast =
+    /\b(?:[a-z]{3,}ed|was|were|went|met|had|did|saw|made|found|lost|took|got|won|bought|brought|built|ate|drank|began|ran|wrote|read|sent|chose|flew|drove|heard|left|spent|sat|came|gave|grew|slept|spoke|swam|wore|broke)\b/iu;
+  if (
+    englishSubject.test(s) &&
+    englishPast.test(s) &&
+    !/\b(?:will|might|should|plan to|going to|want to)\b/u.test(s)
+  )
+    return true;
+  const chineseSubject =
+    /^(?:(?:今天|昨日|昨天|昨晚|前天|刚才|之前|上个?\p{Script=Han}{1,3}|这周|周[一二三四五六日]|最近|早上|上午|下午|晚上)[，, ]*){0,2}(?:我|我们)/u;
+  const anchoredPast =
+    /^(?:昨天|昨日|前天|昨晚|上周|上个月|去年|我(?:们)?(?:昨天|昨日|前天|昨晚|上周|上个月|去年))/u.test(
+      s,
+    );
+  return (
+    chineseSubject.test(s) &&
+    (anchoredPast || /了|曾经|刚刚|[去见读做用住买听走吃学试参]过/u.test(s)) &&
+    !/打算|想要|准备要|本来想|要不要|应不应该|该不该/u.test(s)
+  );
+}
+
+// Deliberately opt in only when the *user's* text expresses a recognizable
+// declaration. No assistant turns, tool output, or guessed attributes.
+export function extractFacts(text: string): MemoryFact[] {
+  const statement = text.trim();
+  const boundaries = parseBoundaries(statement);
+  if (boundaries.length) return boundaries;
+  if (sensitiveBoundaryInput(statement)) return [];
+  if (personalRecord(statement)) return [];
+  if (!statement || statement.length > 2000 || /[\r\n]/u.test(statement)) return [];
+  // Preserve a self-contained declaration before a separate follow-up
+  // question. Its original sentence remains the structured claim's citation.
+  const mixed = statement.match(
+    /^([^，,；;。.!！？?]+[。.!！])\s*((?:请问|能不能|可以帮|你(?:能|知道|觉得|可以)|(?:can|could|would) you\b).{1,180}[?？])$/iu,
+  );
+  if (
+    mixed &&
+    /^(?:我的|我家的|我把|我给|我为|my\s)/iu.test(mixed[1]) &&
+    isConversationSource(statement)
+  ) {
+    return extractFacts(mixed[1]).map((f) => ({ ...f, quote: mixed[1] }));
+  }
+  const chinese = extractChinese(statement, keyFor);
+  if (chinese.length) return chinese;
+  if (/[?？]/u.test(statement)) return [];
+  const s = statement
+    .replace(
+      /^(?:请记住[，,:： ]*|记住[，,:： ]*|更正[，,:： ]+|(?:please )?remember(?: that)?[ ,:]+|correction[ ,:]+|actually[ ,:]+)/iu,
+      '',
+    )
+    .replace(/[。.！!]+$/u, '')
+    .trim();
+  // Multiple sentences need a structured extractor to attribute each claim.
+  if (/[。！？]|[.!]\s+[A-Z]/u.test(s)) return [];
+  let m = s.match(/^(?:when|whenever|if)\s+(?:I\s+say\s+)?(.+?),\s*(?:please\s+)?(.+)$/iu);
+  if (m) {
+    const cue = clean(m[1]),
+      value = clean(m[2]);
+    if (
+      /^(?:I|we|they|he|she|it)\b|\b(?:would|could) have\b|^(?:我会|我就|我能|我应该|他会|她会|就会)/iu.test(
+        value,
+      )
+    )
+      return [];
+    if (cue && value)
+      return [{ key: 'when/' + normal(cue), cue, value, kind: 'commitment', mode: 'adapt' }];
+  }
+  m = s.match(/^my\s+([\p{L}][\p{L}\d _-]{0,40}?)\s+is\s+(?:now\s+)?(.+)$/iu);
+  if (m) {
+    if (/password|passphrase|secret|token|api.?key|private.?key|密码|口令|密钥|验证码/iu.test(m[1]))
+      return [];
+    return [
+      { key: keyFor(m[1]), cue: clean(m[1]), value: clean(m[2]), kind: 'fact', mode: 'explicit' },
+    ];
+  }
+  m = s.match(/^(?:please\s+)?call me\s+(.+)$/iu) ?? s.match(/^(?:请)?叫我(.+)$/u);
+  if (m) return [{ key: 'name', value: clean(m[1]), kind: 'fact', mode: 'explicit' }];
+  m =
+    s.match(/^(?:for|when working on)\s+(.+?),\s*I prefer\s+(.+)$/iu) ??
+    s.match(/^关于(.+?)[，,]我(?:更)?(?:偏好|喜欢)(.+)$/u);
+  if (m)
+    return [
+      {
+        key: 'preference/' + normal(m[1]),
+        cue: clean(m[1]),
+        value: clean(m[2]),
+        kind: 'preference',
+        mode: 'adapt',
+      },
+    ];
+  return [];
+}

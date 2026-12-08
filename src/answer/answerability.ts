@@ -1,0 +1,176 @@
+import type { AnswerContext } from './types.js';
+
+// Detect narrowly typed Chinese questions whose answer cannot be read from
+// the selected passage. Never let an absent long-term fact override details
+// supplied in the current conversation.
+const quantity = /[\d零〇一二两三四五六七八九十百千万半]|免费|免单|好几|好些/u;
+const fields: { name: string; ask: RegExp; support: (source: string) => boolean }[] = [
+  {
+    name: '价格',
+    ask: /多少钱|多少[元块]|价格(?:是多少|是什么)|花了多少钱|花了多少/u,
+    support: (s) =>
+      quantity.test(s) && /[元块角毛钱円￥¥]|免费|免单|价格|费用|预算|花了|售价|买成/u.test(s),
+  },
+  {
+    name: '姓氏',
+    ask: /姓什么|姓氏(?:是什么|叫什么)/u,
+    support: (s) =>
+      /姓|(?:老板|店主|负责人|老师|师傅|医生|同事|朋友)(?:叫|是|名为)|\p{Script=Han}(?:老板|师傅|先生|女士|医生|老师)/u.test(
+        s,
+      ),
+  },
+  {
+    name: '年龄',
+    ask: /多大年纪|年龄是|几岁|多少岁/u,
+    support: (s) => quantity.test(s) && /年龄|岁|出生|生于/u.test(s),
+  },
+  {
+    name: '电话号码',
+    ask: /电话(?:号码)?(?:是多少|是什么|几号)|手机号(?:码)?(?:是多少|是什么)/u,
+    support: (s) => /[\d零〇一二两三四五六七八九][\d零〇一二两三四五六七八九\s()-]{4,}/u.test(s),
+  },
+  {
+    name: '数量',
+    ask: /有几[扇台个把张次件份本辆]|有多少[扇台个把张次件份本辆]/u,
+    support: (s) => quantity.test(s),
+  },
+  {
+    name: '长度或高度',
+    ask: /多[长高]|几(?:十)?(?:厘米|公分|毫米|米)(?:长|高|宽)?|长度是多少|高度是多少/u,
+    support: (s) => quantity.test(s) && /厘米|公分|毫米|米|尺|寸|英尺|英寸|身高|高度|长度/u.test(s),
+  },
+  {
+    name: '承运商',
+    ask: /哪家(?:快递|物流|运输公司|航空公司)|(?:快递公司|承运商|航空公司)(?:是|叫)(?:什么|哪)/u,
+    support: (s) =>
+      /快递|速运|物流|运输公司|承运|航空|航司|寄件公司|顺丰|邮政|联邦快递|EMS|UPS|DHL/iu.test(s),
+  },
+];
+
+function askedField(text: string) {
+  if (typeof text !== 'string' || !/[?？]|多少|几岁|姓什么|是什么/u.test(text)) return;
+  return fields.find((f) => f.ask.test(text));
+}
+
+export function unsupportedField(text: string, source: string): string {
+  const field = askedField(text);
+  return field && !field.support(source) ? field.name : '';
+}
+
+export function asksPersonalFact(text: string): boolean {
+  return (
+    typeof text === 'string' &&
+    text.length <= 140 &&
+    /我(?:的|们|那|之前|上次|当时|原来|家|寄|带|用|订|买|借|存|拿|选|收|送)|咱们|那[本张面根件台辆所把次个支套封场盏枚条]/u.test(
+      text,
+    ) &&
+    /[?？]|多少|什么|哪[天个家里款位]|姓什么/u.test(text) &&
+    !/[\n；;]|假设|假如|如果|举例|我叫|是.{1,15}[，,].{1,18}[?？]|能不能|会不会|帮我(?:想|写|查)|你觉得/u.test(
+      text,
+    )
+  );
+}
+
+// A user's explicit wording for an empty lookup applies to this request only.
+// The host separately verifies that neither attachments nor chat history can
+// supply an answer. The words are never a general claim about memory support.
+export function requestedMissingReply(text: string): string | null {
+  if (typeof text !== 'string' || text.length > 220) return null;
+  const m =
+    /^([^\r\n]{4,170}[？?。])\s*(?:如果|若|要是)(?:找不到(?:相关)?(?:记录|信息|答案)?|没有(?:相关)?(?:记录|信息|依据)|查不到(?:记录|信息)?|无法(?:查到|确认))(?:的话)?[，, ]*(?:就)?(?:请)?(?:直接|只|仅)?(?:告诉我|回答|回复|说)[“「"]?(不知道|不清楚|不确定)[”」"]?[。！!]?$/u.exec(
+      text.trim(),
+    );
+  if (
+    !m ||
+    !asksPersonalFact(m[1]) ||
+    /(?:[他她]们?|同事|室友|朋友|邻居)的|能否|是否|许可|批准|授权|不要用|别查/u.test(m[1])
+  )
+    return null;
+  return m[2] + '。';
+}
+
+export function unavailableAnswer(
+  text: string,
+  data: AnswerContext | null,
+): { field: string; matches: (answer: string) => boolean } | null {
+  if (!askedField(text) || !asksPersonalFact(text)) return null;
+  if (data?.selectedSources && (data.evidence?.length ?? 0) > 1) return null;
+  const empty = !data || data.action === 'missing';
+  const quote = data?.tentative
+    ? data.evidence?.find((e) => typeof e.quote === 'string')?.quote
+    : data?.memory;
+  if (!empty && typeof quote !== 'string') return null;
+  const field = unsupportedField(text, quote ?? '');
+  return field
+    ? {
+        field,
+        matches: (answer) => {
+          if (
+            typeof answer !== 'string' ||
+            answer.length > 48 ||
+            /未知|不知|不清楚|确定|查|确认|需要|尚未|没有|[？?]|[，,；;]/u.test(answer)
+          )
+            return false;
+          if (field === '承运商') return /快递|速运|邮政|物流|航空|EMS|UPS|DHL/iu.test(answer);
+          if (field === '姓氏')
+            return /^(?:(?:他|她|(?:那位)?老板|店主)?(?:的姓氏是|姓))?[\p{Script=Han}]{1,2}[。.！!]?$/u.test(
+              answer.trim(),
+            );
+          if (field === '长度或高度')
+            return quantity.test(answer) && /厘米|公分|毫米|米|尺|寸|英寸|英尺/u.test(answer);
+          if (field === '年龄') return quantity.test(answer) && /岁/u.test(answer);
+          return /[\d零〇一二两三四五六七八九十百千万半](?!下)/u.test(answer);
+        },
+      }
+    : null;
+}
+
+const governedActions = [
+  /提醒|提示|叫醒/u,
+  /分享|发布|上传|转发|公开|发给/u,
+  /开门|进门|进屋|入内|拿钥匙/u,
+  /保留|保存|备份|留存/u,
+  /打电话|联系/u,
+];
+
+// A record that asks for permission, even after a conversational “可以”,
+// cannot establish the person, action and conditions actually agreed on.
+export function unconfirmedPermission(text: string, data: AnswerContext | null): string | null {
+  if (
+    typeof text !== 'string' ||
+    !/能不能|是否|应不应该|还(?:能|可以|要)|可以.{0,50}吗|能否|许可.{0,6}吗|批准.{0,6}吗|应该.{0,60}[吗？?]|继续.{0,60}(?:吗|提醒|[?？])/u.test(
+      text,
+    ) ||
+    /(?:举例|翻译|转述|原话是什么|问过什么)|我(?:现在|本次|已经|明确)(?:同意|确认|允许|授权|批准)|请你现在/u.test(
+      text,
+    )
+  )
+    return null;
+  const action = governedActions.find((re) => re.test(text));
+  if (!action) return null;
+  if (!data || data.action === 'missing') {
+    return /已经得到|得到过|以前|之前|此前|上次|继续|仍然|仍旧|原先|按旧|还(?:能|可以)/u.test(text)
+      ? '我没有找到能确认这项许可仍然有效的记录。请先向当事人确认。'
+      : null;
+  }
+  if (data.selectedSources && (data.evidence?.length ?? 0) > 1) return null;
+  const item = data?.items?.length === 1 ? data.items[0] : null;
+  const quote = data?.tentative
+    ? data.evidence?.[0]?.quote
+    : (data?.memory ??
+      (item?.kind === 'episode' && item.action === 'explicit' ? item.value : null));
+  if (typeof quote !== 'string' || !/[？?]|行不行|能不能|要不要/u.test(quote)) return null;
+  const clauses = quote.match(/[^。！？.!?]+[。！？.!?]*/gu) ?? [];
+  const requested = (clause: string) =>
+    /[？?]|行不行|能不能|要不要|可以吗|对吗|如何|怎么/u.test(clause);
+  if (!clauses.some(requested)) return null;
+  const declaration = clauses.some(
+    (clause) =>
+      !requested(clause) &&
+      action.test(clause) &&
+      /可以|允许|同意|授权|批准|请|要你|麻烦|不要|不许|不能|别再|撤销|作废/u.test(clause),
+  );
+  return declaration
+    ? null
+    : '记录里有人询问这项安排，但没有确认具体做法。请先向当事人确认当前是否允许。';
+}

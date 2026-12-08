@@ -8,24 +8,26 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 使用 PerLTQA 的 16 位留出人物，0.11.2 在 **617 道题中有 580 道把正确原话排在第一**，Mem0 OSS 3.3.1 原文模式为 **541 道**。双方使用相同的本地模型和证据预算。128 道独立盲评问答中，插件答对 **108 道**，Mem0 答对 **105 道**。检索提升更明确，问答准确率差的 95% 区间仍包含零。英文 LoCoMo 的 80 题问答和中文情境行动回归中，Mem0 得分更高。[评测方法、范围和完整对照](BENCHMARKS.md)
 
-当前 MIT 开源包为 **0.11.3**。中文质量评测采用 **0.11.2** 的封存包。0.11.3 保留相同的 JavaScript 运行代码，增加开源许可与评测文档，可选网关示例改为从环境变量读取地址。[MIT 许可证](LICENSE)
+当前源码版本为 **0.12.0**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上表是 **0.11.2** 封存包的对照成绩。[MIT 许可证](LICENSE)
 
 ## 安装和使用
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-在本仓库根目录执行以下命令，将本地包安装进 headless profile。若要装进 Web，改用 `--profile web`。已有进程需要重新启动才能载入 bundle。
+在源码仓库根目录安装开发依赖并编译，再将目录链接进 headless profile。若要装进 Web，改用 `--profile web`。修改 TypeScript 后需重新编译并重启 DSH 进程。
 
 ```powershell
+npm ci
+npm run build
 dsh plugin --profile headless add "link:$((Get-Location).Path)"
 dsh headless --dump-config | Select-String dsh-mind-mem-plugin
 ```
 
-也可以从源码打包，复制生成的 `.tgz` 到另一台安装了 DSH 的机器，再从文件安装。以下命令在 PowerShell 中执行。
+也可以在装好开发依赖的仓库中运行 `npm pack`。打包时会自动编译。将生成的 `.tgz` 复制到另一台安装了 DSH 的机器即可安装，目标机器只需 Node.js 和 DSH。
 
 ```powershell
 npm pack
-dsh plugin --profile headless add "file:$((Resolve-Path dsh-mind-mem-plugin-0.11.3.tgz).Path)"
+dsh plugin --profile headless add "file:$((Resolve-Path dsh-mind-mem-plugin-0.12.0.tgz).Path)"
 ```
 
 使用 SODU 的 OpenAI 兼容网关时，在启动 DSH 的终端设置 `SODU_BASE_URL`（含 `/v1` 的服务根地址）和 `SODU_API_KEY`，然后运行 `dsh headless --patch ./sodu.patch.yml --patch ./chinese-local.patch.yml "谁是我的校对搭档？"`。也可以沿用自己已配置的 DSH 模型。[SODU 配置示例](sodu.patch.yml)
@@ -163,6 +165,20 @@ node bench/embeddings.mjs ./models/bge-small-zh-v1.5 19872
 向量服务接收当前查询和最多 64 个已通过权限筛选的候选状态，至多 32 个状态会进入选择器。启用单人原话检索后，向量服务还会分批编码该身份可见的原话；要全部留在本机，请使用本地 BGE 端点。`semantic.observationSearch: false` 关闭原话的向量检索，`semantic.apiKeyEnv` 指定端点认证所用的环境变量名。`minScore` 和 `minMargin` 控制结构化状态的向量后备阈值，默认分别为 0.75 和 0.05。
 
 中文提问默认就可以在既有词语支持、候选间有足够差距时看到待核实的证据。可选的 `semantic.recallOnRequest: true` 还会对明确追问个人往事的请求检查相似度较低的候选。只有行为使用权限的约定只能用于调整回答，原话继续保留在本地。
+
+## 从哪读代码
+
+跟一次真实请求，可以从 [DSH 入口](src/harness/plugin.ts) 的 `agent/pre-step` 开始。插件先准备本轮的读取与写入。收到 `session/event` 确认用户消息已进入日志，才提交 SQLite 事务。下次提问时，检索层选出证据，回答层根据证据生成提示或核对模型输出。
+
+| 目录 | 职责 |
+| --- | --- |
+| [src/harness](src/harness) | 连接 DSH 的会话事件、管理命令、写入回执和记忆提示 |
+| [src/memory](src/memory) | SQLite 数据结构、读写与删除、状态归并、备份与恢复 |
+| [src/retrieval](src/retrieval) | 选择状态、召回原话、向量检索与重排 |
+| [src/language](src/language) | 解析中文事实、人物关系、约定及适用边界 |
+| [src/answer](src/answer) | 整理证据，生成或核对有出处的回答 |
+
+自动化测试在 `test/`，真实宿主验收在 `scripts/`，评测工具与公布结果在 `bench/`。发行包的入口、`./engine`、`./headless-router` 与 `mindmem-storage` 均从编译产物 `lib/` 加载。
 
 ## 验证
 

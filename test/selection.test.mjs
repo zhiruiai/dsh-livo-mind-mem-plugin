@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import test from 'node:test';
-import { MemoryEngine } from '../engine.mjs';
-import { factsForTurn, factsForWrite, selectMemory } from '../selection.mjs';
-import { responseContext } from '../plugin.mjs';
-import { renderMemoryContext } from '../presentation.mjs';
+import { MemoryEngine } from '../lib/memory/engine.js';
+import { factsForTurn, factsForWrite, selectMemory } from '../lib/retrieval/selection.js';
+import { responseContext } from '../lib/harness/plugin.js';
+import { renderMemoryContext } from '../lib/answer/presentation.js';
 
 test('direct declarations survive write abstention; questions and episodes do not become facts', () => {
   const abstention = {facts:[],keys:[],use:'skip'};

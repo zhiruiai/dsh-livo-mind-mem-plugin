@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {createServer} from 'node:http';
 import test from 'node:test';
-import {MemoryEngine} from '../engine.mjs';
-import {rankPassages} from '../passage-recall.mjs';
-import {selectMemory} from '../selection.mjs';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {rankPassages} from '../lib/retrieval/passage-recall.js';
+import {selectMemory} from '../lib/retrieval/selection.js';
 
 const scope = {role:'scribe',subject:'A',audience:['A']};
 const query = '我的陶艺展览用了什么颜料？';

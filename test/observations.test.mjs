@@ -6,9 +6,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
-import {MemoryEngine,isConversationSource} from '../engine.mjs';
-import {rankStates} from '../semantic.mjs';
-import {selectMemory} from '../selection.mjs';
+import {MemoryEngine,isConversationSource} from '../lib/memory/engine.js';
+import {rankStates} from '../lib/retrieval/semantic.js';
+import {selectMemory} from '../lib/retrieval/selection.js';
 
 const day=86_400_000;
 const scope={role:'curator',subject:'P',audience:['P']};

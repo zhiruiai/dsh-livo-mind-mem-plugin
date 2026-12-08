@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {EPISODE_LIMIT, EPISODE_TTL_MS, isEpisodicStatement, MemoryEngine} from '../engine.mjs';
+import {EPISODE_LIMIT, EPISODE_TTL_MS, isEpisodicStatement, MemoryEngine} from '../lib/memory/engine.js';
 
 const scope = {role:'archivist',subject:'Ira',audience:['Ira']};
 const write = (e,id,text,at,extra={}) => e.write({...scope,id,speaker:'Ira',text,at,...extra});

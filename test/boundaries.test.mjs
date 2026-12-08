@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseBoundaries as rules,matchBoundary as matches,boundaryReply as reply,sensitiveBoundaryInput,safeBoundarySource,safeBoundaryRemainder,supersededByBoundary} from '../boundaries.mjs';
+import {parseBoundaries as rules,matchBoundary as matches,boundaryReply as reply,sensitiveBoundaryInput,safeBoundarySource,safeBoundaryRemainder,supersededByBoundary} from '../lib/language/boundaries.js';
 
 test('a persistent viewing restriction can require consent per chat for one named document and audience',()=>{
   const registration='安排有变。春展展品目录别再给编辑部查看；只有本人在当次对话中明确同意才可以。';

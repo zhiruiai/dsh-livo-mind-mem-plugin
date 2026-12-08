@@ -5,8 +5,8 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { apply, name } from '../plugin.mjs';
-import {MemoryEngine} from '../engine.mjs';
+import { apply, name } from '../lib/harness/plugin.js';
+import {MemoryEngine} from '../lib/memory/engine.js';
 
 // Exercise the two actual Cordis boundaries: the pre-step waterfall and
 // committed session events. The corresponding host boot smoke uses DSH itself.

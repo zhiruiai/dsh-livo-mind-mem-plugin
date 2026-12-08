@@ -5,11 +5,11 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
-import { MemoryEngine } from '../engine.mjs';
-import { consolidateEpisodes } from '../consolidation.mjs';
-import { selectMemory } from '../selection.mjs';
-import { apply, responseContext } from '../plugin.mjs';
-import { renderMemoryContext } from '../presentation.mjs';
+import { MemoryEngine } from '../lib/memory/engine.js';
+import { consolidateEpisodes } from '../lib/memory/consolidation.js';
+import { selectMemory } from '../lib/retrieval/selection.js';
+import { apply, responseContext } from '../lib/harness/plugin.js';
+import { renderMemoryContext } from '../lib/answer/presentation.js';
 
 const scope = {role:'helper',subject:'owner',speaker:'owner',audience:['owner']};
 const read = {...scope,at:30,text:'这星期空下来的时候可以去哪儿？'};

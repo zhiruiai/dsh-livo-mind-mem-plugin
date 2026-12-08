@@ -5,8 +5,8 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import test from 'node:test';
-import {MemoryEngine} from '../engine.mjs';
-import {rankStates, mergeCandidates, pickSemantic} from '../semantic.mjs';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {rankStates, mergeCandidates, pickSemantic} from '../lib/retrieval/semantic.js';
 
 const read = {role:'helper', subject:'Ada', audience:['Ada'], at:20, text:'focus'};
 function engine(t, path = ':memory:') {

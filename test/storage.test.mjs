@@ -4,8 +4,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
-import {MemoryEngine} from '../engine.mjs';
-import {storageCommand} from '../storage.mjs';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {storageCommand} from '../lib/memory/storage.js';
 
 const user = {role:'assistant',subject:'a',speaker:'a',audience:['a']};
 async function fixture(t) {

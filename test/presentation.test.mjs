@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isChineseTurn, renderMemoryContext } from '../presentation.mjs';
-import { MemoryEngine } from '../engine.mjs';
-import { responseContext } from '../plugin.mjs';
-import { directMemoryAnswer } from '../answer-check.mjs';
+import { isChineseTurn, renderMemoryContext } from '../lib/answer/presentation.js';
+import { MemoryEngine } from '../lib/memory/engine.js';
+import { responseContext } from '../lib/harness/plugin.js';
+import { directMemoryAnswer } from '../lib/answer/answer-check.js';
 
 test('a Chinese reader receives the evidence without opaque storage metadata', () => {
   const data = {items:[{action:'explicit',key:'episode/deadbeef',kind:'episode',

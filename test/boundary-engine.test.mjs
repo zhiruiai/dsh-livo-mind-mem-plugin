@@ -4,8 +4,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {MemoryEngine} from '../engine.mjs';
-import {selectMemory} from '../selection.mjs';
+import {MemoryEngine} from '../lib/memory/engine.js';
+import {selectMemory} from '../lib/retrieval/selection.js';
 
 const base={role:'curator',subject:'Lin',audience:['Lin']};
 const q=(text,at=50,options={})=>({...base,text,at,...options});

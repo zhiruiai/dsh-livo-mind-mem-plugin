@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {directMemoryAnswer, installAnswerCheck, recoverMemoryAnswer} from '../answer-check.mjs';
+import {directMemoryAnswer, installAnswerCheck, recoverMemoryAnswer} from '../lib/answer/answer-check.js';
 
 const unknown = '不知道。';
 const question = '我的排练室是哪间？';

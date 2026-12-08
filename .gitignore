@@ -36,3 +36,5 @@ __pycache__/
 !/bench/longmem-holdout-011/
 /bench/longmem-holdout-011/*
 !/bench/longmem-holdout-011/metrics.json
+
+/lib/

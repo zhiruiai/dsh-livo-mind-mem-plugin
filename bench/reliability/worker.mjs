@@ -1,6 +1,6 @@
 // IPC-only workers for the independent-process test. All inputs are synthetic.
 import { DatabaseSync } from 'node:sqlite';
-import { MemoryEngine } from '../../engine.mjs';
+import { MemoryEngine } from '../../lib/memory/engine.js';
 
 const [file,mode,index='0']=process.argv.slice(2);
 const engine=new MemoryEngine(file);

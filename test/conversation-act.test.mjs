@@ -1,9 +1,9 @@
 import test from 'node:test';
-import {MemoryEngine, extractFacts} from '../engine.mjs';
-import {responseContext} from '../plugin.mjs';
-import {directMemoryAnswer} from '../answer-check.mjs';
+import {MemoryEngine, extractFacts} from '../lib/memory/engine.js';
+import {responseContext} from '../lib/harness/plugin.js';
+import {directMemoryAnswer} from '../lib/answer/answer-check.js';
 import assert from 'node:assert/strict';
-import {realizeConversationAct as say,mentionsCueInsteadOfInvoking as veto} from '../conversation-act.mjs';
+import {realizeConversationAct as say,mentionsCueInsteadOfInvoking as veto} from '../lib/language/conversation-act.js';
 
 test('a request to ask me becomes a real second-person or object question',()=>{
   assert.equal(say('先问我现在最想整理什么'),'你现在最想整理什么？');

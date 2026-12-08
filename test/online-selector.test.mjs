@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {selectOnlineEvidence as select} from '../online-selector.mjs';
+import {selectOnlineEvidence as select} from '../lib/retrieval/online-selector.js';
 
 const records=[
   {key:'room',kind:'fact',mode:'explicit',cue:'工作间',value:'南侧阁楼',evidence:[{id:'msg-A',text:'我现在的工作间是南侧阁楼。'}]},

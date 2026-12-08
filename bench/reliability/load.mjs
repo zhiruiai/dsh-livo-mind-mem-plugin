@@ -5,7 +5,7 @@ import { arch, availableParallelism, cpus, platform, release, tmpdir, totalmem }
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { DatabaseSync } from 'node:sqlite';
-import { MemoryEngine } from '../../engine.mjs';
+import { MemoryEngine } from '../../lib/memory/engine.js';
 
 // Deliberately single-client and local. The independent-process tests measure
 // correctness during contention; these samples measure warm latency.
@@ -52,7 +52,7 @@ function run(count) {
 const output={collectedAt:new Date().toISOString(),node:process.version,sqlite:process.versions.sqlite,
   platform:platform(),release:release(),arch:arch(),cpu:cpus()[0]?.model,
   availableLogicalCPUs:availableParallelism(),systemMemoryGiB:Number((totalmem()/2**30).toFixed(1)),
-  engineSha256:createHash('sha256').update(readFileSync(new URL('../../engine.mjs',import.meta.url))).digest('hex'),
+  engineSha256:createHash('sha256').update(readFileSync(new URL('../../lib/memory/engine.js',import.meta.url))).digest('hex'),
   scopes:1,concurrentClients:1,readWarmup:12,samplesPerPhase:samples,results:sizes.map(run)};
 if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(output,null,2)+'\n');
 for(const row of output.results) {

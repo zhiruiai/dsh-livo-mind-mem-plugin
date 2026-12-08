@@ -11,15 +11,15 @@
 
 ## 备份、删除检查点与恢复
 
-随包提供 `mindmem-storage` 命令，也可在源码或安装包目录用 `node storage.mjs`。0.7.0 首次打开数据库时建立持久标识。以下示例假定当前目录为仓库，变量 `$db` 指向实际数据库，归档目录由运维人员预先建立并限制访问。
+随包提供 `mindmem-storage` 命令，也可在源码或安装包目录用 `node lib/memory/storage.js`。0.7.0 首次打开数据库时建立持久标识。以下示例假定当前目录为仓库，变量 `$db` 指向实际数据库，归档目录由运维人员预先建立并限制访问。
 
 ```powershell
 $db = Join-Path $env:USERPROFILE '.dsh/profiles/mind-mem/mind-mem/memory.sqlite'
-node storage.mjs check $db
-$receipt = node storage.mjs backup $db .\archive\snapshot-001.sqlite | ConvertFrom-Json
+node lib/memory/storage.js check $db
+$receipt = node lib/memory/storage.js backup $db .\archive\snapshot-001.sqlite | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Snapshot failed' }
 $receipt | ConvertTo-Json | Set-Content .\archive\snapshot-001.receipt.json
-node storage.mjs checkpoint $db .\archive\erasure-001.json
+node lib/memory/storage.js checkpoint $db .\archive\erasure-001.json
 if ($LASTEXITCODE -ne 0) { throw 'Erasure checkpoint failed' }
 ```
 
@@ -29,9 +29,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Erasure checkpoint failed' }
 
 ```powershell
 $receipt = Get-Content -Raw .\archive\snapshot-001.receipt.json | ConvertFrom-Json
-node storage.mjs restore .\archive\snapshot-001.sqlite .\archive\erasure-001.json $receipt.sha256 .\restore-drill\memory.sqlite
+node lib/memory/storage.js restore .\archive\snapshot-001.sqlite .\archive\erasure-001.json $receipt.sha256 .\restore-drill\memory.sqlite
 if ($LASTEXITCODE -ne 0) { throw 'Restore rejected' }
-node storage.mjs check .\restore-drill\memory.sqlite
+node lib/memory/storage.js check .\restore-drill\memory.sqlite
 ```
 
 恢复只发布到新的文件名。文件哈希、数据库标识、完整性、外键以及最新检查点的删除摘要都必须匹配。旧快照与更新的删除检查点不一致时，换用包含这些删除的快照；不要退回旧检查点。目标路径已有主库或 SQLite 辅助文件时会拒绝覆盖。输出目录需支持硬链接，以便并发执行时只有一个完整结果能占用该文件名。恢复保留快照时的普通字段版本；之后已确认的更正和新增记录要从上游可靠事件重新投递。历史 DSH 会话、模型服务日志及离线快照需要各自的留存和清除策略。

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {directMemoryAnswer,recoverMemoryAnswer} from '../answer-check.mjs';
-import {renderMemoryContext} from '../presentation.mjs';
+import {directMemoryAnswer,recoverMemoryAnswer} from '../lib/answer/answer-check.js';
+import {renderMemoryContext} from '../lib/answer/presentation.js';
 
 const retrieved=(...quotes)=>({tentative:true,evidence:quotes.map((quote,i)=>({id:'user-source-'+i,quote}))});
 const materials='我的笔记《木刻展材料清单》：椴木板、油墨、棉纸。';

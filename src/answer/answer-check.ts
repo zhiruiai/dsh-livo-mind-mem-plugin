@@ -1,0 +1,485 @@
+import type { Context } from '@deepseek-ai/cordis';
+import type { StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm';
+import type { MemoryEngine } from '../memory/engine.js';
+import type { AnswerContext, GroundedCandidate, MemoryItem } from './types.js';
+
+interface AnswerCheck {
+  candidate?: GroundedCandidate | null | { kind: 'requested_missing_reply'; answer: string };
+  direct?: boolean;
+  fallback?: string;
+  unavailable?: ReturnType<typeof unavailableAnswer>;
+}
+
+interface PendingReply {
+  humanId: string;
+  evidenceId: string;
+  check: AnswerCheck;
+  stillVisible?: () => boolean;
+  spoken: boolean;
+  revision: ReturnType<MemoryEngine['revision']>;
+  expires: number;
+}
+
+import { extractFacts } from '../memory/engine.js';
+import { isChineseTurn, renderMemoryContext } from './presentation.js';
+import { chineseVersion, offScene, requestsVerbatim } from '../language/chinese.js';
+import { applyGroundedCandidate, groundedAnswerCandidate } from './grounded-answer.js';
+import { requestedMissingReply, unavailableAnswer } from './answerability.js';
+
+// Only an unqualified absence-of-knowledge answer is eligible. A qualified
+// answer, refusal, cancellation or request for clarification passes through.
+const abstention = /^(?:我)?(?:暂时|还|也)?(?:不知道|不清楚|不记得)[。.!！]?$/u;
+const question = /[?？]|哪|多少|什么|怎么|谁|几[号点天次个]|还记得|告诉我|按.{0,8}约定/u;
+const pairs = [
+  ['name', '称呼', '名字', '姓名'],
+  ['timezone', '时区'],
+  ['editor', '编辑器'],
+  ['language', '语言'],
+  ['location', '住址', '所在地'],
+];
+
+function fieldAppears(key: string, text: string): boolean {
+  const aliases = pairs.find(([canonical]) => canonical === key);
+  if (key.length < 2) return false;
+  if (key === 'name' && !/我(?:自己)?的(?:称呼|姓名|名字)|(?:名字|姓名|称呼)是什么来着/u.test(text))
+    return false;
+  const direct = (aliases ?? [key]).find((a) => text.toLowerCase().includes(a));
+  if (direct) {
+    const tail = text
+      .slice(text.toLowerCase().lastIndexOf(direct) + direct.length)
+      .replace(/[\s？?。！!，,]/gu, '');
+    // The selected key must be the target of the question. An additional
+    // noun after it (“排练室的装修材料”) asks for a different property.
+    return !tail.replace(
+      /现在|以前|原先|过去|目前|最初|之前|后来|到底|当时|具体|最后|原来|最新|曾经用|的值|的记录|[改换](?:成|之?前|以前)|选的|定的|来着|什么|哪一?[个里儿款家种天位号间条张本件台套支辆份处所座把]|多少|几[点号个]|时候|时间|地方|颜色|[的是叫为用在有填写了又都还呢啊呀]/gu,
+      '',
+    );
+  }
+  const property = /^(.+)的(位置|名字)$/u.exec(key);
+  return Boolean(
+    property &&
+      text.includes(property[1]) &&
+      (property[2] === '位置'
+        ? /哪里|哪儿|在哪|放哪|收哪|什么地方/u
+        : /叫什么|名字|怎么称呼/u
+      ).test(text),
+  );
+}
+
+// A shared noun alone is insufficient. For example, a stored meeting room
+// number cannot answer how many windows the room has.
+const dimensions = [
+  [
+    /哪天|哪一?年|哪一?月|几点|几号|何时|什么时候|星期几|周几|多久/u,
+    /日期|时间|时刻|日子|期限|生日|周期|时长|窗口|时区/u,
+  ],
+  [
+    /多少|几[个次份天人扇张本台条件把辆千百块元]/u,
+    /数量|人数|次数|个数|金额|价格|预算|份数|天数|容量|时长|费用|上限|下限|总数/u,
+  ],
+  [/颜色|什么色/u, /颜色|色/u],
+  [/品牌|牌子|厂商|厂家/u, /品牌|牌子|厂商|厂家/u],
+  [/型号|版本|款式/u, /型号|版本|款式/u],
+  [/尺寸|多大|多高|多长|多重|重量/u, /尺寸|大小|身高|长度|重量|宽度|高度/u],
+  [/在哪里|在哪儿|放在哪|放哪儿|收在哪|什么地方/u, /位置|地点|地址|住址|所在地|location/u],
+];
+
+function answerFromFact(
+  fact: Pick<MemoryItem, 'value' | 'mode' | 'cue' | 'key'>,
+  text: string,
+): string {
+  if (!fact || typeof fact.value !== 'string') return '';
+  const value = fact.value.trim();
+  // Do not reveal another field, turn a quote into instructions, or repeat
+  // a multi-clause passage which might include a former value or an exception.
+  if (
+    !value ||
+    [...value].length > 80 ||
+    /[\n\r;；。！？!?<>\x60]|密[钥码]|私钥|验证码|令牌/u.test(value)
+  )
+    return '';
+  if (fact.mode === 'adapt') {
+    // The raw baseline may use this same rule if its quote contains a literal
+    // trigger. A proposed behavior never means that an action has been run.
+    if (!fact.cue || !text.includes(fact.cue) || !/(?:约定|说好|老规矩|照旧)/u.test(text))
+      return '';
+    if (/发送|支付|转账|删除|执行|运行|下单|联系|上传|发给/u.test(value)) return '';
+    return '按我们的约定，可以' + value + '。';
+  }
+  let key = String(fact.key ?? '');
+  if (key.startsWith('past/')) key = key.slice(5);
+  if (key.startsWith('scope/')) {
+    const [, scope, ...rest] = key.split('/');
+    if (!text.includes(scope)) return '';
+    key = rest.join('/');
+  }
+  if (!fieldAppears(key, text)) return '';
+  if (dimensions.some(([asked, supported]) => asked.test(text) && !supported.test(key))) return '';
+  return '你先前给出的记录是「' + value + '」。';
+}
+
+function fromQuote(source: string, text: string): string {
+  if (
+    typeof source !== 'string' ||
+    !source.trim() ||
+    source.length > 480 ||
+    offScene(source) ||
+    /转述|举例|引用|假设|粘贴/u.test(source)
+  )
+    return '';
+  const clauses = source
+    .split(/[，,。；;]/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  // Examine a complete utterance first to preserve corrections and negations.
+  // Permit individual clauses only when they cannot change one another's sense.
+  const facts = extractFacts(source);
+  if (!facts.length && !/不是|而是|其实|不过|但是|除了|假如|除非|取消|更正|改成/u.test(source)) {
+    for (const clause of clauses) facts.push(...extractFacts(clause));
+  }
+  const history = chineseVersion(text) !== 'current';
+  const applicable = facts.filter((f) => !f.startDate && history === f.key.startsWith('past/'));
+  const replies = [...new Set(applicable.map((f) => answerFromFact(f, text)).filter(Boolean))];
+  return replies.length === 1 ? replies[0] : '';
+}
+
+/** Use exactly the authorized reader input. Supports Mem0's raw memory too. */
+function recoverBareAnswer(answer: string, text: string, data: AnswerContext | null): string {
+  if (
+    typeof answer !== 'string' ||
+    !abstention.test(answer.trim()) ||
+    !isChineseTurn(text) ||
+    !question.test(text) ||
+    offScene(text) ||
+    /别提|不要提|不要回答|不要用|不必回忆|翻译|举例|编造|猜猜|为什么|而不是|和.{1,12}分别|还是|是否|是不是|支持什么|能不能|有没有|[他她你]们?的|(?:同事|朋友|邻居|室友|家人|妈妈|爸爸|同学|经理|同伴)的/u.test(
+      text,
+    )
+  )
+    return answer;
+  if (!data || data.tentative || data.action === 'clarify' || data.action === 'skip') return answer;
+  if (typeof data.memory === 'string') return fromQuote(data.memory, text) || answer;
+  if (data.items?.length !== 1 || !renderMemoryContext(data, text, 240)) return answer;
+  const item = data.items[0];
+  // An adapt-only record hides its source and trigger; a naked abstention
+  // does not authorize us to expose that hidden information to the user.
+  if (
+    item.action !== 'explicit' ||
+    typeof item.value !== 'string' ||
+    !item.evidence?.some((source) => typeof source?.id === 'string' && source.id)
+  )
+    return answer;
+  const reply =
+    item.kind === 'episode' || item.key?.startsWith('episode/')
+      ? fromQuote(item.value, text)
+      : answerFromFact(item, text);
+  return reply || answer;
+}
+
+function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | null {
+  const missing =
+    data?.action === 'missing' &&
+    !data.items?.length &&
+    !data.evidence?.length &&
+    requestedMissingReply(text);
+  if (missing)
+    return { candidate: { kind: 'requested_missing_reply', answer: missing }, direct: true };
+  const candidate = groundedAnswerCandidate(text, data);
+  if (requestsVerbatim(text))
+    return candidate?.kind === 'verbatim' ? { candidate, direct: true } : null;
+  const shortQuestion =
+    typeof text === 'string'
+      ? text
+          .trim()
+          .replace(
+            /([？?])\s*(?:请)?(?:只|仅)(?:回答|给出)(?:名称|名字|颜色|数值|编号|地点|时间|答案|原值)[。！!]?$/u,
+            '$1',
+          )
+      : '';
+  const literalLookup =
+    candidate?.kind === 'fact' &&
+    candidate.key &&
+    !/[\r\n，,。；;]/u.test(shortQuestion) &&
+    /(?:是什么(?:颜色|名字|编号)?|是多少|叫什么(?:名字)?|放在哪[里儿]?|收在哪[里儿]?)[啊呢]?[？?]?$/u.test(
+      shortQuestion,
+    );
+  const fallback = recoverBareAnswer('不知道', text, data);
+  const unavailable = !candidate && fallback === '不知道' ? unavailableAnswer(text, data) : null;
+  if (!candidate && !unavailable && fallback === '不知道') return null;
+  return {
+    candidate,
+    fallback,
+    unavailable,
+    direct:
+      candidate?.kind === 'boundary' ||
+      candidate?.speakNow === true ||
+      candidate?.kind === 'permission_clarification' ||
+      candidate?.kind === 'document_field' ||
+      candidate?.kind === 'attributed_fact' ||
+      Boolean(literalLookup),
+  };
+}
+
+function checkedText(answer: string, check: AnswerCheck | null): string {
+  if (typeof answer !== 'string' || !check) return answer;
+  if (check.direct && check.candidate) return check.candidate.answer;
+  const improved =
+    check.candidate?.kind === 'requested_missing_reply'
+      ? answer
+      : applyGroundedCandidate(answer, check.candidate ?? null);
+  if (improved !== answer) return improved;
+  if (check.unavailable?.matches(answer)) return '不知道。';
+  return abstention.test(answer.trim()) && check.fallback && check.fallback !== '不知道'
+    ? check.fallback
+    : answer;
+}
+
+export function recoverMemoryAnswer(
+  answer: string,
+  text: string,
+  data: AnswerContext | null,
+): string {
+  return checkedText(answer, answerCheck(text, data));
+}
+
+// The host uses this same check to bypass generation. An evaluator can
+// record its separate reader diagnostic and the actual deliverable.
+export function directMemoryAnswer(text: string, data: AnswerContext | null): string | null {
+  const check = answerCheck(text, data);
+  return check?.direct ? (check.candidate?.answer ?? null) : null;
+}
+
+export async function* checkStream(
+  stream: AsyncIterable<StreamChunk>,
+  check: AnswerCheck,
+  stillCurrent: () => boolean,
+): AsyncGenerator<StreamChunk> {
+  let buffer: StreamChunk[] | null = [];
+  let text = '';
+  let index;
+  for await (const chunk of stream) {
+    if (!buffer) {
+      yield chunk;
+      continue;
+    }
+    buffer.push(chunk);
+    const isText =
+      (chunk.type === 'block-start' && chunk.blockType === 'text') ||
+      chunk.type === 'text-delta' ||
+      (chunk.type === 'block-end' && chunk.block.type === 'text');
+    if (isText) {
+      index ??= chunk.index;
+      if (chunk.type === 'text-delta') text += chunk.text;
+      if (chunk.type === 'block-end' && chunk.block.type === 'text') text = chunk.block.text;
+      const possible =
+        check.candidate || check.unavailable
+          ? text.length <= 96
+          : text.length <= 12 && (!text.trim() || /^[我暂还也不]/u.test(text.trim()));
+      if (index === chunk.index && possible && buffer.length <= 96) continue;
+    } else if (chunk.type === 'usage' && buffer.length <= 24) {
+      continue;
+    } else if (
+      chunk.type === 'finish' &&
+      chunk.reason.kind === 'stop' &&
+      index != null &&
+      stillCurrent()
+    ) {
+      const replacement = checkedText(text, check);
+      if (replacement === text) {
+        yield* buffer;
+        buffer = null;
+        continue;
+      }
+      yield { type: 'block-start', index, blockType: 'text' };
+      yield { type: 'text-delta', index, text: replacement };
+      yield { type: 'block-end', index, block: { type: 'text', text: replacement } };
+      yield* buffer.filter((c) => c.type === 'usage');
+      // Adapter replay state belongs to the original completion.
+      yield { type: 'finish', reason: chunk.reason };
+      buffer = null;
+      continue;
+    }
+    yield* buffer;
+    buffer = null;
+  }
+  if (buffer) yield* buffer;
+}
+
+export async function* replyFromRecord(
+  next: () => AsyncIterable<StreamChunk>,
+  answer: string,
+  valid: () => boolean,
+): AsyncGenerator<StreamChunk> {
+  if (!valid()) {
+    yield* next();
+    return;
+  }
+  yield* textReply(answer);
+}
+function* textReply(
+  answer: string,
+  usage?: Extract<StreamChunk, { type: 'usage' }>,
+): Generator<StreamChunk> {
+  yield { type: 'block-start', index: 0, blockType: 'text' };
+  yield { type: 'text-delta', index: 0, text: answer };
+  yield { type: 'block-end', index: 0, block: { type: 'text', text: answer } };
+  if (usage) yield usage;
+  yield { type: 'finish', reason: { kind: 'stop' } };
+}
+
+// A remembered speech act authorizes text only. Hold a short generated
+// reply until completion: never expose a tool call or start executing it.
+async function* spokenResponse(
+  next: () => AsyncIterable<StreamChunk>,
+  entry: PendingReply,
+  signal: AbortSignal | undefined,
+  valid: () => boolean,
+): AsyncGenerator<StreamChunk> {
+  const current = () => valid() && entry.stillVisible?.();
+  const clarify = '这次想让我怎么回应？';
+  signal?.throwIfAborted();
+  if (!current()) {
+    yield* textReply(clarify);
+    return;
+  }
+  if (entry.check.direct && entry.check.candidate) {
+    yield* textReply(entry.check.candidate.answer);
+    return;
+  }
+  let answer = '',
+    usage,
+    stopped = false;
+  for await (const part of next()) {
+    signal?.throwIfAborted();
+    if (part.type === 'usage') usage = part;
+    else if (part.type === 'finish') {
+      stopped = part.reason.kind === 'stop';
+      break;
+    } else if (part.type === 'block-end' && part.block.type === 'text') answer += part.block.text;
+    else if (
+      part.type === 'text-delta' ||
+      part.type === 'reasoning-delta' ||
+      (part.type === 'block-start' && ['text', 'reasoning'].includes(part.blockType)) ||
+      (part.type === 'block-end' && part.block.type === 'reasoning')
+    )
+      continue;
+    else break;
+    if (answer.length > 1600) break;
+  }
+  signal?.throwIfAborted();
+  yield* textReply(stopped && answer.trim() && current() ? answer : clarify, usage);
+}
+
+/** Bind recovery to this precise user input and injected evidence message. */
+export function installAnswerCheck(
+  ctx: Context,
+  engine: Pick<MemoryEngine, 'revision' | 'externalRevision'>,
+) {
+  const pending = new Map<string, PendingReply>();
+  ctx.effect(() => () => pending.clear());
+  ctx.on('llm/stream', (request, next) => {
+    if (!request.sessionId) return next();
+    const entry = pending.get(request.sessionId);
+    if (!entry || request.purpose) return next();
+    const messages = request.messages ?? [];
+    // The host can append runtime and skill context to the user's turn.
+    // Another admission, assistant reply or tool result ends this opportunity.
+    const at = messages.findLastIndex((m) => m.source?.kind === 'user');
+    if (
+      at < 1 ||
+      messages[at].id !== entry.humanId ||
+      messages[at].role !== 'user' ||
+      messages[at - 1].id !== entry.evidenceId ||
+      messages[at - 1].source?.kind !== 'dsh-mind-mem-plugin' ||
+      messages
+        .slice(at + 1)
+        .some(
+          (m) =>
+            m.role !== 'user' ||
+            !['runtime-context', 'skill-catalog'].includes(m.source?.kind ?? ''),
+        )
+    )
+      return next();
+    pending.delete(request.sessionId);
+    if (
+      entry.check.candidate?.kind === 'verbatim' &&
+      messages[at].content?.some((b) => b.type !== 'text')
+    )
+      return next();
+    // An answer may have come from earlier messages or a current attachment.
+    // Absence in long-term storage alone cannot disprove those sources.
+    if (
+      (entry.check.unavailable ||
+        ['permission_clarification', 'requested_missing_reply'].includes(
+          entry.check.candidate?.kind ?? '',
+        )) &&
+      (messages[at].content?.some((b) => b.type !== 'text') ||
+        messages
+          .slice(0, at - 1)
+          .some((m) => m.role === 'assistant' || m.role === 'tool' || m.source?.kind === 'user'))
+    )
+      return next();
+    const valid = () =>
+      !request.signal?.aborted &&
+      Date.now() <= entry.expires &&
+      engine.revision() === entry.revision;
+    if (entry.spoken) return spokenResponse(next, entry, request.signal, valid);
+    if (!valid()) return next();
+    if (entry.check.direct && entry.check.candidate) {
+      // A question about a specific recorded rule or literal field has a
+      // verified text answer, independent of provider chatter.
+      // The stream contains only text and cannot perform the remembered action.
+      return replyFromRecord(next, entry.check.candidate.answer, valid);
+    }
+    return checkStream(next(), entry.check, valid);
+  });
+  const track = (
+    session: { id: string },
+    human: Pick<UserMessage, 'id' | 'content'>,
+    injection: { id: string },
+    data: AnswerContext,
+    stillVisible?: () => boolean,
+  ) => {
+    pending.delete(session.id);
+    const text = human.content
+      .filter((c) => c.type === 'text')
+      .map((c) => c.text)
+      .join('\n')
+      .trim();
+    const spoken = Boolean(
+      data?.verifiedBehavior?.spokenAgreement &&
+        (data.verifiedBehavior.literalTrigger || data.verifiedBehavior.verifiedScene),
+    );
+    const check = answerCheck(text, data) ?? (spoken ? {} : null);
+    if (!check) return;
+    if (pending.size >= 128) {
+      const oldest = pending.keys().next();
+      if (!oldest.done) pending.delete(oldest.value);
+    }
+    pending.set(session.id, {
+      humanId: human.id,
+      evidenceId: injection.id,
+      check,
+      stillVisible,
+      spoken,
+      revision: engine.revision(),
+      expires: Date.now() + 120_000,
+    });
+  };
+  // The host commits the current question before requesting the completion.
+  // If that commit itself added a private observation, validate the original
+  // evidence again. Other admitted messages never extend this entry.
+  track.afterWrite = (session: { id: string }, id: string, before: string, external: number) => {
+    const entry = pending.get(session.id);
+    if (
+      !entry ||
+      entry.humanId !== id ||
+      entry.revision !== before ||
+      !entry.stillVisible ||
+      engine.externalRevision() !== external
+    )
+      return;
+    const after = engine.revision();
+    if (entry.stillVisible() && engine.revision() === after) entry.revision = after;
+  };
+  return track;
+}
