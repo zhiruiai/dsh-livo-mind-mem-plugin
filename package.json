@@ -1,0 +1,28 @@
+{
+  "name": "dsh-mind-mem-plugin",
+  "version": "0.11.3",
+  "description": "Evidence-linked conversational memory for DeepSeek Harness.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git"
+  },
+  "type": "module",
+  "main": "./plugin.mjs",
+  "bin": { "mindmem-storage": "./storage.mjs" },
+  "exports": {
+    ".": "./plugin.mjs",
+    "./engine": "./engine.mjs",
+    "./headless-router": "./headless-router.mjs",
+    "./headless-admin.patch.yml": "./headless-admin.patch.yml",
+    "./chinese-local.patch.yml": "./chinese-local.patch.yml",
+    "./chinese-rerank.patch.yml": "./chinese-rerank.patch.yml",
+    "./sodu.patch.yml": "./sodu.patch.yml",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": ["BENCHMARKS.md", "LICENSE", "scripts/harness-smoke.mjs", "bench/check-perltqa.mjs", "bench/compat-0112/final-rows.json", "bench/compat-0112/paired.json", "bench/compat-0112/summary.json", "bench/longmem-holdout-011/metrics.json", "plugin.mjs", "engine.mjs", "storage.mjs", "OPERATIONS.md", "chinese.mjs", "boundaries.mjs", "presentation.mjs", "personal-record.mjs", "answerability.mjs", "answer-check.mjs", "write-ack.mjs", "grounded-answer.mjs", "document-answer.mjs", "chinese-factual-evidence.mjs", "cue-agreement.mjs", "reasoner.mjs", "selection.mjs", "semantic.mjs", "consolidation.mjs", "topic-proposer.mjs", "online-selector.mjs", "active-recall.mjs", "attributed-claims.mjs", "english-recall.mjs", "passage-recall.mjs", "rerank.mjs", "conversation-act.mjs", "command-scope.mjs", "headless-router.mjs", "headless-admin.patch.yml", "chinese-local.patch.yml", "chinese-rerank.patch.yml", "sodu.patch.yml", "cordis.patch.yml", "README.md"],
+  "engines": { "node": ">=24.0.0", "dsh": ">=0.2.2-rc.1 <0.3.0" },
+  "scripts": { "test": "node --test engine.test.mjs test/*.test.mjs" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

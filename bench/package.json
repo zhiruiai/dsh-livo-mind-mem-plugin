@@ -1,0 +1,16 @@
+{
+  "name": "dsh-mem-comparison",
+  "private": true,
+  "scripts": {
+    "score": "node score.mjs",
+    "score:perltqa": "node check-perltqa.mjs"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "better-sqlite3": "13.2.0",
+    "compromise": "14.21.0",
+    "mem0ai": "3.3.1",
+    "natural": "8.2.6",
+    "onnxruntime-node": "1.20.1"
+  }
+}

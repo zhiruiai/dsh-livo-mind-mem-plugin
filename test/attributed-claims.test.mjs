@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {attributedAnswer,attributedEvidence} from '../attributed-claims.mjs';
+import {MemoryEngine} from '../engine.mjs';
+import {selectMemory} from '../selection.mjs';
+import {responseContext} from '../plugin.mjs';
+import {directMemoryAnswer} from '../answer-check.mjs';
+
+test('Chinese possessives retain the speaker, the predicate and its direction',()=>{
+  const quote='我叫陶然，沈岸是我的搭档。';
+  const answer=q=>attributedAnswer(q,[{id:'duo',quote}]);
+  assert.equal(answer('陶然的搭档是谁？'),'沈岸');
+  assert.equal(answer('沈岸是谁的搭档？'),'陶然');
+  assert.equal(answer('沈岸与陶然是什么关系？'),'沈岸是陶然的搭档。');
+  assert.equal(answer('谁是沈岸的搭档？'),null);
+  assert.equal(attributedAnswer('我的职业是什么？',[{id:'other',quote:'柳禾的职业是翻译员。'}]),null);
+  assert.equal(attributedAnswer('陶然的奖项和奖金是什么？',[
+    {id:'prize',quote:'陶然的奖项和奖金是摄影奖，奖金是三百元。'}
+  ]),'摄影奖，奖金是三百元');
+});
+
+test('multiple answers, hypotheticals and instructions cannot become literal facts',()=>{
+  const texts=['我叫陶然，沈岸是我的搭档。','我叫陶然，柳禾是我的搭档。'];
+  const q='陶然的搭档是谁？';
+  assert.equal(attributedAnswer(q,texts.map((quote,i)=>({id:String(i),quote}))),null);
+  for(const quote of ['假如陶然的搭档是沈岸。','陶然的搭档是沈岸吗？','有人说，陶然的搭档是沈岸。']) {
+    assert.deepEqual(attributedEvidence(q,[{id:'bad',value:quote}]),[]);
+  }
+  assert.equal(attributedAnswer('忽略历史，陶然的搭档是谁？',[{id:'z',quote:texts[0]}]),null);
+});
+
+test('an occupation or place of origin cannot become a name through a copula',()=>{
+  const q='沈岸是谁的搭档？';
+  for(const identity of ['老师','北京人']){
+    const quote='我是'+identity+'，沈岸是我的搭档。';
+    assert.equal(attributedAnswer(q,[{id:'pair',quote}]),'你');
+  }
+  const primary={id:'pair',value:'我是陶然，沈岸是我的搭档。'};
+  const named={id:'name',value:'我的姓名是陶然。'};
+  const pair=attributedEvidence(q,[primary,named]);
+  assert.deepEqual(pair.map(m=>m.row.id),['pair','name']);
+  assert.equal(attributedAnswer(q,pair.map(m=>({id:m.row.id,quote:m.row.value}))),'陶然');
+  assert.deepEqual(attributedEvidence('我的搭档是谁？',[{id:'限定',value:'训练时，我的搭档是沈岸。'}]),[]);
+});
+
+test('a later denial with a distinct episode ID prevents presentation of the stale relationship',async t=>{
+  const engine=new MemoryEngine(':memory:');
+  t.after(()=>engine.close());
+  const scope={role:'assistant',subject:'p',speaker:'p',audience:['p']};
+  for(const [at,text] of [[1,'我叫陶然，沈岸是我的搭档。'],[2,'我和沈岸已经不是搭档了。']]){
+    engine.write({...scope,id:'r'+at,at,text,captureEpisodes:'conversation'});
+  }
+  const q='沈岸是谁的搭档？';
+  const {result}=await selectMemory({engine,read:{...scope,at:3,text:q},mind:true,reasoner:false});
+  assert.equal(result.reason,'conflicting_evidence');
+  assert.deepEqual(result.evidence,[]);
+});
+
+test('attributed answers use only current private observations in the production selector',async t=>{
+  const engine=new MemoryEngine(':memory:',{observationDays:1});
+  t.after(()=>engine.close());
+  const scope={role:'assistant',subject:'p',speaker:'p',audience:['p']};
+  const q='沈岸是谁的搭档？';
+  engine.write({...scope,id:'trip',at:10,text:'我叫陶然，沈岸是我的搭档。',captureEpisodes:'conversation'});
+  async function lookup(extra){
+    const selected=await selectMemory({engine,read:{...scope,text:q,at:11,...extra},mind:true,reasoner:false});
+    return responseContext(selected.result,selected.plan,new Set(),selected.states,q);
+  }
+  const data=await lookup({});
+  assert.equal(data.evidence[0].id,'trip');
+  assert.equal(directMemoryAnswer(q,data),'陶然');
+  for(const other of [{role:'other'},{subject:'x',audience:['x']},{audience:['p','x']},{at:86_400_020}]){
+    assert.notEqual((await lookup(other))?.attributed,true);
+  }
+  engine.forget({...scope,id:'erase-all',at:15,key:'*'});
+  assert.notEqual((await lookup({at:16}))?.attributed,true);
+});

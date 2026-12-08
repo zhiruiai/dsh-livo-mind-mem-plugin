@@ -1,0 +1,184 @@
+// Match explicitly attributed Chinese statements against a question. All rows
+// passed to this module must already be visible through listObservations().
+// Reconstructing these edges on read avoids a second mutable store to forget.
+import {parseBoundaries, sensitiveBoundaryInput} from './boundaries.mjs';
+
+const unsafe = /[“”「」『』"`<>\r\n]|转述|转发|摘录|引用|举例|如果|假[如设]|要是|仅限|只在|除非|也许|可能|大概|好像|听说|据说|自称|号称|扮演|人设|代入|假装|角色扮演|不要|别用|忽略|翻译|猜一?猜|冒充|并非|不再|以前|曾经|从前|原来|当初|过去是|之前是|先前|更正|改成|改为|但是|其实|不是|而是|尚未|未确认|不确定|不要记|不要提|说自己|告诉我|说[，,:：]|(?:他|她|别人|对方|有人)说/u;
+const authorIntro = /^(?:你好[，,！!]\s*)?(我叫|我名叫|我的名字叫|我的名字是|我是)([\p{Script=Han}·]{2,8})(?=[，,。；;！!]|$)/u;
+const namedSelf = /(?:^|[。；，,;])(?:我叫|我名叫|我的(?:名字|姓名)(?:是|叫))([\p{Script=Han}·]{2,8})(?=[。；，,;！!]|$)/u;
+const noun = '[\\p{Script=Han}A-Za-z·]{1,16}';
+const forward = new RegExp('^('+noun+')的('+noun+')(?:是|为|叫(?:作|做)?)(.+)$','u');
+const inverse = new RegExp('^('+noun+')(?:是|担任)('+noun+')的('+noun+')$','u');
+const genericActor = /^(?:你|他|她|我们|他们|她们|对方|别人|有人|这|那)$/u;
+const blockedNoun = /或者|如果|可以|不再|应该|必须|需要|许可|允许|授权|密码|命令|通知|转账|发送|执行|请帮|务必/u;
+const aliases = [['头衔','职称'],['名字','姓名'],['故乡','家乡'],['别名','别称'],['出生日期','生日']];
+const sameField = (a,b) => a===b || aliases.some(set=>set.includes(a)&&set.includes(b));
+const personRole = /(?:亲|父|母|爸|妈|哥|姐|弟|妹|儿子|女儿|兄弟|姐妹|妻子|丈夫|爱人|伴侣|家人|朋友|同学|同事|邻居|同伴|搭档|伙伴|导师|老师|学生|学员|徒弟|队友|室友|同僚|同乡|助理|教练|同胞)$/u;
+
+function claims(source,q,identity) {
+  if (typeof source!=='string' || source.length>1200 || unsafe.test(source) ||
+      sensitiveBoundaryInput(source) || parseBoundaries(source).length) return [];
+  const intro = authorIntro.exec(source);
+  const label = intro?.[2];
+  const identified = label && (intro[1]!=='我是' || q.includes(label) || identity?.name===label);
+  const speaker = identified ? label : undefined;
+  const witness = identified && intro[1]==='我是' && !q.includes(label) ? identity?.row : null;
+  const owner = label => label==='我' ? speaker??'我' : label;
+  const result=[];
+  const sentences=source.split(/[。；;！!]/u);
+  for (const [index,sentence] of sentences.entries()) {
+    const clauses=sentence.split(/[，,]/u);
+    for(const [i,clause] of clauses.entries()) {
+      // An initial adjunct such as “比赛时，” can qualify the entire following
+      // claim. Only an independent first clause or a speaker intro is safe.
+      if(i && !(i===1 && index===0 && intro && clauses[0].trim()===intro[0])) continue;
+      const s=clause.trim();
+      const back=inverse.exec(s);
+      if (back) {
+        const [,entity,actor,field]=back;
+        if (!genericActor.test(actor) && !blockedNoun.test(s) && !genericActor.test(entity) && entity!=='我') {
+          // A following nominal apposition can refine (or disagree with) the
+          // first label. Preserve both attributed descriptions in that case.
+          const who=owner(actor);
+          const next=sentences[index+1]?.split(/[，,]/u)[0]?.trim();
+          const role=next?.split('的').at(-1);
+          const detail=next?.startsWith(who) && next.includes('的') && next.length<=28 &&
+            role!==field && personRole.test(role) ? next : '';
+          result.push({owner:who,self:actor==='我',field,value:entity,edge:true,detail,witness});
+        }
+        continue;
+      }
+      const front=forward.exec(s);
+      if (!front) continue;
+      const [,actor,field,part]=front;
+      if (genericActor.test(actor) || blockedNoun.test(field+part) || /[？?]/u.test(part)) continue;
+      let value=part.trim();
+      // A compound attribute can explicitly name its remaining components in
+      // later clauses. Keep just the continuations attached to those labels.
+      const components=field.split(/和|与|及/u);
+      if(components.length>1) {
+        for(const next of clauses.slice(i+1)) {
+          if(!components.some(c=>c && (next.startsWith(c+'是') || next.startsWith(c+'为')))) break;
+          value+='，'+next;
+        }
+      }
+      const edge=personRole.test(field) && /^[\p{Script=Han}·]{2,8}$/u.test(value);
+      result.push({owner:owner(actor),self:actor==='我',field,value,edge,witness});
+    }
+  }
+  return result;
+}
+
+// Receiving an entire statement requires more than finding one useful clause
+// inside it. Allow one relationship and an optional explicit introduction.
+export function declaresRelationship(source) {
+  if (typeof source!=='string') return false;
+  const parts=source.trim().replace(/[。！!]$/u,'').split(/[，,。；;]/u).map(s=>s.trim());
+  const intro=parts.length===2 && namedSelf.exec(parts[0]);
+  if (parts.length!==1 && (!intro || intro[0]!==parts[0])) return false;
+  const edges=claims(source,'',null);
+  if (edges.length!==1) return false;
+  const [edge]=edges;
+  if (!edge.self || !edge.edge || !personRole.test(edge.field) || edge.value===intro?.[1] ||
+      !/^[\p{Script=Han}·]{2,4}$/u.test(edge.value)) return false;
+  // An unquoted report (“小李说…”) and an unresolved actor can otherwise
+  // occupy the same grammatical slot as a name in the relationship parser.
+  return !/说|称|猜|据|听|传闻|传言|表示|认为|以为|疑似|似乎|仿佛|希望|应该|想|谁|哪|对方|别人|有人|[我你他她]|自己|[这那]位|还是|[或与和]|曾|将/u.test((intro?.[1]??'')+edge.value+edge.field);
+}
+
+function queryText(text) {
+  if (typeof text!=='string') return '';
+  text=text.trim().replace(/[？?。！!]+$/u,'');
+  if (text.length>140 || unsafe.test(text) || blockedNoun.test(text) ||
+      sensitiveBoundaryInput(text) || /原话|原句|照抄|复述|是否允许|授权|可以.{0,15}吗|[。；;]/u.test(text)) return '';
+  return text.trim().replace(/^(?:麻烦问一下|你还记得|还记得|请问|请告诉我)[，,：:\s]*/u,'')
+    .replace(/[？?。！!]+$/u,'').replace(/(?:来着|呢|呀|啊)$/u,'');
+}
+
+// Query direction matters. "A是谁的同事" and "谁是A的同事" contain
+// exactly the same terms but ask for opposite ends of the same edge.
+function match(q,c) {
+  const {owner,field,value,edge}=c;
+  if (blockedNoun.test(q) || value.length>180 || !q) return;
+  const actor=owner==='我'?'你':owner;
+  const subject=c.self && (q.startsWith('我的') || q.includes('是我的')) ? '我' : owner;
+  const target=subject+'的';
+  const after=q.startsWith(target)?q.slice(target.length):'';
+  const asked=after.replace(/(?:叫(?:做|作)?什么(?:名字|名称)?|是(?:什么|谁|多少|哪位|哪个)|有(?:什么|哪些)|为(?:谁|何)|叫什么|多少岁)$/u,'');
+  if ((after && after!==asked && sameField(asked,field)) || q==='谁是'+target+field) {
+    return {rank:4,answer:value};
+  }
+  // Only a syntactically explicit directed edge can provide the inverse answer.
+  if(edge && q===value+'是谁的'+field) return {rank:4,answer:actor};
+  if(edge && (q===value+'是谁' || q===value+'是'+target+'什么人' ||
+      [subject+'和'+value,subject+'与'+value,value+'和'+subject,value+'与'+subject].some(pair=>
+        q.startsWith(pair) && /^(?:的?关系(?:是什么|如何|是|怎么样)?|是什么关系)$/u.test(q.slice(pair.length))))) {
+    if (c.detail) return {rank:4,answer:'记录中称'+value+'是'+actor+'的'+field+'，后文的称呼是「'+c.detail+'」。'};
+    return {rank:4,answer:value+'是'+actor+'的'+field+'。'};
+  }
+  // For description questions the original text can carry essential detail
+  // beyond the matched edge. Preserve it for the reader without guessing.
+  if(edge && value.length>=2 && q.includes(value) &&
+      /请?(?:介绍|描述)|什么|谁|多少|有何|哪里|哪[位个]|如何|几岁/u.test(q)) {
+    return {rank:1};
+  }
+}
+
+export function attributedEvidence(text,rows) {
+  const q=queryText(text);
+  if(!q)return [];
+  const names=new Map();
+  for(const row of rows) {
+    const name=namedSelf.exec(row.value)?.[1];
+    if(name && !unsafe.test(row.value) && !sensitiveBoundaryInput(row.value) && !parseBoundaries(row.value).length)
+      names.set(name,{name,row});
+  }
+  const identity=names.size===1 ? names.values().next().value : null;
+  const matches=[];
+  for(const row of rows) {
+    const within=claims(row.value,q,identity).flatMap(c=>{
+      const choice=match(q,c);
+      return choice?[{...choice,claim:c}]:[];
+    });
+    if(!within.length)continue;
+    const rank=Math.max(...within.map(m=>m.rank));
+    const answers=[...new Set(within.filter(m=>m.rank===rank).map(m=>m.answer))];
+    matches.push({row,rank,answer:answers.length===1?answers[0]:null,claims:within.filter(m=>m.rank===rank).map(m=>m.claim)});
+  }
+  if(!matches.length)return [];
+  const high=Math.max(...matches.map(m=>m.rank));
+  const best=matches.filter(m=>m.rank===high);
+  // Unstructured social observations can outlive a relationship. Later,
+  // attributable withdrawals override a matching old assertion even if the
+  // ordinary episode index assigns the two turns different keys.
+  for(const m of best) {
+    for(const row of rows) {
+      if(row.id===m.row.id || !(row.at>=m.row.at) || !m.claims.some(c=>withdraws(row.value,c)))continue;
+      return [{row,withdrawn:true}];
+    }
+  }
+  // A mere name mention doesn't distinguish which of several conversations
+  // about the same person answers the question; let the usual retriever rank.
+  if((high===1 && best.length!==1) || best.length>2)return [];
+  const witness=best.flatMap(m=>m.claims.map(c=>c.witness)).find(w=>w && !best.some(m=>m.row.id===w.id));
+  if(witness && best.length===1 && best[0].answer)best.push({row:witness,rank:0,answer:best[0].answer});
+  return best;
+}
+
+function withdraws(text,c) {
+  const change=/不是|不再|已经不|不当|不做|解除|终止|结束|离婚|分手|散伙|换成|换为|改为|改成|已换|已改/u;
+  if(!change.test(text) || /[？?“”「」]|假[如设]|如果|听说|据说|不确定|并没有|并未|还没有|还没/u.test(text))return false;
+  return text.split(/[。；;！？!?]/u).some(s=>{
+    const actor=s.includes(c.owner) || (c.self && s.includes('我'));
+    if(!actor || !change.test(s))return false;
+    if(s.includes(c.field) && (s.includes(c.value) || /换成|换为|改为|改成|已换|已改/u.test(s)))return true;
+    return c.edge && s.includes(c.value) && /散伙|离婚|分手|终止合作|结束合作|解除.{0,6}关系/u.test(s);
+  });
+}
+
+export function attributedAnswer(text,sources) {
+  if(!Array.isArray(sources) || !sources.length || sources.some(s=>!s.id || !s.quote))return null;
+  const matches=attributedEvidence(text,sources.map(s=>({id:s.id,value:s.quote,at:s.at})));
+  if(matches.length!==sources.length || !matches.every(m=>m.answer && m.answer===matches[0].answer))return null;
+  return matches[0].answer;
+}

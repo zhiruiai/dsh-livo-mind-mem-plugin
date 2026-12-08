@@ -1,0 +1,83 @@
+{
+  "groups": {
+    "holdout-011": {
+      "hitsEqual": 303,
+      "contextEqual": 303,
+      "requestEqual": 303,
+      "historicalHitsEqual": 302,
+      "historicalReasonAndLengthEqual": 302,
+      "readerEqual": 63,
+      "finalEqual": 63,
+      "historicAnswerReconstructed": 64,
+      "questions": 303,
+      "freshReaderCalls": 64,
+      "historicalReaderResponsesReused": 0,
+      "writeResultsEqual": 188,
+      "writes": 188,
+      "r1": 285,
+      "r2": 290,
+      "rawReader": {
+        "correct": 55,
+        "graded": 64
+      },
+      "finalAnswer": {
+        "correct": 55,
+        "graded": 64
+      },
+      "previousFinalCorrect": 55
+    },
+    "holdout-011-confirm": {
+      "hitsEqual": 314,
+      "contextEqual": 314,
+      "requestEqual": 314,
+      "historicalHitsEqual": 314,
+      "historicalReasonAndLengthEqual": 314,
+      "readerEqual": 64,
+      "finalEqual": 64,
+      "historicAnswerReconstructed": 64,
+      "questions": 314,
+      "freshReaderCalls": 64,
+      "historicalReaderResponsesReused": 0,
+      "writeResultsEqual": 187,
+      "writes": 187,
+      "r1": 295,
+      "r2": 298,
+      "rawReader": {
+        "correct": 51,
+        "graded": 64
+      },
+      "finalAnswer": {
+        "correct": 53,
+        "graded": 64
+      },
+      "previousFinalCorrect": 53
+    }
+  },
+  "differingAnswerRows": [
+    {
+      "group": "holdout-011",
+      "id": "p15-profile-4",
+      "rawEqual": false,
+      "finalEqual": false,
+      "requestEqual": true
+    }
+  ],
+  "historicalRetrievalChanges": [
+    {
+      "group": "holdout-011",
+      "id": "p9-social-1",
+      "earlier": [
+        "p9-m16"
+      ],
+      "candidate": [
+        "p9-m0",
+        "p9-m1"
+      ],
+      "gold": "p9-m16",
+      "r1_delta": -1,
+      "r2_delta": -1
+    }
+  ],
+  "newBlindItems": 1,
+  "newBlindItemsGraded": 1
+}

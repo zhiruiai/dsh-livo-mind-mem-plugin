@@ -1,0 +1,93 @@
+import {createHash} from 'node:crypto';
+import {checkStream, replyFromRecord} from './answer-check.mjs';
+
+const lifetime=120_000;
+const maxSessions=128;
+const acknowledgment=Object.freeze({fallback:'已记下。'});
+const id=value=>typeof value==='string' && value.length>0 && value.length<=256;
+const textOnly=message=>Array.isArray(message?.content) && message.content.length>0 &&
+  message.content.every(block=>block?.type==='text' && typeof block.text==='string');
+const sourceHash=text=>createHash('sha256').update(text).digest('hex');
+
+// Only report this operation's scoped result. Never echo the key, a stored
+// value, or claim that chat history, backups, and other scopes were erased.
+export function forgetReceipt(report, chinese=false) {
+  if(report?.duplicate===true) return chinese?'这条删除命令已处理，本次未重复删除。':'Erase command already processed.';
+  if(report?.duplicate!==false || !Number.isSafeInteger(report.deleted) || report.deleted<0) return null;
+  if(!chinese) return 'Erased '+report.deleted+' memory record(s).';
+  return report.deleted ? '已删除 '+report.deleted+' 条本地记忆记录。' : '本次没有删除任何本地记忆记录。';
+}
+
+function matchesTurn(request,entry) {
+  if(request.purpose!=null || !Array.isArray(request.messages)) return false;
+  const at=request.messages.findLastIndex(m=>m?.source?.kind==='user');
+  const human=request.messages[at];
+  if(at<0 || human.id!==entry.humanId || human.role!=='user' || !textOnly(human) ||
+     request.messages.slice(at+1).some(m=>m?.role!=='user' ||
+       !['runtime-context','skill-catalog'].includes(m.source?.kind) || !textOnly(m))) return false;
+  return !entry.source || (human.content.length===1 && sourceHash(human.content[0].text.trim())===entry.source);
+}
+
+/** The caller confirms only an actual commit of a pure human declaration. */
+export function installWriteAcknowledgment(ctx,engine) {
+  const entries=new Map();
+  ctx.effect(()=>()=>entries.clear());
+  ctx.on('llm/stream',(request,next)=>{
+    const entry=entries.get(request.sessionId);
+    if(!entry || entry.used || !matchesTurn(request,entry)) return next();
+    entry.used=true;
+    const current=()=>entries.get(request.sessionId)===entry && !request.signal?.aborted &&
+      !entry.signal?.aborted && (entry.readingDeclaration || Date.now()<entry.expires) && engine.revision()===entry.revision;
+    if(!current()) return next();
+    if(entry.reply) return replyFromRecord(next,entry.reply,current);
+    // checkStream already handles byte-for-byte passthrough, typed deltas,
+    // usage and finish reasons. A partially closed native block is ineligible
+    // for a write receipt even if its last few visible characters are a refusal.
+    let opened=false,closed=false,consistent=true;
+    async function* inspect(stream) {
+      for await(const chunk of stream) {
+        if(chunk.type==='block-start') {
+          if(opened || closed)consistent=false;
+          opened=true;
+        } else if(chunk.type==='block-end') {
+          if(closed)consistent=false;
+          closed=true;
+        } else if(chunk.type==='text-delta' && closed) consistent=false;
+        yield chunk;
+      }
+    }
+    const stream=checkStream(inspect(next()),acknowledgment,()=>consistent && (!opened||closed) &&
+      current() && (!entry.source || matchesTurn(request,entry)));
+    if (!entry.source) return stream;
+    // The exact committed statement claimed this stream before its deadline.
+    // Keep it in the same bounded map while the provider queues or generates.
+    entry.readingDeclaration=true;
+    return (async function* () {
+      try {
+        yield* stream;
+      } finally {
+        entry.readingDeclaration=false;
+      }
+    })();
+  });
+  return (session,humanId,receipt)=>{
+    if(!id(session?.id)||!id(humanId)) return;
+    let source,reply;
+    if(receipt) {
+      if(receipt.signal?.aborted) return;
+      if(typeof receipt.declaration==='string') source=sourceHash(receipt.declaration);
+      else {
+        reply=forgetReceipt(receipt.report,receipt.text.startsWith('记忆删除'));
+        if(!reply) return;
+        source=sourceHash(receipt.text);
+      }
+    }
+    const now=Date.now();
+    for(const [key,e] of entries) if(e.expires<=now && !e.readingDeclaration) entries.delete(key);
+    if(entries.get(session.id)?.humanId===humanId) return;
+    entries.delete(session.id);
+    if(entries.size>=maxSessions) entries.delete(entries.keys().next().value);
+    entries.set(session.id,{humanId,expires:now+lifetime,revision:receipt?.revision??engine.revision(),used:false,
+      source,reply,signal:receipt?.signal});
+  };
+}

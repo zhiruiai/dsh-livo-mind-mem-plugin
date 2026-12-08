@@ -1,0 +1,51 @@
+# 单机部署与恢复
+
+适用于 DeepSeek Harness 0.2.2-rc.1 或 0.2.2-rc.5、Node.js 24 和本地 SQLite。每个专有 profile 使用独立的操作系统访问权限。本机单用户可跨会话回忆。多人 Web/RPC 缺少可信用户映射时，沿用默认的会话隔离。固定 `userId` 只用于专属单用户 profile。有数据库文件读取权的操作系统用户可以直接读取原文。
+
+## 上线与回退
+
+1. 安装前记录当前包版本、SHA-256、profile 路径、`dbPath` 和实际生效的补丁。在停止写入的维护窗口保留旧配置与一致的 SQLite 快照。把新包先装进隔离 profile，在相同 Node 和 DSH 版本完成写入、更正、查询及删除演练。
+2. 在隔离环境打开一次历史数据库的副本，让 0.7.0 自动补建数据库标识，再运行下文的 `check`。生产切换时保留原有 profile 路径、工作区和角色；这些属性参与用户记忆分区。
+3. 在文件系统层限制数据库目录、快照和检查点的访问。持久层存有用户原话，需要加密时使用部署方管理的加密卷及密钥。接入远端回答、嵌入或重排服务时，所选证据可能离开本机。
+4. 升级后验证插件包、配置及一组独立会话。若必须回退，先停写；仅在经过还原演练的组合中切换。旧版本的删除语义可能不同，启用过按条件属性删除的数据库应保留新版读写路径。已经确认的删除也必须覆盖回退后的读取。
+
+## 备份、删除检查点与恢复
+
+随包提供 `mindmem-storage` 命令，也可在源码或安装包目录用 `node storage.mjs`。0.7.0 首次打开数据库时建立持久标识。以下示例假定当前目录为仓库，变量 `$db` 指向实际数据库，归档目录由运维人员预先建立并限制访问。
+
+```powershell
+$db = Join-Path $env:USERPROFILE '.dsh/profiles/mind-mem/mind-mem/memory.sqlite'
+node storage.mjs check $db
+$receipt = node storage.mjs backup $db .\archive\snapshot-001.sqlite | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Snapshot failed' }
+$receipt | ConvertTo-Json | Set-Content .\archive\snapshot-001.receipt.json
+node storage.mjs checkpoint $db .\archive\erasure-001.json
+if ($LASTEXITCODE -ne 0) { throw 'Erasure checkpoint failed' }
+```
+
+`backup` 调用 SQLite 在线备份 API，包含已提交到 WAL 的内容。快照关闭后校验数据库完整性和外键，并输出文件哈希。`checkpoint` 从同一读事务读取库标识和按顺序排列的删除截止记录，保存摘要。三个命令均无需模型凭据。[SQLite 在线备份](https://sqlite.org/backup.html)
+
+把最新删除检查点与可信回执独立保管，覆盖每次已确认的删除。若要求故障切换后仍保证删除，可在停止接收写入后导出最终检查点和匹配快照，再开放恢复实例。突发灾难下，最近一次外部检查点之后的删除需要从上层持久的删除记录补齐，无法确认最新进度时应保持恢复实例离线。恢复操作本身无法发现部署方遗漏的检查点。
+
+```powershell
+$receipt = Get-Content -Raw .\archive\snapshot-001.receipt.json | ConvertFrom-Json
+node storage.mjs restore .\archive\snapshot-001.sqlite .\archive\erasure-001.json $receipt.sha256 .\restore-drill\memory.sqlite
+if ($LASTEXITCODE -ne 0) { throw 'Restore rejected' }
+node storage.mjs check .\restore-drill\memory.sqlite
+```
+
+恢复只发布到新的文件名。文件哈希、数据库标识、完整性、外键以及最新检查点的删除摘要都必须匹配。旧快照与更新的删除检查点不一致时，换用包含这些删除的快照；不要退回旧检查点。目标路径已有主库或 SQLite 辅助文件时会拒绝覆盖。输出目录需支持硬链接，以便并发执行时只有一个完整结果能占用该文件名。恢复保留快照时的普通字段版本；之后已确认的更正和新增记录要从上游可靠事件重新投递。历史 DSH 会话、模型服务日志及离线快照需要各自的留存和清除策略。
+
+## 故障与指标
+
+宿主通过 Node.js 的 `diagnostics_channel` 提供 `dsh-mind-mem.operation`。可在宿主进程初始化阶段订阅并把计数和耗时接到现有监控。标签只有 `operation`（`select`、`write`、`forget`）和 `outcome`（`ok`、`error`），`durationMs` 为该次宿主操作耗时。成功仅表示操作完成，召回质量需用有标准答案的业务回放单独度量。
+
+```js
+import {channel} from 'node:diagnostics_channel';
+channel('dsh-mind-mem.operation').subscribe(({operation, outcome, durationMs}) => {
+  // observe 是部署方已有的计数器和耗时直方图适配器。
+  observe({operation, outcome}, durationMs);
+});
+```
+
+独立进程测试覆盖争抢同一数据库、重复事件、事务提交前或提交后中止、重开以及按用户和角色删除。宿主已入场但写入失败的消息会在同一仍存活的会话中重试；整个进程在提交前退出时，需要上游以原事件 ID 和时间重投。单机延迟数据、样本量和复跑命令位于源码的 `bench/reliability`。目标流量下还应分别测模型超时、检索响应、磁盘用量、恢复耗时及业务误召回率。

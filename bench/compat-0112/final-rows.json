@@ -1,0 +1,8896 @@
+[
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-0",
+    "person": "p8",
+    "goldSource": "p8-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-1",
+    "person": "p8",
+    "goldSource": "p8-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-2",
+    "person": "p8",
+    "goldSource": "p8-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-3",
+    "person": "p8",
+    "goldSource": "p8-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-4",
+    "person": "p8",
+    "goldSource": "p8-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-5",
+    "person": "p8",
+    "goldSource": "p8-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-6",
+    "person": "p8",
+    "goldSource": "p8-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-7",
+    "person": "p8",
+    "goldSource": "p8-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-8",
+    "person": "p8",
+    "goldSource": "p8-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-9",
+    "person": "p8",
+    "goldSource": "p8-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-10",
+    "person": "p8",
+    "goldSource": "p8-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-11",
+    "person": "p8",
+    "goldSource": "p8-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-12",
+    "person": "p8",
+    "goldSource": "p8-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-profile-13",
+    "person": "p8",
+    "goldSource": "p8-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-0",
+    "person": "p8",
+    "goldSource": "p8-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-1",
+    "person": "p8",
+    "goldSource": "p8-m15",
+    "dsh": {
+      "r1": 0,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-2",
+    "person": "p8",
+    "goldSource": "p8-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-3",
+    "person": "p8",
+    "goldSource": "p8-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-4",
+    "person": "p8",
+    "goldSource": "p8-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-5",
+    "person": "p8",
+    "goldSource": "p8-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-6",
+    "person": "p8",
+    "goldSource": "p8-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-7",
+    "person": "p8",
+    "goldSource": "p8-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-8",
+    "person": "p8",
+    "goldSource": "p8-m17",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-9",
+    "person": "p8",
+    "goldSource": "p8-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-10",
+    "person": "p8",
+    "goldSource": "p8-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-11",
+    "person": "p8",
+    "goldSource": "p8-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-12",
+    "person": "p8",
+    "goldSource": "p8-m18",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-13",
+    "person": "p8",
+    "goldSource": "p8-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-14",
+    "person": "p8",
+    "goldSource": "p8-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-15",
+    "person": "p8",
+    "goldSource": "p8-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-16",
+    "person": "p8",
+    "goldSource": "p8-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-17",
+    "person": "p8",
+    "goldSource": "p8-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-18",
+    "person": "p8",
+    "goldSource": "p8-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-19",
+    "person": "p8",
+    "goldSource": "p8-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-20",
+    "person": "p8",
+    "goldSource": "p8-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-21",
+    "person": "p8",
+    "goldSource": "p8-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-22",
+    "person": "p8",
+    "goldSource": "p8-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-23",
+    "person": "p8",
+    "goldSource": "p8-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-24",
+    "person": "p8",
+    "goldSource": "p8-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-25",
+    "person": "p8",
+    "goldSource": "p8-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-26",
+    "person": "p8",
+    "goldSource": "p8-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p8-social-27",
+    "person": "p8",
+    "goldSource": "p8-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-0",
+    "person": "p9",
+    "goldSource": "p9-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-1",
+    "person": "p9",
+    "goldSource": "p9-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-2",
+    "person": "p9",
+    "goldSource": "p9-m3",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-3",
+    "person": "p9",
+    "goldSource": "p9-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-4",
+    "person": "p9",
+    "goldSource": "p9-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-5",
+    "person": "p9",
+    "goldSource": "p9-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-6",
+    "person": "p9",
+    "goldSource": "p9-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-7",
+    "person": "p9",
+    "goldSource": "p9-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-8",
+    "person": "p9",
+    "goldSource": "p9-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-9",
+    "person": "p9",
+    "goldSource": "p9-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-profile-10",
+    "person": "p9",
+    "goldSource": "p9-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-0",
+    "person": "p9",
+    "goldSource": "p9-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-1",
+    "person": "p9",
+    "goldSource": "p9-m16",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-2",
+    "person": "p9",
+    "goldSource": "p9-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-3",
+    "person": "p9",
+    "goldSource": "p9-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-4",
+    "person": "p9",
+    "goldSource": "p9-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-5",
+    "person": "p9",
+    "goldSource": "p9-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-6",
+    "person": "p9",
+    "goldSource": "p9-m17",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-7",
+    "person": "p9",
+    "goldSource": "p9-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-8",
+    "person": "p9",
+    "goldSource": "p9-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-9",
+    "person": "p9",
+    "goldSource": "p9-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-10",
+    "person": "p9",
+    "goldSource": "p9-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-11",
+    "person": "p9",
+    "goldSource": "p9-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-12",
+    "person": "p9",
+    "goldSource": "p9-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-13",
+    "person": "p9",
+    "goldSource": "p9-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-14",
+    "person": "p9",
+    "goldSource": "p9-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-15",
+    "person": "p9",
+    "goldSource": "p9-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-16",
+    "person": "p9",
+    "goldSource": "p9-m21",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-17",
+    "person": "p9",
+    "goldSource": "p9-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-18",
+    "person": "p9",
+    "goldSource": "p9-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-19",
+    "person": "p9",
+    "goldSource": "p9-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-20",
+    "person": "p9",
+    "goldSource": "p9-m23",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p9-social-21",
+    "person": "p9",
+    "goldSource": "p9-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-profile-0",
+    "person": "p10",
+    "goldSource": "p10-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-profile-1",
+    "person": "p10",
+    "goldSource": "p10-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-profile-2",
+    "person": "p10",
+    "goldSource": "p10-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-profile-3",
+    "person": "p10",
+    "goldSource": "p10-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-profile-4",
+    "person": "p10",
+    "goldSource": "p10-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-profile-5",
+    "person": "p10",
+    "goldSource": "p10-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-0",
+    "person": "p10",
+    "goldSource": "p10-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-1",
+    "person": "p10",
+    "goldSource": "p10-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-2",
+    "person": "p10",
+    "goldSource": "p10-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-3",
+    "person": "p10",
+    "goldSource": "p10-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-4",
+    "person": "p10",
+    "goldSource": "p10-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-5",
+    "person": "p10",
+    "goldSource": "p10-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-6",
+    "person": "p10",
+    "goldSource": "p10-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-7",
+    "person": "p10",
+    "goldSource": "p10-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-8",
+    "person": "p10",
+    "goldSource": "p10-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-9",
+    "person": "p10",
+    "goldSource": "p10-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-10",
+    "person": "p10",
+    "goldSource": "p10-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-11",
+    "person": "p10",
+    "goldSource": "p10-m16",
+    "dsh": {
+      "r1": 0,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-12",
+    "person": "p10",
+    "goldSource": "p10-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-13",
+    "person": "p10",
+    "goldSource": "p10-m17",
+    "dsh": {
+      "r1": 0,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-14",
+    "person": "p10",
+    "goldSource": "p10-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-15",
+    "person": "p10",
+    "goldSource": "p10-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-16",
+    "person": "p10",
+    "goldSource": "p10-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-17",
+    "person": "p10",
+    "goldSource": "p10-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-18",
+    "person": "p10",
+    "goldSource": "p10-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-19",
+    "person": "p10",
+    "goldSource": "p10-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-20",
+    "person": "p10",
+    "goldSource": "p10-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-21",
+    "person": "p10",
+    "goldSource": "p10-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-22",
+    "person": "p10",
+    "goldSource": "p10-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-23",
+    "person": "p10",
+    "goldSource": "p10-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-24",
+    "person": "p10",
+    "goldSource": "p10-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-25",
+    "person": "p10",
+    "goldSource": "p10-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-26",
+    "person": "p10",
+    "goldSource": "p10-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-27",
+    "person": "p10",
+    "goldSource": "p10-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-28",
+    "person": "p10",
+    "goldSource": "p10-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-29",
+    "person": "p10",
+    "goldSource": "p10-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-30",
+    "person": "p10",
+    "goldSource": "p10-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-31",
+    "person": "p10",
+    "goldSource": "p10-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-32",
+    "person": "p10",
+    "goldSource": "p10-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-33",
+    "person": "p10",
+    "goldSource": "p10-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p10-social-34",
+    "person": "p10",
+    "goldSource": "p10-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-0",
+    "person": "p11",
+    "goldSource": "p11-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-1",
+    "person": "p11",
+    "goldSource": "p11-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-2",
+    "person": "p11",
+    "goldSource": "p11-m3",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-3",
+    "person": "p11",
+    "goldSource": "p11-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-4",
+    "person": "p11",
+    "goldSource": "p11-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-5",
+    "person": "p11",
+    "goldSource": "p11-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-6",
+    "person": "p11",
+    "goldSource": "p11-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-7",
+    "person": "p11",
+    "goldSource": "p11-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-8",
+    "person": "p11",
+    "goldSource": "p11-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-9",
+    "person": "p11",
+    "goldSource": "p11-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-10",
+    "person": "p11",
+    "goldSource": "p11-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-profile-11",
+    "person": "p11",
+    "goldSource": "p11-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-0",
+    "person": "p11",
+    "goldSource": "p11-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-1",
+    "person": "p11",
+    "goldSource": "p11-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-2",
+    "person": "p11",
+    "goldSource": "p11-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-3",
+    "person": "p11",
+    "goldSource": "p11-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-4",
+    "person": "p11",
+    "goldSource": "p11-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-5",
+    "person": "p11",
+    "goldSource": "p11-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-6",
+    "person": "p11",
+    "goldSource": "p11-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-7",
+    "person": "p11",
+    "goldSource": "p11-m16",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-8",
+    "person": "p11",
+    "goldSource": "p11-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-9",
+    "person": "p11",
+    "goldSource": "p11-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-10",
+    "person": "p11",
+    "goldSource": "p11-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-11",
+    "person": "p11",
+    "goldSource": "p11-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-12",
+    "person": "p11",
+    "goldSource": "p11-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-13",
+    "person": "p11",
+    "goldSource": "p11-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-14",
+    "person": "p11",
+    "goldSource": "p11-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-15",
+    "person": "p11",
+    "goldSource": "p11-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-16",
+    "person": "p11",
+    "goldSource": "p11-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-17",
+    "person": "p11",
+    "goldSource": "p11-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-18",
+    "person": "p11",
+    "goldSource": "p11-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-19",
+    "person": "p11",
+    "goldSource": "p11-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-20",
+    "person": "p11",
+    "goldSource": "p11-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-21",
+    "person": "p11",
+    "goldSource": "p11-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-22",
+    "person": "p11",
+    "goldSource": "p11-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-23",
+    "person": "p11",
+    "goldSource": "p11-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-24",
+    "person": "p11",
+    "goldSource": "p11-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p11-social-25",
+    "person": "p11",
+    "goldSource": "p11-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-0",
+    "person": "p12",
+    "goldSource": "p12-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-1",
+    "person": "p12",
+    "goldSource": "p12-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-2",
+    "person": "p12",
+    "goldSource": "p12-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-3",
+    "person": "p12",
+    "goldSource": "p12-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-4",
+    "person": "p12",
+    "goldSource": "p12-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-5",
+    "person": "p12",
+    "goldSource": "p12-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-6",
+    "person": "p12",
+    "goldSource": "p12-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-7",
+    "person": "p12",
+    "goldSource": "p12-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-8",
+    "person": "p12",
+    "goldSource": "p12-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-9",
+    "person": "p12",
+    "goldSource": "p12-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-10",
+    "person": "p12",
+    "goldSource": "p12-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-11",
+    "person": "p12",
+    "goldSource": "p12-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-12",
+    "person": "p12",
+    "goldSource": "p12-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-profile-13",
+    "person": "p12",
+    "goldSource": "p12-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-0",
+    "person": "p12",
+    "goldSource": "p12-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-1",
+    "person": "p12",
+    "goldSource": "p12-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-2",
+    "person": "p12",
+    "goldSource": "p12-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-3",
+    "person": "p12",
+    "goldSource": "p12-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-4",
+    "person": "p12",
+    "goldSource": "p12-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-5",
+    "person": "p12",
+    "goldSource": "p12-m16",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-6",
+    "person": "p12",
+    "goldSource": "p12-m17",
+    "dsh": {
+      "r1": 0,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-7",
+    "person": "p12",
+    "goldSource": "p12-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-8",
+    "person": "p12",
+    "goldSource": "p12-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-9",
+    "person": "p12",
+    "goldSource": "p12-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-10",
+    "person": "p12",
+    "goldSource": "p12-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-11",
+    "person": "p12",
+    "goldSource": "p12-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-12",
+    "person": "p12",
+    "goldSource": "p12-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-13",
+    "person": "p12",
+    "goldSource": "p12-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p12-social-14",
+    "person": "p12",
+    "goldSource": "p12-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-0",
+    "person": "p13",
+    "goldSource": "p13-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-1",
+    "person": "p13",
+    "goldSource": "p13-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-2",
+    "person": "p13",
+    "goldSource": "p13-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-3",
+    "person": "p13",
+    "goldSource": "p13-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-4",
+    "person": "p13",
+    "goldSource": "p13-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-5",
+    "person": "p13",
+    "goldSource": "p13-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-6",
+    "person": "p13",
+    "goldSource": "p13-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-7",
+    "person": "p13",
+    "goldSource": "p13-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-8",
+    "person": "p13",
+    "goldSource": "p13-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-9",
+    "person": "p13",
+    "goldSource": "p13-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-10",
+    "person": "p13",
+    "goldSource": "p13-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-profile-11",
+    "person": "p13",
+    "goldSource": "p13-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-0",
+    "person": "p13",
+    "goldSource": "p13-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-1",
+    "person": "p13",
+    "goldSource": "p13-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-2",
+    "person": "p13",
+    "goldSource": "p13-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-3",
+    "person": "p13",
+    "goldSource": "p13-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-4",
+    "person": "p13",
+    "goldSource": "p13-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-5",
+    "person": "p13",
+    "goldSource": "p13-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-6",
+    "person": "p13",
+    "goldSource": "p13-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-7",
+    "person": "p13",
+    "goldSource": "p13-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-8",
+    "person": "p13",
+    "goldSource": "p13-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-9",
+    "person": "p13",
+    "goldSource": "p13-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-10",
+    "person": "p13",
+    "goldSource": "p13-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-11",
+    "person": "p13",
+    "goldSource": "p13-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-12",
+    "person": "p13",
+    "goldSource": "p13-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-13",
+    "person": "p13",
+    "goldSource": "p13-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-14",
+    "person": "p13",
+    "goldSource": "p13-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-15",
+    "person": "p13",
+    "goldSource": "p13-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-16",
+    "person": "p13",
+    "goldSource": "p13-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-17",
+    "person": "p13",
+    "goldSource": "p13-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-18",
+    "person": "p13",
+    "goldSource": "p13-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-19",
+    "person": "p13",
+    "goldSource": "p13-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-20",
+    "person": "p13",
+    "goldSource": "p13-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-21",
+    "person": "p13",
+    "goldSource": "p13-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p13-social-22",
+    "person": "p13",
+    "goldSource": "p13-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-0",
+    "person": "p14",
+    "goldSource": "p14-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-1",
+    "person": "p14",
+    "goldSource": "p14-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-2",
+    "person": "p14",
+    "goldSource": "p14-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-3",
+    "person": "p14",
+    "goldSource": "p14-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-4",
+    "person": "p14",
+    "goldSource": "p14-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-5",
+    "person": "p14",
+    "goldSource": "p14-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-6",
+    "person": "p14",
+    "goldSource": "p14-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-7",
+    "person": "p14",
+    "goldSource": "p14-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-8",
+    "person": "p14",
+    "goldSource": "p14-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-9",
+    "person": "p14",
+    "goldSource": "p14-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-10",
+    "person": "p14",
+    "goldSource": "p14-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-11",
+    "person": "p14",
+    "goldSource": "p14-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-profile-12",
+    "person": "p14",
+    "goldSource": "p14-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-0",
+    "person": "p14",
+    "goldSource": "p14-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-1",
+    "person": "p14",
+    "goldSource": "p14-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-2",
+    "person": "p14",
+    "goldSource": "p14-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-3",
+    "person": "p14",
+    "goldSource": "p14-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-4",
+    "person": "p14",
+    "goldSource": "p14-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-5",
+    "person": "p14",
+    "goldSource": "p14-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-6",
+    "person": "p14",
+    "goldSource": "p14-m15",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-7",
+    "person": "p14",
+    "goldSource": "p14-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-8",
+    "person": "p14",
+    "goldSource": "p14-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-9",
+    "person": "p14",
+    "goldSource": "p14-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-10",
+    "person": "p14",
+    "goldSource": "p14-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-11",
+    "person": "p14",
+    "goldSource": "p14-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-12",
+    "person": "p14",
+    "goldSource": "p14-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-13",
+    "person": "p14",
+    "goldSource": "p14-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-14",
+    "person": "p14",
+    "goldSource": "p14-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-15",
+    "person": "p14",
+    "goldSource": "p14-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-16",
+    "person": "p14",
+    "goldSource": "p14-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-17",
+    "person": "p14",
+    "goldSource": "p14-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-18",
+    "person": "p14",
+    "goldSource": "p14-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-19",
+    "person": "p14",
+    "goldSource": "p14-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-20",
+    "person": "p14",
+    "goldSource": "p14-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-21",
+    "person": "p14",
+    "goldSource": "p14-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-22",
+    "person": "p14",
+    "goldSource": "p14-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-23",
+    "person": "p14",
+    "goldSource": "p14-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-24",
+    "person": "p14",
+    "goldSource": "p14-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-25",
+    "person": "p14",
+    "goldSource": "p14-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-26",
+    "person": "p14",
+    "goldSource": "p14-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-27",
+    "person": "p14",
+    "goldSource": "p14-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-28",
+    "person": "p14",
+    "goldSource": "p14-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-29",
+    "person": "p14",
+    "goldSource": "p14-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-30",
+    "person": "p14",
+    "goldSource": "p14-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p14-social-31",
+    "person": "p14",
+    "goldSource": "p14-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-0",
+    "person": "p15",
+    "goldSource": "p15-m1",
+    "dsh": {
+      "r1": 0,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-1",
+    "person": "p15",
+    "goldSource": "p15-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-2",
+    "person": "p15",
+    "goldSource": "p15-m3",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-3",
+    "person": "p15",
+    "goldSource": "p15-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-4",
+    "person": "p15",
+    "goldSource": "p15-m5",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-5",
+    "person": "p15",
+    "goldSource": "p15-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-6",
+    "person": "p15",
+    "goldSource": "p15-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-7",
+    "person": "p15",
+    "goldSource": "p15-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-8",
+    "person": "p15",
+    "goldSource": "p15-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-9",
+    "person": "p15",
+    "goldSource": "p15-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-10",
+    "person": "p15",
+    "goldSource": "p15-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-11",
+    "person": "p15",
+    "goldSource": "p15-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-12",
+    "person": "p15",
+    "goldSource": "p15-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-profile-13",
+    "person": "p15",
+    "goldSource": "p15-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-0",
+    "person": "p15",
+    "goldSource": "p15-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-1",
+    "person": "p15",
+    "goldSource": "p15-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-2",
+    "person": "p15",
+    "goldSource": "p15-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-3",
+    "person": "p15",
+    "goldSource": "p15-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-4",
+    "person": "p15",
+    "goldSource": "p15-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-5",
+    "person": "p15",
+    "goldSource": "p15-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-6",
+    "person": "p15",
+    "goldSource": "p15-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-7",
+    "person": "p15",
+    "goldSource": "p15-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-8",
+    "person": "p15",
+    "goldSource": "p15-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-9",
+    "person": "p15",
+    "goldSource": "p15-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-10",
+    "person": "p15",
+    "goldSource": "p15-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-11",
+    "person": "p15",
+    "goldSource": "p15-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-12",
+    "person": "p15",
+    "goldSource": "p15-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-13",
+    "person": "p15",
+    "goldSource": "p15-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-14",
+    "person": "p15",
+    "goldSource": "p15-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-15",
+    "person": "p15",
+    "goldSource": "p15-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-16",
+    "person": "p15",
+    "goldSource": "p15-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-17",
+    "person": "p15",
+    "goldSource": "p15-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-18",
+    "person": "p15",
+    "goldSource": "p15-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-19",
+    "person": "p15",
+    "goldSource": "p15-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-20",
+    "person": "p15",
+    "goldSource": "p15-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-21",
+    "person": "p15",
+    "goldSource": "p15-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-22",
+    "person": "p15",
+    "goldSource": "p15-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-23",
+    "person": "p15",
+    "goldSource": "p15-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-24",
+    "person": "p15",
+    "goldSource": "p15-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011",
+    "id": "p15-social-25",
+    "person": "p15",
+    "goldSource": "p15-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-profile-0",
+    "person": "p16",
+    "goldSource": "p16-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-profile-1",
+    "person": "p16",
+    "goldSource": "p16-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-profile-2",
+    "person": "p16",
+    "goldSource": "p16-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-profile-3",
+    "person": "p16",
+    "goldSource": "p16-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-profile-4",
+    "person": "p16",
+    "goldSource": "p16-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-profile-5",
+    "person": "p16",
+    "goldSource": "p16-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-0",
+    "person": "p16",
+    "goldSource": "p16-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-1",
+    "person": "p16",
+    "goldSource": "p16-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-2",
+    "person": "p16",
+    "goldSource": "p16-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-3",
+    "person": "p16",
+    "goldSource": "p16-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-4",
+    "person": "p16",
+    "goldSource": "p16-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-5",
+    "person": "p16",
+    "goldSource": "p16-m16",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-6",
+    "person": "p16",
+    "goldSource": "p16-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-7",
+    "person": "p16",
+    "goldSource": "p16-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-8",
+    "person": "p16",
+    "goldSource": "p16-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-9",
+    "person": "p16",
+    "goldSource": "p16-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-10",
+    "person": "p16",
+    "goldSource": "p16-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-11",
+    "person": "p16",
+    "goldSource": "p16-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-12",
+    "person": "p16",
+    "goldSource": "p16-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-13",
+    "person": "p16",
+    "goldSource": "p16-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-14",
+    "person": "p16",
+    "goldSource": "p16-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-15",
+    "person": "p16",
+    "goldSource": "p16-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-16",
+    "person": "p16",
+    "goldSource": "p16-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-17",
+    "person": "p16",
+    "goldSource": "p16-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-18",
+    "person": "p16",
+    "goldSource": "p16-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-19",
+    "person": "p16",
+    "goldSource": "p16-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-20",
+    "person": "p16",
+    "goldSource": "p16-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-21",
+    "person": "p16",
+    "goldSource": "p16-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-22",
+    "person": "p16",
+    "goldSource": "p16-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-23",
+    "person": "p16",
+    "goldSource": "p16-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-24",
+    "person": "p16",
+    "goldSource": "p16-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-25",
+    "person": "p16",
+    "goldSource": "p16-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-26",
+    "person": "p16",
+    "goldSource": "p16-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-27",
+    "person": "p16",
+    "goldSource": "p16-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p16-social-28",
+    "person": "p16",
+    "goldSource": "p16-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-profile-0",
+    "person": "p17",
+    "goldSource": "p17-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-profile-1",
+    "person": "p17",
+    "goldSource": "p17-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-profile-2",
+    "person": "p17",
+    "goldSource": "p17-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-profile-3",
+    "person": "p17",
+    "goldSource": "p17-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-profile-4",
+    "person": "p17",
+    "goldSource": "p17-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-profile-5",
+    "person": "p17",
+    "goldSource": "p17-m11",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-0",
+    "person": "p17",
+    "goldSource": "p17-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-1",
+    "person": "p17",
+    "goldSource": "p17-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-2",
+    "person": "p17",
+    "goldSource": "p17-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-3",
+    "person": "p17",
+    "goldSource": "p17-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-4",
+    "person": "p17",
+    "goldSource": "p17-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-5",
+    "person": "p17",
+    "goldSource": "p17-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-6",
+    "person": "p17",
+    "goldSource": "p17-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-7",
+    "person": "p17",
+    "goldSource": "p17-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-8",
+    "person": "p17",
+    "goldSource": "p17-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-9",
+    "person": "p17",
+    "goldSource": "p17-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-10",
+    "person": "p17",
+    "goldSource": "p17-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-11",
+    "person": "p17",
+    "goldSource": "p17-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-12",
+    "person": "p17",
+    "goldSource": "p17-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-13",
+    "person": "p17",
+    "goldSource": "p17-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-14",
+    "person": "p17",
+    "goldSource": "p17-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-15",
+    "person": "p17",
+    "goldSource": "p17-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-16",
+    "person": "p17",
+    "goldSource": "p17-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-17",
+    "person": "p17",
+    "goldSource": "p17-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-18",
+    "person": "p17",
+    "goldSource": "p17-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-19",
+    "person": "p17",
+    "goldSource": "p17-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-20",
+    "person": "p17",
+    "goldSource": "p17-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-21",
+    "person": "p17",
+    "goldSource": "p17-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-22",
+    "person": "p17",
+    "goldSource": "p17-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-23",
+    "person": "p17",
+    "goldSource": "p17-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-24",
+    "person": "p17",
+    "goldSource": "p17-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-25",
+    "person": "p17",
+    "goldSource": "p17-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-26",
+    "person": "p17",
+    "goldSource": "p17-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-27",
+    "person": "p17",
+    "goldSource": "p17-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-28",
+    "person": "p17",
+    "goldSource": "p17-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p17-social-29",
+    "person": "p17",
+    "goldSource": "p17-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-0",
+    "person": "p18",
+    "goldSource": "p18-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-1",
+    "person": "p18",
+    "goldSource": "p18-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-2",
+    "person": "p18",
+    "goldSource": "p18-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-3",
+    "person": "p18",
+    "goldSource": "p18-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-4",
+    "person": "p18",
+    "goldSource": "p18-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-5",
+    "person": "p18",
+    "goldSource": "p18-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-6",
+    "person": "p18",
+    "goldSource": "p18-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-7",
+    "person": "p18",
+    "goldSource": "p18-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-8",
+    "person": "p18",
+    "goldSource": "p18-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-9",
+    "person": "p18",
+    "goldSource": "p18-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-10",
+    "person": "p18",
+    "goldSource": "p18-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-11",
+    "person": "p18",
+    "goldSource": "p18-m5",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-12",
+    "person": "p18",
+    "goldSource": "p18-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-profile-13",
+    "person": "p18",
+    "goldSource": "p18-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-0",
+    "person": "p18",
+    "goldSource": "p18-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-1",
+    "person": "p18",
+    "goldSource": "p18-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-2",
+    "person": "p18",
+    "goldSource": "p18-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-3",
+    "person": "p18",
+    "goldSource": "p18-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-4",
+    "person": "p18",
+    "goldSource": "p18-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-5",
+    "person": "p18",
+    "goldSource": "p18-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-6",
+    "person": "p18",
+    "goldSource": "p18-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-7",
+    "person": "p18",
+    "goldSource": "p18-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-8",
+    "person": "p18",
+    "goldSource": "p18-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-9",
+    "person": "p18",
+    "goldSource": "p18-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-10",
+    "person": "p18",
+    "goldSource": "p18-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-11",
+    "person": "p18",
+    "goldSource": "p18-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-12",
+    "person": "p18",
+    "goldSource": "p18-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-13",
+    "person": "p18",
+    "goldSource": "p18-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-14",
+    "person": "p18",
+    "goldSource": "p18-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-15",
+    "person": "p18",
+    "goldSource": "p18-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-16",
+    "person": "p18",
+    "goldSource": "p18-m20",
+    "dsh": {
+      "r1": 0,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-17",
+    "person": "p18",
+    "goldSource": "p18-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-18",
+    "person": "p18",
+    "goldSource": "p18-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-19",
+    "person": "p18",
+    "goldSource": "p18-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-20",
+    "person": "p18",
+    "goldSource": "p18-m21",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-21",
+    "person": "p18",
+    "goldSource": "p18-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-22",
+    "person": "p18",
+    "goldSource": "p18-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-23",
+    "person": "p18",
+    "goldSource": "p18-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-24",
+    "person": "p18",
+    "goldSource": "p18-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-25",
+    "person": "p18",
+    "goldSource": "p18-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-26",
+    "person": "p18",
+    "goldSource": "p18-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-27",
+    "person": "p18",
+    "goldSource": "p18-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-28",
+    "person": "p18",
+    "goldSource": "p18-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p18-social-29",
+    "person": "p18",
+    "goldSource": "p18-m23",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-0",
+    "person": "p19",
+    "goldSource": "p19-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-1",
+    "person": "p19",
+    "goldSource": "p19-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-2",
+    "person": "p19",
+    "goldSource": "p19-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-3",
+    "person": "p19",
+    "goldSource": "p19-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-4",
+    "person": "p19",
+    "goldSource": "p19-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-5",
+    "person": "p19",
+    "goldSource": "p19-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-6",
+    "person": "p19",
+    "goldSource": "p19-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-7",
+    "person": "p19",
+    "goldSource": "p19-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-8",
+    "person": "p19",
+    "goldSource": "p19-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-9",
+    "person": "p19",
+    "goldSource": "p19-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-10",
+    "person": "p19",
+    "goldSource": "p19-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-profile-11",
+    "person": "p19",
+    "goldSource": "p19-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-0",
+    "person": "p19",
+    "goldSource": "p19-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-1",
+    "person": "p19",
+    "goldSource": "p19-m15",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-2",
+    "person": "p19",
+    "goldSource": "p19-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-3",
+    "person": "p19",
+    "goldSource": "p19-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-4",
+    "person": "p19",
+    "goldSource": "p19-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-5",
+    "person": "p19",
+    "goldSource": "p19-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-6",
+    "person": "p19",
+    "goldSource": "p19-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-7",
+    "person": "p19",
+    "goldSource": "p19-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-8",
+    "person": "p19",
+    "goldSource": "p19-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-9",
+    "person": "p19",
+    "goldSource": "p19-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-10",
+    "person": "p19",
+    "goldSource": "p19-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-11",
+    "person": "p19",
+    "goldSource": "p19-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-12",
+    "person": "p19",
+    "goldSource": "p19-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-13",
+    "person": "p19",
+    "goldSource": "p19-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-14",
+    "person": "p19",
+    "goldSource": "p19-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-15",
+    "person": "p19",
+    "goldSource": "p19-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p19-social-16",
+    "person": "p19",
+    "goldSource": "p19-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-0",
+    "person": "p20",
+    "goldSource": "p20-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-1",
+    "person": "p20",
+    "goldSource": "p20-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-2",
+    "person": "p20",
+    "goldSource": "p20-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-3",
+    "person": "p20",
+    "goldSource": "p20-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-4",
+    "person": "p20",
+    "goldSource": "p20-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-5",
+    "person": "p20",
+    "goldSource": "p20-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-6",
+    "person": "p20",
+    "goldSource": "p20-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-7",
+    "person": "p20",
+    "goldSource": "p20-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-8",
+    "person": "p20",
+    "goldSource": "p20-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-9",
+    "person": "p20",
+    "goldSource": "p20-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-10",
+    "person": "p20",
+    "goldSource": "p20-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-11",
+    "person": "p20",
+    "goldSource": "p20-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-profile-12",
+    "person": "p20",
+    "goldSource": "p20-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-0",
+    "person": "p20",
+    "goldSource": "p20-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-1",
+    "person": "p20",
+    "goldSource": "p20-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-2",
+    "person": "p20",
+    "goldSource": "p20-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-3",
+    "person": "p20",
+    "goldSource": "p20-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-4",
+    "person": "p20",
+    "goldSource": "p20-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-5",
+    "person": "p20",
+    "goldSource": "p20-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-6",
+    "person": "p20",
+    "goldSource": "p20-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-7",
+    "person": "p20",
+    "goldSource": "p20-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-8",
+    "person": "p20",
+    "goldSource": "p20-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-9",
+    "person": "p20",
+    "goldSource": "p20-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-10",
+    "person": "p20",
+    "goldSource": "p20-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-11",
+    "person": "p20",
+    "goldSource": "p20-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-12",
+    "person": "p20",
+    "goldSource": "p20-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-13",
+    "person": "p20",
+    "goldSource": "p20-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-14",
+    "person": "p20",
+    "goldSource": "p20-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-15",
+    "person": "p20",
+    "goldSource": "p20-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-16",
+    "person": "p20",
+    "goldSource": "p20-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-17",
+    "person": "p20",
+    "goldSource": "p20-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-18",
+    "person": "p20",
+    "goldSource": "p20-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-19",
+    "person": "p20",
+    "goldSource": "p20-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-20",
+    "person": "p20",
+    "goldSource": "p20-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-21",
+    "person": "p20",
+    "goldSource": "p20-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-22",
+    "person": "p20",
+    "goldSource": "p20-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-23",
+    "person": "p20",
+    "goldSource": "p20-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-24",
+    "person": "p20",
+    "goldSource": "p20-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-25",
+    "person": "p20",
+    "goldSource": "p20-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p20-social-26",
+    "person": "p20",
+    "goldSource": "p20-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-0",
+    "person": "p21",
+    "goldSource": "p21-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-1",
+    "person": "p21",
+    "goldSource": "p21-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-2",
+    "person": "p21",
+    "goldSource": "p21-m3",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-3",
+    "person": "p21",
+    "goldSource": "p21-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-4",
+    "person": "p21",
+    "goldSource": "p21-m5",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-5",
+    "person": "p21",
+    "goldSource": "p21-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-6",
+    "person": "p21",
+    "goldSource": "p21-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-7",
+    "person": "p21",
+    "goldSource": "p21-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-8",
+    "person": "p21",
+    "goldSource": "p21-m9",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-9",
+    "person": "p21",
+    "goldSource": "p21-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-10",
+    "person": "p21",
+    "goldSource": "p21-m11",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-profile-11",
+    "person": "p21",
+    "goldSource": "p21-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-0",
+    "person": "p21",
+    "goldSource": "p21-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-1",
+    "person": "p21",
+    "goldSource": "p21-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-2",
+    "person": "p21",
+    "goldSource": "p21-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-3",
+    "person": "p21",
+    "goldSource": "p21-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-4",
+    "person": "p21",
+    "goldSource": "p21-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-5",
+    "person": "p21",
+    "goldSource": "p21-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-6",
+    "person": "p21",
+    "goldSource": "p21-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-7",
+    "person": "p21",
+    "goldSource": "p21-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-8",
+    "person": "p21",
+    "goldSource": "p21-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-9",
+    "person": "p21",
+    "goldSource": "p21-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-10",
+    "person": "p21",
+    "goldSource": "p21-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-11",
+    "person": "p21",
+    "goldSource": "p21-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-12",
+    "person": "p21",
+    "goldSource": "p21-m17",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-13",
+    "person": "p21",
+    "goldSource": "p21-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-14",
+    "person": "p21",
+    "goldSource": "p21-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-15",
+    "person": "p21",
+    "goldSource": "p21-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-16",
+    "person": "p21",
+    "goldSource": "p21-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-17",
+    "person": "p21",
+    "goldSource": "p21-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-18",
+    "person": "p21",
+    "goldSource": "p21-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-19",
+    "person": "p21",
+    "goldSource": "p21-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-20",
+    "person": "p21",
+    "goldSource": "p21-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-21",
+    "person": "p21",
+    "goldSource": "p21-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-22",
+    "person": "p21",
+    "goldSource": "p21-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-23",
+    "person": "p21",
+    "goldSource": "p21-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-24",
+    "person": "p21",
+    "goldSource": "p21-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-25",
+    "person": "p21",
+    "goldSource": "p21-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-26",
+    "person": "p21",
+    "goldSource": "p21-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-27",
+    "person": "p21",
+    "goldSource": "p21-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-28",
+    "person": "p21",
+    "goldSource": "p21-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-29",
+    "person": "p21",
+    "goldSource": "p21-m22",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p21-social-30",
+    "person": "p21",
+    "goldSource": "p21-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-0",
+    "person": "p22",
+    "goldSource": "p22-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-1",
+    "person": "p22",
+    "goldSource": "p22-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-2",
+    "person": "p22",
+    "goldSource": "p22-m3",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-3",
+    "person": "p22",
+    "goldSource": "p22-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-4",
+    "person": "p22",
+    "goldSource": "p22-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-5",
+    "person": "p22",
+    "goldSource": "p22-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-6",
+    "person": "p22",
+    "goldSource": "p22-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-7",
+    "person": "p22",
+    "goldSource": "p22-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-8",
+    "person": "p22",
+    "goldSource": "p22-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-9",
+    "person": "p22",
+    "goldSource": "p22-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-10",
+    "person": "p22",
+    "goldSource": "p22-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-11",
+    "person": "p22",
+    "goldSource": "p22-m12",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-profile-12",
+    "person": "p22",
+    "goldSource": "p22-m13",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-0",
+    "person": "p22",
+    "goldSource": "p22-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-1",
+    "person": "p22",
+    "goldSource": "p22-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-2",
+    "person": "p22",
+    "goldSource": "p22-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-3",
+    "person": "p22",
+    "goldSource": "p22-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-4",
+    "person": "p22",
+    "goldSource": "p22-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-5",
+    "person": "p22",
+    "goldSource": "p22-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-6",
+    "person": "p22",
+    "goldSource": "p22-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-7",
+    "person": "p22",
+    "goldSource": "p22-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-8",
+    "person": "p22",
+    "goldSource": "p22-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-9",
+    "person": "p22",
+    "goldSource": "p22-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-10",
+    "person": "p22",
+    "goldSource": "p22-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-11",
+    "person": "p22",
+    "goldSource": "p22-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-12",
+    "person": "p22",
+    "goldSource": "p22-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-13",
+    "person": "p22",
+    "goldSource": "p22-m17",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-14",
+    "person": "p22",
+    "goldSource": "p22-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-15",
+    "person": "p22",
+    "goldSource": "p22-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-16",
+    "person": "p22",
+    "goldSource": "p22-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-17",
+    "person": "p22",
+    "goldSource": "p22-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-18",
+    "person": "p22",
+    "goldSource": "p22-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-19",
+    "person": "p22",
+    "goldSource": "p22-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-20",
+    "person": "p22",
+    "goldSource": "p22-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-21",
+    "person": "p22",
+    "goldSource": "p22-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-22",
+    "person": "p22",
+    "goldSource": "p22-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-23",
+    "person": "p22",
+    "goldSource": "p22-m20",
+    "dsh": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-24",
+    "person": "p22",
+    "goldSource": "p22-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-25",
+    "person": "p22",
+    "goldSource": "p22-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-26",
+    "person": "p22",
+    "goldSource": "p22-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-27",
+    "person": "p22",
+    "goldSource": "p22-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-28",
+    "person": "p22",
+    "goldSource": "p22-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-29",
+    "person": "p22",
+    "goldSource": "p22-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-30",
+    "person": "p22",
+    "goldSource": "p22-m22",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-31",
+    "person": "p22",
+    "goldSource": "p22-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p22-social-32",
+    "person": "p22",
+    "goldSource": "p22-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-0",
+    "person": "p23",
+    "goldSource": "p23-m1",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-1",
+    "person": "p23",
+    "goldSource": "p23-m2",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-2",
+    "person": "p23",
+    "goldSource": "p23-m3",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-3",
+    "person": "p23",
+    "goldSource": "p23-m4",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-4",
+    "person": "p23",
+    "goldSource": "p23-m5",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-5",
+    "person": "p23",
+    "goldSource": "p23-m6",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-6",
+    "person": "p23",
+    "goldSource": "p23-m7",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-7",
+    "person": "p23",
+    "goldSource": "p23-m8",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-8",
+    "person": "p23",
+    "goldSource": "p23-m9",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-9",
+    "person": "p23",
+    "goldSource": "p23-m10",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-10",
+    "person": "p23",
+    "goldSource": "p23-m11",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-profile-11",
+    "person": "p23",
+    "goldSource": "p23-m12",
+    "dsh": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-0",
+    "person": "p23",
+    "goldSource": "p23-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-1",
+    "person": "p23",
+    "goldSource": "p23-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-2",
+    "person": "p23",
+    "goldSource": "p23-m14",
+    "dsh": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-3",
+    "person": "p23",
+    "goldSource": "p23-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-4",
+    "person": "p23",
+    "goldSource": "p23-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-5",
+    "person": "p23",
+    "goldSource": "p23-m14",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-6",
+    "person": "p23",
+    "goldSource": "p23-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-7",
+    "person": "p23",
+    "goldSource": "p23-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-8",
+    "person": "p23",
+    "goldSource": "p23-m15",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-9",
+    "person": "p23",
+    "goldSource": "p23-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-10",
+    "person": "p23",
+    "goldSource": "p23-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-11",
+    "person": "p23",
+    "goldSource": "p23-m16",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-12",
+    "person": "p23",
+    "goldSource": "p23-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-13",
+    "person": "p23",
+    "goldSource": "p23-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0,
+      "qa": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-14",
+    "person": "p23",
+    "goldSource": "p23-m17",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-15",
+    "person": "p23",
+    "goldSource": "p23-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-16",
+    "person": "p23",
+    "goldSource": "p23-m18",
+    "dsh": {
+      "r1": 0,
+      "r2": 0
+    },
+    "mem0": {
+      "r1": 0,
+      "r2": 0
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-17",
+    "person": "p23",
+    "goldSource": "p23-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-18",
+    "person": "p23",
+    "goldSource": "p23-m18",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-19",
+    "person": "p23",
+    "goldSource": "p23-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-20",
+    "person": "p23",
+    "goldSource": "p23-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-21",
+    "person": "p23",
+    "goldSource": "p23-m19",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-22",
+    "person": "p23",
+    "goldSource": "p23-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1,
+      "qa": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-23",
+    "person": "p23",
+    "goldSource": "p23-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-24",
+    "person": "p23",
+    "goldSource": "p23-m20",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-25",
+    "person": "p23",
+    "goldSource": "p23-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-26",
+    "person": "p23",
+    "goldSource": "p23-m21",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-27",
+    "person": "p23",
+    "goldSource": "p23-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  },
+  {
+    "group": "holdout-011-confirm",
+    "id": "p23-social-28",
+    "person": "p23",
+    "goldSource": "p23-m22",
+    "dsh": {
+      "r1": 1,
+      "r2": 1
+    },
+    "mem0": {
+      "r1": 1,
+      "r2": 1
+    }
+  }
+]

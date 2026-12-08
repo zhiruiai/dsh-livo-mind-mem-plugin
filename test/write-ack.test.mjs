@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {installWriteAcknowledgment} from '../write-ack.mjs';
+import {apply} from '../plugin.mjs';
+
+const human=(id='u1')=>({id,role:'user',source:{kind:'user'},content:[{type:'text',text:'我的工艺记录放在书桌上。'}]});
+const usage={type:'usage',usage:{inputTokens:8,outputTokens:3}};
+const stop={type:'finish',reason:{kind:'stop'}};
+const chunks=(text,finish=stop)=>[
+  {type:'block-start',index:2,blockType:'text'},
+  {type:'text-delta',index:2,text:text.slice(0,1)},
+  {type:'text-delta',index:2,text:text.slice(1)},
+  {type:'block-end',index:2,block:{type:'text',text}},usage,finish,
+];
+function setup() {
+  let hook,cleanup,revision=1;
+  const confirm=installWriteAcknowledgment({effect:init=>{cleanup=init();},on(name,fn){assert.equal(name,'llm/stream');hook=fn;}},
+    {revision:()=>revision});
+  const request={sessionId:'one',messages:[human()]};
+  const run=(parts=chunks('我不知道。'),req=request)=>Array.fromAsync(hook(req,()=>parts));
+  return {request,run,put:(id='u1',session='one',receipt)=>confirm({id:session},id,receipt),revise:()=>revision++,cleanup};
+}
+const text=parts=>parts.filter(p=>p.type==='text-delta').map(p=>p.text).join('');
+
+function relationshipHost(t,config={}) {
+  const hooks=new Map(),cleanup=[];
+  const profile={dir:'test',startedBundles:['@deepseek-ai/dsh-headless']};
+  const ctx={get:key=>key==='profileContext'?profile:undefined,
+    on:(key,fn)=>hooks.set(key,[...(hooks.get(key)??[]),fn]),effect:init=>cleanup.push(init()),inject(){}};
+  apply(ctx,{dbPath:':memory:',reasoner:false,mind:false,captureEpisodes:'conversation',...config});
+  t.after(()=>cleanup.reverse().forEach(fn=>fn()));
+  const session={id:'one',header:{cwd:'test'}};
+  const controller=new AbortController();
+  const prepare=messages=>hooks.get('agent/pre-step')[0]({agent:{session},signal:controller.signal},
+    async()=>({kind:'enter',messages}));
+  const admit=(msg,time=Date.now())=>hooks.get('session/event')[0](session,{type:'user/message',data:msg,time});
+  const read=async msg=>{
+    const stream=hooks.get('llm/stream').reduceRight((next,hook)=>
+      ()=>hook({sessionId:session.id,messages:[msg]},next),()=>chunks('我不知道。'));
+    return text(await Array.fromAsync(stream()));
+  };
+  const message=(text,id='u')=>({...human(id),content:[{type:'text',text}]});
+  return {prepare,admit,read,message,controller};
+}
+
+test('a private named relationship receives a receipt only after that exact observation commits',async t=>{
+  const h=relationshipHost(t);
+  for(const [id,source] of [['a','我叫沈砚，顾遥是我的校对搭档。'],['b','我叫沈砚，穆晨是我的攀岩教练。']]) {
+    const msg=h.message(source,id);
+    await h.prepare([msg]);
+    assert.equal(await h.read(msg),'我不知道。');
+    const at=Date.now();
+    h.admit(msg,at);
+    assert.equal(await h.read(h.message('我叫什么？',id)),'我不知道。');
+    assert.equal(await h.read(msg),'已记下。');
+    assert.equal(await h.read(msg),'我不知道。');
+    await h.prepare([msg]);h.admit(msg,at);
+    assert.equal(await h.read(msg),'我不知道。');
+  }
+});
+
+test('questions, quoted, tentative, commanded, ambiguous and mixed statements do not get relationship receipts',async t=>{
+  const h=relationshipHost(t);
+  for(const [i,source] of [
+    '我叫路梧，杜星是我的羽毛球搭档吗？','我叫路梧，谁是我的羽毛球搭档。','我叫路梧，也许杜星是我的羽毛球搭档。',
+    '我叫路梧，她是我的羽毛球搭档。','我叫路梧，杜星说田明是我的羽毛球搭档。','我叫路梧，听说杜星是我的羽毛球搭档。',
+    '她说：“田明是我的攀岩教练。”','请告诉我杜星是我的羽毛球搭档。','我叫路梧，杜星是我的羽毛球搭档。帮我查一下。',
+    '我叫路梧，杜星不再是我的羽毛球搭档。','我叫路梧，杜星是我的羽毛球搭档。是否需要修改？',
+    '我叫路梧，杜星疑似是我的羽毛球搭档。','我叫路梧，路梧是我的羽毛球搭档。','打球时，杜星是我的羽毛球搭档。',
+  ].entries()) {
+    const msg=h.message(source,'negative-'+i);
+    await h.prepare([msg]);h.admit(msg);
+    assert.equal(await h.read(msg),'我不知道。',source);
+  }
+});
+
+test('a relationship needs one private human, an intact admission, and a live observation',async t=>{
+  for (const mode of ['mixed','batch','rpc','changed','expired','abort','disabled']) {
+    const h=relationshipHost(t,mode==='disabled'?{captureEpisodes:'episodic'}:{});
+    const msg=h.message('我名叫唐蓉，岳唯是我的舞蹈教练。');
+    if(mode==='mixed')msg.content.push({type:'image',url:'fixture'});
+    if(mode==='rpc')msg.source.rpcId='remote';
+    await h.prepare(mode==='batch'?[msg,h.message('昨晚下雨了。','later')]:[msg]);
+    h.admit(mode==='changed'?h.message('今天有课吗？'):msg,mode==='expired'?1:Date.now());
+    if(mode==='abort')h.controller.abort();
+    assert.equal(await h.read(msg),'我不知道。',mode);
+  }
+});
+test('only a confirmed commit can turn a bare Chinese abstention into one receipt',async()=>{
+  for(const short of ['不知道。','我不清楚。','暂时不记得！']) {
+    const h=setup(),incoming=chunks(short);
+    assert.deepEqual(await h.run(incoming),incoming);
+    h.put();h.put();
+    const result=await h.run(incoming);
+    assert.equal(text(result),'已记下。');
+    assert.deepEqual(result.map(p=>p.type),['block-start','text-delta','block-end','usage','finish']);
+    assert.equal(result[2].block.text,'已记下。');assert.equal(result[2].index,2);
+    assert.deepEqual(result.slice(-2),[usage,stop]);
+    h.put();assert.deepEqual(await h.run(incoming),incoming);
+  }
+});
+test('other user turns, sessions, auxiliary requests, attachments and later tool messages pass through',async()=>{
+  const h=setup(),raw=chunks('不知道');
+  h.put();
+  for(const extra of [
+    {sessionId:'two'}, {purpose:'dsh-mind-mem-plugin'}, {messages:[human('u2')]},
+    {messages:[{...human(),role:'assistant'}]}, {messages:[{...human(),source:{kind:'hook'}}]},
+    {messages:[{...human(),content:[...human().content,{type:'image',url:'img'}]}]},
+    {messages:[human(),{role:'assistant',source:{kind:'assistant'},content:[]}]},
+    {messages:[human(),{role:'tool',source:{kind:'tool'},content:[]}]},
+    {messages:[human(),{role:'user',source:{kind:'skill-catalog'},content:[{type:'image'}]}]},
+  ]) assert.deepEqual(await h.run(raw,{...h.request,...extra}),raw);
+  const ctx={role:'user',source:{kind:'runtime-context'},content:[{type:'text',text:'Context is unchanged.'}]};
+  assert.equal(text(await h.run(raw,{...h.request,messages:[human('older'),{role:'assistant'},human(),ctx]})),'已记下。');
+});
+test('normal text, mixed streams and interrupted or incomplete native blocks stay byte-for-byte identical',async()=>{
+  for(const raw of [
+    chunks('好的，我记下了。'),chunks('我不清楚你想让我怎么提醒，请再说一下。'),chunks('不知道。还有其他要求吗？'),
+    chunks('不知道。',{type:'finish',reason:{kind:'length'}}),chunks('不知道。').slice(0,-1),
+    chunks('不知道。').filter(p=>p.type!=='block-end'),[{type:'reasoning-delta',index:0,text:'x'},...chunks('不知道')],
+    [{type:'block-start',index:0,blockType:'tool-call'},...chunks('不知道')],
+  ]){const h=setup();h.put();assert.deepEqual(await h.run(raw),raw);}
+});
+test('expiry, eviction, disposal, cancellation, and revisions during generation invalidate a receipt',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:1000});
+  for(const race of ['abort','revision','expire','dispose','anotherCommit']){
+    const h=setup(),ac=new AbortController(),raw=chunks('我不知道。');h.put();
+    async function* stream(){
+      yield* raw.slice(0,-1);
+      if(race==='abort')ac.abort();
+      if(race==='revision')h.revise();
+      if(race==='expire')t.mock.timers.tick(120_000);
+      if(race==='dispose')h.cleanup();
+      if(race==='anotherCommit')h.put('new');
+      yield stop;
+    }
+    assert.deepEqual(await h.run(stream(),{...h.request,signal:ac.signal}),raw,race);
+  }
+  const h=setup();h.put();
+  for(let i=0;i<128;i++)h.put('u'+i,'s'+i);
+  assert.deepEqual(await h.run(chunks('不知道')),chunks('不知道'));
+});
+
+test('a claimed relationship survives a slow model while retaining its identity, visibility, and capacity checks',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:1000});
+  const declaration='我叫宁墨，郁林是我的剪辑搭档。';
+  const raw=chunks('我不知道。');
+  for (const race of ['otherSession','wrongSource','wrongTurn','wrongSession','tool','requestAbort','receiptAbort',
+      'revision','sameSession','dispose','evict','lateClaim']) {
+    const h=setup(),original=new AbortController(),reader=new AbortController();
+    const msg={...human(),content:[{type:'text',text:declaration}]};
+    const request={sessionId:'one',messages:[msg],signal:reader.signal};
+    h.put(msg.id,'one',{declaration,signal:original.signal});
+    t.mock.timers.tick(race==='lateClaim'?120_000:119_999);
+    async function* delayed() {
+      t.mock.timers.tick(121_500);
+      h.put('other','unrelated'); // Exercise expiry sweeps while this request owns its receipt.
+      yield* raw.slice(0,-1);
+      if(race==='wrongSource')msg.content[0].text='谁是我的搭档？';
+      if(race==='wrongTurn')msg.id='different';
+      if(race==='wrongSession')request.sessionId='different';
+      if(race==='tool')request.messages.push({role:'tool',source:{kind:'tool'},content:[]});
+      if(race==='requestAbort')reader.abort();
+      if(race==='receiptAbort')original.abort();
+      if(race==='revision')h.revise();
+      if(race==='sameSession')h.put('new');
+      if(race==='dispose')h.cleanup();
+      if(race==='evict')for(let i=0;i<128;i++)h.put('u'+i,'session'+i);
+      yield stop;
+    }
+    const actual=await h.run(delayed(),request);
+    if(race==='otherSession')assert.equal(text(actual),'已记下。',race);
+    else assert.deepEqual(actual,raw,race);
+    assert.deepEqual(await h.run(raw,request),raw,race);
+  }
+});

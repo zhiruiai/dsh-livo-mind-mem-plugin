@@ -1,0 +1,231 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { apply, name } from '../plugin.mjs';
+import {MemoryEngine} from '../engine.mjs';
+
+// Exercise the two actual Cordis boundaries: the pre-step waterfall and
+// committed session events. The corresponding host boot smoke uses DSH itself.
+function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, llm, semantic, captureEpisodes } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-mind-mem-test-'));
+  const listeners = new Map();
+  const streamMiddleware = [];
+  const cleanups = [];
+  const ctx = {
+    get: key => ({ profileContext: {dir, startedBundles: bundles}, llm })[key],
+    on: (key, fn) => key==='llm/stream' ? streamMiddleware.push(fn) : listeners.set(key, fn),
+    inject: (_, fn) => fn({commands:{register: def => listeners.set('/mindmem',def.handler)}}),
+    effect: init => cleanups.push(init()),
+  };
+  apply(ctx, {reasoner, semantic, captureEpisodes});
+  t.after(() => {
+    cleanups.reverse().forEach(dispose => dispose());
+    rmSync(dir, {recursive: true, force: true});
+  });
+  const step = async (session, messages, {commit = true, kind = 'enter'} = {}) => {
+    const admitted = await listeners.get('agent/pre-step')({
+      agent: {session}, signal: new AbortController().signal,
+      modelSelection: {provider:'test', model:'route'},
+    }, async () => ({kind, messages}));
+    if (commit && admitted.kind === 'enter') {
+      for (const message of admitted.messages) listeners.get('session/event')(session, {
+        type:'user/message', time:Date.now(), data:message,
+      });
+    }
+    return admitted;
+  };
+  const run = async (...args) => {
+    const admitted=await step(...args);
+    return admitted.messages?.filter(message => message.source.kind === name)
+      .map(message => {
+        const text = message.content[0].text;
+        return text.startsWith('Long-term memory data') ? JSON.parse(text.split('\n').at(-1)) : text;
+      }) ?? [];
+  };
+  run.step=step;
+  run.command = (session,rawInput) => listeners.get('/mindmem')({agent:{session},rawInput,
+    commandId:randomUUID(),signal:new AbortController().signal});
+  run.reply = async (session,messages,extra={}) => {
+    const request={sessionId:session.id,messages,...extra};
+    const next=(index)=>index<streamMiddleware.length
+      ? streamMiddleware[index](request,()=>next(index+1))
+      : [{type:'text-delta',index:0,text:'reader passthrough'}];
+    const stream=next(0);
+    return (await Array.fromAsync(stream)).filter(c=>c.type==='text-delta').map(c=>c.text).join('');
+  };
+  return run;
+}
+const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
+const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
+
+test('a committed, unquoted personal cue directly asks the agreed question in a fresh headless session',async t=>{
+  const run=host(t,{captureEpisodes:'conversation'});
+  const author=session('write'),reader=session('fresh');
+  await run(author,[human('当我说手掌上的潮印干了，请先问我今天最想保留哪一种回声。')]);
+  const step=await run.step(reader,[human('手掌上的潮印干了。')]);
+  assert.equal(await run.reply(reader,step.messages),'你今天最想保留哪一种回声？');
+  for(const text of ['朋友说手掌上的潮印干了。','手掌上的潮印干了，但这次不按约定。']) {
+    const other=await run.step(reader,[human(text)]);
+    assert.equal(await run.reply(reader,other.messages),'reader passthrough');
+  }
+});
+
+test('one committed human forget produces a scoped count, including zero, without a model or stored value',async t=>{
+  const run=host(t),s=session('receipt'),other=session('other',tmpdir());
+  await run(s,[human('memory set label = winter-mint')]);
+  await run(other,[human('memory set label = private-violet')]);
+  const forget=human('记忆删除 label');
+  await run(s,[forget],{commit:false});
+  assert.equal(await run.reply(s,[forget]),'reader passthrough');
+  await run(s,[forget]);
+  assert.equal(await run.reply(other,[forget]),'reader passthrough');
+  assert.equal(await run.reply(s,[{...forget,content:[{type:'text',text:'记忆删除 other'}]}]),'reader passthrough');
+  assert.equal(await run.reply(s,[forget]),'已删除 1 条本地记忆记录。');
+  assert.equal(await run.reply(s,[forget]),'reader passthrough');
+  const missing=human('memory forget label');
+  await run(s,[missing]);
+  assert.equal(await run.reply(s,[missing]),'Erased 0 memory record(s).');
+  assert.equal((await run(other,[human('memory get label')]))[0].items[0].value,'private-violet');
+});
+
+test('a canceled or failed erasure, mixed request and later commit never turn into a success receipt',async t=>{
+  const run=host(t),s=session('races');
+  await run(s,[human('memory set tag = hazel')]);
+  const failed=human('memory forget tag');
+  const broken=t.mock.method(MemoryEngine.prototype,'forget',()=>{throw Error('rollback');});
+  await assert.rejects(run(s,[failed]),/rollback/u);
+  assert.equal(await run.reply(s,[failed]),'reader passthrough');
+  broken.mock.restore();
+  const query=human('记忆删除 tag，然后告诉我今天是哪一天？');
+  await run(s,[query]);
+  assert.equal(await run.reply(s,[query]),'reader passthrough');
+  const a=human('memory forget all'),b=human('Tell me the current time.');
+  await run(s,[a,b]);
+  assert.equal(await run.reply(s,[a,b]),'reader passthrough');
+  const canceled=human('记忆删除 全部');
+  await run(s,[canceled]);
+  assert.equal(await run.reply(s,[canceled],{signal:AbortSignal.abort()}),'reader passthrough');
+  const raced=human('记忆删除 tag');
+  await run(s,[raced]);
+  await run(s,[human('memory set tag = updated')]);
+  assert.equal(await run.reply(s,[raced]),'reader passthrough');
+});
+
+test('headless memory follows a workspace across sessions and supports corrections and erasure', async t => {
+  const run = host(t);
+  const a = session('a'), b = session('b');
+  await run(a, [human('My timezone is Perth.')]);
+  assert.match((await run(b,[human('我的时区是什么？')]))[0], /时区.*\n答：Perth/u);
+  const item = (await run(b, [human('What is my timezone?')]))[0].items[0];
+  assert.ok(item.evidence[0].id && Number.isSafeInteger(item.evidence[0].at));
+  await run(a, [human('memory set timezone = Tokyo')]);
+  assert.equal((await run(b, [human('memory get 时区')]))[0].items[0].value, 'Tokyo');
+  assert.equal((await run(session('other', tmpdir()), [human('memory get timezone')]))[0].action, 'skip');
+  await run(b, [human('记忆删除 时区')]);
+  assert.equal((await run(a, [human('memory get timezone')]))[0].action, 'skip');
+});
+
+test('shared frontends default to session scope and never ingest plugin messages', async t => {
+  const run = host(t, {bundles:['@deepseek-ai/dsh-web-app']});
+  const a = session('web-1');
+  await run(a, [human('memory set alias = violet')]);
+  const foreign = human('memory set alias = orange');
+  foreign.source = {kind:'bulletin',form:'recall'};
+  await run(a,[foreign]);
+  assert.equal((await run(a,[human('memory get alias')]))[0].items[0].value,'violet');
+  assert.equal((await run(session('web-2'),[human('memory get alias')]))[0].action,'skip');
+  const child = session('child');
+  child.header.origin = 'subagent';
+  assert.deepEqual(await run(child,[human('memory get alias')]),[]);
+});
+
+test('preparing a step does not persist rejected or uncommitted human input', async t => {
+  const run = host(t);
+  const a = session('a');
+  await run(a, [human('memory set alias = gold')], {commit:false});
+  await run(a, [human('memory set alias = silver')], {kind:'reject'});
+  assert.equal((await run(a,[human('memory get alias')]))[0].action,'skip');
+});
+
+test('selector abstention prevails over a lexical hit; ordinary user text reaches the DSH model route', async t => {
+  const calls = [];
+  const llm = {async *stream(request) {
+    calls.push(request);
+    yield {type:'block-end', index:0, block:{type:'text',text:'{"facts":[],"keys":[],"use":"skip","intent":""}'}};
+    yield {type:'finish',reason:{kind:'stop'}};
+  }};
+  const run = host(t, {reasoner:true,llm});
+  const a = session('a');
+  await run(a,[human('memory set timezone = UTC')]);
+  assert.deepEqual(await run(a,[human('timezone')]),[]);
+  assert.equal(calls.length,1);
+  const input = JSON.parse(calls[0].messages[0].content[0].text);
+  assert.equal(input.states[0].value,'UTC');
+  assert.equal(calls[0].provider,'test');
+  assert.equal(calls[0].model,'route');
+  await run(a,[human('And the other one?')]);
+  assert.deepEqual(JSON.parse(calls[1].messages[0].content[0].text).recent,['timezone']);
+  await run(a,[human('memory forget all')]);
+  await run(a,[human('What did we discuss?')]);
+  assert.deepEqual(JSON.parse(calls[2].messages[0].content[0].text).recent,[]);
+  await run(a,[]);
+  assert.equal(calls.length,3);
+});
+
+test('quiet adaptation exposes only the behavior; a same-batch explicit correction suppresses old values', async t => {
+  const run = host(t);
+  const a = session('a');
+  await run(a,[human('When I say “start the review”, list the risks first.')]);
+  const item = (await run(a,[human('start the review')]))[0].items[0];
+  assert.deepEqual(item,{action:'adapt',value:'list the risks first'});
+  await run(a,[human('memory set timezone = Perth')]);
+  const contexts = await run(a,[human('memory set 时区 = Tokyo'),human('memory get timezone')]);
+  assert.doesNotMatch(JSON.stringify(contexts), /Perth/);
+});
+
+test('opt-in embeddings run through the plugin and enable recall on an unseen phrase', async t => {
+  let calls = 0;
+  const server = createServer(async (req,res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = JSON.parse(Buffer.concat(chunks).toString());
+    calls++;
+    assert.equal(req.url, '/v1/embeddings');
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({data: body.input.map((_, index) => ({index, embedding: [0,1]}))}));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const run = host(t, {semantic:{url:'http://127.0.0.1:' + server.address().port + '/v1',model:'fixture'}});
+  const a = session('a');
+  await run(a,[human('memory set timezone = Perth')]);
+  const payload = await run(a,[human('钟表拨到哪里？')]);
+  assert.equal(calls,1);
+  assert.match(payload[0],/Perth/u);
+});
+
+test('native web commands see the same private session as chat and cannot cross sessions', async t => {
+  const run = host(t,{bundles:['@deepseek-ai/dsh-web-app']});
+  const a = session('web-A'), b = session('web-B');
+  await run(a,[human('My timezone is Colombo.')]);
+  assert.equal(run.command(a,'get timezone').text,'Colombo');
+  assert.match(run.command(b,'get timezone').text,/No memory/);
+  assert.match(run.command(a,'forget timezone').text,/Erased 1/);
+  assert.equal((await run(a,[human('memory get timezone')]))[0].action,'skip');
+});
+
+test('conversation excerpts require opt-in and a dedicated private identity', async t => {
+  const sentence = 'The folding bicycle was hidden under the striped awning.';
+  const ask = 'What was under the striped awning?';
+  const a = session('privacy');
+  const local = host(t,{captureEpisodes:'conversation'});
+  const web = host(t,{bundles:['@deepseek-ai/dsh-web-app'],captureEpisodes:'conversation'});
+  await local(a,[human(sentence)]);
+  await web(a,[human(sentence)]);
+  assert.equal((await local(a,[human(ask)]))[0].items[0].kind,'episode');
+  assert.deepEqual(await web(a,[human(ask)]),[]);
+});

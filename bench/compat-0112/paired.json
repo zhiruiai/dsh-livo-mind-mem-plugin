@@ -1,0 +1,134 @@
+{
+  "holdout-011": {
+    "qa": {
+      "n": 64,
+      "dsh": 55,
+      "mem0": 53,
+      "win": 3,
+      "loss": 1,
+      "tie": 60,
+      "delta": 0.03125,
+      "bootstrap_person95": [
+        0.0,
+        0.078125
+      ],
+      "exact_p_unclustered": 0.625
+    },
+    "r1": {
+      "n": 303,
+      "dsh": 285,
+      "mem0": 263,
+      "win": 26,
+      "loss": 4,
+      "tie": 273,
+      "delta": 0.07260726072607261,
+      "bootstrap_person95": [
+        0.039735,
+        0.103774
+      ],
+      "exact_p_unclustered": 5.947612226009369e-05
+    },
+    "r2": {
+      "n": 303,
+      "dsh": 290,
+      "mem0": 281,
+      "win": 13,
+      "loss": 4,
+      "tie": 286,
+      "delta": 0.0297029702970297,
+      "bootstrap_person95": [
+        -0.003413,
+        0.063636
+      ],
+      "exact_p_unclustered": 0.049041748046875
+    }
+  },
+  "holdout-011-confirm": {
+    "qa": {
+      "n": 64,
+      "dsh": 53,
+      "mem0": 52,
+      "win": 4,
+      "loss": 3,
+      "tie": 57,
+      "delta": 0.015625,
+      "bootstrap_person95": [
+        -0.03125,
+        0.0625
+      ],
+      "exact_p_unclustered": 1
+    },
+    "r1": {
+      "n": 314,
+      "dsh": 295,
+      "mem0": 278,
+      "win": 22,
+      "loss": 5,
+      "tie": 287,
+      "delta": 0.054140127388535034,
+      "bootstrap_person95": [
+        0.037267,
+        0.075862
+      ],
+      "exact_p_unclustered": 0.0015137195587158203
+    },
+    "r2": {
+      "n": 314,
+      "dsh": 298,
+      "mem0": 291,
+      "win": 12,
+      "loss": 5,
+      "tie": 297,
+      "delta": 0.022292993630573247,
+      "bootstrap_person95": [
+        0.005666,
+        0.039604
+      ],
+      "exact_p_unclustered": 0.143463134765625
+    }
+  },
+  "pooled_stratified": {
+    "qa": {
+      "n": 128,
+      "dsh": 108,
+      "mem0": 105,
+      "win": 7,
+      "loss": 4,
+      "tie": 117,
+      "delta": 0.0234375,
+      "bootstrap_person95": [
+        -0.007812,
+        0.054688
+      ],
+      "exact_p_unclustered": 0.548828125
+    },
+    "r1": {
+      "n": 617,
+      "dsh": 580,
+      "mem0": 541,
+      "win": 48,
+      "loss": 9,
+      "tie": 560,
+      "delta": 0.06320907617504051,
+      "bootstrap_person95": [
+        0.045101,
+        0.082102
+      ],
+      "exact_p_unclustered": 1.520195229143262e-07
+    },
+    "r2": {
+      "n": 617,
+      "dsh": 588,
+      "mem0": 572,
+      "win": 25,
+      "loss": 9,
+      "tie": 583,
+      "delta": 0.02593192868719611,
+      "bootstrap_person95": [
+        0.007924,
+        0.044615
+      ],
+      "exact_p_unclustered": 0.00904118549078703
+    }
+  }
+}

@@ -1,0 +1,10 @@
+- id: headless-runner
+  disabled: true
+- insert:
+    - id: dsh-mind-mem-headless-router
+      name: dsh-mind-mem-plugin/headless-router
+      inject: [headlessStartup]
+      config:
+        task: !!js ctx.headlessStartup.task
+        sessionId: !!js ctx.headlessStartup.sessionId
+        json: !!js ctx.headlessStartup.json

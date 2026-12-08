@@ -1,0 +1,230 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createServer} from 'node:http';
+import test from 'node:test';
+import {MemoryEngine} from '../engine.mjs';
+import {rankPassages} from '../passage-recall.mjs';
+import {selectMemory} from '../selection.mjs';
+
+const scope = {role:'scribe',subject:'A',audience:['A']};
+const query = '我的陶艺展览用了什么颜料？';
+const read = {...scope,at:10,text:query};
+function setup(t, options) {
+  const e = new MemoryEngine(':memory:',options);
+  t.after(()=>e.close());
+  return e;
+}
+function note(e,id,text,extra={}) {
+  return e.write({...scope,at:1,id,text,speaker:'A',captureEpisodes:'conversation',facts:[],...extra});
+}
+async function service(t,reply) {
+  const requests=[];
+  const server=createServer(async (req,res)=>{
+    let raw='';
+    for await (const chunk of req) raw+=chunk;
+    const body=JSON.parse(raw);
+    requests.push(body);
+    const result=await reply(body);
+    res.setHeader('content-type','application/json');
+    res.end(JSON.stringify(result));
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>{server.closeAllConnections();return new Promise(done=>server.close(done));});
+  return {url:'http://127.0.0.1:'+server.address().port,model:'fixture',requests};
+}
+const cosine = score => [score,Math.sqrt(Math.max(0,1-score*score))];
+function embeddings(input,score) {
+  return {data:input.map((s,index)=>({index,embedding:cosine(score(s,index))}))};
+}
+
+test('an English factual question can cite two separate original observations',async t=>{
+  const e=setup(t), question='What supplies did I buy for the lantern repair?';
+  const first='I bought glass for the lantern repair.';
+  const second='I bought a wick to finish the lantern repair.';
+  note(e,'glass',first);
+  note(e,'wick',second,{at:2});
+  note(e,'other','I took the car to the repair shop.');
+  const svc=await service(t,({input})=>embeddings(input,s=>s===question ? 1 : s===first ? .8 : s===second ? .79 : .82));
+  const selected=await selectMemory({engine:e,read:{...read,text:question},semantic:svc,reasoner:false});
+  assert.equal(selected.result.tentative,true);
+  assert.deepEqual(new Set(selected.result.evidence.map(x=>x.id)),new Set(['wick','glass']));
+  assert.deepEqual(new Set(selected.result.evidence.map(x=>x.text)),new Set([first,second]));
+});
+
+test('an authorized calendar anchor resolves the previous day across a month boundary',async t=>{
+  const e=setup(t),at=Date.parse('2025-08-03T12:00:00Z'),stamp=(title,body,date,hour)=>
+    '我的日历《'+title+'》：'+body+'。开始：'+date+' '+hour+':00:00；结束：'+date+' '+hour+':45:00。';
+  note(e,'anchor',stamp('青瓷釉色交流会','听陶工介绍青瓷釉色','2025-08-01','14'),{at:at-3000});
+  note(e,'answer',stamp('交接水样','我把水样交给秋生','2025-07-31','08'),{at:at-2000});
+  note(e,'wrong-period',stamp('交接水样','另一批水样交给岩森','2025-07-31','16'),{at:at-1000});
+  const input={...scope,at,text:'我参加青瓷釉色交流会的前一天上午，水样交给谁了？'};
+  const hits=await rankPassages({engine:e,read:input});
+  assert.deepEqual(hits.map(h=>h.id),['answer','anchor']);
+  assert.equal(hits[0].relatedCalendarDay,'2025-07-31');
+  const anchor=e.listObservations(input).find(x=>x.id==='anchor');
+  const excluded=await rankPassages({engine:e,read:input,excludedKeys:new Set([anchor.key])});
+  assert(!excluded.some(h=>h.relatedCalendarDay));
+  assert.deepEqual(await rankPassages({engine:e,read:{...input,audience:['A','B']}}),[]);
+  note(e,'other-date',stamp('青瓷釉色交流会','青瓷釉色分享','2025-07-12','13'),{at:at-500});
+  const ambiguous=await rankPassages({engine:e,read:input});
+  assert(!ambiguous.some(h=>h.relatedCalendarDay));
+  e.forget({...scope,id:'erase-all',speaker:'A',at});
+  assert.deepEqual(await rankPassages({engine:e,read:input}),[]);
+});
+
+test('a named calendar day and period must have a unique matching activity',async t=>{
+  const e=setup(t),at=Date.parse('2025-08-03T12:00:00Z');
+  const record=(date,clock,who)=>'我的日程《领取印样》：我和'+who+'一起领取印样。开始：'+date+' '+clock+':00；结束：'+date+' '+clock+':45。';
+  note(e,'morning',record('2025-07-14','09:10','方诚'),{at:at-2000});
+  note(e,'evening',record('2025-07-14','19:30','杨荷'),{at:at-1500});
+  const input={...scope,at,text:'7月14日我去看新场地。那天上午，我和谁一起领取印样？'};
+  assert.deepEqual((await rankPassages({engine:e,read:input})).map(h=>h.id),['morning']);
+  note(e,'another-morning',record('2025-07-14','10:30','林琳'),{at:at-1000});
+  assert(!(await rankPassages({engine:e,read:input})).some(h=>h.relatedCalendarDay));
+});
+
+test('marked private records index the actual body and time once and cite the unchanged authorized source',async t=>{
+  const e=setup(t);
+  const text='我的日程《检修镜头》：我将遮光圈装到了卡口。开始：2025-06-12 08:31:09；结束：2025-06-12 09:26:54。';
+  const other='我的日程《私藏柜》：我把备用卡口放进红盒。开始：2025-06-12 08:00:00；结束：2025-06-12 09:00:00。';
+  note(e,'own',text);
+  note(e,'foreign',other,{subject:'B',speaker:'B',audience:['B']});
+  const svc=await service(t,({input})=>embeddings(input,()=>1));
+  const r={...read,text:'6月12日那次检修镜头时，我把什么装到了卡口？'};
+  const hits=await rankPassages({engine:e,read:r,semantic:svc});
+  assert.deepEqual(hits.map(h=>[h.id,h.text,h.quote]),[['own',text,text]]);
+  const docs=svc.requests.flatMap(x=>x.input).filter(s=>s!==r.text);
+  assert.equal(docs.length,1);
+  assert.match(docs[0],/检修镜头\n我将遮光圈装到了卡口。\n2025年6月12日 08:31:09–09:26:54/u);
+  assert.doesNotMatch(docs[0],/开始：|私藏柜/u);
+  assert.equal(hits[0].dateMatch,1);
+});
+
+test('keeps dense winner and two distinct sources, with literal lexical support and complete sentences', async t=>{
+  const e=setup(t);
+  const first='昨天我调了一盒青金石蓝。';
+  const long='昨天我补完了工作日志。'+'隔壁桌还摆着一盆绿植。'.repeat(23)+'我的陶艺展览颜料选了赭红色。';
+  note(e,'a',first);
+  note(e,'a-again',first);
+  note(e,'b',long);
+  note(e,'c','昨天我带了一把油纸伞。');
+  const svc=await service(t,({input})=>embeddings(input,s=>s===query?1:s===first?.992:s===long?.953:.956));
+  const hits=await rankPassages({engine:e,read,semantic:svc});
+  assert.equal(hits.length,2);
+  assert.equal(hits[0].text,first);
+  assert.equal(hits[1].id,'b');
+  assert.equal(hits[1].quote,'我的陶艺展览颜料选了赭红色。');
+  assert.ok(hits[1].matchedTerms.includes('颜料') && hits[1].lexicalScore>0);
+  assert.equal(svc.requests[0].input.filter(s=>s===long).length,1);
+  assert.ok(hits.every(h=>h.kind==='episode' && h.text.includes(h.quote)));
+});
+
+test('a second sentence qualifying a long quote remains attached and does not become a permission', async t=>{
+  const e=setup(t);
+  const text='昨天我核对了陶艺展览的颜料清单。'+'灰色标签都贴在封面。'.repeat(22)+'不过只有赭石色已经到货。';
+  note(e,'long',text);
+  const svc=await service(t,({input})=>embeddings(input,()=>1));
+  const [hit]=await rankPassages({engine:e,read,semantic:svc});
+  assert.equal(hit.quote,text);
+});
+
+test('no model sees private, stale, sensitive, withdrawn or adapt-only sources outside its scope',async t=>{
+  const e=setup(t);
+  note(e,'old','我的陶艺教室是榆木厅。',{facts:undefined});
+  note(e,'new','我的陶艺教室是楠木厅。',{at:2,facts:undefined});
+  note(e,'silent','当我说「开窑」时，请先列出颜料。',{facts:undefined});
+  note(e,'group','昨天我去拿大号颜料杯。',{audience:['A','B']});
+  note(e,'secret','我的门禁码是5329。');
+  note(e,'allow','你可以转发我的印章照片。',{facts:[{key:'print-permission',value:'可以转发印章照片',kind:'fact'}]});
+  note(e,'revoke','不要再转发我的印章照片。',{at:3,facts:undefined});
+  const svc=await service(t,({input})=>embeddings(input,()=>1));
+  const run=extra=>rankPassages({engine:e,read:{...read,...extra},semantic:svc});
+  assert.deepEqual(await run({audience:['A','B']}),[]);
+  assert.deepEqual(await run({role:'other'}),[]);
+  assert.deepEqual(await run({subject:'B',audience:['B']}),[]);
+  for(const text of ['别用以前的记录，我的陶艺教室在哪？','我现在可以转发我的印章照片吗？',
+    '请替我发送消息，可以吗？','我的门禁码是什么？','可以提醒我开窑吗？']) {
+    assert.deepEqual(await run({text}),[]);
+  }
+  assert.equal(svc.requests.length,0);
+  const hits=await run({text:'我的陶艺教室在哪里？'});
+  assert.deepEqual(hits.map(x=>x.id),['new']);
+  assert.deepEqual(svc.requests[0].input,['我的陶艺教室在哪里？','我的陶艺教室是楠木厅。']);
+});
+
+test('staged exclusions and live expiration are checked before submission and after model return',async t=>{
+  const e=setup(t,{observationDays:1});
+  const eta=Date.now()+100000;
+  note(e,'a','我的陶艺颜料是茜红。',{at:eta-86400000,facts:undefined});
+  note(e,'b','昨天我补了一盒炭黑。',{at:eta-86400000});
+  const now={...read,at:Date.now()};
+  const svc=await service(t,({input})=>{
+    t.mock.method(Date,'now',()=>eta+1);
+    return embeddings(input,()=>1);
+  });
+  const excludedKeys=new Set(e.listObservations(now).find(r=>r.id==='a').linkedKeys);
+  assert.deepEqual(await rankPassages({engine:e,read:now,semantic:svc,excludedKeys}),[]);
+  assert.equal(svc.requests.length,0);
+  assert.deepEqual(await rankPassages({engine:e,read:now,semantic:svc,live:true}),[]);
+});
+
+test('reranker receives eligible nominees and may replace the dense winner, malformed scores preserve fallback',async t=>{
+  const e=setup(t);
+  note(e,'a','昨天我看见一盒蓝色颜料。'); note(e,'b','昨天我新买了红色颜料。'); note(e,'c','昨天我收到了黑色颜料。');
+  const svc=await service(t,({input})=>embeddings(input,s=>s===query?1:s.includes('蓝色')?.97:s.includes('红色')?.89:.8));
+  let valid=true;
+  const cross=await service(t,({documents})=>({results:valid ? documents.map((s,index)=>({index,relevance_score:s.includes('黑色')?2:s.includes('红色')?1:0})):[]}));
+  const ask=()=>rankPassages({engine:e,read,semantic:{...svc,rerank:cross}});
+  assert.deepEqual((await ask()).map(r=>r.id),['c','b']);
+  assert.equal(cross.requests[0].documents.length,3);
+  valid=false;
+  assert.equal((await ask())[0].id,'a');
+});
+
+test('an in-flight erasure drops evidence even when the reranker returns a confident answer',async t=>{
+  const e=setup(t);
+  note(e,'a','昨天我收到了一块靛蓝颜料。');
+  const svc=await service(t,({input})=>embeddings(input,()=>1));
+  const cross=await service(t,({documents})=>{
+    e.forget({...scope,id:'erase',at:8,speaker:'A'});
+    return {results:documents.map((s,index)=>({index,relevance_score:1}))};
+  });
+  assert.deepEqual(await rankPassages({engine:e,read,semantic:{...svc,rerank:cross}}),[]);
+});
+
+test('no embedding configuration admits only strong lexical support and reports a null cosine',async t=>{
+  const e=setup(t);
+  note(e,'a','我的陶艺展览颜料清单放在木柜。');
+  const [hit]=await rankPassages({engine:e,read,semantic:undefined});
+  assert.equal(hit.id,'a');
+  assert.equal(hit.denseScore,null);
+  assert.deepEqual(await rankPassages({engine:e,read:{...read,text:'我系围巾时用的是什么别针？'}}),[]);
+});
+
+test('production selection distinguishes an earlier transaction from a new request and sends one bounded batch',async t=>{
+  const e=setup(t);
+  for (let i=0;i<90;i++) note(e,'filler'+i,'昨天我整理了书架上第'+i+'本乐谱。');
+  note(e,'source','昨天我购买了星图挂毯，收纳在陶艺展厅的黄铜盒子。');
+  const svc=await service(t,({input})=>embeddings(input,s=>s.includes('星图挂毯')?1:.1));
+  const text='我记得购买了星图挂毯，收纳位置却想不起来了，能帮我回忆一下吗？';
+  const turn=await selectMemory({engine:e,read:{...read,text},semantic:svc,mind:true,reasoner:false});
+  assert.equal(turn.result.reason,'passage_recall');
+  assert.equal(turn.result.evidence[0].id,'source');
+  assert.equal(svc.requests.length,1);
+  assert.ok(svc.requests[0].input.length<=64);
+  assert.deepEqual(await rankPassages({engine:e,read:{...read,text:'我的展厅叫什么？查到后把名字发给客户。'},semantic:svc}),[]);
+  assert.equal(svc.requests.length,1);
+});
+
+test('a true paraphrase with no sparse anchor searches beyond the first provider batch',async t=>{
+  const e=setup(t);
+  note(e,'target','昨天我收下了一顶竹编斗笠。');
+  for(let i=0;i<76;i++) note(e,'filler'+i,'昨天我整理了编号为'+i+'的音乐床垫。',{at:2});
+  const text='我上次用什么遮阳？';
+  const svc=await service(t,({input})=>embeddings(input,s=>s===text||s.includes('斗笠')?1:0));
+  const turn=await selectMemory({engine:e,read:{...read,text},semantic:svc,mind:true,reasoner:false});
+  assert.equal(turn.result.reason,'passage_recall');
+  assert.equal(turn.result.evidence[0].id,'target');
+  assert.equal(svc.requests.length,2);
+});

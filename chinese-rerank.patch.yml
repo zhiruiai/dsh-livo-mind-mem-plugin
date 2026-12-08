@@ -1,0 +1,11 @@
+- id: dsh-mind-mem-plugin
+  config:
+    captureEpisodes: conversation
+    reasoner: false
+    mind: true
+    semantic:
+      url: http://127.0.0.1:19872/v1/embeddings
+      model: bge-small-zh-v1.5
+      rerank:
+        url: http://127.0.0.1:19874/v1/rerank
+        model: bge-reranker-base
