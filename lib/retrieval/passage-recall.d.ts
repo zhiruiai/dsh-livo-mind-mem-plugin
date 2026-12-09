@@ -1,0 +1,34 @@
+import type { MemoryEngine } from '../memory/engine.js';
+import type { SemanticConfig, TurnRead } from './types.js';
+interface PassageRequest {
+    engine: MemoryEngine;
+    read: TurnRead;
+    semantic?: SemanticConfig;
+    signal?: AbortSignal;
+    excludedKeys?: ReadonlySet<string>;
+    live?: boolean;
+    revision?: string;
+}
+export declare function factualQuestion(text: string, dialogueQuestion?: boolean): boolean;
+/** At most two private, source-attributed passages for factual questions.
+ * The caller may show them only as tentative evidence. Empty means abstain.
+ * 'text' is the original, 'quote' an exact contiguous extract. No source
+ * identifiers or objects supplied by the caller can inject documents.
+ */
+export declare function rankPassages({ engine, read, semantic, signal, excludedKeys, live, revision, }: PassageRequest): Promise<{
+    key: any;
+    id: any;
+    at: any;
+    text: any;
+    quote: any;
+    kind: string;
+    relatedCalendarDay: string;
+}[] | {
+    key: string;
+    id: string;
+    at: number;
+    text: string;
+    quote: string;
+    kind: string;
+}[]>;
+export {};

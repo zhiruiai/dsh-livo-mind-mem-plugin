@@ -1,0 +1,52 @@
+/** A quotation already filtered for visibility, correction, and deletion. */
+export interface Evidence {
+    quote?: string;
+    id?: string;
+    at?: number;
+    sourceForm?: string;
+    text?: string;
+}
+export interface MemoryItem {
+    action: string;
+    value: string;
+    key?: string;
+    kind?: string;
+    mode?: string;
+    version?: string;
+    cue?: string;
+    evidence?: Evidence[];
+}
+/** Payload passed from the DSH adapter to the answer reader. */
+export interface AnswerContext {
+    action?: string;
+    reason?: string;
+    operation?: string;
+    memory?: string;
+    items?: MemoryItem[];
+    evidence?: Evidence[];
+    tentative?: boolean;
+    tentativeIntent?: string;
+    selectedSources?: boolean;
+    sourceOrder?: string;
+    attributed?: boolean;
+    verifiedBehavior?: MemoryItem & {
+        grounding: string;
+        spokenAgreement?: boolean;
+        literalTrigger?: boolean;
+        verifiedScene?: boolean;
+    };
+}
+export interface GroundedCandidate {
+    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact';
+    certainty: 'direct';
+    answer: string;
+    value: string;
+    key?: string | null;
+    obsolete: string[];
+    mayReplace?: string[];
+    speakNow?: boolean;
+    relation?: string;
+    predicate?: string;
+    otherValues?: string[];
+    genericLabels?: string[];
+}

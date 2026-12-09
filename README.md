@@ -30,6 +30,13 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
+已安装 DSH 的用户可以直接安装候选版。下面的命令下载预编译包并装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC4 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.4)
+
+```sh
+dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.4/dsh-mind-mem-plugin-0.13.0-rc.4.tgz"
+dsh headless --dump-config
+```
+
 在源码仓库根目录安装开发依赖并编译，再将目录链接进 headless profile。若要装进 Web，改用 `--profile web`。修改 TypeScript 后需重新编译并重启 DSH 进程。
 
 ```powershell
@@ -43,7 +50,7 @@ dsh headless --dump-config | Select-String dsh-mind-mem-plugin
 
 ```powershell
 npm pack
-dsh plugin --profile headless add "file:$((Resolve-Path dsh-mind-mem-plugin-0.12.0.tgz).Path)"
+dsh plugin --profile headless add "file:./dsh-mind-mem-plugin-0.13.0-rc.4.tgz"
 ```
 
 使用 SODU 的 OpenAI 兼容网关时，在启动 DSH 的终端设置 `SODU_BASE_URL`（含 `/v1` 的服务根地址）和 `SODU_API_KEY`，然后运行 `dsh headless --patch ./sodu.patch.yml --patch ./chinese-local.patch.yml "谁是我的校对搭档？"`。也可以沿用自己已配置的 DSH 模型。[SODU 配置示例](sodu.patch.yml)

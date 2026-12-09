@@ -1,0 +1,51 @@
+import type { EngineOptions, ForgetReceipt, ForgetRequest, MemoryDecision, MemoryFact, MemoryRead, MemoryState, MemoryWrite, Observation, TopicHint, WriteReceipt } from './types.js';
+import type { SemanticConfig } from '../retrieval/config.js';
+export type * from './types.js';
+export { extractFacts, isConversationSource, isConversationStatement, isEpisodicStatement, keyFor, } from './extraction.js';
+export declare const stateOrigin: (state: object) => {
+    engine: MemoryEngine;
+    revision: string;
+    namespace: string;
+} | undefined;
+export declare const EPISODE_LIMIT = 24;
+export declare const EPISODE_TTL_MS: number;
+interface SceneCue {
+    key: string;
+    cue: string;
+    value: string;
+    kind: 'situation';
+}
+export declare class MemoryEngine {
+    #private;
+    constructor(path: string | Buffer | URL, options?: EngineOptions);
+    close(): void;
+    externalRevision(): number;
+    embeddingEpoch(): string;
+    revision(): string;
+    extractFacts(input: MemoryRead & {
+        text: string;
+    }): MemoryFact[];
+    write(input: MemoryWrite): WriteReceipt;
+    forget(input: ForgetRequest): ForgetReceipt;
+    boundaryDecision(input: MemoryRead): MemoryDecision | undefined;
+    listSceneCues(input: MemoryRead): Readonly<SceneCue>[];
+    matchScene(input: MemoryRead, { semantic, signal, excludedKeys, live, }?: {
+        semantic?: SemanticConfig;
+        signal?: AbortSignal;
+        excludedKeys?: ReadonlySet<string>;
+        live?: boolean;
+    }): Promise<MemoryDecision | null>;
+    listStates(input: MemoryRead): Readonly<MemoryState>[];
+    listObservations(input: MemoryRead): Observation[];
+    candidates(input: MemoryRead): Readonly<MemoryState>[];
+    topicBatchDue(read: MemoryRead): boolean;
+    topicHints(read: MemoryRead): TopicHint[];
+    commitTopicBatch({ read, revision, states, }: {
+        read: MemoryRead;
+        revision: string;
+        states: TopicHint[];
+    }): boolean;
+    recall(input: MemoryRead & {
+        text: string;
+    }): MemoryDecision;
+}

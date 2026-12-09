@@ -102,5 +102,3 @@ __pycache__/
 !/bench/c3-mem0-infer-v4/manifest.json
 !/bench/c3-mem0-infer-v4/summary.json
 !/bench/c3-mem0-infer-v4/paired-rows.json
-
-/lib/

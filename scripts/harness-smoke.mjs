@@ -96,7 +96,7 @@ try {
   const invoke = (...args) => run(process.execPath, [dsh,...args],
     {cwd:workspace,env,timeout:60_000,maxBuffer:8*1024*1024,windowsHide:true});
   await invoke('headless','--dump-config');
-  const spec = process.env.DSH_SMOKE_PACKAGE ? 'file:' + resolve(process.env.DSH_SMOKE_PACKAGE) : 'link:' + project;
+  const spec = process.argv[2] ?? (process.env.DSH_SMOKE_PACKAGE ? 'file:' + resolve(process.env.DSH_SMOKE_PACKAGE) : 'link:' + project);
   await invoke('plugin','--profile','headless','add',spec);
   assert.match((await invoke('headless','--dump-config')).stdout,/id: dsh-mind-mem-plugin/);
   const overlay = join(env.DSH_HOME,'profiles','headless','node_modules','dsh-mind-mem-plugin','headless-admin.patch.yml');
