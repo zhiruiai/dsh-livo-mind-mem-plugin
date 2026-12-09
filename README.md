@@ -28,6 +28,12 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 ## 安装和使用
 
+插件已收录在 DeepseekPlugin 社区目录。若想在 DSH 的图形界面安装，先在「插件」中开启实验功能「自定义插件索引」，然后在「发现」页添加下方的作者索引地址。搜索 `MindMem`，打开插件卡片后即可核对版本和 Git 提交并安装。[社区目录中的插件](https://deepseekplugin.org/plugins/submitted?slug=zhiruiai-2f-dsh-2d-livo-2d-mind-2d-mem-2d-plugin) · [DSH 插件索引指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)
+
+```text
+https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
+```
+
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
 已安装 DSH 的用户可以直接安装候选版。下面的命令下载预编译包并装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC4 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.4)

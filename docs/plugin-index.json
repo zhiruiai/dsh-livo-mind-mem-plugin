@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "title": {
+    "en": "MindMem for DeepSeek Harness",
+    "zh": "DeepSeek Harness 的 MindMem 记忆插件"
+  },
+  "description": {
+    "en": "Plugin index published by zhiruiai.",
+    "zh": "由插件作者 zhiruiai 维护。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-mind-mem-plugin",
+      "title": {
+        "en": "MindMem conversational memory",
+        "zh": "MindMem 对话记忆"
+      },
+      "description": {
+        "en": "Saves facts and preferences in local SQLite and retrieves the original statements across conversations. Supports Chinese and English.",
+        "zh": "把事实和偏好存入本地 SQLite，跨会话找回有出处的原话。支持中文和英文。"
+      },
+      "author": "zhiruiai",
+      "repository": { "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin" },
+      "metadata": {
+        "keywords": ["中文记忆", "long-term memory", "SQLite", "MindMem", "MIT"]
+      },
+      "versions": [
+        {
+          "version": "0.13.0-rc.4",
+          "publishTimestamp": 1796780363,
+          "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0" },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
+            "commit": "9ddc90c5452bedcfefaf0e20644597ca0959ac50"
+          }
+        }
+      ]
+    }
+  ]
+}
