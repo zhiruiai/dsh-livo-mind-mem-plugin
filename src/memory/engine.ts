@@ -23,6 +23,7 @@ import {
   spokenAgreementSource,
 } from '../language/cue-agreement.js';
 import { personalRecord } from '../language/personal-record.js';
+import { hostRoleLine } from '../language/speaker-line.js';
 import {
   beforeAmountCondition,
   previousConversationAmount,
@@ -36,6 +37,7 @@ import {
   isEpisodicStatement,
   keyFor,
   normal,
+  quotedDialogueSource,
 } from './extraction.js';
 import { overlap, relevance, reportsOrNegatesCue, terms } from './lexical-score.js';
 import { initializeSchema } from './schema.js';
@@ -212,6 +214,17 @@ export class MemoryEngine {
     this.#db.function('mem_legacy_record_field', { deterministic: true }, (key, source) =>
       Number(legacyRecordField(key, source)),
     );
+    this.#db.function(
+      'mem_reported_claim',
+      { deterministic: true },
+      (source, members, receipt, kind) =>
+        Number(
+          typeof source === 'string' &&
+            typeof members === 'string' &&
+            (hostRoleLine.test(source) || (kind !== 'episode' && quotedDialogueSource(source))) &&
+            receipt !== digest(['command-write', JSON.parse(members), source]),
+        ),
+    );
     initializeSchema(this.#db);
   }
   close() {
@@ -270,7 +283,8 @@ export class MemoryEngine {
   }
   extractFacts(input: MemoryRead & { text: string }): MemoryFact[] {
     const direct = extractFacts(input.text);
-    if (direct.length || sensitiveBoundaryInput(input.text)) return direct;
+    if (direct.length || sensitiveBoundaryInput(input.text) || quotedDialogueSource(input.text))
+      return direct;
     const replace = contextualReplacement(input.text);
     if (!replace) return [];
     const matches = this.#groups({ ...input, text: '' }).filter((rows) =>
@@ -289,7 +303,8 @@ export class MemoryEngine {
     const ignored: WriteReceipt = { stored: 0, duplicate: false, keys: [] };
     if (string(input.speaker, 'speaker') !== scope[1] || !members.includes(scope[1]))
       return ignored;
-    const rules = parseBoundaries(raw);
+    const quoted = !input.command && quotedDialogueSource(raw);
+    const rules = quoted ? [] : parseBoundaries(raw);
     if (!rules.length && sensitiveBoundaryInput(raw)) return ignored;
     // A revocation can contain a former credential. Only its independently
     // sanitized clauses enter this event's receipt, state, and citations.
@@ -321,11 +336,13 @@ export class MemoryEngine {
         .get(...scope, id, at, JSON.stringify(members), text)
     )
       return { ...ignored, duplicate: true };
-    const proposed = rules.length
-      ? rules
-      : input.facts === undefined
-        ? this.extractFacts(input)
-        : input.facts;
+    const proposed = quoted
+      ? []
+      : rules.length
+        ? rules
+        : input.facts === undefined
+          ? this.extractFacts(input)
+          : input.facts;
     // Reserved keys describe verified statements by the human. A general
     // extractor, generated plan, or manual key collision cannot forge them.
     if (
@@ -355,13 +372,14 @@ export class MemoryEngine {
     const optedIn = input.captureEpisodes === 'conversation' && members.length === 1;
     const silent =
       facts.some((f) => f.mode === 'adapt') ||
-      (optedIn && Boolean(spokenAgreementSource(text))) ||
+      (optedIn && !quoted && Boolean(spokenAgreementSource(text))) ||
       (optedIn && input.facts !== undefined && extractFacts(text).some((f) => f.mode === 'adapt'));
     const archive =
       optedIn && !rules.length && !silent && input.episodes !== false && isConversationSource(text);
     const episode =
       !facts.length &&
       !silent &&
+      (!quoted || archive) &&
       input.episodes !== false &&
       (optedIn
         ? isConversationStatement(text)
@@ -575,10 +593,16 @@ export class MemoryEngine {
     const direction = version === 'first' ? 'ASC' : 'DESC';
     const rows = this.#db
       .prepare(
-        `WITH v AS (
-      SELECT *, DENSE_RANK() OVER(PARTITION BY key ORDER BY effective ${direction}) AS r FROM mem_states
-      WHERE role=? AND subject=? AND recorded<=? AND effective<=?
-        AND (instr(key,'《')=0 OR mem_legacy_record_field(key,quote)=0)
+        `WITH sources AS (
+      SELECT s.*, COALESCE(o.quote,s.quote) AS original FROM mem_states s
+      LEFT JOIN mem_observations o ON s.kind<>'episode' AND o.role=s.role AND o.subject=s.subject AND o.id=s.id
+      WHERE s.role=? AND s.subject=? AND s.recorded<=? AND s.effective<=?
+    ), v AS (
+      SELECT *, DENSE_RANK() OVER(PARTITION BY key ORDER BY effective ${direction}) AS r FROM sources s
+      WHERE (instr(key,'《')=0 OR mem_legacy_record_field(key,quote)=0)
+        AND ((instr(original,'：')=0 AND instr(original,':')=0)
+          OR mem_reported_claim(original,audience,(SELECT digest FROM mem_receipts r
+            WHERE r.role=s.role AND r.subject=s.subject AND r.id=s.id),kind)=0)
     ) SELECT * FROM v WHERE r<=? ORDER BY key,id`,
       )
       .all(role, subject, at, asOf, version === 'previous' ? 2 : 1) as StoredStateRow[];
@@ -971,14 +995,24 @@ export class MemoryEngine {
     const heads = groups.flat().filter((s) => s.kind !== 'episode');
     const boundaries = this.#boundaryHeads(input);
     return rows.flatMap((row) => {
-      if (spokenAgreementSource(row.quote)) return [];
+      if (hostRoleLine.test(row.quote) || spokenAgreementSource(row.quote)) return [];
       if (boundaries.some((rule) => supersededByBoundary(row.quote, rule))) return [];
       const keys = (JSON.parse(row.keys_json) as string[]).filter(
         (key) => !legacyRecordField(key, row.quote),
       );
+      // Before speaker attribution, a model could bind this private excerpt to
+      // an owner's field. Keep the excerpt's original scope and provenance.
+      const quoted =
+        quotedDialogueSource(row.quote) &&
+        (!keys.length ||
+          this.#db
+            .prepare('SELECT digest FROM mem_receipts WHERE role=? AND subject=? AND id=?')
+            .get(role, subject, row.id)?.digest !== digest(['command-write', members, row.quote]));
+      if (quoted) keys.length = 0;
       if (!keys.every((key) => byId.get(row.id)?.has(key.replace(/^past\//u, '')))) return [];
       if (
         !keys.length &&
+        !quoted &&
         heads.some(
           (s) =>
             s.recorded > row.recorded &&

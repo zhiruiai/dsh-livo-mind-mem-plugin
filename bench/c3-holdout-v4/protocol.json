@@ -1,0 +1,21 @@
+{
+  "url": "https://raw.githubusercontent.com/nlpdata/c3/1f41682ebb684d63afe7c583c8f38e137fc8a826/data/c3-d-test.json",
+  "revision": "1f41682ebb684d63afe7c583c8f38e137fc8a826",
+  "raw_sha256": "e9920491b31f9d00ecf31e51727b495dd6b0d05f4a96f273a343e81b6775a8f0",
+  "seed": "dsh-c3-independent-v4/",
+  "questions": 160,
+  "exclusions": "Prior 288 IDs and all whitespace-normalized transcripts; within-sample transcript deduplication",
+  "selection": "First 160 eligible dialogues by SHA256(seed+dialogueID), first question by SHA256(seed+dialogueID/index)",
+  "primary": "Exact option letter on published labels; one scene per subject and question",
+  "reader": "Qwen2.5-1.5B-Instruct Q5_K_M CPU temperature=0 seed=42, max 2 sources x 160 Unicode characters",
+  "arms": [
+    "closed",
+    "release (0.13.0-rc.3)",
+    "mem0 (OSS 3.3.1, infer=false)",
+    "recent (last two original utterances)",
+    "candidate"
+  ],
+  "statistics": "Paired exact McNemar, 2-sided; 10000 matched dialogue bootstrap draws, seed 20261209",
+  "inputSHA256": "23baf579fc92275f0e35599e56695cfe979f8d032b881a61fa110e410b13655c",
+  "goldSHA256": "114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c"
+}

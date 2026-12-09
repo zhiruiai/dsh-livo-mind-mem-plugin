@@ -25,6 +25,7 @@ import { isChineseTurn, renderMemoryContext } from './presentation.js';
 import { chineseVersion, offScene, requestsVerbatim } from '../language/chinese.js';
 import { applyGroundedCandidate, groundedAnswerCandidate } from './grounded-answer.js';
 import { requestedMissingReply, unavailableAnswer } from './answerability.js';
+import { quotedDialogueReply } from './dialogue-reply.js';
 
 // Only an unqualified absence-of-knowledge answer is eligible. A qualified
 // answer, refusal, cancellation or request for clarification passes through.
@@ -150,13 +151,23 @@ function recoverBareAnswer(answer: string, text: string, data: AnswerContext | n
     !abstention.test(answer.trim()) ||
     !isChineseTurn(text) ||
     !question.test(text) ||
-    offScene(text) ||
     /别提|不要提|不要回答|不要用|不必回忆|翻译|举例|编造|猜猜|为什么|而不是|和.{1,12}分别|还是|是否|是不是|支持什么|能不能|有没有|[他她你]们?的|(?:同事|朋友|邻居|室友|家人|妈妈|爸爸|同学|经理|同伴)的/u.test(
       text,
     )
   )
     return answer;
-  if (!data || data.tentative || data.action === 'clarify' || data.action === 'skip') return answer;
+  if (!data || data.action === 'clarify' || data.action === 'skip') return answer;
+  if (data.tentative) {
+    const reply = quotedDialogueReply(text, data);
+    if (!reply) return answer;
+    const visible = renderMemoryContext(data, text);
+    return data.evidence?.every(
+      (e) => typeof e.quote === 'string' && visible.includes(JSON.stringify(e.quote)),
+    )
+      ? reply
+      : answer;
+  }
+  if (offScene(text)) return answer;
   if (typeof data.memory === 'string') return fromQuote(data.memory, text) || answer;
   if (data.items?.length !== 1 || !renderMemoryContext(data, text, 240)) return answer;
   const item = data.items[0];

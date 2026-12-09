@@ -1,0 +1,206 @@
+import { contentWords } from '../language/chinese.js';
+import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
+import { chineseSpeakerTurn } from '../language/dialogue.js';
+import type { Observation } from '../memory/types.js';
+import { rankStates } from './semantic.js';
+import { locateDialogueHistory } from './dialogue-history.js';
+import { dialogueFocus } from './dialogue-focus.js';
+import { mismatchedDialogueSubject } from '../language/dialogue-subject.js';
+import type { SemanticConfig, TurnRead } from './types.js';
+
+const changes = /撤回|作废|收回|取消|说错|更正|改为|改成|不再/u;
+// An event cancellation is itself a report. Only this unambiguous predicate
+// is exempt from the check for revoked or revised statements.
+const cancelledEvent =
+  /(?:航班|班车|演出|赛事|活动|会议|聚会|课程|比赛|行程|预约)(?:[已又都被]|已经|临时|刚刚)*取消了/gu;
+const interpersonal =
+  /[我你您咱]|[吗呢吧啊呀嘛啦哦][，,。.!！?？\s]|^[^，,。.!！?？]{1,3}[。.!！?？]/u;
+const questionForm = /[谁哪几]|什么|多少|怎么|为何|是不是|([\p{Script=Han}])不\1/u;
+const rhetorical = /哪能|怎么(?:会|能)|难道|岂不是|不就.{1,12}(?:吗|行了)/u;
+const assertion = (body: string) =>
+  body.split(/[？?]/u).some((sentence, i, pieces) =>
+    i === pieces.length - 1
+      ? sentence.trim().length > 1 &&
+        !/吗[。！!]?$/u.test(sentence.trim()) &&
+        !(
+          /呢[。！!]?$/u.test(sentence.trim()) &&
+          questionForm.test(sentence) &&
+          !/[我咱]/u.test(sentence)
+        )
+      : /[^。.!！]{2,}[。.!！]/u.test(sentence) ||
+        sentence
+          .split(/[，,；;]/u)
+          .slice(0, -1)
+          .some(
+            (clause) =>
+              /(?:我|我们|咱们)(?:[\p{Script=Han}]{0,3})(?:没|已|刚|是|在|得|要|会|想|有)|已经|原来|(?:都|一直|从来)(?:没有|没|是|在|会)|[\p{Script=Han}]{2,}(?:是|有)[\p{Script=Han}]{2,}/u.test(
+                clause,
+              ) && !/怎么|为什么|哪|什么|是否|[吗呢]/u.test(clause),
+          ),
+  );
+
+/** Find one pair of turns within a single authorized, temporally compact
+ * dialogue. A question may provide the antecedent to its neighbour. Both
+ * remain verbatim, attributed evidence for the reader, never a profile fact. */
+export async function dialogueWindow({
+  query,
+  observations,
+  semantic,
+  signal,
+}: {
+  query: TurnRead;
+  observations: Observation[];
+  semantic: SemanticConfig;
+  signal?: AbortSignal;
+}): Promise<Observation[]> {
+  const text = query.text;
+  observations = locateDialogueHistory(text, observations);
+  if (
+    observations.length < 2 ||
+    observations.length > 12 ||
+    /(?:我的|我(?:自己|平时|喜欢|偏好|住|叫|是)|你(?:的|觉得|认为)|同意|许可|授权)/u.test(text)
+  )
+    return [];
+  const rows = [...observations].reverse();
+  if (rows.at(-1)!.at - rows[0].at > 120_000) return [];
+  const turns: (NonNullable<ReturnType<typeof chineseSpeakerTurn>> & { row: Observation })[] = [];
+  for (const [index, row] of rows.entries()) {
+    const turn = chineseSpeakerTurn(row.value, true);
+    if (
+      !turn ||
+      changes.test(row.value.replace(cancelledEvent, '')) ||
+      sensitiveBoundaryInput(row.value) ||
+      parseBoundaries(row.value).length ||
+      (index > 0 && row.at <= rows[index - 1].at)
+    )
+      return [];
+    turns.push({ ...turn, row });
+  }
+  const speakers = [...new Set(turns.map((t) => t.speaker))];
+  if (speakers.length !== 2) return [];
+  const recent = Math.min(query.at, query.asOf ?? query.at) - rows.at(-1)!.at <= 30 * 60_000;
+  const focus = dialogueFocus(
+    text,
+    speakers,
+    turns.map((t) => t.body),
+    recent,
+  );
+  const { named, inferred: abstract, hits: matched } = focus;
+  if (focus.missingEntity) return [];
+  if (!recent && !(focus.hasTopic && focus.referenced)) return [];
+
+  const ranked = await rankStates({ text, states: rows, config: semantic, signal });
+  if (!ranked?.length) return [];
+  const scores = new Map(ranked.map((r) => [r.key, r.score]));
+  const score = (t: (typeof turns)[number]) => scores.get(t.row.key) ?? 0;
+  const candidates = [];
+  for (let i = 1; i < turns.length; i++) {
+    const left = turns[i - 1],
+      right = turns[i];
+    if (left.asks && mismatchedDialogueSubject(left.body, right.body)) continue;
+    const describesSpeech =
+      abstract && /意思|态度|口气|语气|看法/u.test(text) && rhetorical.test(right.body);
+    if (
+      left.speaker === right.speaker ||
+      (!assertion(left.body) && !assertion(right.body) && !describesSpeech)
+    )
+      continue;
+    const peak = Math.max(score(left), score(right));
+    const literal = matched(left.body + ' ' + right.body);
+    if (!abstract && !literal && peak < 0.49) continue;
+    // A literal topic locates the exchange. Its more elliptical neighbour
+    // can supply the answer, so rank pairs, with a small speaker tie-break.
+    const speakerScore = (t: typeof left) =>
+      named.includes(t.speaker) && assertion(t.body) ? score(t) : 0;
+    // With a deictic question about meaning, the latest complete exchange
+    // resolves the reference more reliably than similarity to “meaning”.
+    const order = recent ? i / (turns.length - 1) : 0;
+    candidates.push({
+      left,
+      right,
+      rank:
+        (abstract ? 0.25 : 1) * peak +
+        0.25 * Math.min(score(left), score(right)) +
+        0.07 * Math.min(2, literal) +
+        0.06 * Math.max(speakerScore(left), speakerScore(right)) +
+        (abstract ? 0.65 : 0.1) * order,
+    });
+  }
+  for (const { left, right } of candidates.sort((a, b) => b.rank - a.rank).slice(0, 3)) {
+    const overlap = contentWords(left.body).some((t) => right.body.includes(t));
+    // If a reply itself states the queried subject, its immediately preceding
+    // question provides context even when their wording is quite different.
+    // Matching only the question cannot establish that the reply answers it.
+    const answeredTopic = left.asks && assertion(right.body) && matched(right.body) > 0;
+    const elaborates =
+      recent &&
+      matched(left.body) > 0 &&
+      assertion(right.body) &&
+      ((left.asks && /[他她它](?:的|们|已|刚|就|说|还|也|要|想|有|去)/u.test(right.body)) ||
+        /(?:就|要|选|挑|买|拿)最[\p{Script=Han}]{1,6}的[。！!]?$/u.test(right.body) ||
+        Math.min(score(left), score(right)) >= 0.5);
+    const addressedReply =
+      (/[你您咱]/u.test(right.body) && /[我你您咱？?]/u.test(left.body)) ||
+      (/[你您咱]/u.test(left.body) && /[我咱]/u.test(right.body));
+    // Feedback can disagree with a presupposition or give an elliptical
+    // answer. Two independent public notices do not have these speech acts.
+    const reacting =
+      recent &&
+      (abstract || matched(left.body + ' ' + right.body) > 0) &&
+      interpersonal.test(left.body) &&
+      interpersonal.test(right.body) &&
+      ((left.asks && questionForm.test(left.body)) || /[我你您咱]/u.test(left.body + right.body));
+    const implicitReply =
+      abstract &&
+      ((/[他她]们?/u.test(left.body) && /又在|怎么会|难道/u.test(right.body)) ||
+        (/我/u.test(left.body) &&
+          /^[\p{Script=Han}](?:上|好|着|下)[\p{Script=Han}]{1,8}[，,]/u.test(right.body)));
+    const feedback =
+      /^(?:[嗯唔哼哦噢嗨唉]|好[多些]|没(?:关系|事儿?|问题)|是啊|是呀|对呀|还没|不对|不是)[，,。.!！?？\p{Script=Han}]/u.test(
+        right.body,
+      ) ||
+      (left.asks && /^(?:就|还是|不如|要不).{1,25}[吧啊呀！!。]$/u.test(right.body));
+    const conversationalReply =
+      /^(?:那我|那就|是[啊的呀]|好[的啊呀吧]|没错|可是|可我|不过|当然|不行|因为|所以|在我|我也|别忘|算了|没问题|就是|不去|得等)/u.test(
+        right.body,
+      );
+    if (
+      !overlap &&
+      !answeredTopic &&
+      !elaborates &&
+      !addressedReply &&
+      !reacting &&
+      !implicitReply &&
+      !feedback &&
+      !conversationalReply
+    ) {
+      // Use unlabelled left content as query so a matching speaker label
+      // cannot itself prove that the following sentence is a related reply.
+      const related = await rankStates({
+        text: left.body,
+        states: [right.row],
+        config: semantic,
+        signal,
+      });
+      const conversational =
+        /[我你您咱]/u.test(left.body + right.body) &&
+        (left.asks || right.asks || /[呀嘛吧啦哟呢啊]/u.test(left.body + right.body));
+      if (!related?.length || related[0].score < (conversational ? 0.41 : 0.48)) continue;
+    }
+    return [left.row, right.row];
+  }
+  // A person's own statement can answer a directly attributed question
+  // without borrowing an unrelated neighbouring line. Never quote a bare
+  // question as their asserted answer.
+  const own = turns.filter(
+    (t) =>
+      assertion(t.body) &&
+      !mismatchedDialogueSubject(text, t.body) &&
+      (!named.length || named.includes(t.speaker)) &&
+      ((matched(t.body) > 0 && score(t) >= 0.43) ||
+        (named.includes(t.speaker) &&
+          abstract &&
+          turns.filter((s) => s.speaker === t.speaker).length === 1)),
+  );
+  return own.length === 1 ? [own[0].row] : [];
+}

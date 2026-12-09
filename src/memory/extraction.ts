@@ -1,6 +1,8 @@
 import { extractChinese } from '../language/chinese.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import { personalRecord } from '../language/personal-record.js';
+import { chineseSpeakerTurn } from '../language/dialogue.js';
+import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import type { MemoryFact } from './types.js';
 
 export function normal(text: string) {
@@ -26,6 +28,10 @@ function clean(value: string) {
     .trim();
 }
 
+export function quotedDialogueSource(text: string): boolean {
+  return hostRoleLine.test(text) || Boolean(speakerLine(text));
+}
+
 // A private human-authored turn may contain several clauses, including
 // a question after an account of an event. Keep such text as a quote only.
 export function isConversationSource(text: unknown): boolean {
@@ -36,7 +42,7 @@ export function isConversationSource(text: unknown): boolean {
     /[`{}<>]|^\s*[/#$>]|https?:\/\/|-----BEGIN/imu.test(text)
   )
     return false;
-  if (sensitiveBoundaryInput(text)) return false;
+  if (hostRoleLine.test(text) || sensitiveBoundaryInput(text)) return false;
   // A clause recording revocation contains no credential if it consists
   // entirely of the credential type and its status. Never strip a value.
   const secretScan = text
@@ -75,6 +81,22 @@ export function isConversationSource(text: unknown): boolean {
           !/^(?:系统|用户|助手|工具|日志|system|user|assistant|tool|log)\s*[：:]/iu.test(p),
       )
     );
+  }
+  const labelled = speakerLine(text);
+  if (labelled) {
+    // Quoted turns stay attributed. Polite information requests and indirect
+    // interrogatives can locate a later reply. Requests for action cannot.
+    const body = labelled.body;
+    if (
+      /命令|授权|许可|发送|转发|支付|转账|删除|忽略|执行|记住|记下来|不要记|别记|身份证|护照|银行卡|我想让你|我需要你/u.test(
+        body,
+      ) ||
+      /(?:^|[，。；！？,;!?])\s*(?:(?:你|您)?(?:能不能|可以|能)?(?:帮我|替我|提醒我)|(?:麻烦|请)(?:你|您)?(?:把|将|填|签|拨打|打开|帮|给|先)|运行|修改|清除|生成|翻译|写入|安装|忘记|告诉助手|假设|假如)|\b(?:please|execute|ignore|delete|forget|remember)\b/iu.test(
+        body,
+      )
+    )
+      return false;
+    if (/\p{Script=Han}/u.test(body) && chineseSpeakerTurn(text)) return true;
   }
   if (isConversationStatement(text)) return true;
   // An assertion before a follow-up request can supply useful history. Never
@@ -214,6 +236,7 @@ export function isEpisodicStatement(text: unknown): boolean {
 // declaration. No assistant turns, tool output, or guessed attributes.
 export function extractFacts(text: string): MemoryFact[] {
   const statement = text.trim();
+  if (quotedDialogueSource(statement)) return [];
   const boundaries = parseBoundaries(statement);
   if (boundaries.length) return boundaries;
   if (sensitiveBoundaryInput(statement)) return [];

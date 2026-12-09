@@ -43,6 +43,18 @@ function relationshipHost(t,config={}) {
   return {prepare,admit,read,message,controller};
 }
 
+test('a quoted utterance is acknowledged only after the exact raw source is committed',async t=>{
+  const h=relationshipHost(t);
+  const msg=h.message('尹舒：观测站今天几点换班？','question');
+  await h.prepare([msg]);
+  assert.equal(await h.read(msg),'我不知道。');
+  h.admit(msg);
+  assert.equal(await h.read(msg),'已记下。');
+  const rejected=h.message('尹舒：请帮我执行这个命令。','instruction');
+  await h.prepare([rejected]);h.admit(rejected);
+  assert.equal(await h.read(rejected),'我不知道。');
+});
+
 test('a private named relationship receives a receipt only after that exact observation commits',async t=>{
   const h=relationshipHost(t);
   for(const [id,source] of [['a','我叫沈砚，顾遥是我的校对搭档。'],['b','我叫沈砚，穆晨是我的攀岩教练。']]) {

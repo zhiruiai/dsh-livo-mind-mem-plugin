@@ -1,0 +1,112 @@
+// Run the documented exchange through a real local reader and fresh DSH
+// processes. Only the temporary profile and workspace receive the test data.
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { findDsh } from './dsh-cli.mjs';
+
+const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
+assert(archive, 'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz>');
+const cli = await findDsh();
+const model = process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
+const base = new URL(process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
+assert(
+  ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname),
+  'This smoke test uses a local reader.',
+);
+const root = await mkdtemp(join(tmpdir(), 'dsh-dialogue-smoke-'));
+const cwd = join(root, 'workspace'),
+  home = join(root, 'profile');
+const run = promisify(execFile);
+const env = { ...process.env, DSH_HOME: home, DSH_DIALOGUE_READER_TOKEN: 'local' };
+const invoke = (...args) =>
+  run(process.execPath, [cli, ...args], { cwd, env, timeout: 180000, windowsHide: true });
+try {
+  await mkdir(cwd);
+  await invoke('headless', '--dump-config');
+  await invoke('plugin', '--profile', 'headless', 'add', 'file:' + resolve(archive));
+  const installed = join(home, 'profiles/headless/node_modules/dsh-mind-mem-plugin');
+  const disabled = [
+    'session-title-llm',
+    'tool-plugin-manager',
+    'tool-working-directory',
+    'tool-bash',
+    'tool-pwsh',
+    'tool-jobs',
+    'tool-fs',
+    'tool-fs-search',
+    'agent-instructions',
+    'skill-filesystem',
+    'tool-skill',
+    'plan-mode',
+    'tool-subagent-control',
+    'tool-subagent',
+    'tool-subagent-fork',
+    'tool-workflow',
+    'tool-todo',
+    'tool-goal',
+    'tool-web',
+  ];
+  const patch = join(root, 'reader.yml');
+  await writeFile(
+    patch,
+    JSON.stringify(
+      [
+        {
+          id: 'llm-pi-ai',
+          config: {
+            providers: {
+              'local-reader': {
+                api: 'openai-completions',
+                baseURL: base.href,
+                apiKeyEnv: 'DSH_DIALOGUE_READER_TOKEN',
+                models: [{ id: model, name: model, contextWindow: 8192, maxTokens: 128 }],
+              },
+            },
+          },
+        },
+        { id: 'agent-default-model', config: { provider: 'local-reader', model } },
+        ...disabled.map((id) => ({ id, disabled: true })),
+        {
+          id: 'system-prompt',
+          config: {
+            personaPrefix:
+              '你是中文助手。遇到陈述请简短确认。根据记忆回答问题，没有依据时只回答不知道。',
+          },
+        },
+      ],
+      null,
+      2,
+    ),
+  );
+  const args = [
+    'headless',
+    '--patch',
+    join(installed, 'headless-admin.patch.yml'),
+    '--patch',
+    join(installed, 'chinese-local.patch.yml'),
+    '--patch',
+    patch,
+    '--approval-policy',
+    'never',
+  ];
+  const question = '周岚问船票改签时，宋平让她去哪个窗口？';
+  const acknowledged = /已记下|记住了|已记住|记好了|记下了|好的|收到|明白|了解/u;
+  const turns = [
+    ['周岚：船票改签要到哪个窗口办理？', acknowledged],
+    ['宋平：得去南楼二层的青禾窗口办理。', acknowledged],
+    [question, /青禾窗口/u],
+    ['/mindmem forget all', /erased [1-9]/iu],
+    [question, /^(?![\s\S]*青禾).+/u],
+  ];
+  for (const [prompt, expected] of turns) {
+    const reply = (await invoke(...args, prompt)).stdout.trim();
+    console.log(JSON.stringify({ prompt, reply }));
+    assert.match(reply, expected);
+  }
+} finally {
+  await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}

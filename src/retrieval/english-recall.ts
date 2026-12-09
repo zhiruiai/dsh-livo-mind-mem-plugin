@@ -11,7 +11,7 @@ const stop = new Set(
   ).split(' '),
 );
 
-function terms(text: string) {
+export function englishTerms(text: string) {
   const words =
     text
       .normalize('NFKC')
@@ -35,10 +35,10 @@ export function rankEnglishSources(
   dense: RankedKey[] | null,
   floor: number,
 ) {
-  const query = new Set(terms(text));
+  const query = new Set(englishTerms(text));
   const df = new Map<string, number>();
   const docs = rows.map((row) => {
-    const words = terms(row.value),
+    const words = englishTerms(row.value),
       counts = new Map<string, number>();
     for (const word of words) if (query.has(word)) counts.set(word, (counts.get(word) ?? 0) + 1);
     for (const word of counts.keys()) df.set(word, (df.get(word) ?? 0) + 1);

@@ -17,7 +17,7 @@ interface StagedOperation {
   admittedAt?: number;
   signal?: AbortSignal;
   acknowledge?: boolean;
-  relationshipReceipt?: boolean;
+  observationReceipt?: boolean;
   rememberRecent?: boolean;
   boundary?: boolean;
   modelRoute?: ModelRoute;
@@ -84,7 +84,7 @@ export function createAdmissionQueue(
       )
         confirmWrite(session, id);
       if (
-        operation.relationshipReceipt &&
+        operation.observationReceipt &&
         !operation.signal?.aborted &&
         report.stored &&
         !report.duplicate &&
@@ -134,12 +134,12 @@ export function createAdmissionQueue(
     )
       return;
     if (
-      operation?.relationshipReceipt &&
+      operation?.observationReceipt &&
       (event.data.content?.length !== 1 ||
         event.data.content[0]?.type !== 'text' ||
         humanText(event.data) !== operation.input.text)
     ) {
-      operation.relationshipReceipt = false;
+      operation.observationReceipt = false;
     }
     if (staged && operation)
       commitOperation(session, staged, id, operation, operation.admittedAt ?? event.time);

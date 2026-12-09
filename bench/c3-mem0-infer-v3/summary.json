@@ -1,0 +1,61 @@
+{
+  "n": 24,
+  "correct": {
+    "infer": 18,
+    "candidate": 18,
+    "mem0": 18,
+    "recent": 21,
+    "closed": 8,
+    "release": 13
+  },
+  "paired": {
+    "infer": {
+      "candidate_only": 2,
+      "baseline_only": 2,
+      "both_correct": 16,
+      "p_exact_two_sided": 1
+    },
+    "mem0": {
+      "candidate_only": 3,
+      "baseline_only": 3,
+      "both_correct": 15,
+      "p_exact_two_sided": 1
+    },
+    "recent": {
+      "candidate_only": 0,
+      "baseline_only": 3,
+      "both_correct": 18,
+      "p_exact_two_sided": 0.25
+    },
+    "closed": {
+      "candidate_only": 11,
+      "baseline_only": 1,
+      "both_correct": 7,
+      "p_exact_two_sided": 0.00634765625
+    },
+    "release": {
+      "candidate_only": 8,
+      "baseline_only": 3,
+      "both_correct": 10,
+      "p_exact_two_sided": 0.2265625
+    }
+  },
+  "extraction": {
+    "stored_total": 30,
+    "scenes_empty_after_add": 4,
+    "scenes_with_context": 20,
+    "embedding_requests": 75,
+    "provider_errors": 0,
+    "sdk_error_scenes": 0,
+    "completion_finish": {
+      "stop": 20,
+      "length": 4
+    },
+    "completion_shape": {
+      "sdk-schema": 20,
+      "invalid-json": 4
+    },
+    "calls": 24,
+    "output_tokens": 2338
+  }
+}

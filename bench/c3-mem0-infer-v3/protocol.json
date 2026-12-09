@@ -1,0 +1,8 @@
+{
+  "sampling": "Sort all 128 frozen blind IDs ascending by binary lexical SHA256('dsh-mem0-infer-audit/'+ID), keep first 24, no replacements, then persist those IDs before opening any questions or labels.",
+  "blindSha256": "469adf4fba65d2e43b263c17ed766bfe9f7ac01d41e1dc2e3fdfdcaaf12f80fc",
+  "ingest": "mem0ai/oss 3.3.1 infer:true; one SDK add per scene; all original labelled utterances in time order as separate role:user messages; unique userId per scene; default built-in extraction prompt and built-in search; no custom instruction, no gold, no adaptation, no fallback to raw turns.",
+  "model": "Same local Qwen2.5-1.5B-Instruct Q5_K_M file and BGE-small-zh-v1.5 as main C3; dedicated CPU llama-server for extraction: context=8192, seed=42, temperature=0, prediction ceiling 640. Retain native SDK JSON response_format. Log transport status, schema shape, finish reasons and empty results without correcting model output.",
+  "reader": "Exact main reader request, including temperature=0, seed=42, alphabet grammar, no prompt cache and max_tokens=8. Truncate each of top two evidence snippets to 160 Unicode code points. Use main reader's existing cache by request hash (read-only); new predictions in separate files.",
+  "comparisons": "Answer accuracy on all 24; same IDs from full raw Mem0 and RC3 (plus release, closed, recent when available). Exact matched-pair two-sided binomial tests for RC3 vs each Mem0. No model ranking extrapolation."
+}

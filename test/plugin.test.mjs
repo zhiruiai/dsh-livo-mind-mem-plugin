@@ -62,6 +62,23 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('headless commits keep the original speaker on private questions and preserve the owner’s setting', async t => {
+  const run = host(t, {captureEpisodes: 'conversation'});
+  const commits = t.mock.method(MemoryEngine.prototype, 'write');
+  const writer = session('writer'), reader = session('reader');
+  await run(writer, [human('我的时区是上海。')]);
+  const question = human('客人：请问今晚还有排练吗？');
+  await run(writer, [question], {commit: false});
+  assert.ok(!commits.mock.calls.some(call => call.arguments[0].id === question.id));
+  await run(writer, [question]);
+  const admitted = commits.mock.calls.find(call => call.arguments[0].id === question.id);
+  assert.equal(admitted.arguments[0].text, question.content[0].text);
+  assert.equal(admitted.arguments[0].captureEpisodes, 'conversation');
+  assert.deepEqual(admitted.arguments[0].facts, []);
+  await run(writer, [human('领队：旅馆已经订好了。我的时区是东京。')]);
+  assert.equal((await run(reader, [human('memory get timezone')]))[0].items[0].value, '上海');
+});
+
 test('a committed, unquoted personal cue directly asks the agreed question in a fresh headless session',async t=>{
   const run=host(t,{captureEpisodes:'conversation'});
   const author=session('write'),reader=session('fresh');

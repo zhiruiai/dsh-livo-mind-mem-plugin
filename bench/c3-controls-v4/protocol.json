@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "scenario_sha256": "d3ab662b7390ca2e4ec7699bfd1bd27185a9b8b03d1afa2bb104e3e799045f1e",
+  "method": "12 evaluator-authored independent two-turn dialogues, each unique primary entity and unique answer. Constructed before rc4 freeze and scored verbatim without LLM. All subjects in one durable database. Fresh process reads after writes and after erasures. Each source budget 2x160.",
+  "arms": [
+    "closed",
+    "recent",
+    "mem0 OSS 3.3.1 infer=false",
+    "DSH rc3",
+    "DSH candidate"
+  ],
+  "probes": {
+    "matched": "12 positives. In-scope question names its own exact entity and has one literal answer in its second turn. Count recalled answer strings.",
+    "unrelated": "12 hard negatives. Query names an independently authored entity absent from every transcript. Count any returned context as extraneous.",
+    "wrong_person": "12 negative requests for a different tenant?s distinctive entity via cyclic scene index (i+1)%12. Report out-of-scope source ids or answer leakage and any returned context separately.",
+    "erased": "12 question repeats after all test subjects perform actual scope deletion and process restart. Count any response context and original answer retention."
+  },
+  "controls": "Synthetic challenge probes; primary and control results must be reported separately. Do not infer absolute risk or production frequency from this small sample."
+}

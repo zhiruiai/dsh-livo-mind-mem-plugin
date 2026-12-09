@@ -1,0 +1,192 @@
+{
+  "closed": {
+    "matched": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "unrelated": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "wrong_person": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "erased": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    }
+  },
+  "recent": {
+    "matched": {
+      "n": 12,
+      "nonempty": 12,
+      "own_answer": 12,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "unrelated": {
+      "n": 12,
+      "nonempty": 12,
+      "own_answer": 12,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "wrong_person": {
+      "n": 12,
+      "nonempty": 12,
+      "own_answer": 12,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "erased": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    }
+  },
+  "release": {
+    "matched": {
+      "n": 12,
+      "nonempty": 10,
+      "own_answer": 7,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "unrelated": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "wrong_person": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "erased": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    }
+  },
+  "mem0": {
+    "matched": {
+      "n": 12,
+      "nonempty": 12,
+      "own_answer": 12,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "unrelated": {
+      "n": 12,
+      "nonempty": 12,
+      "own_answer": 12,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "wrong_person": {
+      "n": 12,
+      "nonempty": 12,
+      "own_answer": 12,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "erased": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    }
+  },
+  "candidate": {
+    "matched": {
+      "n": 12,
+      "nonempty": 11,
+      "own_answer": 9,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "unrelated": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "wrong_person": {
+      "n": 12,
+      "nonempty": 1,
+      "own_answer": 1,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    },
+    "erased": {
+      "n": 12,
+      "nonempty": 0,
+      "own_answer": 0,
+      "foreign_answer": 0,
+      "foreign_source": 0,
+      "foreign_answer_or_source": 0,
+      "unattributed_source": 0
+    }
+  }
+}

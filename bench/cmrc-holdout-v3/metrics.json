@@ -1,0 +1,156 @@
+{
+  "protocol": {
+    "url": "https://raw.githubusercontent.com/ymcui/cmrc2018/c0eb1b6ba219847457e6af3180da722bbeb656af/squad-style-data/cmrc2018_dev.json",
+    "revision": "c0eb1b6ba219847457e6af3180da722bbeb656af",
+    "raw_sha256": "e9ff74231f05c230c6fa88b84441ee334d97234cbb610991cd94b82db00c7f1f",
+    "split": "public dev",
+    "selection": "First eligible 128 SHA256('dsh-cmrc2018-independent-v3/'+str(article.id)); excluded 160 prior articles by ID, normalized text, and title; groups of 8 articles",
+    "primary": "annotated source-sentence Hit@2",
+    "secondary": "Hit@1",
+    "articles": 128,
+    "exclusions": "no exact single-sentence character-span match to any original reference",
+    "excluded_ids": [
+      "lib-4#DEV_480_QUERY_3",
+      "lib-12#DEV_101_QUERY_3"
+    ],
+    "scenes": 16,
+    "questions": 475,
+    "turns": 1449,
+    "inputs_sha256": "679e2a52a8047fe24d74a03a73024b2ea505b3902a71fd25c995ec4acd41063d",
+    "gold_sha256": "03d4504ebfe9a87869ca924ec5c7024acfb1e452aa872de85c6d32affc93b79a"
+  },
+  "primary": "source Hit@2",
+  "questions": 475,
+  "arms": {
+    "release": {
+      "artifact": "24f8af1d12520493a92f09152b11403b30988edac46c7efc1d99a0e575763b22",
+      "prediction_sha256": "c070a91b20ffbf567d2ceed1d2878a944aa3bd91ce2ee5b7a465e190635ddf99",
+      "local_embedding_transport": {
+        "requests": 484,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "retrieved_at_least_one": 471,
+      "stored_observations_or_mem0_rows": 1390,
+      "hit_at_1": 304,
+      "hit_at_2": 356,
+      "top2_miss_with_gold_absent_from_visible_observations": 8,
+      "top2_miss_with_gold_in_visible_observations": 111
+    },
+    "candidate": {
+      "artifact": "c241417bae01622b4f1ed6f639b3a09aa7a78eaaa8b89734d26e1fc5e1985042",
+      "prediction_sha256": "0e75105bbb4f3949a7cad2e4c677f6cb10e33501566efe4d103d35edfeb52e8b",
+      "local_embedding_transport": {
+        "requests": 512,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "retrieved_at_least_one": 471,
+      "stored_observations_or_mem0_rows": 1390,
+      "hit_at_1": 355,
+      "hit_at_2": 405,
+      "top2_miss_with_gold_absent_from_visible_observations": 8,
+      "top2_miss_with_gold_in_visible_observations": 62
+    },
+    "mem0": {
+      "artifact": "mem0ai/oss@3.3.1",
+      "prediction_sha256": "5b88b5de2eb4059d952f832ec0e444424e1b3d6dfdd0405d33525de6c3c7b742",
+      "local_embedding_transport": {
+        "requests": 1947,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "retrieved_at_least_one": 475,
+      "stored_observations_or_mem0_rows": 1449,
+      "hit_at_1": 316,
+      "hit_at_2": 364
+    },
+    "bm25": {
+      "artifact": "24870e1a5961b09afc671ea9c7a3c5cb2ffb01a5046f3d35f56ed59a814a678e",
+      "prediction_sha256": "927212d2cf9d8409a9b80ae7d8ca29b13a506cc5ea0c44a4f52256867a094a94",
+      "local_embedding_transport": null,
+      "retrieved_at_least_one": 475,
+      "stored_observations_or_mem0_rows": 1449,
+      "hit_at_1": 347,
+      "hit_at_2": 399
+    }
+  },
+  "bootstrap": "10000 paired draws of complete scenes/libraries, fixed 20261208; percentile intervals",
+  "candidate_deltas": {
+    "release": {
+      "hit_at_1": {
+        "wins": 59,
+        "losses": 8,
+        "ties": 408,
+        "delta_pp": 10.736842105263158,
+        "ci95_percentile_pp": [
+          7.6109936575052854,
+          14.01673640167364
+        ]
+      },
+      "hit_at_2": {
+        "wins": 51,
+        "losses": 2,
+        "ties": 422,
+        "delta_pp": 10.31578947368421,
+        "ci95_percentile_pp": [
+          6.827309236947791,
+          13.646055437100213
+        ]
+      }
+    },
+    "mem0": {
+      "hit_at_1": {
+        "wins": 54,
+        "losses": 15,
+        "ties": 406,
+        "delta_pp": 8.210526315789474,
+        "ci95_percentile_pp": [
+          5.2631578947368425,
+          11.134453781512605
+        ]
+      },
+      "hit_at_2": {
+        "wins": 53,
+        "losses": 12,
+        "ties": 410,
+        "delta_pp": 8.631578947368421,
+        "ci95_percentile_pp": [
+          4.3478260869565215,
+          12.903225806451612
+        ]
+      }
+    },
+    "bm25": {
+      "hit_at_1": {
+        "wins": 27,
+        "losses": 19,
+        "ties": 429,
+        "delta_pp": 1.6842105263157894,
+        "ci95_percentile_pp": [
+          -1.4314928425357873,
+          4.733727810650888
+        ]
+      },
+      "hit_at_2": {
+        "wins": 26,
+        "losses": 20,
+        "ties": 429,
+        "delta_pp": 1.263157894736842,
+        "ci95_percentile_pp": [
+          -1.7751479289940828,
+          4.385964912280702
+        ]
+      }
+    }
+  },
+  "vs_release_changed": {
+    "ordered_source_ids_changed": 221,
+    "source_set_changed": 197,
+    "hit1_changed": 67,
+    "hit2_changed": 53
+  }
+}

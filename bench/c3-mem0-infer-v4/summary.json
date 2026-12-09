@@ -1,0 +1,65 @@
+{
+  "n": 24,
+  "correct": {
+    "infer": 17,
+    "candidate": 21,
+    "mem0": 21,
+    "recent": 18,
+    "closed": 14,
+    "release": 20
+  },
+  "paired": {
+    "infer": {
+      "candidate_only": 6,
+      "baseline_only": 2,
+      "both_correct": 15,
+      "neither_correct": 1,
+      "p_exact_two_sided": 0.2890625
+    },
+    "mem0": {
+      "candidate_only": 1,
+      "baseline_only": 1,
+      "both_correct": 20,
+      "neither_correct": 2,
+      "p_exact_two_sided": 1
+    },
+    "recent": {
+      "candidate_only": 3,
+      "baseline_only": 0,
+      "both_correct": 18,
+      "neither_correct": 3,
+      "p_exact_two_sided": 0.25
+    },
+    "closed": {
+      "candidate_only": 8,
+      "baseline_only": 1,
+      "both_correct": 13,
+      "neither_correct": 2,
+      "p_exact_two_sided": 0.0390625
+    },
+    "release": {
+      "candidate_only": 2,
+      "baseline_only": 1,
+      "both_correct": 19,
+      "neither_correct": 2,
+      "p_exact_two_sided": 1
+    }
+  },
+  "extraction": {
+    "stored_total": 45,
+    "scenes_empty_after_add": 0,
+    "scenes_with_context": 24,
+    "embedding_requests": 83,
+    "provider_errors": 0,
+    "sdk_error_scenes": 0,
+    "completion_finish": {
+      "stop": 24
+    },
+    "completion_shape": {
+      "sdk-schema": 23,
+      "relaxed-shape": 1
+    },
+    "calls": 24,
+    "output_tokens": 3871
+  }
+}

@@ -38,6 +38,17 @@ function embeddings(input,score) {
   return {data:input.map((s,index)=>({index,embedding:cosine(score(s,index))}))};
 }
 
+test('a name alone in a relationship cannot override the requested fact in a private archive',async t=>{
+  const db=setup(t);
+  const text='唐许上周修理了什么设备？';
+  note(db,'relationship','唐许是顾北的导师。');
+  note(db,'repair','上周唐许修理了天文台屋顶的测风仪。');
+  for(let i=0;i<12;i++) note(db,'record-'+i,'这天的植物标本由值班员在花圃单独拍照归档，记录号为'+i+'。');
+  const semantic=await service(t,body=>embeddings(body.input,s=>s===text?1:s.includes('测风仪')?0.92:s.includes('导师')?0.61:0.1));
+  const {result}=await selectMemory({engine:db,read:{...scope,at:10,text},mind:true,semantic});
+  assert.equal(result.evidence[0].id,'repair');
+});
+
 test('an English factual question can cite two separate original observations',async t=>{
   const e=setup(t), question='What supplies did I buy for the lantern repair?';
   const first='I bought glass for the lantern repair.';
@@ -127,6 +138,19 @@ test('a second sentence qualifying a long quote remains attached and does not be
   const svc=await service(t,({input})=>embeddings(input,()=>1));
   const [hit]=await rankPassages({engine:e,read,semantic:svc});
   assert.equal(hit.quote,text);
+});
+
+test('exact component terms distinguish a long technical note from a close semantic match',async t=>{
+  const e=setup(t), question='琉璃工坊的螺旋压机用哪种垫圈？';
+  const background='每次维护都把当班人员、检查位置和复核结果记入纸质登记册。'.repeat(4);
+  const general='车间维修报告里记录了机器整修经过和检查时间。'+background;
+  const precise='琉璃工坊的螺旋压机使用铜制垫圈密封。'+background;
+  note(e,'overview',general);
+  note(e,'component',precise,{at:2});
+  const svc=await service(t,({input})=>embeddings(input,s=>s===question?1:s===general?.94:.90));
+  const hits=await rankPassages({engine:e,read:{...read,text:question},semantic:svc});
+  assert.deepEqual(hits.map(h=>h.id),['component','overview']);
+  assert.ok(hits[0].text.includes(hits[0].quote) && hits[0].quote.includes('铜制垫圈'));
 });
 
 test('no model sees private, stale, sensitive, withdrawn or adapt-only sources outside its scope',async t=>{

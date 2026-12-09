@@ -7,6 +7,7 @@ import { installAnswerCheck } from '../answer/answer-check.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
+import { speakerLine } from '../language/speaker-line.js';
 import {
   parseBoundaries,
   safeBoundarySource,
@@ -273,21 +274,27 @@ export function apply(ctx: Context, config: Config = {}): void {
             message.content.every((b) => b.type === 'text') &&
             (futureQuestion ||
               !/[？?\n]|请问|能不能|可不可以|还记得|是什么|是多少|告诉我|帮我查/u.test(text));
-          const relationshipReceipt =
+          const attributedLine = speakerLine(text);
+          const standaloneQuote =
+            attributedLine &&
+            !/^(?:[我你您他她它]们?|对方|有人)$/u.test(attributedLine.speaker) &&
+            (text.startsWith(attributedLine.speaker + '：') ||
+              text.startsWith(attributedLine.speaker + ':')) &&
+            !/[“”「」『』"\n\r]/u.test(attributedLine.body);
+          const observationReceipt =
             !facts?.length &&
             conversational &&
             !sensitive &&
             singleHuman &&
             message.content.length === 1 &&
             message.content[0].type === 'text' &&
-            isConversationStatement(text) &&
-            declaresRelationship(text);
+            (standaloneQuote || (isConversationStatement(text) && declaresRelationship(text)));
           staged.set(message.id, {
             kind: 'write',
             input: { ...input, facts, ...(conversational && { captureEpisodes: 'conversation' }) },
             rememberRecent,
             acknowledge,
-            relationshipReceipt,
+            observationReceipt,
             signal,
             ...(offline && { modelRoute: { ...modelSelection, llm: offline } }),
           });

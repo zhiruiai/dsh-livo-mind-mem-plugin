@@ -5,6 +5,9 @@ import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.
 import { contentWords } from '../language/chinese.js';
 import { rankStates } from './semantic.js';
 import { rankEnglishSources } from './english-recall.js';
+import { rankChinesePassages } from './chinese-passage-rank.js';
+import { rankChineseSources } from './chinese-source-rank.js';
+import { englishDialogueReply } from './english-dialogue.js';
 import {
   calendarAnchor,
   offsetCalendarDay,
@@ -41,7 +44,7 @@ const common = new Set(
 
 // A passage can answer a question about the past. It never confers permission
 // or supplies a behavioral instruction, including when a reader sees two sources.
-export function factualQuestion(text: string) {
+export function factualQuestion(text: string, dialogueQuestion = false) {
   if (
     typeof text !== 'string' ||
     !text.trim() ||
@@ -93,12 +96,26 @@ export function factualQuestion(text: string) {
     !/(?:原话|说过什么|当时.{0,12}说的|约定的内容)/u.test(text)
   )
     return false;
+  if (dialogueQuestion && /[?？]$/u.test(text)) return true;
+  if (
+    dialogueQuestion &&
+    /(?:根据|回顾|听完|从).{0,8}(?:对话|谈话|交谈).{0,14}(?:得知|看出|知道|推断|推知|了解到)[：:。]?$/u.test(
+      text,
+    )
+  )
+    return true;
+  if (
+    /(?:何[年日处地人种者故]|哪(?:座|所|条|栋|辆|部|项|届|国)|几(?:月|日|倍|公里|米|种|届))[^。！？?]{0,120}[？?]/u.test(
+      text,
+    )
+  )
+    return true;
   return /什么|哪[个一两几些天地年月家位儿里种]|多[少长久高重远]|几[点号个岁次分张台本杯人]|如何|何时|叫啥|谁|为什么|回顾|想知道|帮我回忆|告诉我|还记得|来着|是不是|(?:帮我|替我|麻烦你|能否|能不能|想请你)(?:再)?(?:回想|回忆|查一?查|查一下|找一?找|翻一?翻|梳理|盘点|汇总|列出)|(?:忘了|不记得|记不清|想不起|记不起来).{0,80}(?:是什么|名字|数目|名称|多少|具体|[?？])|(?:以前|过去|之前|上次|当时|我曾|是否).{0,140}[?？]|\b(?:what|which|when|where|who|why|how|recall|remember)\b|\b(?:was|did|have|is|does)\b.{0,140}\?/iu.test(
     text,
   );
 }
 
-function usable(row: Observation, excluded: ReadonlySet<string>) {
+function usable(row: Observation, excluded: ReadonlySet<string>, allowQuestion = false) {
   if (
     !row.id ||
     typeof row.value !== 'string' ||
@@ -111,7 +128,7 @@ function usable(row: Observation, excluded: ReadonlySet<string>) {
   if (sensitiveBoundaryInput(row.value) || parseBoundaries(row.value).length) return false;
   // A genuine question can be retained for recollection. It is not an
   // assertion from which a factual answer can be read.
-  if (/[?？]/u.test(row.value)) {
+  if (!allowQuestion && /[?？]/u.test(row.value)) {
     return /[^。！？.!?]{4,}[。.!！]/u.test(row.value.replace(/[^。！？.!?]*[?？]/gu, ''));
   }
   return true;
@@ -361,16 +378,33 @@ export async function rankPassages({
   )
     return [];
   const current = () => revision === engine.revision();
-  const eligible = (): Observation[] => {
+  const visible = (): Observation[] => {
     const scope = live ? { ...read, at: Date.now() } : read;
     if (!current() || engine.boundaryDecision(scope)) return [];
-    return engine.listObservations(scope).filter((r) => usable(r, excludedKeys));
+    return engine.listObservations(scope);
   };
-  const rows = eligible();
+  const eligible = () => visible().filter((r) => usable(r, excludedKeys));
+  const observations = visible();
+  const rows = observations.filter((r) => usable(r, excludedKeys));
   if (!rows.length) return [];
   const related = relatedCalendarRows(rows, read.text, read.asOf ?? read.at);
   if (related.length) return related;
   const english = !/\p{Script=Han}/u.test(read.text);
+  if (english) {
+    const reply = englishDialogueReply(read.text, observations, (row, asContext) =>
+      usable(row, excludedKeys, asContext),
+    );
+    if (reply) {
+      return reply.map((row) => ({
+        key: row.key,
+        id: row.id,
+        at: row.at,
+        text: row.value,
+        quote: row.value,
+        kind: 'episode',
+      }));
+    }
+  }
   const lexical = english ? new Map<string, LexicalScore>() : lexicalScores(rows, read.text);
   const nominees = english ? rows : shortlist(rows, lexical, semantic);
   const ranked = await rankStates({
@@ -398,8 +432,8 @@ export async function rankPassages({
     : (ranked ?? [])
         .filter((r) => available.has(r.key))
         .map(({ key, score }) => ({ key, denseScore: score, ...lexical.get(key)! }));
-  // Keep dense rank 1 fixed. Corroborating sources can benefit from exact
-  // uncommon words when they have nearly the same cosine.
+  // Ordinary conversation turns prioritize the dense winner. Long passages
+  // can additionally distinguish nearby matches by their exact terms.
   const maxSparse = Math.max(0, ...scored.map((s) => s.sparseScore));
   const support = (r: (typeof scored)[number]) =>
     r.denseScore +
@@ -425,7 +459,12 @@ export async function rankPassages({
       )
       .sort((a, b) => support(b) - support(a))[0];
     const first = dated && support(dated) > support(strongest) ? dated : strongest;
-    ordered = [first, ...broad.filter((r) => r !== first).sort((a, b) => support(b) - support(a))];
+    ordered = (!broad.some((r) => r.titleScore || r.dateMatch) &&
+      (rankChineseSources(read.text, broad, available) ??
+        rankChinesePassages(broad, available, maxSparse))) || [
+      first,
+      ...broad.filter((r) => r !== first).sort((a, b) => support(b) - support(a)),
+    ];
   } else if (!ranked) {
     ordered = [...available.keys()]
       .map((key) => ({ key, denseScore: null as number | null, ...lexical.get(key)! }))

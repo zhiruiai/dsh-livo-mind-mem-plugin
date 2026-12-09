@@ -1,0 +1,30 @@
+{
+  "archive": "dsh-mind-mem-plugin-0.13.0-rc.4.tgz",
+  "sha256": "368e128a9a861e62c7af4b146e9d449ba516c4a66fa5983c1cf3fc0aa45f260f",
+  "node": "24.18.0",
+  "harness": "0.2.2-rc.1",
+  "reader": "Qwen2.5-1.5B-Instruct Q5_K_M (CPU)",
+  "script": "scripts/chinese-dialogue-smoke.mjs",
+  "turns": [
+    {
+      "prompt": "周岚：船票改签要到哪个窗口办理？",
+      "reply": "已记下。"
+    },
+    {
+      "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+      "reply": "已记下。"
+    },
+    {
+      "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+      "reply": "宋平当时回答：“得去南楼二层的青禾窗口办理。”"
+    },
+    {
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s)."
+    },
+    {
+      "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+      "reply": "不知道。"
+    }
+  ]
+}

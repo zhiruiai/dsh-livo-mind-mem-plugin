@@ -1,3 +1,5 @@
+import { hostRoleLine, speakerLine } from './speaker-line.js';
+
 interface BoundaryState {
   key?: string;
   cue?: string;
@@ -57,9 +59,35 @@ function unsafeLiteral(text: string): boolean {
   });
   return longNumber.test(withoutDates);
 }
+function containsContact(text: string) {
+  if (!phone.test(text)) return false;
+  // Keep an attributed report about making a call or a broken telephone.
+  // Requests to dial, address-book fields and possible contact values still
+  // use the protected path even when a benign phrase occurs alongside them.
+  if (
+    !speakerLine(text) &&
+    (!/[?？]$/u.test(text.trim()) || !/为什么|怎么|为何|谁|哪位|[他她]|之前|当时|刚才/u.test(text))
+  )
+    return true;
+  if (
+    /号码|联系方式|电话本|电话簿|热线|分机|区号|拨打|请|帮我|提醒|授权|发给|微信|留个|\d|(?:[零〇幺洞两一二三四五六七八九十][ ,，-]*){3}/u.test(
+      text,
+    ) ||
+    /(?:^|[，,。；;：:])\s*(?:赶紧|快点?|马上|记得|别忘|现在就|你(?:去|要|应该)|给.{1,12}打)[^。；;]{0,20}电话/u.test(
+      text,
+    )
+  )
+    return true;
+  const residual = text.replace(
+    /(?:打|接|挂)(?:过|了|个|起)?(?:了个)?电话|电话(?:坏了|响了|响起|打不通|没打通|打不进|打不出|接不通|接通了)/gu,
+    '',
+  );
+  return phone.test(residual);
+}
 export function sensitiveBoundaryInput(text: string): boolean {
   return (
-    typeof text === 'string' && (credential.test(text) || phone.test(text) || unsafeLiteral(text))
+    typeof text === 'string' &&
+    (credential.test(text) || containsContact(text) || unsafeLiteral(text))
   );
 }
 const nonAssertion =
@@ -426,6 +454,8 @@ function sensitiveRule(text: string, startDate?: string): BoundaryFact[] {
 }
 export function parseBoundaries(text: string): BoundaryFact[] {
   if (typeof text !== 'string' || !text.trim() || text.length > 450) return [];
+  // A quoted third party cannot set or revoke the owner's standing policy.
+  if (hostRoleLine.test(text) || speakerLine(text)) return [];
   // A standing restriction can require new consent in each chat. The words
   // describing the consent window do not make the restriction a one-off.
   const viewing = namedViewingRule(text);

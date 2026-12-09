@@ -25,6 +25,10 @@ import { factualQuestion, rankPassages } from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
 import { attributedEvidence } from '../language/attributed-claims.js';
+import { chineseDialogueRecall } from '../language/dialogue.js';
+import { quotedDialogueSource } from '../memory/extraction.js';
+import { dialogueWindow } from './dialogue-window.js';
+import { singleSpeakerRecall } from './single-speaker-recall.js';
 
 interface SelectedMemory {
   result: RecallDecision;
@@ -54,7 +58,7 @@ export function factsForTurn(
   // An attributed calendar or diary entry may describe what someone else
   // said or did. Its export heading is never a mutable personal attribute.
   // Keep the original in the caller's opted-in, scoped observation store.
-  if (personalRecord(text)) return [];
+  if (personalRecord(text) || quotedDialogueSource(text)) return [];
   return direct.length ? direct : plan?.facts;
 }
 
@@ -112,7 +116,7 @@ export async function selectMemory({
     !excludedKeys.size &&
     semantic?.observationSearch !== false &&
     !externalAction(read.text) &&
-    (factualQuestion(read.text) ||
+    (factualQuestion(read.text, Boolean(semantic)) ||
       /^(?:请)?(?:介绍|描述)(?:一下)?[\p{Script=Han}]{2,8}[？?。]?$/u.test(read.text))
   ) {
     const query = live ? { ...read, at: Date.now() } : read;
@@ -123,7 +127,8 @@ export async function selectMemory({
       ) &&
       local.action !== 'adapt'
     ) {
-      const selected = attributedEvidence(read.text, engine.listObservations(query));
+      const observations = engine.listObservations(query);
+      const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn)
         return early({
           action: 'clarify',
@@ -132,7 +137,12 @@ export async function selectMemory({
           value: null,
           evidence: [],
         });
-      if (selected.length)
+      // In a collection, a name shared with the question identifies a topic,
+      // not necessarily its requested predicate. Let the sources compete
+      // unless this is a description request or the relation itself matched.
+      const topicOnly = selected.length === 1 && selected[0].rank === 1;
+      const describe = /^(?:请)?(?:介绍|描述)(?:一下)?/u.test(read.text);
+      if (selected.length && !(topicOnly && semantic && observations.length >= 12 && !describe))
         return early({
           reason: 'attributed_recall',
           action: 'explicit',
@@ -141,6 +151,50 @@ export async function selectMemory({
           value: null,
           evidence: selected.map(({ row }) => ({ id: row.id, at: row.at, text: row.value })),
         });
+      const directSource =
+        local.grounding === 'direct' && local.evidence?.length === 1
+          ? local.evidence[0].id
+          : undefined;
+      if (local.grounding !== 'direct' || directSource) {
+        const dialogue = chineseDialogueRecall(read.text, observations, directSource);
+        if (typeof dialogue === 'string')
+          return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
+        let evidence = dialogue;
+        if (semantic && !directSource && dialogue.length < 2) {
+          const window =
+            observations.length === 1
+              ? singleSpeakerRecall(query, observations)
+              : await dialogueWindow({ query, observations, semantic, signal });
+          if (revision !== engine.revision()) return early(skipped);
+          if (window.length && (!dialogue.length || window.some((r) => r.id === dialogue[0].id)))
+            evidence = window;
+          if (live && evidence.length) {
+            const visible = new Set(
+              engine.listObservations({ ...read, at: Date.now() }).map((r) => r.id),
+            );
+            if (!evidence.every((r) => visible.has(r.id))) return early(skipped);
+          }
+        }
+        if (evidence.length)
+          return early({
+            reason: 'passage_recall',
+            action: 'explicit',
+            tentative: true,
+            key: evidence[0].key,
+            value: null,
+            evidence: evidence.map((row) => ({ id: row.id, at: row.at, text: row.value })),
+          });
+        // An ungrounded episode search must not resurrect a lone question,
+        // ambiguous reference, or retracted utterance as an answer.
+        if (
+          semantic &&
+          !directSource &&
+          observations.length &&
+          observations.every((row) => quotedDialogueSource(row.value)) &&
+          !engine.listStates(query).some((s) => s.kind !== 'episode')
+        )
+          return early(skipped);
+      }
     }
   }
   // Factual questions and context-sensitive Chinese turns use the evidence

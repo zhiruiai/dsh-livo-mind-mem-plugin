@@ -1,0 +1,26 @@
+{
+  "questions": 475,
+  "different_ordered_source_ids": 0,
+  "different_libraries_observation_ids": 0,
+  "rc3": "c241417bae01622b4f1ed6f639b3a09aa7a78eaaa8b89734d26e1fc5e1985042",
+  "rc4": "368e128a9a861e62c7af4b146e9d449ba516c4a66fa5983c1cf3fc0aa45f260f",
+  "transport": {
+    "requests": 512,
+    "non2xx": 0,
+    "fetchErrors": 0,
+    "bodyErrors": 0
+  },
+  "hit_at_2": 405,
+  "hit_at_1": 355,
+  "mem0_hit_at_2": 364,
+  "vs_mem0": {
+    "wins": 53,
+    "losses": 12,
+    "ties": 410,
+    "delta_pp": 8.631578947368421,
+    "ci95_percentile_pp": [
+      4.3478260869565215,
+      12.903225806451612
+    ]
+  }
+}

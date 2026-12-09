@@ -257,6 +257,20 @@ export function attributedEvidence<Row extends SourceRow>(
       names.set(name, { name, row });
   }
   const identity = names.size === 1 ? (names.values().next().value ?? null) : null;
+  // A nested possessive asks for the other end of two directed relationships.
+  // Resolve it before the single-person matcher can return a partial name hit.
+  const possessive = q.replace(/^(?:谁|哪位)是(.+)$/u, '$1是谁');
+  const chain =
+    /^([\p{Script=Han}·]{1,8})的([\p{Script=Han}]{1,10})的([\p{Script=Han}]{1,10})(?:是谁|是哪位|叫什么(?:名字)?)$/u.exec(
+      possessive,
+    );
+  if (
+    chain &&
+    chain.slice(1).every((part) => !part.includes('的')) &&
+    personRole.test(chain[2]) &&
+    personRole.test(chain[3])
+  )
+    return relationshipChain(rows, q, identity, chain[1], chain.slice(2));
   const matches: (AttributedMatch<Row> & { rank: number; claims: Claim<Row>[] })[] = [];
   for (const row of rows) {
     const within = claims(row.value, q, identity).flatMap((c) => {
@@ -301,17 +315,87 @@ export function attributedEvidence<Row extends SourceRow>(
   return best;
 }
 
+function relationshipChain<Row extends SourceRow>(
+  rows: Row[],
+  query: string,
+  identity: { name: string; row: Row } | null,
+  start: string,
+  roles: string[],
+): AttributedMatch<Row>[] {
+  const all = rows.flatMap((row) =>
+    claims(row.value, query, identity).map((claim) => ({ row, claim })),
+  );
+  let owner = start;
+  const path: Row[] = [];
+  for (const role of roles) {
+    // Distinct unretracted holders of one role make the singular question
+    // ambiguous. Reassertion after a dated withdrawal can establish it again.
+    const latest = new Map<string, (typeof all)[number]>();
+    for (const edge of all) {
+      const { claim, row } = edge;
+      if (claim.field !== role || !(owner === '我' ? claim.self : claim.owner === owner)) continue;
+      const previous = latest.get(claim.value);
+      if (!previous || (row.at ?? 0) > (previous.row.at ?? 0)) latest.set(claim.value, edge);
+    }
+    let denial: Row | undefined;
+    let active: (typeof all)[number] | undefined;
+    for (const edge of latest.values()) {
+      const { row, claim } = edge;
+      const withdrawn = rows.find(
+        (r) =>
+          (r.at === undefined || row.at === undefined || r.at >= row.at) &&
+          withdraws(r.value, claim),
+      );
+      if (withdrawn) denial = withdrawn;
+      else if (active) return [{ row: active.row, withdrawn: true }];
+      else active = edge;
+    }
+    if (!active) return denial ? [{ row: denial, withdrawn: true }] : [];
+    const { row, claim } = active;
+    const { value } = claim;
+    // An identity inferred with a separate witness would require a third
+    // citation. Keep the two-source budget and require explicit attribution.
+    if (
+      !claim.edge ||
+      claim.detail ||
+      claim.witness ||
+      genericActor.test(value) ||
+      personRole.test(value) ||
+      /[说称猜谁或与和及、我你他她吗]|自己|对方|别人|有人|不详/u.test(value)
+    )
+      return [];
+    if (!path.some((r) => r.id === row.id)) path.push(row);
+    owner = value;
+  }
+  return path.map((row) => ({ row, answer: owner }));
+}
+
 function withdraws(text: string, c: Claim<SourceRow>): boolean {
   const change =
     /不是|不再|已经不|不当|不做|解除|终止|结束|离婚|分手|散伙|换成|换为|改为|改成|已换|已改/u;
   if (
-    !change.test(text) ||
+    (!change.test(text) && !/换了|换人了/u.test(text)) ||
     /[？?“”「」]|假[如设]|如果|听说|据说|不确定|并没有|并未|还没有|还没/u.test(text)
   )
     return false;
   return text.split(/[。；;！？!?]/u).some((s) => {
     const actor = s.includes(c.owner) || (c.self && s.includes('我'));
-    if (!actor || !change.test(s)) return false;
+    if (!actor) return false;
+    if (c.edge && /换了|换人了/u.test(s)) {
+      const subjects = c.self ? [c.owner, '我'] : [c.owner];
+      const assertion = s
+        .trim()
+        .replace(/^(?:现在|刚刚)[，,]?/u, '')
+        .replace(/已经|刚刚/u, '');
+      if (
+        subjects.some(
+          (who) =>
+            assertion === who + '换了' + c.field || assertion === who + '的' + c.field + '换人了',
+        )
+      )
+        return true;
+    }
+    if (!change.test(s)) return false;
     if (s.includes(c.field) && (s.includes(c.value) || /换成|换为|改为|改成|已换|已改/u.test(s)))
       return true;
     return (

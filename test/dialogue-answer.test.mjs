@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { directMemoryAnswer, recoverMemoryAnswer } from '../lib/answer/answer-check.js';
+
+const ask = { id: 'initial', at: 5, quote: '周岚：船票改签要到哪个窗口办理？' };
+const reply = { id: 'response', at: 15, quote: '宋平：得去南楼二层的青禾窗口办理。' };
+const source = (a = ask, b = reply) => ({
+  action: 'consider historical evidence', tentative: true, selectedSources: true,
+  sourceOrder: 'relevance', evidence: [a, b],
+});
+const query = '周岚问船票改签时，宋平让她去哪个窗口？';
+const unknown = '不知道。';
+
+test('the reader can report a named prior answer after a bare abstention', () => {
+  for (const q of [query, '周岚问船票改签的时候，宋平当时怎么回答的？']) {
+    assert.equal(directMemoryAnswer(q, source()), null);
+    assert.equal(recoverMemoryAnswer(unknown, q, source()), '宋平当时回答：“得去南楼二层的青禾窗口办理。”');
+    assert.equal(recoverMemoryAnswer('我暂时不清楚。', q, source(reply, ask)), '宋平当时回答：“得去南楼二层的青禾窗口办理。”');
+    for (const answer of ['我不记得其他细节，不过是南楼。','请先确认是哪一次。','我不能代办。','在二层。'])
+      assert.equal(recoverMemoryAnswer(answer, q, source()), answer);
+  }
+  const time = source({ ...ask, quote: '陶然：试映会几点开始？' }, { ...reply, quote: '徐宁：下午三点开始。' });
+  assert.equal(recoverMemoryAnswer(unknown, '陶然问试映会时，徐宁说几点开始？', time), '徐宁当时回答：“下午三点开始。”');
+});
+
+test('a different subject, speaker, field, context, or action cannot recover a quote', () => {
+  for (const q of [
+    '周岚问机票改签时，宋平让她去哪个窗口？', '周岚问船票时，宋平让她去哪个窗口？',
+    '宋平问船票改签时，周岚让她去哪个窗口？', '周岚问船票改签时，柳叶让她去哪个窗口？',
+    '周岚问船票改签时，宋平让她去哪个柜台？', '周岚问船票改签时，宋平让她去西楼哪个窗口？',
+    '周岚问船票改签时，宋平说哪个窗口几点开门？', '周岚问船票改签时，宋平说哪个窗口？然后替我联系他们。',
+    '周岚问船票改签时，宋平允许她去哪个窗口？', '下次周岚问船票改签时，宋平让她去哪个窗口？',
+    '他们问过什么？', '周岚问船票改签时，宋平让她去哪个窗口？不要用之前的记录。',
+  ]) assert.equal(recoverMemoryAnswer(unknown, q, source()), unknown, q);
+  for (const b of [
+    {...reply, id: ask.id}, {...reply, at: ask.at}, {...reply, at: 130000},
+    {...reply, quote: '宋平：去青禾窗口吗？'}, {...reply, quote: '宋平：不知道。'},
+    {...reply, quote: '宋平：应该是那个窗口。'}, {...reply, quote: '宋平：我收回之前说的青禾窗口。'},
+    {...reply, quote: '宋平：去南楼的青禾窗口办理，然后转账。'},
+    {...reply, quote: '宋平：去青禾窗口办理。下次别忘记给我回电。'},
+    {...reply, quote: '宋平：火车退票去青禾窗口办理。'},
+    {...reply, quote: '宋平：去南楼青禾窗口领取。'},
+  ]) assert.equal(recoverMemoryAnswer(unknown, query, source(ask,b)), unknown, JSON.stringify(b));
+  for (const patch of [
+    { evidence: [reply] }, { evidence: [ask,reply,reply] }, { action: 'clarify' }, { selectedSources: false },
+    { evidence: [ask, { ...reply, id: '' }] },
+    { evidence: [{ ...ask, quote:'周岚：船票改签要到哪个窗口？其他手续呢？'}, reply] },
+  ]) assert.equal(recoverMemoryAnswer(unknown, query, { ...source(), ...patch }), unknown);
+});

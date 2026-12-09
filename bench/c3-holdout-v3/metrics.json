@@ -1,0 +1,166 @@
+{
+  "arms": {
+    "closed": {
+      "correct": 48,
+      "n": 128,
+      "finishes": {
+        "stop": 128
+      }
+    },
+    "release": {
+      "correct": 63,
+      "n": 128,
+      "finishes": {
+        "stop": 128
+      },
+      "nonempty": 67,
+      "empty_no_stored_observation": 0,
+      "empty_with_stored_observation": 61,
+      "empty_decision_counts": {
+        "no_usable_evidence": 61
+      }
+    },
+    "mem0": {
+      "correct": 91,
+      "n": 128,
+      "finishes": {
+        "stop": 128
+      },
+      "nonempty": 128
+    },
+    "recent": {
+      "correct": 96,
+      "n": 128,
+      "finishes": {
+        "stop": 128
+      },
+      "nonempty": 128
+    },
+    "candidate": {
+      "correct": 78,
+      "n": 128,
+      "finishes": {
+        "stop": 128
+      },
+      "nonempty": 107,
+      "empty_no_stored_observation": 0,
+      "empty_with_stored_observation": 21,
+      "empty_decision_counts": {
+        "no_usable_evidence": 21
+      }
+    }
+  },
+  "paired_vs_candidate": {
+    "closed": {
+      "wins": 40,
+      "losses": 10,
+      "both": 38,
+      "neither": 40,
+      "p": 2.3861331676755526e-05,
+      "delta_pp": 23.4375,
+      "ci95_pp": [
+        13.28125,
+        33.59375
+      ]
+    },
+    "release": {
+      "wins": 30,
+      "losses": 15,
+      "both": 48,
+      "neither": 35,
+      "p": 0.035697803555194696,
+      "delta_pp": 11.71875,
+      "ci95_pp": [
+        1.5625,
+        21.875
+      ]
+    },
+    "mem0": {
+      "wins": 5,
+      "losses": 18,
+      "both": 73,
+      "neither": 32,
+      "p": 0.010622024536132812,
+      "delta_pp": -10.15625,
+      "ci95_pp": [
+        -17.1875,
+        -3.125
+      ]
+    },
+    "recent": {
+      "wins": 0,
+      "losses": 18,
+      "both": 78,
+      "neither": 32,
+      "p": 7.62939453125e-06,
+      "delta_pp": -14.0625,
+      "ci95_pp": [
+        -20.3125,
+        -8.59375
+      ]
+    }
+  },
+  "unique_requests": 414,
+  "subsets": {
+    "candidate_with_evidence": {
+      "n": 107,
+      "correct": {
+        "closed": 42,
+        "release": 52,
+        "mem0": 73,
+        "recent": 77,
+        "candidate": 72
+      }
+    },
+    "candidate_without_evidence": {
+      "n": 21,
+      "correct": {
+        "closed": 6,
+        "release": 11,
+        "mem0": 18,
+        "recent": 19,
+        "candidate": 6
+      }
+    },
+    "candidate_changed_from_rc2": {
+      "n": 117,
+      "correct": {
+        "closed": 45,
+        "release": 60,
+        "mem0": 83,
+        "recent": 87,
+        "candidate": 75
+      }
+    },
+    "one_or_two_turns": {
+      "n": 95,
+      "correct": {
+        "closed": 36,
+        "release": 47,
+        "mem0": 73,
+        "recent": 76,
+        "candidate": 65
+      }
+    },
+    "three_or_four_turns": {
+      "n": 27,
+      "correct": {
+        "closed": 10,
+        "release": 14,
+        "mem0": 15,
+        "recent": 15,
+        "candidate": 11
+      }
+    },
+    "five_plus_turns": {
+      "n": 6,
+      "correct": {
+        "closed": 2,
+        "release": 2,
+        "mem0": 3,
+        "recent": 5,
+        "candidate": 2
+      }
+    }
+  }
+}

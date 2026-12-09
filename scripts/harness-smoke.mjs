@@ -1,24 +1,17 @@
 // Boots real headless DSH processes. Only the Messages API is a fixture;
 // it lets us inspect the exact requests without a key or a paid model call.
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, realpath, rm } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { findDsh } from './dsh-cli.mjs';
 
 const run = promisify(execFile);
 const project = fileURLToPath(new URL('../', import.meta.url));
-async function findDsh() {
-  if (process.env.DSH_CLI_JS) return resolve(process.env.DSH_CLI_JS);
-  if (process.platform === 'win32') {
-    const shim = execFileSync('where.exe', ['dsh.cmd'], {encoding:'utf8'}).trim().split(/\r?\n/)[0];
-    return join(dirname(shim), 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
-  }
-  return realpath(execFileSync('which', ['dsh'], {encoding:'utf8'}).trim());
-}
 
 const dsh = await findDsh();
 const root = await mkdtemp(join(tmpdir(), 'mind-mem-host-'));
