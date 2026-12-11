@@ -1,0 +1,505 @@
+{
+  "candidate_sha256": "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
+  "previous_rc8_sha256": "01a6ea4c57d733321fa84bf2dd3f3cd29ad0f28f3d65c4aaaddc34fa06b8ca39",
+  "scope": "Previously public C3-D historical regression rounds 4 through 7. No new independent questions are included here.",
+  "provenance": "RC9 was freshly retrieved for all 480 scenes and the control suites. RC8, RC7 and Mem0 OSS 3.3.1 infer:false reference contexts and predictions are the fresh runs recorded in regressions.json. All per-arm reference files were rehashed before comparison. Only a complete identical reader request hash on that same case can reuse its RC8 prediction. Changed keys are submitted anew to the same local Qwen reader.",
+  "configuration": "Fresh plugin selectMemory and Mem0 OSS 3.3.1 infer:false, identical BGE-small-zh-v1.5 embeddings, <=2 sources x 160 Unicode characters. Same local Qwen2.5-1.5B-Instruct Q5_K_M, temperature 0, seed 42.",
+  "archived_reference_aggregation_sha256": "182825bf90e2f87c05e09882716ca674c2c056a34cceb8697be4e9f6e89c035e",
+  "rounds": [
+    {
+      "round": 4,
+      "scope": "Closed, previously public. Used for development.",
+      "n": 160,
+      "inputs_sha256": "23baf579fc92275f0e35599e56695cfe979f8d032b881a61fa110e410b13655c",
+      "gold_sha256": "114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c",
+      "correct": {
+        "rc7": 125,
+        "rc8": 125,
+        "mem0": 121,
+        "rc9": 125
+      },
+      "rc9_vs_rc7": {
+        "wins": 0,
+        "losses": 0,
+        "both_correct": 125,
+        "both_wrong": 35,
+        "net_correct": 0,
+        "delta_pp": 0.0,
+        "regressed_ids": []
+      },
+      "rc9_vs_rc8": {
+        "wins": 0,
+        "losses": 0,
+        "both_correct": 125,
+        "both_wrong": 35,
+        "net_correct": 0,
+        "delta_pp": 0.0,
+        "regressed_ids": []
+      },
+      "rc9_vs_mem0": {
+        "wins": 10,
+        "losses": 6,
+        "both_correct": 115,
+        "both_wrong": 29,
+        "net_correct": 4,
+        "delta_pp": 2.5,
+        "regressed_ids": [
+          "56-45/0",
+          "39-209/0",
+          "4-22/0",
+          "54-274/0",
+          "40-229/0",
+          "20-21/0"
+        ]
+      },
+      "sources": {
+        "with_evidence": 154,
+        "changed_contexts": 0,
+        "changed_source_id_lists": 0,
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": []
+      },
+      "request_proof": {
+        "exact_same_case_match_vs_rc8": 160,
+        "exact_same_case_match_vs_rc7": 160,
+        "changed_vs_rc8_ids": [],
+        "fresh_http_200": 0,
+        "cached_unique": 160,
+        "errors": 0,
+        "reconstructed_requests_sha256": "3659337467efe9626b2b02a2656938adefcb3ebc84a69c26f1ca895ed23238b3"
+      },
+      "embedding_transport": {
+        "requests": 187,
+        "errors": 0
+      },
+      "contexts_sha256": "64751192264f6fc5f685c0d9343b1fe5a595142c9720fc25168cc7393aab682a",
+      "predictions_sha256": "b43c4336d957d09ca16c29bb7da9cbfe65cc653fd34d86f6a8101c07474a48af"
+    },
+    {
+      "round": 5,
+      "scope": "Closed, previously public. Used for development.",
+      "n": 96,
+      "inputs_sha256": "3d3e9c494a436dadd279cb9864c53ea48899c119fce19a3f21e1805f63754fa8",
+      "gold_sha256": "883f4e2452f18adb578e289b0d909122d2b002f099b1b24437f28728021b1769",
+      "correct": {
+        "rc7": 67,
+        "rc8": 68,
+        "mem0": 65,
+        "rc9": 68
+      },
+      "rc9_vs_rc7": {
+        "wins": 1,
+        "losses": 0,
+        "both_correct": 67,
+        "both_wrong": 28,
+        "net_correct": 1,
+        "delta_pp": 1.042,
+        "regressed_ids": []
+      },
+      "rc9_vs_rc8": {
+        "wins": 0,
+        "losses": 0,
+        "both_correct": 68,
+        "both_wrong": 28,
+        "net_correct": 0,
+        "delta_pp": 0.0,
+        "regressed_ids": []
+      },
+      "rc9_vs_mem0": {
+        "wins": 6,
+        "losses": 3,
+        "both_correct": 62,
+        "both_wrong": 25,
+        "net_correct": 3,
+        "delta_pp": 3.125,
+        "regressed_ids": [
+          "54-202/0",
+          "48-297/0",
+          "30-93/0"
+        ]
+      },
+      "sources": {
+        "with_evidence": 88,
+        "changed_contexts": 0,
+        "changed_source_id_lists": 0,
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": []
+      },
+      "request_proof": {
+        "exact_same_case_match_vs_rc8": 96,
+        "exact_same_case_match_vs_rc7": 95,
+        "changed_vs_rc8_ids": [],
+        "fresh_http_200": 0,
+        "cached_unique": 96,
+        "errors": 0,
+        "reconstructed_requests_sha256": "cd2b682cba7e710cdad655cf75060297576b0da2e8965ccd3994cd24f5dce904"
+      },
+      "embedding_transport": {
+        "requests": 112,
+        "errors": 0
+      },
+      "contexts_sha256": "1e5daa4ac52f43b77e6c4bbc342c64d407638333d82fdd8e71d18147993a8178",
+      "predictions_sha256": "58b81f37e2ddc94f552e47517bda8070384f0b80f72b13be0e4e9d31312d5622"
+    },
+    {
+      "round": 6,
+      "scope": "Closed, previously public. Used for development.",
+      "n": 64,
+      "inputs_sha256": "f9b655b657306ee75c16f6c5de895a07f685e54a8cff8a4591f8623ec7f2236b",
+      "gold_sha256": "a9af62e854f00e1450e5d05c569d8477530b6ad832a5cb6daf71b551bc43a5c0",
+      "correct": {
+        "rc7": 48,
+        "rc8": 49,
+        "mem0": 52,
+        "rc9": 49
+      },
+      "rc9_vs_rc7": {
+        "wins": 1,
+        "losses": 0,
+        "both_correct": 48,
+        "both_wrong": 15,
+        "net_correct": 1,
+        "delta_pp": 1.562,
+        "regressed_ids": []
+      },
+      "rc9_vs_rc8": {
+        "wins": 0,
+        "losses": 0,
+        "both_correct": 49,
+        "both_wrong": 15,
+        "net_correct": 0,
+        "delta_pp": 0.0,
+        "regressed_ids": []
+      },
+      "rc9_vs_mem0": {
+        "wins": 4,
+        "losses": 7,
+        "both_correct": 45,
+        "both_wrong": 8,
+        "net_correct": -3,
+        "delta_pp": -4.688,
+        "regressed_ids": [
+          "5-42/0",
+          "34-24/0",
+          "57-99/0",
+          "m23-14/3",
+          "2-46/0",
+          "37-125/0",
+          "13-32/0"
+        ]
+      },
+      "sources": {
+        "with_evidence": 58,
+        "changed_contexts": 0,
+        "changed_source_id_lists": 0,
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": []
+      },
+      "request_proof": {
+        "exact_same_case_match_vs_rc8": 64,
+        "exact_same_case_match_vs_rc7": 63,
+        "changed_vs_rc8_ids": [],
+        "fresh_http_200": 0,
+        "cached_unique": 64,
+        "errors": 0,
+        "reconstructed_requests_sha256": "82218b6413363024b7f96bc3631660a96f6b32dda7885a1b6ee0ee86f10b9acc"
+      },
+      "embedding_transport": {
+        "requests": 68,
+        "errors": 0
+      },
+      "contexts_sha256": "e497657d3144d7abbd270875ffba49baa6bf8bd2ad0556bbe852f8f91891e41b",
+      "predictions_sha256": "76e4b892c15aadc3bcd3d612d8649d2984188e506755c328f08e79cb6ced759e"
+    },
+    {
+      "round": 7,
+      "scope": "Closed, previously published RC7 evaluation; historical replay for RC8.",
+      "n": 160,
+      "inputs_sha256": "7915ec0470aca3f7df2e2e75af89b2ffdf5eba94500bbcb74c6d2815f46bedfa",
+      "gold_sha256": "726bf427f84331f608cc8fb9bac1b2960eacb1ff79648b6c5d8b6d0fe3fccc8e",
+      "correct": {
+        "rc7": 109,
+        "rc8": 108,
+        "mem0": 112,
+        "rc9": 108
+      },
+      "rc9_vs_rc7": {
+        "wins": 1,
+        "losses": 2,
+        "both_correct": 107,
+        "both_wrong": 50,
+        "net_correct": -1,
+        "delta_pp": -0.625,
+        "regressed_ids": [
+          "47-166/0",
+          "51-23/0"
+        ]
+      },
+      "rc9_vs_rc8": {
+        "wins": 0,
+        "losses": 0,
+        "both_correct": 108,
+        "both_wrong": 52,
+        "net_correct": 0,
+        "delta_pp": 0.0,
+        "regressed_ids": []
+      },
+      "rc9_vs_mem0": {
+        "wins": 14,
+        "losses": 18,
+        "both_correct": 94,
+        "both_wrong": 34,
+        "net_correct": -4,
+        "delta_pp": -2.5,
+        "regressed_ids": [
+          "41-64/0",
+          "37-336/0",
+          "56-185/0",
+          "46-189/0",
+          "47-166/0",
+          "37-123/0",
+          "31-120/0",
+          "49-80/0",
+          "25-49/0",
+          "36-59/0",
+          "52-99/0",
+          "48-248/0",
+          "40-276/0",
+          "2-16/0",
+          "34-78/0",
+          "39-174/0",
+          "21-21/0",
+          "37-179/0"
+        ]
+      },
+      "sources": {
+        "with_evidence": 137,
+        "changed_contexts": 0,
+        "changed_source_id_lists": 0,
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": []
+      },
+      "request_proof": {
+        "exact_same_case_match_vs_rc8": 160,
+        "exact_same_case_match_vs_rc7": 155,
+        "changed_vs_rc8_ids": [],
+        "fresh_http_200": 0,
+        "cached_unique": 160,
+        "errors": 0,
+        "reconstructed_requests_sha256": "0009daac3e1ac16e84bedd83fb739933977085abd7463e2020da5bb1c2bf0f3f"
+      },
+      "embedding_transport": {
+        "requests": 188,
+        "errors": 0
+      },
+      "contexts_sha256": "d538c62b818a3ae3f3e392a1b0e21d24e434c727851c9add48c7fe38af89a4c1",
+      "predictions_sha256": "48ee17b107182be3d599b5b09702e61e6746f796070341fb351429859979b321"
+    }
+  ],
+  "pooled": {
+    "n": 480,
+    "correct": {
+      "rc9": 350,
+      "rc8": 350,
+      "rc7": 349,
+      "mem0": 350
+    },
+    "rc9_vs_rc7": {
+      "wins": 3,
+      "losses": 2,
+      "both_correct": 347,
+      "both_wrong": 128,
+      "net_correct": 1
+    },
+    "rc9_vs_rc8": {
+      "wins": 0,
+      "losses": 0,
+      "both_correct": 350,
+      "both_wrong": 130,
+      "net_correct": 0
+    },
+    "rc9_vs_mem0": {
+      "wins": 34,
+      "losses": 34,
+      "both_correct": 316,
+      "both_wrong": 96,
+      "net_correct": 0
+    }
+  },
+  "controls": {
+    "scenario_count": 12,
+    "probes_per_system": 48,
+    "systems": {
+      "rc7": {
+        "matched_expected_answer": 9,
+        "matched_nonempty": 11,
+        "unrelated_nonempty": 0,
+        "wrong_person_nonempty": 0,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 39,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "results_sha256": "0d6312fff37b104b0ddbda62cee73c81d93b77abc0c60b1612ab19f44d36d870"
+      },
+      "rc8": {
+        "matched_expected_answer": 9,
+        "matched_nonempty": 11,
+        "unrelated_nonempty": 0,
+        "wrong_person_nonempty": 0,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 39,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "results_sha256": "4ee6a39c73b4ebbf54d562819a3a054309ec028a188a57ba4aeb21a7d2b66eb8"
+      },
+      "mem0": {
+        "matched_expected_answer": 12,
+        "matched_nonempty": 12,
+        "unrelated_nonempty": 12,
+        "wrong_person_nonempty": 12,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 25,
+            "errors": 0
+          },
+          "read": {
+            "requests": 37,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 13,
+            "errors": 0
+          }
+        },
+        "results_sha256": "43f3f1dafc71c1eac7d16f0e16fbfa6131037540b1712b7aa1caf9758532106b"
+      },
+      "rc9": {
+        "matched_expected_answer": 9,
+        "matched_nonempty": 11,
+        "wrong_person_nonempty": 0,
+        "unrelated_nonempty": 0,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 39,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "results_sha256": "4fb15396b90a3e671401f25963e52cef010b8376e674cc482d20e2716ac4f6d6"
+      }
+    }
+  },
+  "targeted_controls": {
+    "probe_sha256": "dfda13c4a6e8e0c9a63c834627b4b5126a53d26474f2af24323eaf9ed67bd3a5",
+    "scenario_count": 26,
+    "systems": {
+      "rc7": {
+        "positive": {
+          "correct": 3,
+          "n": 6,
+          "failures": [
+            "roleAdverb",
+            "nameAdverb",
+            "roleAliasExact"
+          ]
+        },
+        "negative": {
+          "correct": 9,
+          "n": 20,
+          "failures": [
+            "unmentionedPlan",
+            "otherPersonPlan",
+            "completed",
+            "conditional",
+            "thirdPartyIntent",
+            "negated",
+            "oldNewTopic",
+            "pastIntent",
+            "sameTurnChangeOfMind",
+            "ambiguousAction",
+            "stale"
+          ]
+        },
+        "results_sha256": "09fc90cf0a1f4d1cb89a8e83ac65ded3fa7ee54bd3495b0dfc36c6959837f087"
+      },
+      "rc8": {
+        "positive": {
+          "correct": 6,
+          "n": 6,
+          "failures": []
+        },
+        "negative": {
+          "correct": 20,
+          "n": 20,
+          "failures": []
+        },
+        "results_sha256": "b99e8a8bda7a5ecc00731500d2ef40b0af76ced96a61f58099e0a2b4c92726c6"
+      },
+      "rc9": {
+        "positive": {
+          "correct": 6,
+          "n": 6,
+          "failures": []
+        },
+        "negative": {
+          "correct": 20,
+          "n": 20,
+          "failures": []
+        },
+        "results_sha256": "b99e8a8bda7a5ecc00731500d2ef40b0af76ced96a61f58099e0a2b4c92726c6"
+      }
+    }
+  },
+  "reproduction": "Same frozen round protocols, local reader and BGE encoder as regressions.json. Run retrieve.mjs candidate <RC9 archive> <sha256> for each historical round, followed by reader.mjs candidate. Local raw results and computed hash manifests are in dist/rc9-regression."
+}

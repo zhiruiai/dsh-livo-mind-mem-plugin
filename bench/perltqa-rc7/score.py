@@ -1,4 +1,5 @@
 """Score official evidence IDs. Keep all questions and resample entire people."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -26,14 +27,19 @@ def bootstrap(groups):
 
 
 protocol = read("protocol.json", protocol_sha)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--candidate-file", default="candidate.json")
+parser.add_argument("--candidate-sha", default=protocol["candidate_sha256"])
+parser.add_argument("--output", default="results.json")
+args = parser.parse_args()
 gold = read("gold.json", protocol["gold_sha256"])
 inputs = read("inputs.json", protocol["inputs_sha256"])
 assert len(inputs) == 8 and len(gold) == protocol["questions"]
 sources = {s["title"]: {r["id"] for r in s["records"]} for s in inputs}
 report = {"protocol_sha256": protocol_sha, "people": len(inputs), "questions": len(gold),
           "arms": {}, "candidate_vs_mem0": {}, "rows": []}
-for arm, artifact in (("candidate", protocol["candidate_sha256"]), ("mem0", "mem0ai/oss@3.3.1")):
-    predictions = read(arm + ".json")
+for arm, artifact in (("candidate", args.candidate_sha), ("mem0", "mem0ai/oss@3.3.1")):
+    predictions = read(args.candidate_file if arm == "candidate" else "mem0.json")
     assert predictions["hash"] == artifact and predictions["inputs"] == protocol["inputs_sha256"]
     transport = predictions["transport"]
     assert transport["requests"] > 1 and all(transport[k] == 0 for k in ("non2xx", "fetchErrors", "bodyErrors"))
@@ -63,5 +69,5 @@ for k in (1, 2):
         "delta_pp": round(100 * sum(values) / len(values), 3),
         "ci95_person_bootstrap_pp": bootstrap(grouped),
     }
-(root / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+(root / args.output).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(report["arms"], report["candidate_vs_mem0"])

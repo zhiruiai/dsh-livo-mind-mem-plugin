@@ -1,30 +1,34 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {appendFileSync,existsSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
+import {appendFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {verifyEmbeddings} from '../c3-holdout-v4/verify-embeddings.mjs';
-import {here as main, round, sample as all, sha} from '../c3-holdout-v4/inputs.mjs';
+import {here as main, round, sample as all, sha, protocol} from '../c3-holdout-v4/inputs.mjs';
 
-assert(['4','5'].includes(round));
-const round5 = round === '5';
-const here = name => new URL((round5 ? '../c3-mem0-infer-v5/' : './')+name,import.meta.url);
+assert(['4','5','7'].includes(round));
+const base = round==='7' ? main('infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
+mkdirSync(base,{recursive:true});
+const here = name => new URL(name,base);
+const manifestPath = round==='7' ? main('manifest.json') : here('manifest.json');
 const [stage,archive,hash] = process.argv.slice(2);
 const out = here;
 assert(['ids','run','read'].includes(stage));
 assert.match(hash,/^[a-f0-9]{64}$/u);
 assert.equal(sha(readFileSync(archive)),hash);
-if (!round5) assert.equal(sha(readFileSync(here('protocol.json'))),'f9054f3dbb2460d4d3ff435e914a2c0c2f761d93e70028ec5a3dad50ed782948');
-const rankId = id => sha((round5 ? 'dsh-c3-v5-mem0-infer-audit-24/' : 'dsh-c3-v4-mem0-infer-audit-24/')+id);
+if (round==='4') assert.equal(sha(readFileSync(here('protocol.json'))),'f9054f3dbb2460d4d3ff435e914a2c0c2f761d93e70028ec5a3dad50ed782948');
+if (round==='7') assert.equal(hash,protocol.release_sha256);
+const rankId = id => sha('dsh-c3-v'+round+'-mem0-infer-audit-24/'+id);
 const ids = all.map(row=>row.id).sort((a,b)=>rankId(a).localeCompare(rankId(b),'en')).slice(0,24);
-const manifest = JSON.stringify(round5 ? {referenceArchive:hash,ids} : {candidate:hash,ids},null,2);
+const manifest = JSON.stringify(round==='4' ? {candidate:hash,ids} : {referenceArchive:hash,ids},null,2);
+if (round==='7') assert.equal(sha(manifest),protocol.subset_sha256);
 if (stage === 'ids') {
-  if(existsSync(here('manifest.json'))) assert.equal(readFileSync(here('manifest.json'),'utf8'),manifest);
-  else writeFileSync(here('manifest.json'),manifest,{flag:'wx'});
+  if(existsSync(manifestPath)) assert.equal(readFileSync(manifestPath,'utf8'),manifest);
+  else writeFileSync(manifestPath,manifest,{flag:'wx'});
   console.log('manifest rows',ids.length,'sha256',sha(manifest));
   process.exit();
 }
-assert.equal(readFileSync(here('manifest.json'),'utf8'),manifest);
+assert.equal(readFileSync(manifestPath,'utf8'),manifest);
 const sample = ids.map(id=>all.find(q=>q.id===id));
 const logTo = (name,row)=>appendFileSync(out(name),JSON.stringify(row)+'\n');
 const readLog = (name)=>existsSync(name)?readFileSync(name,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse):[];
@@ -60,7 +64,7 @@ const completed=new Set(readLog(out('rows.jsonl')).map(r=>r.id));
 const failed=new Set(readLog(out('failed.jsonl')).map(r=>r.id));
 const tmp=mkdtempSync(join(tmpdir(),'dsh-mem0-infer-'));
 process.env.MEM0_DIR=tmp;process.env.MEM0_TELEMETRY='false';
-assert.equal(JSON.parse(readFileSync(here('../node_modules/mem0ai/package.json'))).version,'3.3.1');
+assert.equal(JSON.parse(readFileSync(new URL('../node_modules/mem0ai/package.json', import.meta.url))).version,'3.3.1');
 const {Memory}=await import('mem0ai/oss');
 let audit;
 const proxy=createServer(async(req,res)=>{

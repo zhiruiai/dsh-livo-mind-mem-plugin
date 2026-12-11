@@ -1,0 +1,92 @@
+{
+  "n": 24,
+  "correct": {
+    "infer": 17,
+    "candidate": 17,
+    "mem0": 17,
+    "recent": 15,
+    "closed": 6,
+    "release": 16
+  },
+  "paired": {
+    "infer": {
+      "candidate_only": 4,
+      "baseline_only": 4,
+      "both_correct": 13,
+      "neither_correct": 3,
+      "p_exact_two_sided": 1,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        -25.0,
+        25.0
+      ]
+    },
+    "mem0": {
+      "candidate_only": 2,
+      "baseline_only": 2,
+      "both_correct": 15,
+      "neither_correct": 5,
+      "p_exact_two_sided": 1,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        -16.666666666666668,
+        16.666666666666668
+      ]
+    },
+    "recent": {
+      "candidate_only": 3,
+      "baseline_only": 1,
+      "both_correct": 14,
+      "neither_correct": 6,
+      "p_exact_two_sided": 0.625,
+      "delta_pp": 8.333333333333334,
+      "ci95_pp": [
+        -8.333333333333334,
+        25.0
+      ]
+    },
+    "closed": {
+      "candidate_only": 11,
+      "baseline_only": 0,
+      "both_correct": 6,
+      "neither_correct": 7,
+      "p_exact_two_sided": 0.0009765625,
+      "delta_pp": 45.833333333333336,
+      "ci95_pp": [
+        25.0,
+        66.66666666666667
+      ]
+    },
+    "release": {
+      "candidate_only": 1,
+      "baseline_only": 0,
+      "both_correct": 16,
+      "neither_correct": 7,
+      "p_exact_two_sided": 1,
+      "delta_pp": 4.166666666666667,
+      "ci95_pp": [
+        0.0,
+        12.5
+      ]
+    }
+  },
+  "extraction": {
+    "stored_total": 54,
+    "scenes_empty_after_add": 0,
+    "scenes_with_context": 24,
+    "embedding_requests": 87,
+    "provider_errors": 0,
+    "sdk_error_scenes": 0,
+    "completion_finish": {
+      "stop": 24
+    },
+    "completion_shape": {
+      "sdk-schema": 24
+    },
+    "calls": 24,
+    "output_tokens": 2394
+  },
+  "protocol_sha256": "5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974",
+  "subset_sha256": "7048046fcef5fe8c84ec8e73546b045b92b26fb1aa2febfeb2a3c93b5f4a2d98",
+  "candidate_sha256": "1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a"
+}

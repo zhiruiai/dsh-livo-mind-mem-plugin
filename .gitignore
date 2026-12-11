@@ -170,6 +170,16 @@ __pycache__/
 !/bench/c3-holdout-v8/audit.csv
 !/bench/c3-holdout-v8/questions.csv
 !/bench/c3-holdout-v8/remote-result.json
+!/bench/c3-holdout-v8/rc9-remote-result.json
+!/bench/c3-holdout-v8/rc9-verification.json
+!/bench/c3-holdout-v8/host*.json
+!/bench/c3-holdout-v8/regressions.json
+!/bench/c3-holdout-v8/rc9*.json
+!/bench/c3-holdout-v8/speaker-controls.mjs
+!/bench/perltqa-rc8/
+/bench/perltqa-rc8/*
+!/bench/perltqa-rc8/host-controls.mjs
+!/bench/perltqa-rc8/host*.json
 !/bench/c3-holdout-v7/host*.json
 !/bench/c3-holdout-v7/host-reader.mjs
 !/bench/c3-holdout-v7/regressions.json
@@ -178,4 +188,8 @@ __pycache__/
 !/bench/perltqa-rc7/*.py
 !/bench/perltqa-rc7/protocol.json
 !/bench/perltqa-rc7/results.json
+!/bench/perltqa-rc7/rc8-results.json
+!/bench/perltqa-rc7/rc9-results.json
+!/bench/cmrc-holdout-v7/rc8-metrics.json
+!/bench/cmrc-holdout-v7/rc9-metrics.json
 !/bench/perltqa-rc7/README.md

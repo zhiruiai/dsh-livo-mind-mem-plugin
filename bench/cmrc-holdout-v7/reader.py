@@ -26,8 +26,10 @@ assert len(questions) == len(gold) == 363 and len(reader_gold) == 96
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('arms', nargs='+', choices=['mem0', 'rc6', 'candidate'])
 parser.add_argument('--candidate-sha')
+parser.add_argument('--candidate-file', default='candidate.json')
+parser.add_argument('--output', default='metrics.json')
 args = parser.parse_args()
-files = {'mem0':'mem0.json', 'rc6':'rc6/candidate.json', 'candidate':'candidate.json'}
+files = {'mem0':'mem0.json', 'rc6':'rc6/candidate.json', 'candidate':args.candidate_file}
 expected = {'mem0':'mem0ai/oss@3.3.1','rc6':'a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41','candidate':args.candidate_sha}
 cache_path = root / 'reader-cache.jsonl'
 cache = {}
@@ -90,7 +92,7 @@ with cache_path.open('a',encoding='utf-8') as log:
                 'arms':{a:{'artifact':v['artifact'],'hit_at_1':sum(v['hit1'].values()),'hit_at_2':sum(v['hit2'].values()),'exact_match':sum(v['em'].values())} for a,v in scores.items()},
                 'candidate_vs_mem0':{m:paired(m,{a:v[m] for a,v in scores.items()}) for m in ('hit1','hit2','em')},
                 'rows':{a:{k:{'hit1':v['hit1'][k],'hit2':v['hit2'][k],**({'em':v['em'][k],'request_sha256':v['request_hashes'][k]} if k in reader_gold else {})} for k in gold} for a,v in scores.items()}}
-        (root/'metrics.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+        (root/args.output).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print(result['arms'],result['candidate_vs_mem0'])
     else:
         print('Prepared reader calls for', ', '.join(scores),flush=True)
