@@ -60,6 +60,22 @@ test('an inferred participant question retrieves the exchange backing the infere
   write(3,'风铃：我觉得把风扇装在工作间吧。', aside);
   write(4,'月琴：嗯，我看也行。', aside);
   assert.ok(!(await lookup('两人最终把壁灯装在哪儿？',aside)).includes('t4'));
+
+  const plans = { subject: 'plans', speaker: 'plans', audience: ['plans'] };
+  write(1, '麦禾：展厅的支架还没固定。', plans);
+  write(2, '苏岚：我打算先把支架固定，再挂灯。', plans);
+  assert.deepEqual(await lookup('苏岚接下来准备做什么？', plans), ['t2']);
+  for (const question of ['麦禾准备做什么？', '秦安打算做什么？', '这两个人的同事计划做什么？'])
+    assert.deepEqual(await lookup(question, plans), [], question);
+  write(3, '苏岚：我打算先固定它，不过刚刚又改主意了。', plans);
+  assert.deepEqual(await lookup('苏岚计划做什么？', plans), []);
+
+  const office = { subject: 'office', speaker: 'office', audience: ['office'] };
+  write(1, '女：请问这个柜子能寄存整箱样品吗？', office);
+  write(2, '男：可以，但得在午休前取回。', office);
+  assert.ok((await lookup('男的主要是什么意思？', office)).includes('t2'));
+  assert.deepEqual(await lookup('方辰主要是什么意思？', office), []);
+
 });
 
 test('time and location replies must describe the same subject', () => {

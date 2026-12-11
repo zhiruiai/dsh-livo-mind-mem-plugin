@@ -8,6 +8,9 @@ import { dialogueFocus } from './dialogue-focus.js';
 import {
   dialoguePerspective,
   locatesAction,
+  intendedSpeaker,
+  matchingParticipant,
+  statesIntention,
   missingDialogueReferent,
 } from './dialogue-perspective.js';
 import { mismatchedDialogueSubject } from '../language/dialogue-subject.js';
@@ -127,6 +130,16 @@ export async function dialogueWindow({
   const bodies = turns.map((t) => t.body);
   if (missingDialogueReferent(text, speakers, bodies)) return [];
   const recent = Math.min(query.at, query.asOf ?? query.at) - rows.at(-1)!.at <= 30 * 60_000;
+  const intending = intendedSpeaker(text);
+  if (intending) {
+    const last = turns.at(-1)!;
+    return recent &&
+      last.speaker === matchingParticipant(intending, speakers) &&
+      !last.asks &&
+      statesIntention(last.body)
+      ? [last.row]
+      : [];
+  }
   const focus = dialogueFocus(text, speakers, bodies, recent);
   const perspective = recent ? dialoguePerspective(text, speakers, bodies) : undefined;
   const { named, hits: matched } = focus;

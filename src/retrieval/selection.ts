@@ -24,7 +24,7 @@ import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.
 import { factualQuestion, rankPassages } from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
-import { attributedEvidence } from '../language/attributed-claims.js';
+import { attributedEvidence, foreignProfileQuestion } from '../language/attributed-claims.js';
 import {
   chineseDialogueRecall,
   recentSpeechEvidence,
@@ -169,6 +169,8 @@ export async function selectMemory({
       // not necessarily its requested predicate. Let the sources compete
       // unless this is a description request or the relation itself matched.
       const topicOnly = selected.length === 1 && selected[0].rank === 1;
+      if ((!selected.length || topicOnly) && foreignProfileQuestion(read.text, observations))
+        return early(skipped);
       const describe = /^(?:请)?(?:介绍|描述)(?:一下)?/u.test(read.text);
       if (selected.length && !(topicOnly && semantic && observations.length >= 12 && !describe))
         return early({

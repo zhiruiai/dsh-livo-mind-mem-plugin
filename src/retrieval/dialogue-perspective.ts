@@ -36,6 +36,39 @@ function participantLabel(value: string) {
   return /^(?:这位|那位)?([男女])(?:的|方|士|生|性)$/u.exec(value)?.[1] ?? value;
 }
 
+// A bounded, personally attributed request for an upcoming action. A named
+// third party, a completed action or a suggestion by the other participant
+// cannot establish the target speaker's expressed intention.
+export function intendedSpeaker(query: string) {
+  const raw =
+    /^(?:请问[，,]?)?([\p{Script=Han}·]{1,8}?)(?:接下来|下一步|现在)?(?:打算|准备|计划)(?:去)?(?:做|干|忙)(?:什么|啥)(?:呢)?[？?。]?$/u.exec(
+      query.trim(),
+    )?.[1];
+  // A joint decision is not an individual speaker's declared intention.
+  if (raw && /^(?:(?:这|那)?(?:两|二)(?:个|位)?(?:人|说话人)|双方|大家|[他她]们|我们)$/u.test(raw))
+    return;
+  return raw;
+}
+
+export function matchingParticipant(role: string, speakers: string[]) {
+  if (speakers.includes(role)) return role;
+  const aliases = speakers.filter((name) => participantLabel(name) === participantLabel(role));
+  return aliases.length === 1 ? aliases[0] : undefined;
+}
+
+export function statesIntention(body: string) {
+  const clauses = body.split(/[，,。；;！!]/u).filter(Boolean);
+  if (/^(?:好|好的|好吧)$/u.test(clauses[0] ?? '')) clauses.shift();
+  const [commitment, ...tails] = clauses;
+  if (!commitment || tails.some((t) => !/^(?:再|然后|接着|并|让|以便)/u.test(t))) return false;
+  if (/已经|过了|过[。！!，,]|改主意|后来|到时候再说|还不确定|也可能/u.test(body)) return false;
+  if (/[？?]|原本|本来|之前|以前|曾经|不确定|没决定|没想好|万一|打算过|计划过|准备好了/u.test(body))
+    return false;
+  return /^(?:好[的吧]?[，,。]\s*)?我(?:们)?(?:准备(?:去|先|亲自)|(?:打算|决定|这就)(?!过|好了)|计划(?:去|先|亲自)|来(?:负责|处理|联系|检查|安排|办|打|问))[^。！？?]{1,90}/u.test(
+    body,
+  );
+}
+
 export function locatesAction(body: string, action: string) {
   return (
     (/[到从在往向朝]|经过|[路门站]口/u.test(body) && body.includes(action)) ||
@@ -93,10 +126,14 @@ export function missingDialogueReferent(query: string, speakers: string[], bodie
     /^([\p{Script=Han}·]{2,4}?)(?=刚才|刚刚|当时|现在|正在|在(?:做|忙|干|找|哪[里儿])|是什么意思|怎么了)/u.exec(
       text,
     )?.[1];
+  // A discourse adverb belongs to the speech predicate, after the named
+  // participant. It does not extend a known name into an unknown speaker.
+  const actor = subject?.replace(/(?:主要|大致|大概|究竟|到底|其实)$/u, '') ?? '';
   if (
     subject &&
     !/^(?:两人|二人|双方|他们|她们|说话人)$/u.test(subject) &&
     !known(subject) &&
+    !known(actor) &&
     !bodies.some((b) => b.includes(subject)) &&
     dialoguePerspective(text, [subject])
   )

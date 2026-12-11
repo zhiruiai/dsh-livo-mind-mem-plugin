@@ -145,6 +145,20 @@ test('an exclusive weekday calculation is bound to its source, audience and exac
 });
 
 const start = {type:'block-start',index:2,blockType:'text'};
+test('a grounded conversational follow-up rechecks the selected quotation before delivery',async()=>{
+  for(const change of ['none','withdraw','different-source']) {
+    const h=harness(),question='那该走哪扇门？',answer='叶汀当时说：“走云杉门。”';
+    h.user.content[0].text=question;
+    let visible=true;
+    h.register({tentative:true,selectedSources:true,verifiedDialogue:{question,answer}},()=>visible);
+    const iterator=h.open()[Symbol.asyncIterator]();
+    assert.equal((await iterator.next()).value.type,'block-start');
+    if(change==='withdraw')visible=false;
+    if(change==='different-source')h.user.content[0].text='有钥匙吗？';
+    assert.equal((await iterator.next()).value.text,change==='none'?answer:'没有可核对的原话。');
+    await iterator.return();
+  }
+});
 const usage = {type:'usage',usage:{inputTokens:12,outputTokens:7}};
 const stop = {type:'finish',reason:{kind:'stop'}};
 function transcript(text, finish=stop) {

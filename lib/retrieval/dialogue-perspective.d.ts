@@ -1,3 +1,6 @@
+export declare function intendedSpeaker(query: string): string | undefined;
+export declare function matchingParticipant(role: string, speakers: string[]): string | undefined;
+export declare function statesIntention(body: string): boolean;
 export declare function locatesAction(body: string, action: string): boolean;
 export declare function dialoguePerspective(query: string, speakers: string[], bodies?: string[]): {
     kind: "search" | "condition" | "relation" | "activity" | "occupation" | "place" | "attitude" | "overview";

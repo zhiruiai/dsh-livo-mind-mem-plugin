@@ -32,6 +32,7 @@ export interface AnswerContext {
   sourceOrder?: string;
   attributed?: boolean;
   verifiedSchedule?: { question: string; answer: string };
+  verifiedDialogue?: { question: string; answer: string };
   verifiedBehavior?: MemoryItem & {
     grounding: string;
     spokenAgreement?: boolean;

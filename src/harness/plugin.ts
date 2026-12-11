@@ -7,6 +7,7 @@ import { installAnswerCheck } from '../answer/answer-check.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
 import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
+import { dialogueFollowup, recordedDialogueAnswer } from '../answer/recorded-dialogue.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
 import { speakerLine } from '../language/speaker-line.js';
 import {
@@ -355,7 +356,7 @@ export function apply(ctx: Context, config: Config = {}): void {
             };
           else if (context.action === 'missing') stillVisible = () => true;
         }
-        const scheduleQuery =
+        const freshQuestion =
           !command &&
           !sensitive &&
           privateSession &&
@@ -364,8 +365,8 @@ export function apply(ctx: Context, config: Config = {}): void {
           message.content[0].type === 'text' &&
           context?.selectedSources &&
           context.tentative &&
-          weekdayTripQuestion(text);
-        if (scheduleQuery && context) {
+          (weekdayTripQuestion(text) ?? dialogueFollowup(text));
+        if (freshQuestion && context) {
           const verify = () => {
             const current = identity(profile, config, session, message);
             if (
@@ -378,11 +379,14 @@ export function apply(ctx: Context, config: Config = {}): void {
             const records = engine
               .listObservations({ ...read, at })
               .filter((row) => row.id !== message.id);
-            return recordedWeekdayAnswer(scheduleQuery, result.evidence, records, at);
+            return 'day' in freshQuestion
+              ? recordedWeekdayAnswer(freshQuestion, result.evidence, records, at)
+              : recordedDialogueAnswer(freshQuestion, result.evidence, records, at);
           };
           const answer = verify();
           if (answer) {
-            context.verifiedSchedule = { question: text, answer };
+            if ('day' in freshQuestion) context.verifiedSchedule = { question: text, answer };
+            else context.verifiedDialogue = { question: text, answer };
             stillVisible = () => verify() === answer;
           }
         }

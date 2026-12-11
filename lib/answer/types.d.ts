@@ -33,6 +33,10 @@ export interface AnswerContext {
         question: string;
         answer: string;
     };
+    verifiedDialogue?: {
+        question: string;
+        answer: string;
+    };
     verifiedBehavior?: MemoryItem & {
         grounding: string;
         spokenAgreement?: boolean;

@@ -6,6 +6,33 @@ import {selectMemory} from '../lib/retrieval/selection.js';
 import {responseContext} from '../lib/harness/plugin.js';
 import {directMemoryAnswer} from '../lib/answer/answer-check.js';
 
+test('a contact profile can describe a different person than its author', async t => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const scope = {role:'assistant',subject:'account',speaker:'account',audience:['account']};
+  const sources = [
+    '我叫苏青，我的职业是糕点师。',
+    '我叫苏青，安棠是我的室友。年龄三十二岁，国籍中国。外貌特征是中等身材，短发。职业是插画师。',
+    '我叫苏青，顾文是我的同学。后来她遇到了她的导师。职业是程序员。',
+    '我叫苏青，荀宁是我的好友。别人家的好友，职业是舞台设计师。',
+  ];
+  sources.forEach((text,i) => engine.write({...scope,at:i+1,id:'s'+i,text,captureEpisodes:'conversation'}));
+  async function lookup(q,at=5) {
+    const found = await selectMemory({engine,read:{...scope,at,text:q},mind:true,reasoner:false});
+    const data = responseContext(found.result,found.plan,new Set(),found.states,q);
+    return {sources:found.result.evidence.map(e=>e.id),answer:directMemoryAnswer(q,data)};
+  }
+  assert.deepEqual(await lookup('安棠的职业是什么？'),{sources:['s1'],answer:'插画师'});
+  assert.equal((await lookup('安棠的外貌特征是什么？')).answer,'中等身材，短发');
+  assert.equal((await lookup('苏青的职业是什么？')).answer,'糕点师');
+  assert.equal((await lookup('室友今年几岁？')).answer,'三十二岁');
+  for (const name of ['顾文','孟远','荀宁'])
+    assert.deepEqual((await lookup(name+'的职业是什么？')).sources,[]);
+  assert.deepEqual((await lookup('安棠的职业是什么？',1)).sources,[]);
+  engine.forget({...scope,at:7,id:'remove'});
+  assert.deepEqual((await lookup('安棠的职业是什么？',8)).sources,[]);
+});
+
 test('Chinese possessives retain the speaker, the predicate and its direction',()=>{
   const quote='我叫陶然，沈岸是我的搭档。';
   const answer=q=>attributedAnswer(q,[{id:'duo',quote}]);

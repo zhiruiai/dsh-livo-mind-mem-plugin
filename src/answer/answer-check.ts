@@ -18,7 +18,7 @@ interface PendingReply {
   stillVisible?: () => boolean;
   spoken: boolean;
   speakerQuote: boolean;
-  scheduleQuestion?: string;
+  verifiedQuestion?: string;
   revision: ReturnType<MemoryEngine['revision']>;
   expires: number;
 }
@@ -190,11 +190,12 @@ function recoverBareAnswer(answer: string, text: string, data: AnswerContext | n
 }
 
 function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | null {
-  if (data?.verifiedSchedule?.question === text && data.selectedSources && data.tentative) {
-    const answer = data.verifiedSchedule.answer;
+  const verified = data?.verifiedSchedule ?? data?.verifiedDialogue;
+  if (verified?.question === text && data?.selectedSources && data.tentative) {
+    const answer = verified.answer;
     return {
       candidate: {
-        kind: 'weekday_schedule',
+        kind: data.verifiedSchedule ? 'weekday_schedule' : 'verbatim',
         certainty: 'direct',
         answer,
         value: answer,
@@ -472,9 +473,13 @@ export function installAnswerCheck(
       !request.signal?.aborted &&
       Date.now() <= entry.expires &&
       engine.revision() === entry.revision;
-    if (entry.scheduleQuestion && entry.check.candidate) {
-      const question = entry.scheduleQuestion,
+    if (entry.verifiedQuestion && entry.check.candidate) {
+      const question = entry.verifiedQuestion,
         answer = entry.check.candidate.answer;
+      const missing =
+        entry.check.candidate.kind === 'weekday_schedule'
+          ? '无法核对这趟班次。'
+          : '没有可核对的原话。';
       const sameQuestion = () =>
         request.messages === messages &&
         messages[at]?.id === entry.humanId &&
@@ -495,9 +500,7 @@ export function installAnswerCheck(
       if (!sameQuestion()) return next();
       return textReply(() => {
         request.signal?.throwIfAborted();
-        return sameQuestion() && valid() && entry.stillVisible?.() === true
-          ? answer
-          : '无法核对这趟班次。';
+        return sameQuestion() && valid() && entry.stillVisible?.() === true ? answer : missing;
       });
     }
     if (entry.speakerQuote && entry.check.candidate) {
@@ -547,7 +550,10 @@ export function installAnswerCheck(
       stillVisible,
       spoken,
       speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
-      scheduleQuestion: check.candidate?.kind === 'weekday_schedule' ? text : undefined,
+      verifiedQuestion:
+        (data.verifiedSchedule || data.verifiedDialogue)?.question === text && check.direct
+          ? text
+          : undefined,
       revision: engine.revision(),
       expires: Date.now() + 120_000,
     });

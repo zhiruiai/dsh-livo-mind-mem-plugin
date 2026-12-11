@@ -1,5 +1,9 @@
 import { speakerLine } from '../language/speaker-line.js';
-import type { Observation } from '../memory/types.js';
+import {
+  recentFullSources,
+  type RecordedSource,
+  type VisibleUtterance,
+} from './recorded-dialogue.js';
 
 const question =
   /^(?:那(?:么)?|那么请问|请问)?(?:星期|礼拜|周)([一二三四五六日天])(?:能|可以)(?:坐|乘坐|搭乘)(这(?:趟|班|艘|列)(?:船|车|列车|班车|客轮|渡轮)|[\p{Script=Han}A-Za-z0-9]{1,12}(?:号|线))吗[？?]?$/u;
@@ -13,46 +17,18 @@ export function weekdayTripQuestion(text: string) {
   return parts ? { day: parts[1].replace('天', '日'), service: parts[2] } : null;
 }
 
-type Source = { id: string; at: number; text: string; excerpt?: string; sourceForm?: string };
-type Visible = Pick<Observation, 'id' | 'at' | 'value'>;
-
 // A weekly operating day describes the recorded schedule. It does not
 // establish live availability, ticket inventory or permission to book.
 export function recordedWeekdayAnswer(
   query: NonNullable<ReturnType<typeof weekdayTripQuestion>>,
-  sources: readonly Source[],
-  visible: readonly Visible[],
+  sources: readonly RecordedSource[],
+  visible: readonly VisibleUtterance[],
   now: number,
 ): string | null {
-  if (
-    !sources.length ||
-    sources.length > 2 ||
-    new Set(sources.map((e) => e.id)).size !== sources.length
-  )
-    return null;
-  const [last, previous, ...older] = [...visible].sort((a, b) => b.at - a.at);
-  if (
-    !last ||
-    !previous ||
-    last.at <= previous.at ||
-    now < last.at ||
-    now - last.at > 30 * 60_000 ||
-    last.at - previous.at > 120_000 ||
-    older[0]?.at === previous.at
-  )
-    return null;
-  const pair = [last, previous];
-  if (
-    !sources.some((e) => e.id === last.id) ||
-    !sources.every(
-      (e) =>
-        e.id &&
-        e.sourceForm !== 'excerpt' &&
-        (!e.excerpt || e.excerpt === e.text) &&
-        pair.some((r) => e.id === r.id && e.at === r.at && e.text === r.value),
-    )
-  )
-    return null;
+  const records = recentFullSources(sources, visible, now);
+  if (!records) return null;
+  const { last, previous, older } = records;
+  if (!previous || last.at - previous.at > 120_000 || older[0]?.at === previous.at) return null;
   const asked = speakerLine(previous.value),
     said = speakerLine(last.value);
   if (
