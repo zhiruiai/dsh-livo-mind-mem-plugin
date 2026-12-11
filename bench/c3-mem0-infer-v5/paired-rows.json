@@ -1,0 +1,218 @@
+[
+  {
+    "id": "37-383/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": true,
+    "release": true
+  },
+  {
+    "id": "41-107/0",
+    "infer": false,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": false,
+    "release": false
+  },
+  {
+    "id": "32-94/0",
+    "infer": false,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "40-251/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "57-71/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": true,
+    "release": true
+  },
+  {
+    "id": "43-42/0",
+    "infer": true,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": false,
+    "release": false
+  },
+  {
+    "id": "57-154/0",
+    "infer": false,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": false,
+    "release": false
+  },
+  {
+    "id": "4-28/0",
+    "infer": false,
+    "candidate": true,
+    "mem0": false,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "41-2/0",
+    "infer": false,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": false,
+    "release": false
+  },
+  {
+    "id": "56-117/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "56-61/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "10-65/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "32-23/0",
+    "infer": false,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": true,
+    "release": false
+  },
+  {
+    "id": "54-27/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "56-228/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "57-79/0",
+    "infer": false,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "40-255/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": true,
+    "release": true
+  },
+  {
+    "id": "48-297/0",
+    "infer": true,
+    "candidate": false,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": false
+  },
+  {
+    "id": "31-126/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "45-71/0",
+    "infer": false,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "17-29/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "35-23/0",
+    "infer": true,
+    "candidate": true,
+    "mem0": true,
+    "recent": true,
+    "closed": false,
+    "release": true
+  },
+  {
+    "id": "39-147/0",
+    "infer": false,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": true,
+    "release": false
+  },
+  {
+    "id": "m23-7/1",
+    "infer": false,
+    "candidate": false,
+    "mem0": false,
+    "recent": false,
+    "closed": false,
+    "release": false
+  }
+]

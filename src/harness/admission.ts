@@ -1,6 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type { Session } from '@deepseek-ai/dsh-session';
 import type { installAnswerCheck } from '../answer/answer-check.js';
+import { safeBoundarySource } from '../language/boundaries.js';
 import { consolidateEpisodes } from '../memory/consolidation.js';
 import { keyFor, type MemoryEngine } from '../memory/engine.js';
 import type { MemoryWrite } from '../memory/types.js';
@@ -124,25 +125,21 @@ export function createAdmissionQueue(
     const staged = pending.get(session),
       id = event.data.id,
       operation = staged?.get(id);
+    if (!staged || !operation) return;
+    const admitted = humanText(event.data);
+    const source = operation.boundary ? safeBoundarySource(admitted) : admitted;
     if (
-      operation?.kind === 'forget' &&
-      event.data.content
-        ?.filter((b) => b.type === 'text')
-        .map((b) => b.text)
-        .join('\n')
-        .trim() !== operation.input.text
+      source !== operation.input.text ||
+      (operation.kind === 'forget' && event.data.content.some((block) => block.type !== 'text'))
     )
       return;
     if (
-      operation?.observationReceipt &&
-      (event.data.content?.length !== 1 ||
-        event.data.content[0]?.type !== 'text' ||
-        humanText(event.data) !== operation.input.text)
+      operation.observationReceipt &&
+      (event.data.content.length !== 1 || event.data.content[0]?.type !== 'text')
     ) {
       operation.observationReceipt = false;
     }
-    if (staged && operation)
-      commitOperation(session, staged, id, operation, operation.admittedAt ?? event.time);
+    commitOperation(session, staged, id, operation, operation.admittedAt ?? event.time);
   });
 
   function begin(session: Session) {

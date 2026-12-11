@@ -1,12 +1,17 @@
 """Join saved predictions only after all three arms and 24 selections are final."""
 import hashlib
 import json
+import os
 from collections import Counter
 from math import comb
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
 main = root.parent / 'c3-holdout-v4'
+round5 = os.environ.get('C3_BENCH_ROUND') == '5'
+if round5:
+    root = root.parent/'c3-mem0-infer-v5'
+    main = root.parent/'c3-holdout-v5'
 dest = root
 ids = json.loads((root/'manifest.json').read_bytes())['ids']
 assert len(ids)==len(set(ids))==24
@@ -18,7 +23,7 @@ for arm,path in expected.items():
     data=json.loads(path.read_bytes()); predictions[arm]={r['id']:r['prediction'] for r in data if r['id'] in ids}
     assert set(ids)==set(predictions[arm]) and all(len(p)==1 for p in predictions[arm].values())
 labels=(main/'gold.json').read_bytes()
-assert hashlib.sha256(labels).hexdigest()=='114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c'
+assert hashlib.sha256(labels).hexdigest()==('883f4e2452f18adb578e289b0d909122d2b002f099b1b24437f28728021b1769' if round5 else '114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c')
 gold=json.loads(labels)
 out={'n':24,'correct':{},'paired':{}}
 correct={a:{i:p[i]==gold[i] for i in ids} for a,p in predictions.items()}

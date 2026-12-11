@@ -1,0 +1,146 @@
+{
+  "archive": "dsh-mind-mem-plugin-0.13.0-rc.5.tgz",
+  "sha256": "a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913",
+  "node": "v24.18.0",
+  "localReader": "Qwen2.5-1.5B-Instruct Q5_K_M",
+  "embedding": "bge-small-zh-v1.5",
+  "matrix": [
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/chinese-dialogue-smoke.mjs",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 120.27,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "宋平当时回答：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "不知道。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道。"
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/harness-smoke.mjs",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 130.02,
+      "output": [
+        "PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/web-smoke.mjs",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 22.69,
+      "output": [
+        "PASS DSH 0.2.2-rc.1: Web UI, native commands, session isolation and erasure"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/chinese-dialogue-smoke.mjs",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 122.95,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "宋平让她去南楼二层的青禾窗口办理。"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "我不知道。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "我不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道。"
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/harness-smoke.mjs",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 134.83,
+      "output": [
+        "PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/web-smoke.mjs",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 24.53,
+      "output": [
+        "PASS DSH 0.2.2-rc.5: Web UI, native commands, session isolation and erasure"
+      ]
+    }
+  ],
+  "finishedAtUtc": "2026-12-11T15:07:00+00:00",
+  "platform": "Windows x64",
+  "coverage": {
+    "scripts/harness-smoke.mjs": "Isolated real DSH headless profile with a local fixture Messages API. Validates compiled bundle composition, model routing, cross-session recall, native read/write/erase, direct Chinese field recovery and conditional restrictions.",
+    "scripts/chinese-dialogue-smoke.mjs": "Isolated real DSH headless profile with local Qwen and BGE. Starts a fresh host process on each turn and validates attributed question and reply, a third speaker control, erasure and two probes after erasure.",
+    "scripts/web-smoke.mjs": "Isolated real DSH Web server. Exchanges its launch token for a session cookie, verifies HTTP 200 and uses authenticated native RPC to list commands, write/read, verify another session cannot read the first session value, and erase/read again."
+  }
+}

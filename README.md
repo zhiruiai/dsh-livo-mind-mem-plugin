@@ -6,11 +6,13 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 ## 中文记忆的实测表现
 
-当前候选版 **0.13.0-rc.4** 在 CMRC 的 475 道中文资料题上有 **405 道**把正确原句放进前两条，Mem0 原文模式为 **364 道**。在另外 160 段全新中文短对话中，共用同一个本地读者，插件和 Mem0 分别答对 **115 道和 121 道**，直接取最近两句为 122 道。询问无关主题的 12 次补充检查中，插件均未给出无关材料，Mem0 原文模式均返回了引文。[测试配置、模型与成对比较](BENCHMARKS.md)
+在启用私聊原话留存时，RC5 可以按说话人找回最近的发言。例如先记录「简宁：刻版纸只剩最后两张了」和「许桐：难道刻版纸还能等到明天再买吗？」，再问「许桐刚才说了什么？」，可以查到许桐的原问句。RC5 还会在写入本地记忆前比对 DSH 正式提交的文本，丢弃与提交内容不符的待写入事实。
+
+候选版 **0.13.0-rc.5** 在 CMRC 的 475 道中文资料题上有 **405 道**把正确原句放进前两条，Mem0 OSS 原文模式为 **364 道**。两者用同一本地模型回答中文短对话时，最终包在最新独立抽取的 64 场中答对 **47 场**，Mem0 答对 **52 场**；回放上一轮 96 场时，分别答对 **68 场和 65 场**。[测试配置、模型与成对比较](BENCHMARKS.md)
 
 使用 PerLTQA 的 16 位留出人物，0.11.2 在 **617 道题中有 580 道把正确原话排在第一**，Mem0 OSS 3.3.1 原文模式为 **541 道**。双方使用相同的本地模型和证据预算。128 道独立盲评问答中，插件答对 **108 道**，Mem0 答对 **105 道**。检索提升更明确，问答准确率差的 95% 区间仍包含零。英文 LoCoMo 的 80 题问答和中文情境行动回归中，Mem0 得分更高。[评测方法、范围和完整对照](BENCHMARKS.md)
 
-当前源码版本为 **0.13.0-rc.4**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上面的 PerLTQA 成绩来自 **0.11.2** 封存包。[MIT 许可证](LICENSE)
+当前源码版本为 **0.13.0-rc.5**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上面的 PerLTQA 成绩来自 **0.11.2** 封存包。[MIT 许可证](LICENSE)
 
 在启用了私有对话记忆的会话中，候选版支持用两条可核对的原话回答中文人物关系，例如从“林澄的导师是季岚”和“简禾是季岚的助理”回答“林澄的导师的助理是谁”。英文查询可沿着具名提问定位紧接其后的回应。关系冲突或来源被撤销时，插件会重新检查可见证据。
 
@@ -24,7 +26,7 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 周岚问船票改签时，宋平让她去哪个窗口？
 ```
 
-本地中文 BGE 在 19872 端口、Qwen 的 OpenAI 兼容服务在 19942 端口运行时，可执行 `node scripts/chinese-dialogue-smoke.mjs dist/dsh-mind-mem-plugin-0.13.0-rc.4.tgz` 复现。脚本创建临时 DSH profile，每个回合启动新进程，最后只清理临时数据。
+还可以接着问「宋平刚才说了什么？」和「周岚刚才说了什么？」。前者应复述宋平给的地点，后者应复述周岚的原问句。本地中文 BGE 在 19872 端口、Qwen 的 OpenAI 兼容服务在 19942 端口运行时，可执行 `node scripts/chinese-dialogue-smoke.mjs dist/dsh-mind-mem-plugin-0.13.0-rc.5.tgz` 复现。脚本创建临时 DSH profile，每个回合启动新进程，最后清理临时数据。[RC5 评测与复现记录](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/blob/main/BENCHMARKS.md)
 
 ## 安装和使用
 
@@ -36,10 +38,10 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-已安装 DSH 的用户可以直接安装候选版。下面的命令下载预编译包并装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC4 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.4)
+已安装 DSH 的用户可以直接安装候选版。下面的命令下载预编译包并装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC5 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.5)
 
 ```sh
-dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.4/dsh-mind-mem-plugin-0.13.0-rc.4.tgz"
+dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.5/dsh-mind-mem-plugin-0.13.0-rc.5.tgz"
 dsh headless --dump-config
 ```
 
@@ -56,7 +58,7 @@ dsh headless --dump-config | Select-String dsh-mind-mem-plugin
 
 ```powershell
 npm pack
-dsh plugin --profile headless add "file:./dsh-mind-mem-plugin-0.13.0-rc.4.tgz"
+dsh plugin --profile headless add "file:./dsh-mind-mem-plugin-0.13.0-rc.5.tgz"
 ```
 
 使用 SODU 的 OpenAI 兼容网关时，在启动 DSH 的终端设置 `SODU_BASE_URL`（含 `/v1` 的服务根地址）和 `SODU_API_KEY`，然后运行 `dsh headless --patch ./sodu.patch.yml --patch ./chinese-local.patch.yml "谁是我的校对搭档？"`。也可以沿用自己已配置的 DSH 模型。[SODU 配置示例](sodu.patch.yml)

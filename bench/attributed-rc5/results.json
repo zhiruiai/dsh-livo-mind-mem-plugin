@@ -1,0 +1,707 @@
+{
+  "versions": {
+    "rc4": "368e128a9a861e62c7af4b146e9d449ba516c4a66fa5983c1cf3fc0aa45f260f",
+    "rc5": "a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913"
+  },
+  "mem0Version": "3.3.1",
+  "scenes": 24,
+  "results": {
+    "rc4": {
+      "top1": 7,
+      "top2": 16,
+      "falsePositive": 0,
+      "embeddingRequests": 63,
+      "rows": [
+        {
+          "scene": "印刷",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "巡检",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "影棚",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "翻译",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "会展",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "排版",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "开源",
+          "positive": [
+            "t1",
+            "t2"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "录音",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "园艺",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "工艺",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "采访",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "后期",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "制茶",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "包装",
+          "positive": [
+            "t2",
+            "t3"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "验收",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "仓储",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "投影",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "培训",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "出版",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "场务",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "舞美",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "校对",
+          "positive": [],
+          "targetRank": 0,
+          "negative": []
+        },
+        {
+          "scene": "渲染",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "修复",
+          "positive": [
+            "t1",
+            "t2"
+          ],
+          "targetRank": 1,
+          "negative": []
+        }
+      ]
+    },
+    "rc5": {
+      "top1": 22,
+      "top2": 24,
+      "falsePositive": 0,
+      "embeddingRequests": 5,
+      "rows": [
+        {
+          "scene": "印刷",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "巡检",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "影棚",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "翻译",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "会展",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "排版",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "开源",
+          "positive": [
+            "t2"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "录音",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "园艺",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "工艺",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "采访",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "后期",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "制茶",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "包装",
+          "positive": [
+            "t2"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "验收",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "仓储",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": []
+        },
+        {
+          "scene": "投影",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "培训",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "出版",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "场务",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "舞美",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "校对",
+          "positive": [
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "渲染",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        },
+        {
+          "scene": "修复",
+          "positive": [
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": []
+        }
+      ]
+    },
+    "mem0": {
+      "top1": 23,
+      "top2": 24,
+      "falsePositive": 24,
+      "embeddingRequests": 101,
+      "rows": [
+        {
+          "scene": "印刷",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "巡检",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "影棚",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "翻译",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "会展",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "排版",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "开源",
+          "positive": [
+            "t2",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t2",
+            "t1"
+          ]
+        },
+        {
+          "scene": "录音",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "园艺",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "工艺",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "采访",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "后期",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "制茶",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "包装",
+          "positive": [
+            "t2",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t3",
+            "t2"
+          ]
+        },
+        {
+          "scene": "验收",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "仓储",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "投影",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 2,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "培训",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "出版",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t0"
+          ]
+        },
+        {
+          "scene": "场务",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t2"
+          ]
+        },
+        {
+          "scene": "舞美",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "校对",
+          "positive": [
+            "t0",
+            "t1"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "渲染",
+          "positive": [
+            "t1",
+            "t0"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t0",
+            "t1"
+          ]
+        },
+        {
+          "scene": "修复",
+          "positive": [
+            "t1",
+            "t2"
+          ],
+          "targetRank": 1,
+          "negative": [
+            "t1",
+            "t2"
+          ]
+        }
+      ]
+    }
+  }
+}

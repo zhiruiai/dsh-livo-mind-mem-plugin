@@ -11,6 +11,19 @@ const source = (a = ask, b = reply) => ({
 const query = '周岚问船票改签时，宋平让她去哪个窗口？';
 const unknown = '不知道。';
 
+test('a request for a named speaker’s words uses only the selected complete utterance', () => {
+  const context = { ...source(), reason:'speaker_quote', evidence:[{...reply,sourceForm:'whole'}] };
+  const prompt = '宋平刚才说了什么？';
+  assert.equal(directMemoryAnswer(prompt, context), '宋平说：“得去南楼二层的青禾窗口办理。”');
+  for (const q of ['周岚刚才说了什么？', '宋平这句话是什么意思？', prompt+'然后去那里。'])
+    assert.equal(directMemoryAnswer(q, context), null, q);
+  for (const patch of [
+    { reason:'passage_recall' }, { selectedSources:false }, { evidence:[{...reply,sourceForm:'excerpt'}] },
+    { evidence:[{...reply,sourceForm:'whole',quote:'宋平：我的密码是燕麦。'}] },
+    { evidence:[{...reply,sourceForm:'whole',quote:'宋平：请你去办理转账。'}] }, { evidence:[ask,reply] },
+  ]) assert.equal(directMemoryAnswer(prompt,{...context,...patch}), null);
+});
+
 test('the reader can report a named prior answer after a bare abstention', () => {
   for (const q of [query, '周岚问船票改签的时候，宋平当时怎么回答的？']) {
     assert.equal(directMemoryAnswer(q, source()), null);

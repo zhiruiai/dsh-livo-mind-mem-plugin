@@ -1,6 +1,6 @@
 {
   "name": "dsh-mind-mem-plugin",
-  "version": "0.13.0-rc.4",
+  "version": "0.13.0-rc.5",
   "description": "Evidence-linked conversational memory for DeepSeek Harness.",
   "license": "MIT",
   "repository": {
@@ -38,6 +38,7 @@
   "files": [
     "./BENCHMARKS.md",
     "./scripts/harness-smoke.mjs",
+    "./scripts/web-smoke.mjs",
     "./scripts/chinese-dialogue-smoke.mjs",
     "./scripts/dsh-cli.mjs",
     "./bench/check-perltqa.mjs",

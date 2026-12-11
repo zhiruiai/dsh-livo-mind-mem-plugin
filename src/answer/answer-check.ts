@@ -16,6 +16,7 @@ interface PendingReply {
   check: AnswerCheck;
   stillVisible?: () => boolean;
   spoken: boolean;
+  speakerQuote: boolean;
   revision: ReturnType<MemoryEngine['revision']>;
   expires: number;
 }
@@ -326,13 +327,14 @@ export async function* replyFromRecord(
   }
   yield* textReply(answer);
 }
-function* textReply(
-  answer: string,
+async function* textReply(
+  answer: string | (() => string),
   usage?: Extract<StreamChunk, { type: 'usage' }>,
-): Generator<StreamChunk> {
+): AsyncGenerator<StreamChunk> {
   yield { type: 'block-start', index: 0, blockType: 'text' };
-  yield { type: 'text-delta', index: 0, text: answer };
-  yield { type: 'block-end', index: 0, block: { type: 'text', text: answer } };
+  const text = typeof answer === 'function' ? answer() : answer;
+  yield { type: 'text-delta', index: 0, text };
+  yield { type: 'block-end', index: 0, block: { type: 'text', text } };
   if (usage) yield usage;
   yield { type: 'finish', reason: { kind: 'stop' } };
 }
@@ -433,6 +435,13 @@ export function installAnswerCheck(
       !request.signal?.aborted &&
       Date.now() <= entry.expires &&
       engine.revision() === entry.revision;
+    if (entry.speakerQuote && entry.check.candidate) {
+      const quote = entry.check.candidate.answer;
+      return textReply(() => {
+        request.signal?.throwIfAborted();
+        return valid() && entry.stillVisible?.() === true ? quote : '没有可核对的原话。';
+      });
+    }
     if (entry.spoken) return spokenResponse(next, entry, request.signal, valid);
     if (!valid()) return next();
     if (entry.check.direct && entry.check.candidate) {
@@ -472,6 +481,7 @@ export function installAnswerCheck(
       check,
       stillVisible,
       spoken,
+      speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
       revision: engine.revision(),
       expires: Date.now() + 120_000,
     });

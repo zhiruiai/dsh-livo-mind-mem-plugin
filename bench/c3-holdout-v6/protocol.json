@@ -1,0 +1,21 @@
+{
+  "seed": "dsh-c3-independent-v6/",
+  "questions": 64,
+  "excluded_prior_scenes": 544,
+  "corpus_sha256": "e9920491b31f9d00ecf31e51727b495dd6b0d05f4a96f273a343e81b6775a8f0",
+  "release_sha256": "368e128a9a861e62c7af4b146e9d449ba516c4a66fa5983c1cf3fc0aa45f260f",
+  "selection": "Ascending SHA256(seed+scene), then SHA256(seed+scene/questionIndex); deduplicate normalized transcripts from all previous rounds.",
+  "inputs_sha256": "f9b655b657306ee75c16f6c5de895a07f685e54a8cff8a4591f8623ec7f2236b",
+  "gold_sha256": "a9af62e854f00e1450e5d05c569d8477530b6ad832a5cb6daf71b551bc43a5c0",
+  "arms": [
+    "closed",
+    "recent",
+    "release",
+    "mem0",
+    "candidate"
+  ],
+  "primary": "Exact option agreement with C3-D published answers",
+  "reader": "v4 prompt; Qwen2.5-1.5B-Instruct Q5_K_M, seed 42, temperature 0",
+  "retrieval": "BGE-small-zh-v1.5; query stem only; <=2 sources x 160 Unicode code points",
+  "statistics": "Dialogue-paired two-sided exact McNemar and bootstrap interval, 10000 draws, seed 20261209."
+}
