@@ -179,6 +179,7 @@ __pycache__/
 !/bench/perltqa-rc8/
 /bench/perltqa-rc8/*
 !/bench/perltqa-rc8/host-controls.mjs
+!/bench/perltqa-rc8/mem0-control.mjs
 !/bench/perltqa-rc8/host*.json
 !/bench/c3-holdout-v7/host*.json
 !/bench/c3-holdout-v7/host-reader.mjs

@@ -18,7 +18,11 @@
 
 CMRC 的前两条引文命中率差为 +4.41 个百分点，按资料库配对的 95% 区间为 [+1.65，+6.87]。PerLTQA 这 8 人最初用于测试 RC7，发现把亲友属性误归给本人后才改进了 RC8、RC9，在该组上应按回归解读。[CMRC 资料逐题记录](bench/cmrc-holdout-v7/rc9-metrics.json) · [PerLTQA 逐题记录](bench/perltqa-rc7/rc9-results.json)
 
+在前一轮预选的 24 场上，RC9 用同一本地问答模型答对 **16/24**，Mem0 原文模式为 **17/24**，Mem0 使用原生自动抽取（`infer:true`）也是 **17/24**。RC9 对自动抽取独对 4 场、独错 5 场。两边共用原始对话、同一款读者、同一份题单。此组可与第八轮的原文模式对照分别查阅。[原生 Mem0 自动抽取对照](bench/c3-holdout-v8/rc9-infer-replay.json)
+
 真实 DeepSeek Harness 在单独工作区交换两个人名以检验职业归属。两版 CLI 均能答对作者和同事的不同职业，对未出现的人以及删除后追问都答「不知道」，各通过 14/14 步。在同一项测试中 RC7 通过 10/14，RC8 在两版各通过 12/14。RC9 另通过全部 241 项自动化测试和两版真实 DSH 的指定网关九轮对话。[早期错误及原始回答](bench/perltqa-rc8/host-controls-rc7.json) · [RC9 在 CLI rc.1](bench/perltqa-rc8/host-controls-rc9-dsh1.json) · [RC9 在 CLI rc.5](bench/perltqa-rc8/host-controls-rc9-dsh5.json) · [指定网关](bench/c3-holdout-v8/host-sodu-rc9.json)
+
+Windows 上两个 CLI 各运行真实 headless、带认证的 Web/RPC 及九轮本地中文对话，共 6/6 组通过。追加的 20 步追问在 CLI rc.1 原始评分为 20/20，CLI rc.5 为 19/20。唯一未通过的回答是「杜霞从事什么工作我不太清楚。」题中没有杜霞的职业记录，自动判分接受「不清楚」但漏了「不太清楚」。保留原回答，逐字复核后，两版各有 20/20 步符合预期。Ubuntu CI 另在两个 CLI 版本运行了编译一致性、测试、headless 及 Web 检查。[Windows 常规矩阵](bench/c3-holdout-v8/host-rc9.json) · [原始追问](bench/c3-holdout-v8/host-followups-rc9.json) · [离线复核](bench/c3-holdout-v8/host-followups-rc9-review.json) · [Ubuntu CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/runs/48837167033)
 
 ## 0.13.0-rc.7 中文独立对照与真实宿主
 

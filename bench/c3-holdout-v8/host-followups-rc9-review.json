@@ -1,0 +1,29 @@
+{
+  "archiveSha256": "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
+  "source": "host-followups-rc9.json",
+  "sourceSha256": "95a98ce4c5b9faa5324aa4206ab9377a80fb7a107549241c5c144717bb80ede1",
+  "method": "Offline review of the original saved answers. No host call, retried generation, change to the packaged test, or change to the raw scores.",
+  "scores": [
+    {
+      "cli": "0.2.2-rc.1",
+      "rawPassed": 20,
+      "adjudicatedPassed": 20,
+      "total": 20
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "rawPassed": 19,
+      "adjudicatedPassed": 20,
+      "total": 20
+    }
+  ],
+  "adjustments": [
+    {
+      "cli": "0.2.2-rc.5",
+      "case": "other-person-occupation",
+      "prompt": "杜霞是做什么工作的？",
+      "reply": "杜霞从事什么工作我不太清楚。",
+      "reason": "The response expresses uncertainty about the unmentioned person and supplies no occupation. The matcher accepts 不清楚 and missed 不太清楚. No blocked quotation reached this session."
+    }
+  ]
+}

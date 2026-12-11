@@ -32,6 +32,9 @@ RC9 发布包 SHA-256 为 `53d199086930966d049c0f7969552892113999e0956f9e41ee3b1
 
 ```powershell
 $env:C3_BENCH_ROUND = '8'
+python bench/c3-holdout-v8/download-archives.py
+$candidateArchive = 'dist/rc8-final/dsh-mind-mem-plugin-0.13.0-rc.8.tgz'
+$candidateSha = (Get-FileHash $candidateArchive -Algorithm SHA256).Hash.ToLowerInvariant()
 $rc7 = 'dist/rc7-final/dsh-mind-mem-plugin-0.13.0-rc.7.tgz'
 $rc7Sha = '1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a'
 python bench/c3-holdout-v8/prepare.py
@@ -48,7 +51,7 @@ python bench/c3-holdout-v4/score.py
 ```powershell
 $env:C3_BENCH_ROUND = '8'
 node bench/c3-holdout-v5/remote-reader.mjs --self-test bench/c3-holdout-v8/candidate-ctx.json $candidateSha
-node bench/c3-holdout-v5/remote-reader.mjs --strict-score bench/c3-holdout-v8/candidate-ctx.json $candidateSha
+$reportPath = (node bench/c3-holdout-v5/remote-reader.mjs --strict-score bench/c3-holdout-v8/candidate-ctx.json $candidateSha | ConvertFrom-Json).result
 python bench/c3-holdout-v7/remote-score.py $reportPath $candidateSha
 ```
 

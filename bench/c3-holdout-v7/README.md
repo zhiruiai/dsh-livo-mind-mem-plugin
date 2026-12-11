@@ -41,10 +41,13 @@ llama-server -m $readerGguf --host 127.0.0.1 --port 19942 -a qwen-1.5b --device 
 llama-server -m $readerGguf --host 127.0.0.1 --port 19945 -a qwen-1.5b --device none -ngl 0 --no-op-offload --no-kv-offload -c 16384 -np 1 --threads 6 --threads-batch 8 --no-cont-batching --seed 42 --log-disable --cache-prompt
 ```
 
-在第四个终端运行下列命令。将 `$candidateArchive` 和 `$candidateSha` 设为要评测的安装包及其 SHA-256。输入、金标、子集清单和两个插件安装包均在运行时核验。源码发布时省略可从公开数据重建的原文与金标。
+在第四个终端运行下列命令。输入、金标、子集清单和两个插件安装包均在运行时核验。仓库保留题号、正确选项字母及各系统输出，原题与对话通过脚本从作者数据重建。
 
 ```powershell
 $env:C3_BENCH_ROUND = '7'
+python bench/c3-holdout-v8/download-archives.py
+$candidateArchive = 'dist/rc7-final/dsh-mind-mem-plugin-0.13.0-rc.7.tgz'
+$candidateSha = (Get-FileHash $candidateArchive -Algorithm SHA256).Hash.ToLowerInvariant()
 $rc6 = 'dist/dsh-mind-mem-plugin-0.13.0-rc.6.tgz'
 $rc6Sha = 'a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41'
 python bench/c3-holdout-v7/prepare.py
@@ -66,6 +69,6 @@ python bench/c3-mem0-infer-v4/score.py
 ```powershell
 $env:C3_BENCH_ROUND = '7'
 node bench/c3-holdout-v5/remote-reader.mjs --self-test bench/c3-holdout-v7/candidate-ctx.json $candidateSha
-node bench/c3-holdout-v5/remote-reader.mjs --strict-score bench/c3-holdout-v7/candidate-ctx.json $candidateSha
+$reportPath = (node bench/c3-holdout-v5/remote-reader.mjs --strict-score bench/c3-holdout-v7/candidate-ctx.json $candidateSha | ConvertFrom-Json).result
 python bench/c3-holdout-v7/remote-score.py $reportPath $candidateSha
 ```
