@@ -21,3 +21,16 @@ node bench/cmrc-holdout-v3/run.mjs mem0
 node bench/cmrc-holdout-v3/run.mjs candidate $candidateArchive
 python bench/perltqa-rc7/score.py
 ```
+
+## 另测中文人称与删除的功能回归
+
+此用例由项目编写，曾用于修复 RC9。两个独立工作区各写入一条虚构资料，交换作者和同事的姓名。每组包含写入、询问作者、询问同事、询问未提及的人、删除，以及删除后再次询问两人，共 14 步。在真实 DSH 0.2.2-rc.1 上，RC9 通过 14/14，Mem0 OSS 3.3.1 原文模式通过 9/14，自动抽取模式通过 8/14。只计算十个自然语言问答时，分别为 10/10、5/10 和 4/10。三组使用相同的中文 persona、原始问题和判分函数。Mem0 使用原生 SDK 存取、同一用户范围的检索和逐条删除，DSH 适配器把检索材料交给同一个本地 Qwen。候选插件使用原生记忆注入。[固定用例及判分](../perltqa-rc8/host-controls.mjs) · [RC9 原始回答](../perltqa-rc8/host-controls-rc9-dsh1.json) · [Mem0 原文](../perltqa-rc8/host-mem0-raw-dsh1.json) · [Mem0 自动抽取](../perltqa-rc8/host-mem0-infer-dsh1.json)
+
+两个 Mem0 模式都在每个工作区写入一条、删除一条，随后枚举和检索都为空。删除后在空证据上，原文组的读者有一次答出了未提供的职业；自动抽取组有一次正确表达了不确定，但“未知。”未被原判分规则接受。固定 persona 强调“当前提问的人的职业”，可能影响第三方职业问题。这两个世界只用于复核具体行为。[Mem0 适配器](../perltqa-rc8/mem0-control.mjs)
+
+启动本地 19872、19942、19945 服务后，可分别运行以下命令。两个结果路径应指向新文件。
+
+```powershell
+node bench/perltqa-rc8/host-controls.mjs $candidateArchive $candidateSha $rawResult raw
+node bench/perltqa-rc8/host-controls.mjs $candidateArchive $candidateSha $inferResult infer
+```

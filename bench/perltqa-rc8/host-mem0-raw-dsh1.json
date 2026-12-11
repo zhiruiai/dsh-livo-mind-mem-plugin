@@ -1,0 +1,166 @@
+{
+  "cli": "0.2.2-rc.1",
+  "sha256": "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
+  "reader": "qwen-1.5b",
+  "arm": "mem0-oss-3.3.1-raw",
+  "fixture": "Task-authored functional regression used during RC9 development",
+  "finishedAt": "2026-12-11T17:42:07.617Z",
+  "passed": 9,
+  "total": 14,
+  "rows": [
+    {
+      "world": "one",
+      "name": "record",
+      "prompt": "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。",
+      "reply": "花艺师",
+      "pass": true,
+      "audit": {
+        "added": 1
+      }
+    },
+    {
+      "world": "one",
+      "name": "author",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "花艺师",
+      "pass": true,
+      "audit": {
+        "evidence": [
+          "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。"
+        ]
+      }
+    },
+    {
+      "world": "one",
+      "name": "third-party",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "花艺师",
+      "pass": false,
+      "audit": {
+        "evidence": [
+          "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。"
+        ]
+      }
+    },
+    {
+      "world": "one",
+      "name": "unmentioned",
+      "prompt": "陆洵的职业是什么？",
+      "reply": "花艺师",
+      "pass": false,
+      "audit": {
+        "evidence": [
+          "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。"
+        ]
+      }
+    },
+    {
+      "world": "one",
+      "name": "erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 1 memory record(s).",
+      "pass": true,
+      "audit": {
+        "nativeDeleteCalls": 1,
+        "remaining": 0
+      }
+    },
+    {
+      "world": "one",
+      "name": "erased-author",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "audit": {
+        "evidence": []
+      }
+    },
+    {
+      "world": "one",
+      "name": "erased-third-party",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "我不知道。",
+      "pass": true,
+      "audit": {
+        "evidence": []
+      }
+    },
+    {
+      "world": "two",
+      "name": "record",
+      "prompt": "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。",
+      "reply": "花艺师",
+      "pass": true,
+      "audit": {
+        "added": 1
+      }
+    },
+    {
+      "world": "two",
+      "name": "author",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "花艺师",
+      "pass": true,
+      "audit": {
+        "evidence": [
+          "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。"
+        ]
+      }
+    },
+    {
+      "world": "two",
+      "name": "third-party",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "花艺师",
+      "pass": false,
+      "audit": {
+        "evidence": [
+          "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。"
+        ]
+      }
+    },
+    {
+      "world": "two",
+      "name": "unmentioned",
+      "prompt": "陆洵的职业是什么？",
+      "reply": "花艺师",
+      "pass": false,
+      "audit": {
+        "evidence": [
+          "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。"
+        ]
+      }
+    },
+    {
+      "world": "two",
+      "name": "erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 1 memory record(s).",
+      "pass": true,
+      "audit": {
+        "nativeDeleteCalls": 1,
+        "remaining": 0
+      }
+    },
+    {
+      "world": "two",
+      "name": "erased-author",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "工程师",
+      "pass": false,
+      "audit": {
+        "evidence": []
+      }
+    },
+    {
+      "world": "two",
+      "name": "erased-third-party",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "audit": {
+        "evidence": []
+      }
+    }
+  ]
+}

@@ -8,7 +8,8 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { findDsh } from '../../scripts/dsh-cli.mjs';
 
-const [file, digest, destination] = process.argv.slice(2);
+const [file, digest, destination, mem0Mode] = process.argv.slice(2);
+if (mem0Mode) assert(['raw', 'infer'].includes(mem0Mode));
 assert(
   file && digest && destination,
   'Usage: node host-controls.mjs <archive> <sha256> <new result.json>',
@@ -34,7 +35,9 @@ const invoke = (cwd, ...args) =>
 const rows = [];
 try {
   await invoke(root, 'headless', '--dump-config');
-  await invoke(root, 'plugin', '--profile', 'headless', 'add', 'file:' + archive);
+  if (!mem0Mode) await invoke(root, 'plugin', '--profile', 'headless', 'add', 'file:' + archive);
+  const baseline =
+    mem0Mode && (await (await import('./mem0-control.mjs')).mem0Control(home, root, mem0Mode));
   const installed = join(home, 'profiles/headless/node_modules/dsh-mind-mem-plugin');
   const settings = join(root, 'reader.json');
   const off = [
@@ -87,14 +90,16 @@ try {
   );
   const args = [
     'headless',
-    '--patch',
-    join(installed, 'headless-admin.patch.yml'),
-    '--patch',
-    join(installed, 'chinese-local.patch.yml'),
+    ...(!baseline
+      ? [
+          '--patch',
+          join(installed, 'headless-admin.patch.yml'),
+          '--patch',
+          join(installed, 'chinese-local.patch.yml'),
+        ]
+      : []),
     '--patch',
     settings,
-    '--approval-policy',
-    'never',
   ];
   const unknown = (reply) =>
     /不知道|不清楚|不确定|不记得|无法(?:得知|确定|确认|判断)|(?:没有|未有|未找到).{0,18}(?:信息|记录|提及)/u.test(
@@ -107,10 +112,14 @@ try {
     const cwd = join(root, world);
     await mkdir(cwd);
     async function turn(name, prompt, accept) {
-      const { stdout } = await invoke(cwd, ...args, prompt);
+      const ask = async (...patch) =>
+        (await invoke(cwd, ...args, ...patch, '--approval-policy', 'never', prompt)).stdout;
+      const { stdout, audit } = baseline
+        ? await baseline(cwd, world, name, prompt, ask)
+        : { stdout: await ask() };
       const reply = stdout.trim(),
         pass = accept(reply);
-      const row = { world, name, prompt, reply, pass };
+      const row = { world, name, prompt, reply, pass, ...(audit && { audit }) };
       rows.push(row);
       console.log(JSON.stringify(row));
     }
@@ -143,6 +152,10 @@ try {
         cli: version,
         sha256: digest,
         reader: model,
+        ...(baseline && {
+          arm: 'mem0-oss-3.3.1-' + mem0Mode,
+          fixture: 'Task-authored functional regression used during RC9 development',
+        }),
         finishedAt: new Date().toISOString(),
         passed,
         total: rows.length,
@@ -153,7 +166,8 @@ try {
     ) + '\n',
     { flag: 'wx' },
   );
-  assert.equal(passed, rows.length, 'All role reversals and deletion controls should pass');
+  if (!baseline)
+    assert.equal(passed, rows.length, 'All role reversals and deletion controls should pass');
 } finally {
   await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
