@@ -18,3 +18,12 @@ jobs:
         run: |
           npm run build -- --outDir "$RUNNER_TEMP/mind-mem-lib"
           git diff --no-index -- lib "$RUNNER_TEMP/mind-mem-lib"
+      - run: npm test
+      - name: Install DeepSeek Harness and its package manager
+        run: npm install --global @deepseek-ai/dsh@0.2.2-rc.5 pnpm@11.28.5
+      - name: Exercise the packaged plugin in fresh headless and Web profiles
+        run: |
+          archive=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
+          export DSH_SMOKE_PACKAGE="$RUNNER_TEMP/$archive"
+          node scripts/harness-smoke.mjs
+          node scripts/web-smoke.mjs

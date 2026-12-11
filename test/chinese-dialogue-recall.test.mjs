@@ -30,6 +30,30 @@ async function query(db, text, read = {}, options = {}) {
   };
 }
 
+test('a recent attributed question can be quoted and interpreted as speech', async (t) => {
+  const db = new MemoryEngine(':memory:');
+  t.after(() => db.close());
+  write(db, 'paper', 10, '简宁：刻版纸只剩最后两张了。');
+  write(db, 'react', 20, '许桐：难道刻版纸还能等到明天再买吗？');
+  const original = await query(db, '许桐刚才说了什么？');
+  assert.deepEqual(original.ids, ['react']);
+  assert.match(original.shown, /难道刻版纸还能等到明天再买吗/u);
+  for (const text of ['许桐这句话是什么意思？', '第二个说话人是什么意思？', '第二个人的意思是：']) {
+    const interpreted = await query(db, text);
+    assert.deepEqual(interpreted.ids, ['paper', 'react']);
+    assert.equal(interpreted.hit.value, null);
+  }
+  for (const text of ['蒋帆刚才说了什么？', '许桐说纸张多少钱？', '许桐这句话允许我转发吗？'])
+    assert.deepEqual((await query(db, text)).ids, []);
+  assert.deepEqual((await query(db, '许桐这句话是什么意思？', { subject: 'other' })).ids, []);
+  assert.deepEqual((await query(db, '许桐这句话是什么意思？', { at: 86400000 })).ids, []);
+  write(db, 'revoke', 30, '许桐：我撤回刚才的答复。');
+  assert.deepEqual((await query(db, '许桐刚才说了什么？')).ids, []);
+  write(db, 'later', 50, '简宁：湖边明早开放。');
+  write(db, 'new-topic', 60, '许桐：你听说新来的鼓手了吗？');
+  assert.deepEqual((await query(db, '许桐这句话是什么意思？')).ids, ['new-topic']);
+});
+
 test('a named reply resolves a concrete question over a small private conversation', async (t) => {
   const db = new MemoryEngine(':memory:');
   t.after(() => db.close());
@@ -164,6 +188,8 @@ test('semantic dialogue recall returns the antecedent and its reply only in thei
   write(db, 'request', 10, '阿桐：你明天能来看一下那块展板吗？');
   write(db, 'reply', 20, '明远：我还在赶稿，下午才有空。');
   const text = '明远是什么意思？';
+  assert.deepEqual((await query(db, '蒋帆刚才说了什么？', {}, { semantic })).ids, []);
+  assert.deepEqual((await query(db, '明远刚才说了什么？', {}, { semantic })).ids, ['reply']);
   const selected = await query(db, text, {}, { semantic });
   assert.deepEqual(selected.ids, ['request', 'reply']);
   assert.match(selected.shown, /阿桐.*展板/su);

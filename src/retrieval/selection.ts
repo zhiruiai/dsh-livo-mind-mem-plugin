@@ -7,7 +7,7 @@ import {
 } from './turn-intent.js';
 import { chineseNomination, currentCorrection, sourceForRequest } from './chinese-nomination.js';
 import type { MemoryEngine } from '../memory/engine.js';
-import type { MemoryFact, MemoryRead, MemoryState } from '../memory/types.js';
+import type { MemoryFact, MemoryRead, MemoryState, Observation } from '../memory/types.js';
 import type {
   ModelRoute,
   RankedKey,
@@ -25,7 +25,11 @@ import { factualQuestion, rankPassages } from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
 import { attributedEvidence } from '../language/attributed-claims.js';
-import { chineseDialogueRecall } from '../language/dialogue.js';
+import {
+  chineseDialogueRecall,
+  recentSpeechEvidence,
+  speechReference,
+} from '../language/dialogue.js';
 import { quotedDialogueSource } from '../memory/extraction.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
@@ -64,6 +68,17 @@ export function factsForTurn(
 
 export function factsForWrite(engine: MemoryEngine, read: TurnRead, plan: TurnPlan | null) {
   return factsForTurn(read.text, plan, engine.extractFacts(read));
+}
+
+function dialogueDecision(evidence: Observation[]): RecallDecision {
+  return {
+    reason: 'passage_recall',
+    action: 'explicit',
+    tentative: true,
+    key: evidence[0].key,
+    value: null,
+    evidence: evidence.map((row) => ({ id: row.id, at: row.at, text: row.value })),
+  };
 }
 
 // Same turn-level selector for the plugin and replay/evaluation. A replay
@@ -128,6 +143,13 @@ export async function selectMemory({
       local.action !== 'adapt'
     ) {
       const observations = engine.listObservations(query);
+      const speech = speechReference(read.text);
+      const utterance =
+        speech &&
+        recentSpeechEvidence(speech, observations, Math.min(query.at, query.asOf ?? query.at));
+      // A request to quote a specific speaker cannot use a different speaker's
+      // text, even when their embeddings are indistinguishable.
+      if (speech?.explicit) return early(utterance?.length ? dialogueDecision(utterance) : skipped);
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn)
         return early({
@@ -168,22 +190,15 @@ export async function selectMemory({
           if (revision !== engine.revision()) return early(skipped);
           if (window.length && (!dialogue.length || window.some((r) => r.id === dialogue[0].id)))
             evidence = window;
-          if (live && evidence.length) {
-            const visible = new Set(
-              engine.listObservations({ ...read, at: Date.now() }).map((r) => r.id),
-            );
-            if (!evidence.every((r) => visible.has(r.id))) return early(skipped);
-          }
         }
-        if (evidence.length)
-          return early({
-            reason: 'passage_recall',
-            action: 'explicit',
-            tentative: true,
-            key: evidence[0].key,
-            value: null,
-            evidence: evidence.map((row) => ({ id: row.id, at: row.at, text: row.value })),
-          });
+        if (!directSource && !evidence.length && utterance) evidence = utterance;
+        if (live && evidence.length) {
+          const visible = new Set(
+            engine.listObservations({ ...read, at: Date.now() }).map((r) => r.id),
+          );
+          if (!evidence.every((r) => visible.has(r.id))) return early(skipped);
+        }
+        if (evidence.length) return early(dialogueDecision(evidence));
         // An ungrounded episode search must not resurrect a lone question,
         // ambiguous reference, or retracted utterance as an answer.
         if (

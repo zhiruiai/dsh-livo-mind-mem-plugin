@@ -16,6 +16,68 @@ export function chineseSpeakerTurn(text: string, quotedConditional = false) {
 const recall =
   /对话|谈话|谈到|聊到|聊起|聊天|交谈|那段|上回|上次|那次|当时|刚才|先前|之前|提过|说过|回忆|(?:[他她]们|两人|双方).{0,4}(?:聊|谈|讨论|说什么)/u;
 const ask = /[？?]|怎么|什么|如何|何时|为何|多久|哪[里儿天个]|几[天点时个]|多少|谁/u;
+
+export function speechReference(query: string) {
+  const question = query
+    .trim()
+    .replace(/^请问[，,]?/u, '')
+    .replace(/[？?。：:]$/u, '');
+  const name =
+    /^([\p{Script=Han}·]{1,9}?)(?:的)?(?:刚才|刚刚)?(?:说了什么|说的什么|说了哪句话|是怎么说的|(?:说的)?(?:这句(?:话)?|那句话)?是什么意思|(?:这句(?:话)?|那句话)?的意思是)$/u.exec(
+      question,
+    )?.[1];
+  if (!name) return;
+  const meaning = question.includes('意思');
+  return {
+    name,
+    meaning,
+    explicit: !meaning || /这句|那句|刚才|刚刚|第[一二](?:个|位)/u.test(question),
+  };
+}
+
+/** Resolve a reference to the utterance itself. A question, including a
+ * rhetorical one, can be quoted here without treating it as a factual claim. */
+export function recentSpeechEvidence(
+  ref: { name: string; meaning: boolean },
+  ordered: Observation[],
+  at: number,
+) {
+  const latest = ordered[0];
+  if (!latest || at < latest.at || at - latest.at > 30 * 60_000) return [];
+  const eligible = (row: Observation) => {
+    if (
+      sensitiveBoundaryInput(row.value) ||
+      parseBoundaries(row.value).length ||
+      /更正|说错|改为|改成|收回|取消/u.test(row.value)
+    )
+      return;
+    return chineseSpeakerTurn(row.value);
+  };
+  // A newer correction or an intervening unlabelled message breaks the reference.
+  const current = eligible(latest);
+  const previousRow = ordered[1];
+  if (!current || previousRow?.at === latest.at) return [];
+  const previous =
+    previousRow && latest.at - previousRow.at <= 120_000 ? eligible(previousRow) : undefined;
+  const ordinal = /^第([一二])(?:个|位)(?:说话)?人$/u.exec(ref.name);
+  // Ordinals require a complete exchange whose beginning is known.
+  let target = ref.name;
+  if (ordinal) {
+    if (ordered.length !== 2 || !previous || current.speaker === previous.speaker) return [];
+    target = ordinal[1] === '一' ? previous.speaker : current.speaker;
+  }
+  if (current.speaker !== target) return previous?.speaker === target ? [previousRow] : [];
+  if (previous && current.speaker !== previous.speaker && ref.meaning) {
+    const linked =
+      topicTerms(previous.body).some((word) => current.body.includes(word)) ||
+      /(?:这么|这样|那么|那样)(?:说|讲|想|做)|^(?:是吗|哪能|那就|可是|没错|可不是)[，,。！？?!]/u.test(
+        current.body,
+      );
+    if (linked && !mismatchedDialogueSubject(previous.body, current.body))
+      return [previousRow, latest];
+  }
+  return [latest];
+}
 const vague = new Set(
   '请问 回忆 回顾 记得 上次 那次 刚才 当时 之前 以前 这次 那段 这段 对话 谈话 聊天 交谈 聊到 谈到 提到 对方 他们 她们 两人 个人 说话 回答 回复 回应 怎么 如何 怎样 什么 为什么 因为 多少 哪里 几点 什么时候 时候 大概 最后'.split(
     ' ',

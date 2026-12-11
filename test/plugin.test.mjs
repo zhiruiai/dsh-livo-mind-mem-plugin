@@ -47,6 +47,9 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
       }) ?? [];
   };
   run.step=step;
+  run.admit = (session, message) => listeners.get('session/event')(session, {
+    type: 'user/message', time: Date.now(), data: message,
+  });
   run.command = (session,rawInput) => listeners.get('/mindmem')({agent:{session},rawInput,
     commandId:randomUUID(),signal:new AbortController().signal});
   run.reply = async (session,messages,extra={}) => {
@@ -61,6 +64,23 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 }
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
+
+test('durable memory reflects the admitted message even when preparation and delivery share an ID', async t => {
+  const run = host(t, {captureEpisodes: 'conversation'});
+  const current = session('admission');
+  const prepared = human('memory set ribbon = poppy');
+  await run.step(current, [prepared], {commit: false});
+  run.admit(current, {...human('Please disregard that draft.'), id: prepared.id});
+  const [missing] = await run(current, [human('memory get ribbon')]);
+  assert.equal(missing.action, 'skip');
+
+  await run(current, [human('memory set ribbon = blue')]);
+  const erase = human('memory forget ribbon');
+  await run.step(current, [erase], {commit: false});
+  run.admit(current, {...erase, content: [...erase.content, {type: 'image', url: 'fixture'}]});
+  const [kept] = await run(current, [human('memory get ribbon')]);
+  assert.equal(kept.items[0].value, 'blue');
+});
 
 test('headless commits keep the original speaker on private questions and preserve the owner’s setting', async t => {
   const run = host(t, {captureEpisodes: 'conversation'});
