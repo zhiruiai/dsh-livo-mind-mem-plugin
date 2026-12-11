@@ -98,7 +98,7 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
   )
     return false;
   if (dialogueQuestion && /[?？]$/u.test(text)) return true;
-  if (/[：:]$/u.test(text.trim()) && speechReference(text)) return true;
+  if (speechReference(text)) return true;
   if (
     dialogueQuestion &&
     /(?:根据|回顾|听完|从).{0,8}(?:对话|谈话|交谈).{0,14}(?:得知|看出|知道|推断|推知|了解到)[：:。]?$/u.test(

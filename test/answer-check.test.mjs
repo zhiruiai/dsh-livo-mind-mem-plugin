@@ -99,13 +99,27 @@ function harness() {
   const user = {id:'human-3',role:'user',source:{kind:'user'},content:[{type:'text',text:question}]};
   const evidence = {id:'evidence-2',role:'user',source:{kind:'dsh-mind-mem-plugin'}};
   const request = {sessionId:session.id,messages:[evidence,user]};
-  const register = (data=structured)=>track(session,user,evidence,data);
+  const register = (data=structured, visible)=>track(session,user,evidence,data,visible);
   const run = async(chunks,req=request) => {
     async function* upstream() {yield* chunks;}
     return Array.fromAsync(middleware(req,upstream));
   };
-  return {run,request,user,evidence,register,revise:()=>revision++};
+  return {run,request,user,evidence,register,open:()=>middleware(request,async function*(){}),revise:()=>revision++};
 }
+
+test('a selected speaker quote remains authorized when its text is actually emitted', async () => {
+  const h=harness();
+  h.user.content[0].text='周岚刚才说了什么？';
+  const record={action:'consider historical evidence',reason:'speaker_quote',tentative:true,selectedSources:true,
+    evidence:[{id:'named',at:10,sourceForm:'whole',quote:'周岚：船票改签要到哪个窗口办理？'}]};
+  let visible=true;
+  h.register(record,()=>visible);
+  const stream=h.open()[Symbol.asyncIterator]();
+  assert.equal((await stream.next()).value.type,'block-start');
+  visible=false;
+  assert.equal((await stream.next()).value.text,'没有可核对的原话。');
+  await stream.return();
+});
 
 const start = {type:'block-start',index:2,blockType:'text'};
 const usage = {type:'usage',usage:{inputTokens:12,outputTokens:7}};

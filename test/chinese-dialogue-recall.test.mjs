@@ -6,6 +6,7 @@ import { MemoryEngine, isConversationSource } from '../lib/memory/engine.js';
 import { factsForTurn, factsForWrite, selectMemory } from '../lib/retrieval/selection.js';
 import { responseContext } from '../lib/harness/plugin.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
+import { speechReference } from '../lib/language/dialogue.js';
 
 const scope = { role: 'personal', speaker: 'reader', subject: 'reader', audience: ['reader'] };
 function write(db, id, at, text, other = {}) {
@@ -36,6 +37,7 @@ test('a recent attributed question can be quoted and interpreted as speech', asy
   write(db, 'paper', 10, '简宁：刻版纸只剩最后两张了。');
   write(db, 'react', 20, '许桐：难道刻版纸还能等到明天再买吗？');
   const original = await query(db, '许桐刚才说了什么？');
+  assert.equal(original.hit.reason, 'speaker_quote');
   assert.deepEqual(original.ids, ['react']);
   assert.match(original.shown, /难道刻版纸还能等到明天再买吗/u);
   for (const text of ['许桐这句话是什么意思？', '第二个说话人是什么意思？', '第二个人的意思是：']) {
@@ -74,6 +76,41 @@ test('a named reply resolves a concrete question over a small private conversati
   assert.ok(!(await query(db, '不要参考以前的记录，画架几点送到？')).ids.includes('reply'));
   write(db, 'retracted', 40, '店长撤回了刚才关于画架的答复。');
   assert.deepEqual((await query(db, '店长说画架几点送到？')).ids, []);
+});
+
+test('a source-backed follow-up does not hide the named utterance', async (t) => {
+  for (const [intermediate, matches] of [
+    ['竹岚问画展门票时，陆桐让她走哪个门？', true],
+    ['竹岚问蛋糕时，陆桐选了什么口味？', false],
+    ['竹岚问附件里的画展门票时，陆桐让她走哪个门？', false],
+    ['刚才的问题我说错了。', false],
+    ['我收回刚才关于画展门票的说法。', false],
+  ]) {
+    const db = new MemoryEngine(':memory:');
+    try {
+      write(db,'ask',11,'竹岚：画展门票到哪个门领取？');
+      write(db,'reply',14,'陆桐：画展门票去南厅的金桂门领取。');
+      write(db,'followup',18,intermediate);
+      assert.ok(db.listObservations({...scope,at:30}).some(v=>v.id==='followup'), intermediate);
+      for (const text of ['陆桐刚才说了什么？', '请复述陆桐刚才讲的话。']) {
+        const got = await query(db, text);
+        assert.deepEqual(got.ids, matches ? ['reply'] : [], intermediate);
+      }
+      if (matches)
+        assert.deepEqual((await query(db, '竹岚刚才说了什么？')).ids, ['ask']);
+    } finally { db.close(); }
+  }
+});
+
+test('a recent quote request identifies exactly one speaker and one utterance', () => {
+  const questions = [
+    '把陆桐刚才说的话重复一遍。', '请复述陆桐刚才讲的话。', '请问，陆桐的原话是什么？',
+    '陆桐刚才的原句是怎样的?', '陆桐怎么说来着？', '陆桐刚刚讲了什么?',
+  ];
+  for (const q of questions)
+    assert.deepEqual(speechReference(q), {name:'陆桐',meaning:false,explicit:true}, q);
+  for (const q of ['请复述整段对话。', '转发陆桐的原话给大家。', '请复述陆桐和竹岚的整段话。','陆桐的原话是什么？然后发给小文。'])
+    assert.equal(speechReference(q), undefined, q);
 });
 
 test('questions in an opted-in dialogue can locate an elliptical answer but cannot serve as its evidence', async (t) => {

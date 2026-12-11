@@ -302,7 +302,12 @@ export function apply(ctx: Context, config: Config = {}): void {
         }
         if (forgotAll) continue;
         context = responseContext(result, plan, suppressedKeys, states, command ? '' : text);
-        if ((result.spokenAgreement || (conversational && !facts?.length)) && context) {
+        if (
+          (result.spokenAgreement ||
+            result.reason === 'speaker_quote' ||
+            (conversational && !facts?.length)) &&
+          context
+        ) {
           const item = result.items?.[0] ?? result,
             id = item.evidence?.[0]?.id;
           if (id)

@@ -5,6 +5,7 @@ import { factAnswer, matchesOtherObject } from './fact-answer.js';
 import { parseBoundaries, boundaryReply } from '../language/boundaries.js';
 import { unconfirmedPermission } from './answerability.js';
 import { documentFieldAnswer } from './document-answer.js';
+import { selectedSpeakerQuote } from './dialogue-reply.js';
 import { attributedAnswer } from '../language/attributed-claims.js';
 import { realizeConversationAct } from '../language/conversation-act.js';
 import {
@@ -185,6 +186,19 @@ export function groundedAnswerCandidate(
     ['skip', 'clarify'].includes(data.action ?? '')
   )
     return null;
+  if (data.reason === 'speaker_quote') {
+    const answer = selectedSpeakerQuote(text, data);
+    return answer
+      ? {
+          kind: 'verbatim',
+          certainty: 'direct',
+          answer,
+          value: answer,
+          obsolete: [],
+          speakNow: true,
+        }
+      : null;
+  }
   if (requestsVerbatim(text)) {
     if (data.tentative || typeof data.memory === 'string') {
       const evidence = data.tentative

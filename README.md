@@ -26,7 +26,7 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 周岚问船票改签时，宋平让她去哪个窗口？
 ```
 
-本地中文 BGE 在 19872 端口、Qwen 的 OpenAI 兼容服务在 19942 端口运行时，可执行 `node scripts/chinese-dialogue-smoke.mjs dist/dsh-mind-mem-plugin-0.13.0-rc.4.tgz` 复现。脚本创建临时 DSH profile，每个回合启动新进程，最后只清理临时数据。
+还可以接着问「宋平刚才说了什么？」和「周岚刚才说了什么？」。前者应复述宋平给的地点，后者应复述周岚的原问句。本地中文 BGE 在 19872 端口、Qwen 的 OpenAI 兼容服务在 19942 端口运行时，可执行 `node scripts/chinese-dialogue-smoke.mjs dist/dsh-mind-mem-plugin-0.13.0-rc.5.tgz` 复现。脚本创建临时 DSH profile，每个回合启动新进程，最后清理临时数据。[RC5 评测与复现记录](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/blob/main/BENCHMARKS.md)
 
 ## 安装和使用
 

@@ -13,6 +13,7 @@ import {
 } from '../answer/answerability.js';
 import { personalFieldSentence, requestsVerbatim } from '../language/chinese.js';
 import { attributableExcerpt } from '../answer/grounded-answer.js';
+import { selectedSpeakerQuote } from '../answer/dialogue-reply.js';
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -79,6 +80,8 @@ export function responseContext(
   text = '',
 ): AnswerContext | undefined {
   const data = resolveContext(result, plan, suppressedKeys, plannedStates, text);
+  if (data?.reason === 'speaker_quote')
+    return selectedSpeakerQuote(text, data) ? data : { action: 'missing' };
   if (!requestsVerbatim(text)) return data;
   if (data?.tentative) {
     const excerpt = attributableExcerpt(text, data.evidence?.filter((e) => e?.id) ?? []);
@@ -126,7 +129,9 @@ function resolveContext(
   if (result.reason === 'confirm_external_action')
     return { action: 'clarify', reason: result.reason };
   if (
-    ['mind_evidence', 'passage_recall', 'attributed_recall'].includes(result.reason) &&
+    ['mind_evidence', 'passage_recall', 'attributed_recall', 'speaker_quote'].includes(
+      result.reason,
+    ) &&
     !suppressed &&
     result.evidence?.length
   ) {
@@ -134,10 +139,16 @@ function resolveContext(
       action: 'consider historical evidence',
       tentative: true,
       selectedSources: true,
+      ...(result.reason === 'speaker_quote' && { reason: result.reason }),
       tentativeIntent: result.intent,
       ...(result.reason !== 'mind_evidence' && { sourceOrder: 'relevance' }),
       ...(result.reason === 'attributed_recall' && { attributed: true }),
-      evidence: result.evidence.map((e) => ({ id: e.id, at: e.at, quote: e.excerpt || e.text })),
+      evidence: result.evidence.map((e) => ({
+        id: e.id,
+        at: e.at,
+        quote: e.excerpt || e.text,
+        ...(result.reason === 'speaker_quote' && !e.excerpt && { sourceForm: 'whole' }),
+      })),
     };
   }
   if (result.tentative && !suppressed) {
