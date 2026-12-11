@@ -24,7 +24,12 @@ CMRC 的前两条引文命中率差为 +4.41 个百分点，按资料库配对�
 
 Windows 上两个 CLI 各运行真实 headless、带认证的 Web/RPC 及九轮本地中文对话，共 6/6 组通过。追加的 20 步追问在 CLI rc.1 原始评分为 20/20，CLI rc.5 为 19/20。唯一未通过的回答是「杜霞从事什么工作我不太清楚。」题中没有杜霞的职业记录，自动判分接受「不清楚」但漏了「不太清楚」。保留原回答，逐字复核后，两版各有 20/20 步符合预期。Ubuntu CI 另在两个 CLI 版本运行了编译一致性、测试、headless 及 Web 检查。[Windows 常规矩阵](bench/c3-holdout-v8/host-rc9.json) · [原始追问](bench/c3-holdout-v8/host-followups-rc9.json) · [离线复核](bench/c3-holdout-v8/host-followups-rc9-review.json) · [Ubuntu CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/runs/48837167033)
 
+### 真实 DSH 逐题与 Mem0 自动抽取比较
+
+第七轮预选 24 场中的前 8 场还走了一遍真实 DSH 会话。插件逐句写入，每个输入与提问各起一个 DSH 会话。Mem0 从同一批对话用原生 SDK `infer:true` 抽取了 18 条记忆，以适配器注入其实际检索文本。两臂使用相同的 DSH rc.5 与本地 Qwen，问题的选项在系统消息中，检索只能看题干。正常回答须为一个有效选项。RC9 **3/8**，Mem0 **2/8**。其中 1 场仅插件答对，2 场均对，5 场均错。上一版在相同题目上是 3/8 对 3/8，Mem0 的读者输出在复跑中有波动。回看这 8 场，准确率是双方都需要改进的地方。[RC9 实际回答](bench/c3-holdout-v7/host-reader-rc9.json) · [RC8 同题记录](bench/c3-holdout-v7/host-reader-rc8.json) · [宿主测试脚本](bench/c3-holdout-v7/host-reader.mjs)
+
 ## 0.13.0-rc.7 中文独立对照与真实宿主
+
 
 同一个 RC7 安装包使用 SHA-256 `1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a`。中文资料题的前两条引文命中率超过了 Mem0。短对话问答和新角色资料检索仍有差距。
 

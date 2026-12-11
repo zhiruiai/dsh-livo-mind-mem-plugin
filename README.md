@@ -44,10 +44,10 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-已安装 DSH 的用户可以直接安装候选版。下面的命令下载预编译包并装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC6 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.6)
+已安装 DSH 的用户可以直接试用 RC9。下面的命令下载预编译包装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC9 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.9)
 
 ```sh
-dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.6/dsh-mind-mem-plugin-0.13.0-rc.6.tgz"
+dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.9/dsh-mind-mem-plugin-0.13.0-rc.9.tgz"
 dsh headless --dump-config
 ```
 
