@@ -5,6 +5,11 @@ import type { Observation } from '../memory/types.js';
 import { rankStates } from './semantic.js';
 import { locateDialogueHistory } from './dialogue-history.js';
 import { dialogueFocus } from './dialogue-focus.js';
+import {
+  dialoguePerspective,
+  locatesAction,
+  missingDialogueReferent,
+} from './dialogue-perspective.js';
 import { mismatchedDialogueSubject } from '../language/dialogue-subject.js';
 import type { SemanticConfig, TurnRead } from './types.js';
 
@@ -17,6 +22,45 @@ const interpersonal =
   /[我你您咱]|[吗呢吧啊呀嘛啦哦][，,。.!！?？\s]|^[^，,。.!！?？]{1,3}[。.!！?？]/u;
 const questionForm = /[谁哪几]|什么|多少|怎么|为何|是不是|([\p{Script=Han}])不\1/u;
 const rhetorical = /哪能|怎么(?:会|能)|难道|岂不是|不就.{1,12}(?:吗|行了)/u;
+const assent =
+  /^(?:[嗯哦好][，,。！!]?\s*)?(?:我(?:看|觉得)?也?)?(?:可以|行|好|同意|没问题|就这么办|就这样)(?:啊|呀|吧|的)?[。！!.]?$/u;
+const proposalStart =
+  /^(?:(?:那|我(?:们)?(?:想|建议|觉得|看)?|还是|不如|要不|就|先|可以|干脆|最好))+$/u;
+
+// In a negotiation an accepted counter-proposal supersedes the first
+// suggestion. Trace the same object and action across adjacent proposals;
+// an affirmative alone cannot identify either.
+function acceptedProposal(query: string, bodies: string[], i: number) {
+  if (
+    i !== bodies.length - 1 ||
+    !/最后|最终|后来|决定|确定|敲定|商定|约定/u.test(query) ||
+    !assent.test(bodies[i])
+  )
+    return false;
+  const object =
+    /(?:把|将)(?:新买的|新的|那(?:个|件|台)|这(?:个|件|台))?([\p{Script=Han}]{2,12}?)([放摆挂移搬送交装排约定换选])(?:在|到|给|为|成|哪|几|什)/u.exec(
+      query,
+    );
+  if (!object) return false;
+  const [, topic, action] = object;
+  // At most two intervening proposals. Each must preserve the action,
+  // either repeating the named object or eliding it at the start of a clause.
+  for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+    const clause = bodies[j].split(/[，,。.!！?？]/u).find((part) => part.includes(action));
+    if (!clause) return false;
+    const before = clause.slice(0, clause.indexOf(action));
+    if (clause.includes(topic)) return true;
+    if (
+      bodies[j].includes(topic) &&
+      (!before ||
+        proposalStart.test(before) ||
+        /^(?:买|送|搬|拿|取)(?:来|回|到)(?:了|后)?就$/u.test(before))
+    )
+      return true;
+    if (before && !proposalStart.test(before)) return false;
+  }
+  return false;
+}
 const assertion = (body: string) =>
   body.split(/[？?]/u).some((sentence, i, pieces) =>
     i === pieces.length - 1
@@ -68,7 +112,9 @@ export async function dialogueWindow({
     const turn = chineseSpeakerTurn(row.value, true);
     if (
       !turn ||
-      changes.test(row.value.replace(cancelledEvent, '')) ||
+      changes.test(
+        row.value.replace(cancelledEvent, '').replace(/收回(?:成本|货款|投资|资金)/gu, ''),
+      ) ||
       sensitiveBoundaryInput(row.value) ||
       parseBoundaries(row.value).length ||
       (index > 0 && row.at <= rows[index - 1].at)
@@ -78,14 +124,13 @@ export async function dialogueWindow({
   }
   const speakers = [...new Set(turns.map((t) => t.speaker))];
   if (speakers.length !== 2) return [];
+  const bodies = turns.map((t) => t.body);
+  if (missingDialogueReferent(text, speakers, bodies)) return [];
   const recent = Math.min(query.at, query.asOf ?? query.at) - rows.at(-1)!.at <= 30 * 60_000;
-  const focus = dialogueFocus(
-    text,
-    speakers,
-    turns.map((t) => t.body),
-    recent,
-  );
-  const { named, inferred: abstract, hits: matched } = focus;
+  const focus = dialogueFocus(text, speakers, bodies, recent);
+  const perspective = recent ? dialoguePerspective(text, speakers, bodies) : undefined;
+  const { named, hits: matched } = focus;
+  const abstract = focus.inferred || Boolean(perspective);
   if (focus.missingEntity) return [];
   if (!recent && !(focus.hasTopic && focus.referenced)) return [];
 
@@ -93,6 +138,17 @@ export async function dialogueWindow({
   if (!ranked?.length) return [];
   const scores = new Map(ranked.map((r) => [r.key, r.score]));
   const score = (t: (typeof turns)[number]) => scores.get(t.row.key) ?? 0;
+  // “What was she doing?” embeds the pronoun and interrogative strongly.
+  // Search for the requested kind of evidence as well, still using only the
+  // original, independently authorized rows and the configured encoder.
+  const facet =
+    perspective && !['overview', 'attitude'].includes(perspective.kind) ? perspective : undefined;
+  const aspect =
+    facet && turns.length > 2
+      ? await rankStates({ text: facet.expansion, states: rows, config: semantic, signal })
+      : [];
+  if (!aspect) return [];
+  const aspects = new Map(aspect.map((r) => [r.key, r.score]));
   const candidates = [];
   for (let i = 1; i < turns.length; i++) {
     const left = turns[i - 1],
@@ -105,6 +161,7 @@ export async function dialogueWindow({
       (!assertion(left.body) && !assertion(right.body) && !describesSpeech)
     )
       continue;
+    if (recent && acceptedProposal(text, bodies, i)) return [left.row, right.row];
     const peak = Math.max(score(left), score(right));
     const literal = matched(left.body + ' ' + right.body);
     if (!abstract && !literal && peak < 0.49) continue;
@@ -115,15 +172,22 @@ export async function dialogueWindow({
     // With a deictic question about meaning, the latest complete exchange
     // resolves the reference more reliably than similarity to “meaning”.
     const order = recent ? i / (turns.length - 1) : 0;
+    const focalScore = (t: typeof left) =>
+      ((aspects.get(t.row.key) ?? score(t)) + 0.25 * score(t)) *
+        (facet?.subject && t.speaker !== facet.subject ? 0.8 : 1) +
+      (facet?.kind === 'relation' && /您|给我|帮我|请问|麻烦/u.test(t.body) ? 0.15 : 0);
     candidates.push({
       left,
       right,
-      rank:
-        (abstract ? 0.25 : 1) * peak +
-        0.25 * Math.min(score(left), score(right)) +
-        0.07 * Math.min(2, literal) +
-        0.06 * Math.max(speakerScore(left), speakerScore(right)) +
-        (abstract ? 0.65 : 0.1) * order,
+      rank: facet
+        ? Math.max(focalScore(left), focalScore(right)) +
+          0.2 * Math.min(focalScore(left), focalScore(right)) +
+          0.04 * Number(left.asks && !right.asks)
+        : (abstract ? 0.25 : 1) * peak +
+          0.25 * Math.min(score(left), score(right)) +
+          0.07 * Math.min(2, literal) +
+          0.06 * Math.max(speakerScore(left), speakerScore(right)) +
+          (abstract ? 0.65 : 0.1) * order,
     });
   }
   for (const { left, right } of candidates.sort((a, b) => b.rank - a.rank).slice(0, 3)) {
@@ -132,6 +196,13 @@ export async function dialogueWindow({
     // question provides context even when their wording is quite different.
     // Matching only the question cannot establish that the reply answers it.
     const answeredTopic = left.asks && assertion(right.body) && matched(right.body) > 0;
+    const answersWhere =
+      perspective &&
+      'action' in perspective &&
+      perspective.action &&
+      left.asks &&
+      /怎么走|怎么去|到哪|在哪|哪[里儿]|什么地方/u.test(left.body) &&
+      locatesAction(right.body, perspective.action);
     const elaborates =
       recent &&
       matched(left.body) > 0 &&
@@ -142,6 +213,12 @@ export async function dialogueWindow({
     const addressedReply =
       (/[你您咱]/u.test(right.body) && /[我你您咱？?]/u.test(left.body)) ||
       (/[你您咱]/u.test(left.body) && /[我咱]/u.test(right.body));
+    const respondsToPartner =
+      Boolean(perspective) &&
+      (left.asks || /[您你我咱]|抓紧|赶紧|请把|记得|别忘/u.test(left.body)) &&
+      /(?:您|你|这(?:样|个|些)|那(?:样|个|些)|对不起|不好意思|^(?:别|先|得|请|不用|不必))/u.test(
+        right.body,
+      );
     // Feedback can disagree with a presupposition or give an elliptical
     // answer. Two independent public notices do not have these speech acts.
     const reacting =
@@ -167,8 +244,10 @@ export async function dialogueWindow({
     if (
       !overlap &&
       !answeredTopic &&
+      !answersWhere &&
       !elaborates &&
       !addressedReply &&
+      !respondsToPartner &&
       !reacting &&
       !implicitReply &&
       !feedback &&

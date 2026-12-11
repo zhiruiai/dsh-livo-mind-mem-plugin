@@ -6,6 +6,7 @@ import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands';
 import { installAnswerCheck } from '../answer/answer-check.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
+import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
 import { speakerLine } from '../language/speaker-line.js';
 import {
@@ -353,6 +354,37 @@ export function apply(ctx: Context, config: Config = {}): void {
               return current.value === item.value && current.evidence?.some((e) => e.id === id);
             };
           else if (context.action === 'missing') stillVisible = () => true;
+        }
+        const scheduleQuery =
+          !command &&
+          !sensitive &&
+          privateSession &&
+          singleHuman &&
+          message.content.length === 1 &&
+          message.content[0].type === 'text' &&
+          context?.selectedSources &&
+          context.tentative &&
+          weekdayTripQuestion(text);
+        if (scheduleQuery && context) {
+          const verify = () => {
+            const current = identity(profile, config, session, message);
+            if (
+              !isPrivateSession(profile, config, message) ||
+              current?.role !== scope.role ||
+              current.subject !== scope.subject
+            )
+              return null;
+            const at = Date.now();
+            const records = engine
+              .listObservations({ ...read, at })
+              .filter((row) => row.id !== message.id);
+            return recordedWeekdayAnswer(scheduleQuery, result.evidence, records, at);
+          };
+          const answer = verify();
+          if (answer) {
+            context.verifiedSchedule = { question: text, answer };
+            stillVisible = () => verify() === answer;
+          }
         }
         if (command && !context)
           context = {

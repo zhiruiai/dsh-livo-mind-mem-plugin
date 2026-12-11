@@ -10,7 +10,13 @@ test('a report of a failed call is usable, contact values and address requests r
   assert.equal(isConversationSource('周师傅：电话坏了，所以我去了服务台。'), true);
   assert.equal(sensitiveBoundaryInput('周师傅：马上给王总打个电话。'), true);
   assert.equal(factualQuestion('为什么电话打不通？', true), true);
+  for (const text of ['许宁：人事让我回去等电话。','店长：我把这通电话接完就回来。']) {
+    assert.equal(sensitiveBoundaryInput(text), false);
+    assert.equal(isConversationSource(text), true);
+  }
   for (const line of [
+    '许宁：等电话，号码在通讯录里。',
+    '店长：我把电话打完就联系13800123456。',
     '周师傅：我打电话，号码是一三八零零零零零零零一。',
     '周师傅：给三四五六七八九打电话。',
     '周师傅：请替我打个电话。',

@@ -121,6 +121,29 @@ test('a selected speaker quote remains authorized when its text is actually emit
   await stream.return();
 });
 
+test('an exclusive weekday calculation is bound to its source, audience and exact text at delivery',async()=>{
+  for (const race of ['none','withdrawn','revised','amended','attachment','history']) {
+    const h=harness();
+    const question='那星期日能坐这趟船吗？', answer='按记录的班期，星期日不能乘坐。';
+    h.user.content[0].text=question;
+    let visible=true;
+    h.register({tentative:true,selectedSources:true,verifiedSchedule:{question,answer}},()=>visible);
+    if(race==='history') {
+      const raw=transcript('模型结合先前已有的发言回答。');
+      assert.deepEqual(await h.run(raw,{...h.request,messages:[{role:'assistant',content:[]},...h.request.messages]}),raw);
+      continue;
+    }
+    const stream=h.open()[Symbol.asyncIterator]();
+    assert.equal((await stream.next()).value.type,'block-start');
+    if(race==='withdrawn')visible=false;
+    if(race==='revised')h.revise();
+    if(race==='amended')h.user.content[0].text='替我订这趟船。';
+    if(race==='attachment')h.user.content.push({type:'image',url:'fixture'});
+    assert.equal((await stream.next()).value.text,race==='none'?answer:'无法核对这趟班次。',race);
+    await stream.return();
+  }
+});
+
 const start = {type:'block-start',index:2,blockType:'text'};
 const usage = {type:'usage',usage:{inputTokens:12,outputTokens:7}};
 const stop = {type:'finish',reason:{kind:'stop'}};

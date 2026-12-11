@@ -6,6 +6,61 @@ import { MemoryEngine } from '../lib/memory/engine.js';
 import { dialogueWindow } from '../lib/retrieval/dialogue-window.js';
 import { chineseDialogueRecall } from '../lib/language/dialogue.js';
 import { mismatchedDialogueSubject } from '../lib/language/dialogue-subject.js';
+import { selectMemory } from '../lib/retrieval/selection.js';
+import { dialoguePerspective } from '../lib/retrieval/dialogue-perspective.js';
+
+test('role aliases refer only to an actual labelled participant and preserve a specified action', () => {
+  const source = ['凭取件单在北门登记。', '我知道了，谢谢。'];
+  assert.equal(dialoguePerspective('那位女士需要在哪里登记？', ['男','女'], source)?.subject, '女');
+  assert.equal(dialoguePerspective('那位女士需要在哪里登记？', ['宁慧','许桐'], source), undefined);
+  assert.equal(dialoguePerspective('梁女士需要在哪里登记？', ['男','女'], source), undefined);
+  assert.equal(dialoguePerspective('那位女士需要在哪里换票？', ['男','女'], source), undefined);
+});
+
+test('an inferred participant question retrieves the exchange backing the inference', async (t) => {
+  // Equal vectors cannot distinguish speakers, chronological order or topics.
+  const server = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const data = JSON.parse(body).input.map((_, index) => ({ index, embedding: [1, 0] }));
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ data }));
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); return new Promise(done => server.close(done)); });
+  const semantic = { url: 'http://127.0.0.1:' + server.address().port, model: 'fixture' };
+  const scope = { role: 'personal', subject: 'reader', speaker: 'reader', audience: ['reader'] };
+  const db = new MemoryEngine(':memory:');
+  t.after(() => db.close());
+  const write = (i,text, patch = {}) => db.write({ ...scope, ...patch, at:i, id:'t'+i, text, facts:[], captureEpisodes:'conversation' });
+  const lookup = async (text, patch = {}) => {
+    const read = { ...scope, at:100, text, ...patch };
+    const { result } = await selectMemory({ engine:db, read, semantic, mind:true, reasoner:false });
+    return result.evidence.map(r=>r.id);
+  };
+  write(1,'阿朗：我的小提琴昨晚排练时断了一根弦。');
+  write(2,'小晴：您把琴交给我，修好我给您留张取件单。');
+  assert.deepEqual(await lookup('二人之间可能是什么关系？'), ['t1','t2']);
+  assert.deepEqual(await lookup('无关的乔梅与卓安是什么关系？'), []);
+  assert.deepEqual(await lookup('乔梅刚刚在做什么？'), []);
+  assert.deepEqual(await lookup('乔梅在找什么？'), []);
+  assert.deepEqual(await lookup('锦溪图书馆通常几点闭馆？'), []);
+  assert.deepEqual(await lookup('二人可能是什么关系？', {audience:['reader','visitor']}), []);
+  write(3,'小晴：我撤回刚才的答复。');
+  assert.deepEqual(await lookup('二人之间可能是什么关系？'), []);
+  const art = { subject:'art', speaker:'art', audience:['art'] };
+  write(1,'风铃：我们把壁灯装在书架旁边吧？', art);
+  write(2,'月琴：我觉得装在走廊也不错，你觉得呢？', art);
+  write(3,'风铃：那还是装在楼梯口吧。', art);
+  write(4,'月琴：嗯，我看也行。', art);
+  assert.deepEqual(await lookup('两人最终把壁灯装在哪儿？',art), ['t3','t4']);
+  const aside = { subject:'aside', speaker:'aside', audience:['aside'] };
+  write(1,'风铃：我们把壁灯装在书架旁边吧？', aside);
+  write(2,'月琴：先放一下吧，我们聊聊风扇。', aside);
+  write(3,'风铃：我觉得把风扇装在工作间吧。', aside);
+  write(4,'月琴：嗯，我看也行。', aside);
+  assert.ok(!(await lookup('两人最终把壁灯装在哪儿？',aside)).includes('t4'));
+});
 
 test('time and location replies must describe the same subject', () => {
   assert.equal(

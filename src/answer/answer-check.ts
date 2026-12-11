@@ -18,6 +18,7 @@ interface PendingReply {
   stillVisible?: () => boolean;
   spoken: boolean;
   speakerQuote: boolean;
+  scheduleQuestion?: string;
   revision: ReturnType<MemoryEngine['revision']>;
   expires: number;
 }
@@ -189,6 +190,19 @@ function recoverBareAnswer(answer: string, text: string, data: AnswerContext | n
 }
 
 function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | null {
+  if (data?.verifiedSchedule?.question === text && data.selectedSources && data.tentative) {
+    const answer = data.verifiedSchedule.answer;
+    return {
+      candidate: {
+        kind: 'weekday_schedule',
+        certainty: 'direct',
+        answer,
+        value: answer,
+        obsolete: [],
+      },
+      direct: true,
+    };
+  }
   const missing =
     data?.action === 'missing' &&
     !data.items?.length &&
@@ -458,6 +472,34 @@ export function installAnswerCheck(
       !request.signal?.aborted &&
       Date.now() <= entry.expires &&
       engine.revision() === entry.revision;
+    if (entry.scheduleQuestion && entry.check.candidate) {
+      const question = entry.scheduleQuestion,
+        answer = entry.check.candidate.answer;
+      const sameQuestion = () =>
+        request.messages === messages &&
+        messages[at]?.id === entry.humanId &&
+        messages[at]?.source?.kind === 'user' &&
+        messages[at].content.length === 1 &&
+        messages[at].content[0].type === 'text' &&
+        messages[at].content[0].text.trim() === question &&
+        !messages
+          .slice(0, at - 1)
+          .some((m) => m.role === 'assistant' || m.role === 'tool' || m.source?.kind === 'user') &&
+        messages
+          .slice(at + 1)
+          .every(
+            (m) =>
+              m.role === 'user' &&
+              ['runtime-context', 'skill-catalog'].includes(m.source?.kind ?? ''),
+          );
+      if (!sameQuestion()) return next();
+      return textReply(() => {
+        request.signal?.throwIfAborted();
+        return sameQuestion() && valid() && entry.stillVisible?.() === true
+          ? answer
+          : '无法核对这趟班次。';
+      });
+    }
     if (entry.speakerQuote && entry.check.candidate) {
       const quote = entry.check.candidate.answer;
       return textReply(() => {
@@ -505,6 +547,7 @@ export function installAnswerCheck(
       stillVisible,
       spoken,
       speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
+      scheduleQuestion: check.candidate?.kind === 'weekday_schedule' ? text : undefined,
       revision: engine.revision(),
       expires: Date.now() + 120_000,
     });
