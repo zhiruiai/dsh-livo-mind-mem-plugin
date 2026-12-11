@@ -160,6 +160,16 @@ __pycache__/
 /bench/c3-holdout-v7/infer/*
 !/bench/c3-holdout-v7/infer/summary.json
 !/bench/c3-holdout-v7/infer/paired-rows.json
+!/bench/c3-holdout-v8/
+/bench/c3-holdout-v8/*
+!/bench/c3-holdout-v8/*.py
+!/bench/c3-holdout-v8/README.md
+!/bench/c3-holdout-v8/protocol.json
+!/bench/c3-holdout-v8/manifest.json
+!/bench/c3-holdout-v8/metrics.json
+!/bench/c3-holdout-v8/audit.csv
+!/bench/c3-holdout-v8/questions.csv
+!/bench/c3-holdout-v8/remote-result.json
 !/bench/c3-holdout-v7/host*.json
 !/bench/c3-holdout-v7/host-reader.mjs
 !/bench/c3-holdout-v7/regressions.json
