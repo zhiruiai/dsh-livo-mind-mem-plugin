@@ -160,3 +160,12 @@ __pycache__/
 /bench/c3-holdout-v7/infer/*
 !/bench/c3-holdout-v7/infer/summary.json
 !/bench/c3-holdout-v7/infer/paired-rows.json
+!/bench/c3-holdout-v7/host*.json
+!/bench/c3-holdout-v7/host-reader.mjs
+!/bench/c3-holdout-v7/regressions.json
+!/bench/perltqa-rc7/
+/bench/perltqa-rc7/*
+!/bench/perltqa-rc7/*.py
+!/bench/perltqa-rc7/protocol.json
+!/bench/perltqa-rc7/results.json
+!/bench/perltqa-rc7/README.md

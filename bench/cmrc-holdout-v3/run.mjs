@@ -18,7 +18,7 @@ const inputs = readFileSync(join(dir,'inputs.json'));
 assert.equal(sha(inputs), protocol.inputs_sha256);
 const scenes = JSON.parse(inputs);
 const work = mkdtempSync(join(tmpdir(),'friendsqa-'+arm+'-'));
-const chinese = protocol.url.includes('/cmrc2018/');
+const chinese = protocol.language === 'zh' || protocol.url.includes('/cmrc2018/');
 const endpoint = chinese ? 'http://127.0.0.1:19872/v1' : 'http://127.0.0.1:19939/v1';
 const model = chinese ? 'bge-small-zh-v1.5' : 'bge-small-en-v1.5';
 const dims = chinese ? 512 : 384;

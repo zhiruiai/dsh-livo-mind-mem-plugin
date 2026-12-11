@@ -61,13 +61,14 @@ with cache_path.open('a',encoding='utf-8') as log:
         data=read(files[arm]); assert data['hash']==expected[arm] and data['inputs']==protocol['inputs_sha256']
         assert all(data['transport'][k]==0 for k in ('non2xx','fetchErrors','bodyErrors')) and data['transport']['requests']>1
         rows={r['key']:r for r in data['rows']}; assert set(rows)==set(gold) and len(rows)==len(data['rows'])
-        matches={}; hits={}; hashes={}
+        matches={}; hits={}; first_hits={}; hashes={}
         for key,row in rows.items():
             ids,quotes=row['ids'],row['quotes']
             assert len(ids)==len(quotes)<=2 and len(set(ids))==len(ids)
             source={r['id']:r['text'] for r in sources[key]['records']}
             assert all(0<len(q)<=160 and q in source[i] for i,q in zip(ids,quotes))
             hits[key]=int(bool(set(ids)&set(gold[key])))
+            first_hits[key]=int(bool(set(ids[:1])&set(gold[key])))
             if key not in reader_gold:
                 continue
             request={'model':'qwen-1.5b','temperature':0,'seed':42,'max_tokens':96,'stream':False,
@@ -82,13 +83,13 @@ with cache_path.open('a',encoding='utf-8') as log:
                 answer=choice['message']['content'] if choice['finish_reason']=='stop' else ''
                 log.write(json.dumps(dict(key=token,answer=answer),ensure_ascii=False)+'\n'); log.flush(); cache[token]=answer
             matches[key]=int(normalized(cache[token]) in {normalized(a) for a in reader_gold[key]})
-        scores[arm]=dict(artifact=data['hash'],hit2=hits,em=matches,request_hashes=hashes)
+        scores[arm]=dict(artifact=data['hash'],hit1=first_hits,hit2=hits,em=matches,request_hashes=hashes)
     if set(scores)==set(files):
         result={'protocol_sha256':sha256(protocol_bytes).hexdigest(),'articles':96,'libraries':12,
                 'retrieval_questions':len(gold),'qa_questions':len(reader_gold),'reader':'Qwen2.5-1.5B-Instruct Q5_K_M',
-                'arms':{a:{'artifact':v['artifact'],'hit_at_2':sum(v['hit2'].values()),'exact_match':sum(v['em'].values())} for a,v in scores.items()},
-                'candidate_vs_mem0':{m:paired(m,{a:v[m] for a,v in scores.items()}) for m in ('hit2','em')},
-                'rows':{a:{k:{'hit2':v['hit2'][k],**({'em':v['em'][k],'request_sha256':v['request_hashes'][k]} if k in reader_gold else {})} for k in gold} for a,v in scores.items()}}
+                'arms':{a:{'artifact':v['artifact'],'hit_at_1':sum(v['hit1'].values()),'hit_at_2':sum(v['hit2'].values()),'exact_match':sum(v['em'].values())} for a,v in scores.items()},
+                'candidate_vs_mem0':{m:paired(m,{a:v[m] for a,v in scores.items()}) for m in ('hit1','hit2','em')},
+                'rows':{a:{k:{'hit1':v['hit1'][k],'hit2':v['hit2'][k],**({'em':v['em'][k],'request_sha256':v['request_hashes'][k]} if k in reader_gold else {})} for k in gold} for a,v in scores.items()}}
         (root/'metrics.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print(result['arms'],result['candidate_vs_mem0'])
     else:
