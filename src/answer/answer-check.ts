@@ -350,7 +350,7 @@ export async function* replyFromRecord(
   }
   yield* textReply(answer);
 }
-async function* textReply(
+export async function* textReply(
   answer: string | (() => string),
   usage?: Extract<StreamChunk, { type: 'usage' }>,
 ): AsyncGenerator<StreamChunk> {

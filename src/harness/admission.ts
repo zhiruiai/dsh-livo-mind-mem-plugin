@@ -19,6 +19,7 @@ interface StagedOperation {
   signal?: AbortSignal;
   acknowledge?: boolean;
   observationReceipt?: 'speaker' | 'statement';
+  speakerScope?: (message: { source: object }) => boolean;
   rememberRecent?: boolean;
   boundary?: boolean;
   modelRoute?: ModelRoute;
@@ -99,6 +100,7 @@ export function createAdmissionQueue(
             declaration: request.text,
             signal: operation.signal,
             speakerVisible: operation.observationReceipt === 'speaker' ? visible : undefined,
+            speakerScope: operation.speakerScope,
           });
       }
       if (operation.boundary) recent.delete(session);
@@ -132,6 +134,10 @@ export function createAdmissionQueue(
       id = event.data.id,
       operation = staged?.get(id);
     if (!staged || !operation) return;
+    if (operation.speakerScope && !operation.speakerScope(event.data)) {
+      staged.delete(id);
+      return;
+    }
     const admitted = humanText(event.data);
     const source = operation.boundary ? safeBoundarySource(admitted) : admitted;
     if (

@@ -104,7 +104,7 @@ try {
     'never',
   ];
   const question = '周岚问船票改签时，宋平让她去哪个窗口？';
-  const acknowledged = /已记下|记住了|已记住|记好了|记下了|好的|收到|明白|了解/u;
+  const acknowledged = /^已记下。$/u;
   const turns = [
     ['周岚：船票改签要到哪个窗口办理？', acknowledged],
     ['宋平：得去南楼二层的青禾窗口办理。', acknowledged],

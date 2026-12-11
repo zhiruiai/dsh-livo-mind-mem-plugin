@@ -4,6 +4,9 @@ import type { ForgetReceipt } from '../memory/types.js';
 interface WriteConfirmation {
     declaration?: string;
     speakerVisible?: () => boolean;
+    speakerScope?: (message: {
+        source: object;
+    }) => boolean;
     text?: string;
     report?: ForgetReceipt;
     signal?: AbortSignal;

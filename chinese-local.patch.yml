@@ -1,6 +1,7 @@
 - id: dsh-mind-mem-plugin
   config:
     captureEpisodes: conversation
+    speakerWriteReceipts: true
     reasoner: false
     mind: true
     semantic:

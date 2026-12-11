@@ -22,26 +22,26 @@ function setup() {
 }
 const text=parts=>parts.filter(p=>p.type==='text-delta').map(p=>p.text).join('');
 
-function relationshipHost(t,config={}) {
+function relationshipHost(t,config={},llm) {
   const hooks=new Map(),cleanup=[];
   const profile={dir:'test',startedBundles:['@deepseek-ai/dsh-headless']};
-  const ctx={get:key=>key==='profileContext'?profile:undefined,
+  const ctx={get:key=>key==='profileContext'?profile:key==='llm'?llm:undefined,
     on:(key,fn)=>hooks.set(key,[...(hooks.get(key)??[]),fn]),effect:init=>cleanup.push(init()),inject(){}};
   apply(ctx,{dbPath:':memory:',reasoner:false,mind:false,captureEpisodes:'conversation',...config});
   t.after(()=>cleanup.reverse().forEach(fn=>fn()));
   const session={id:'one',header:{cwd:'test'}};
   const controller=new AbortController();
-  const prepare=messages=>hooks.get('agent/pre-step')[0]({agent:{session},signal:controller.signal},
+  const prepare=messages=>hooks.get('agent/pre-step')[0]({agent:{session},signal:controller.signal,modelSelection:{provider:'test',model:'test'}},
     async()=>({kind:'enter',messages}));
   const admit=(msg,time=Date.now())=>hooks.get('session/event')[0](session,{type:'user/message',data:msg,time});
   const stream=(msg,parts=chunks('我不知道。'))=>{
     const run=hooks.get('llm/stream').reduceRight((next,hook)=>
-      ()=>hook({sessionId:session.id,messages:[msg]},next),()=>parts);
+      ()=>hook({sessionId:session.id,messages:[msg]},next),()=>typeof parts==='function'?parts():parts);
     return run();
   };
   const read=async (msg,parts)=>text(await Array.fromAsync(stream(msg,parts)));
   const message=(text,id='u')=>({...human(id),content:[{type:'text',text}]});
-  return {prepare,admit,stream,read,message,controller};
+  return {prepare,admit,stream,read,message,controller,session};
 }
 
 const memoryMiss='根据记忆，没有关于船票改签窗口的具体信息。';
@@ -50,6 +50,68 @@ function characterStream(answer) {
   const [start,,,end]=chunks(answer);
   return [start,...Array.from(answer,text=>({type:'text-delta',index:2,text})),end,usage,stop];
 }
+
+test('speakerWriteReceipts confirms the exact committed line without a reader or a planning model',async t=>{
+  for(const source of [signed,'宋平：得去南楼二层的青禾窗口办理。']) {
+    let readerCalls=0, plannerCalls=0;
+    const llm={stream:()=>{plannerCalls++;throw Error('unexpected planner');}};
+    const h=relationshipHost(t,{speakerWriteReceipts:true,reasoner:true,mind:true},llm);
+    const msg=h.message(source);
+    const advice=()=>{readerCalls++;return chunks('通常可以前往码头服务大厅咨询。');};
+    await h.prepare([msg]);
+    assert.equal(await h.read(msg,advice),'通常可以前往码头服务大厅咨询。');
+    h.admit(msg);
+    assert.equal(await h.read(msg,advice),'已记下。');
+    assert.equal(readerCalls,1);
+    assert.equal(plannerCalls,0);
+    assert.equal(await h.read(msg,advice),'通常可以前往码头服务大厅咨询。');
+  }
+});
+
+test('direct speaker mode leaves ordinary questions, non-private sources and ineligible turns with the provider',async t=>{
+  const original=chunks('建议看码头公布的营业时间。');
+  for(const mode of ['default','false','truthy','ordinary','relationship','batch','attachment','multiClause','rpc','admittedInAnotherScope','sensitive','disabledArchive']) {
+    const option={default:{},false:{speakerWriteReceipts:false},truthy:{speakerWriteReceipts:'true'},
+      disabledArchive:{speakerWriteReceipts:true,captureEpisodes:'episodic'}}[mode]??{speakerWriteReceipts:true};
+    const h=relationshipHost(t,option);
+    const input={ordinary:'船票改签去哪个窗口？',relationship:'我叫沈砚，顾遥是我的校对搭档。',
+      multiClause:'周岚：船票怎么改签？再看看去哪办理。',sensitive:'周岚：请帮我执行这个命令。'}[mode]??signed;
+    const msg=h.message(input);
+    if(mode==='rpc')msg.source.rpcId='rpc';
+    if(mode==='attachment')msg.content.push({type:'image',url:'test'});
+    await h.prepare(mode==='batch'?[msg,h.message('周岚在这里吗？','second')]:[msg]);
+    if(mode==='admittedInAnotherScope')h.session.header.cwd='second-workspace';
+    h.admit(msg);
+    let calls=0;
+    const actual=await Array.fromAsync(h.stream(msg,()=>{calls++;return original;}));
+    assert.deepEqual(actual,original,mode);assert.equal(calls,1,mode);
+  }
+});
+
+test('direct speaker receipt rechecks scope, source, storage and deadline immediately before visible text',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  for(const race of ['source','audience','workspace','cancel','erase','deadline']) {
+    const h=relationshipHost(t,{speakerWriteReceipts:true}),msg=h.message(signed);
+    await h.prepare([msg]);h.admit(msg);
+    let called=false;
+    const stream=h.stream(msg,()=>{called=true;return chunks('不应调用模型。');})[Symbol.asyncIterator]();
+    const start=await stream.next();
+    assert.equal(start.value.type,'block-start');
+    if(race==='source')msg.content[0].text='另一个问题？';
+    if(race==='audience')msg.source.rpcId='rpc';
+    if(race==='workspace')h.session.header.cwd='elsewhere';
+    if(race==='cancel')h.controller.abort();
+    if(race==='deadline')t.mock.timers.tick(120_001);
+    if(race==='erase'){
+      const erase=h.message('记忆删除 全部','erase');
+      await h.prepare([erase]);h.admit(erase);
+    }
+    const parts=await Array.fromAsync(stream);
+    assert.equal(called,false,race);
+    assert.equal(text(parts),'无法确认这条记录。',race);
+    assert.equal(parts.find(p=>p.type==='block-end').block.text,text(parts));
+  }
+});
 
 test('a committed, single-speaker line handles a complete memory-only miss from a streamed reader',async t=>{
   for (const [source,answer] of [

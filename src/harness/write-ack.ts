@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto';
 import type { Context } from '@deepseek-ai/cordis';
 import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm';
-import { checkStream, replyFromRecord } from '../answer/answer-check.js';
+import { checkStream, replyFromRecord, textReply } from '../answer/answer-check.js';
 import type { MemoryEngine } from '../memory/engine.js';
 import type { ForgetReceipt } from '../memory/types.js';
 
 interface WriteConfirmation {
   declaration?: string;
   speakerVisible?: () => boolean;
+  speakerScope?: (message: { source: object }) => boolean;
   text?: string;
   report?: ForgetReceipt;
   signal?: AbortSignal;
@@ -24,6 +25,7 @@ interface PendingAcknowledgment {
   signal?: AbortSignal;
   readingDeclaration?: boolean;
   speakerVisible?: () => boolean;
+  speakerScope?: WriteConfirmation['speakerScope'];
 }
 
 const lifetime = 120_000;
@@ -71,6 +73,7 @@ function matchesTurn(request: GenerateOptions, entry: PendingAcknowledgment) {
     human.id !== entry.humanId ||
     human.role !== 'user' ||
     !textOnly(human) ||
+    (entry.speakerScope && !entry.speakerScope(human)) ||
     request.messages
       .slice(at + 1)
       .some(
@@ -106,6 +109,14 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
       !entry.signal?.aborted &&
       (entry.readingDeclaration || Date.now() < entry.expires) &&
       engine.revision() === entry.revision;
+    if (entry.speakerScope && entry.speakerVisible) {
+      const visible = entry.speakerVisible;
+      return textReply(() =>
+        current() && matchesTurn(request, entry) && visible()
+          ? acknowledgment.fallback
+          : '无法确认这条记录。',
+      );
+    }
     if (!current()) return next();
     if (entry.reply) return replyFromRecord(next, entry.reply, current);
     // checkStream already handles byte-for-byte passthrough, typed deltas,
@@ -179,6 +190,7 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
       reply: reply ?? undefined,
       signal: receipt?.signal,
       speakerVisible: typeof receipt?.declaration === 'string' ? receipt.speakerVisible : undefined,
+      speakerScope: typeof receipt?.declaration === 'string' ? receipt.speakerScope : undefined,
     });
   };
 }

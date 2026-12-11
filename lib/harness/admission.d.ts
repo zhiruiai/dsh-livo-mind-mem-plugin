@@ -14,6 +14,9 @@ interface StagedOperation {
     signal?: AbortSignal;
     acknowledge?: boolean;
     observationReceipt?: 'speaker' | 'statement';
+    speakerScope?: (message: {
+        source: object;
+    }) => boolean;
     rememberRecent?: boolean;
     boundary?: boolean;
     modelRoute?: ModelRoute;
