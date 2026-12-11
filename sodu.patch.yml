@@ -1,5 +1,6 @@
 # Set SODU_BASE_URL to the OpenAI-compatible gateway root (including /v1)
 # and SODU_API_KEY to its access token in the process that launches DSH.
+# Set SODU_MODEL to select a different model served by that gateway.
 - id: llm-pi-ai
   config:
     providers:
@@ -8,11 +9,11 @@
         baseURL: !!js process.env.SODU_BASE_URL
         apiKeyEnv: SODU_API_KEY
         models:
-          - id: sodu-prd-large
-            name: sodu-prd-large
+          - id: !!js process.env.SODU_MODEL || 'sodu-prd-large'
+            name: !!js process.env.SODU_MODEL || 'sodu-prd-large'
             contextWindow: 32768
             maxTokens: 2048
 - id: agent-default-model
   config:
     provider: sodu
-    model: sodu-prd-large
+    model: !!js process.env.SODU_MODEL || 'sodu-prd-large'

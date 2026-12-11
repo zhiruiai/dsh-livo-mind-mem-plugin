@@ -1,0 +1,234 @@
+{
+  "model": "sodu-prd-medium",
+  "sha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
+  "connection": "DSH packaged sodu.patch.yml, gateway direct, synthetic inputs",
+  "runs": [
+    {
+      "version": "0.2.2-rc.1",
+      "trial": 1,
+      "ok": true,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "青禾窗口"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "不知道。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "根据记忆，宋平让她去**改签窗口**。"
+        }
+      ],
+      "seconds": 99.59
+    },
+    {
+      "version": "0.2.2-rc.1",
+      "trial": 2,
+      "ok": true,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "南楼二层的青禾窗口"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "不知道"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "不知道"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "根据记忆，没有关于“周岚问船票改签时，宋平让她去哪个窗口”的信息。\n\n不知道。"
+        }
+      ],
+      "seconds": 97.55
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "trial": 1,
+      "ok": true,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "南楼二层的青禾窗口"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "不知道"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "我不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道"
+        }
+      ],
+      "seconds": 114.12
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "trial": 2,
+      "ok": true,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "青禾窗口"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "没有依据，不知道。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "不知道"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道"
+        }
+      ],
+      "seconds": 99.06
+    }
+  ],
+  "additional_transport_verification": [
+    {
+      "cli": "0.2.2-rc.1",
+      "exit": 0,
+      "turns": 9,
+      "observedRequests": [
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        }
+      ],
+      "ok": true
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "exit": 0,
+      "turns": 9,
+      "observedRequests": [
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "note": "Two ordinary nine-turn runs and one additional nine-turn run per CLI using the same release archive. In the additional run a transparent client observer recorded only the requested model and HTTP status."
+}

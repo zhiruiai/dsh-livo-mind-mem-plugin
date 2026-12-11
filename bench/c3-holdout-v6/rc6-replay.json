@@ -1,0 +1,31 @@
+{
+  "archive_sha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
+  "replay": [
+    {
+      "round": "5",
+      "n": 96,
+      "changed_contexts_vs_previous": 0,
+      "previous_sha": "9ec5e62eb6a37d908568f38b79708d7dd6a2628dff518aaec311fd96008a4b59",
+      "candidate": 68,
+      "mem0_raw": 65,
+      "recent": 69,
+      "transport": {
+        "requests": 109,
+        "errors": 0
+      }
+    },
+    {
+      "round": "6",
+      "n": 64,
+      "changed_contexts_vs_previous": 0,
+      "previous_sha": "a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913",
+      "candidate": 47,
+      "mem0_raw": 52,
+      "recent": 49,
+      "transport": {
+        "requests": 67,
+        "errors": 0
+      }
+    }
+  ]
+}

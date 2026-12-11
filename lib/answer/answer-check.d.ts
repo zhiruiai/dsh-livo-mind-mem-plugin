@@ -9,6 +9,10 @@ interface AnswerCheck {
     };
     direct?: boolean;
     fallback?: string;
+    fallbackWhen?: {
+        prefix: RegExp;
+        matches: (answer: string) => boolean;
+    };
     unavailable?: ReturnType<typeof unavailableAnswer>;
 }
 import { unavailableAnswer } from './answerability.js';
@@ -16,6 +20,9 @@ export declare function recoverMemoryAnswer(answer: string, text: string, data: 
 export declare function directMemoryAnswer(text: string, data: AnswerContext | null): string | null;
 export declare function checkStream(stream: AsyncIterable<StreamChunk>, check: AnswerCheck, stillCurrent: () => boolean): AsyncGenerator<StreamChunk>;
 export declare function replyFromRecord(next: () => AsyncIterable<StreamChunk>, answer: string, valid: () => boolean): AsyncGenerator<StreamChunk>;
+export declare function textReply(answer: string | (() => string), usage?: Extract<StreamChunk, {
+    type: 'usage';
+}>): AsyncGenerator<StreamChunk>;
 /** Bind recovery to this precise user input and injected evidence message. */
 export declare function installAnswerCheck(ctx: Context, engine: Pick<MemoryEngine, 'revision' | 'externalRevision'>): {
     (session: {

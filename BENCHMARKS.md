@@ -1,5 +1,31 @@
 # 记忆质量与宿主验证
 
+## 0.13.0-rc.6 署名录入与远端模型
+
+RC6 的中文私聊配置对简短的「姓名：原话」提供写入回执。插件核对 DSH 已提交的原文、身份范围和本地记录后直接显示「已记下。」。未署名的提问继续交给会话模型。实际网关测试发现，同一款模型有时会把署名问句当作咨询，甚至提供一段通用办票建议，因此确认步骤现在要求返回完整、精确的回执。最终安装包 SHA-256 为 `a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41`。[中文配置](chinese-local.patch.yml) · [逐轮验收](scripts/chinese-dialogue-smoke.mjs)
+
+230 项自动化测试全部通过。Windows 上在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 各跑 headless、本地 Qwen 中文对话、真实 Web 登录与 RPC，共 6/6 组通过。另用 `sodu-prd-medium` 在两个版本各跑三次独立九轮对话，54/54 步通过。每个版本的第三次运行均观察到 4 个指定模型的真实 HTTP 请求，全部返回 200。其余步骤包含精确原文复述、本地写入回执和删除命令。Ubuntu CI 也在两个 CLI 版本上运行自动化测试与 headless、Web 检查。[Windows 六组宿主记录](bench/c3-holdout-v6/host-rc6.json) · [远端模型六组记录](bench/c3-holdout-v6/rc6-sodu.json) · [Ubuntu CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/runs/48813376809)
+
+| 中文问答 | 本插件 | Mem0 OSS 3.3.1 原文模式 |
+| --- | ---: | ---: |
+| 指定远端读者 `sodu-prd-medium`，既有 24 道 C³-D | 18/24 | 20/24 |
+| 本地 Qwen，同一批 24 题 | 16/24 | 16/24 |
+| 本地 Qwen，第五轮全部 96 题回放 | 68/96 | 65/96 |
+| 本地 Qwen，第六轮全部 64 题回放 | 47/64 | 52/64 |
+
+远端对照来自第五轮预先选定的 24 题，双方使用相同读者和相同引文预算。39 个不同提示各取一次远端答复。两边都答对 16 题，只有插件答对 2 题，只有 Mem0 答对 4 题。插件组有 1 次模型正常结束但没有给出有效选项，已计错并保留。首个 RC6 包产生这些远端答复；最终包从空库重建后，96 题的来源编号和引文逐条完全相同，24 题全部 39 个请求哈希匹配，因此复用了相同的模型答复。对照只使用公开语料。[远端逐题结果与复用记录](bench/c3-holdout-v6/rc6-reader.json) · [固定评分脚本](bench/c3-holdout-v5/remote-reader.mjs) · [本地读者回放](bench/c3-holdout-v6/rc6-replay.json)
+
+复跑 24 题时，按第五轮说明生成公开题目、Mem0 原文上下文并启动中文 BGE。把发布包放入 `dist` 目录，设置 `BENCH_READER_URL`、`BENCH_READER_MODEL` 和 `BENCH_READER_KEY`。脚本会核对题目、候选包和每条原话。各系统共用一次读者回复的条件是整个模型请求哈希相同。[第五轮复现说明](bench/c3-holdout-v5/README.md)
+
+```powershell
+$env:C3_BENCH_ROUND = '5'
+$env:C3_AUDIT_DIR = Join-Path (Get-Location) 'dist/c3-remote-context'
+$archive = 'dist/dsh-mind-mem-plugin-0.13.0-rc.6.tgz'
+$sha = 'a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41'
+node bench/c3-holdout-v4/retrieve.mjs candidate $archive $sha
+node bench/c3-holdout-v5/remote-reader.mjs --strict-score dist/c3-remote-context/candidate-ctx.json $sha
+```
+
 ## 0.13.0-rc.5 中文署名原话、短对话问答与实际宿主
 
 本轮发布包的 SHA-256 为 `a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913`。插件可以在同一次对话里先回答地点，再分别复述提问人和回答人的原话。写入前会核对宿主实际提交的消息，复述前会再次核对来源是否可见。下表用同一款本地 BGE 作向量检索；选择题共用 Qwen2.5-1.5B-Instruct，每题最多两条证据。Mem0 对照为开源 JS SDK 3.3.1。

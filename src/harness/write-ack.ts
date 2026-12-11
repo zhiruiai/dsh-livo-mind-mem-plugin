@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import type { Context } from '@deepseek-ai/cordis';
 import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm';
-import { checkStream, replyFromRecord } from '../answer/answer-check.js';
+import { checkStream, replyFromRecord, textReply } from '../answer/answer-check.js';
 import type { MemoryEngine } from '../memory/engine.js';
 import type { ForgetReceipt } from '../memory/types.js';
 
 interface WriteConfirmation {
   declaration?: string;
+  speakerVisible?: () => boolean;
+  speakerScope?: (message: { source: object }) => boolean;
   text?: string;
   report?: ForgetReceipt;
   signal?: AbortSignal;
@@ -22,11 +24,25 @@ interface PendingAcknowledgment {
   reply?: string;
   signal?: AbortSignal;
   readingDeclaration?: boolean;
+  speakerVisible?: () => boolean;
+  speakerScope?: WriteConfirmation['speakerScope'];
 }
 
 const lifetime = 120_000;
 const maxSessions = 128;
 const acknowledgment = Object.freeze({ fallback: '已记下。' });
+// Only after a private speaker's exact words commit. Match one complete
+// absence statement, so a real answer or follow-up stays with the reader.
+const speakerAcknowledgment = Object.freeze({
+  ...acknowledgment,
+  fallbackWhen: {
+    prefix: /^[根现记]/u,
+    matches: (answer: string) =>
+      /^(?:根据(?:已有|现有)?记忆[，,]\s*|(?:现有)?记忆中[，,]?\s*)(?:没有|未找到|没有找到)(?:关于[\p{Script=Han}A-Za-z0-9]{1,40}的(?:具体|相关|详细)?|相关)(?:信息|记录)[。.!！]?$/u.test(
+        answer,
+      ) && !/但是|不过|然而|建议|你可以|您可以|请到|请去/u.test(answer),
+  },
+});
 const id = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 256;
 const textOnly = (message: { content: readonly { type: string; text?: string }[] }) =>
@@ -57,6 +73,7 @@ function matchesTurn(request: GenerateOptions, entry: PendingAcknowledgment) {
     human.id !== entry.humanId ||
     human.role !== 'user' ||
     !textOnly(human) ||
+    (entry.speakerScope && !entry.speakerScope(human)) ||
     request.messages
       .slice(at + 1)
       .some(
@@ -92,6 +109,14 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
       !entry.signal?.aborted &&
       (entry.readingDeclaration || Date.now() < entry.expires) &&
       engine.revision() === entry.revision;
+    if (entry.speakerScope && entry.speakerVisible) {
+      const visible = entry.speakerVisible;
+      return textReply(() =>
+        current() && matchesTurn(request, entry) && visible()
+          ? acknowledgment.fallback
+          : '无法确认这条记录。',
+      );
+    }
     if (!current()) return next();
     if (entry.reply) return replyFromRecord(next, entry.reply, current);
     // checkStream already handles byte-for-byte passthrough, typed deltas,
@@ -114,12 +139,13 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
     }
     const stream = checkStream(
       inspect(next()),
-      acknowledgment,
+      entry.speakerVisible ? speakerAcknowledgment : acknowledgment,
       () =>
         consistent &&
         (!opened || closed) &&
         current() &&
-        (!entry.source || matchesTurn(request, entry)),
+        (!entry.source || matchesTurn(request, entry)) &&
+        (!entry.speakerVisible || entry.speakerVisible()),
     );
     if (!entry.source) return stream;
     // The exact committed statement claimed this stream before its deadline.
@@ -163,6 +189,8 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
       source,
       reply: reply ?? undefined,
       signal: receipt?.signal,
+      speakerVisible: typeof receipt?.declaration === 'string' ? receipt.speakerVisible : undefined,
+      speakerScope: typeof receipt?.declaration === 'string' ? receipt.speakerScope : undefined,
     });
   };
 }

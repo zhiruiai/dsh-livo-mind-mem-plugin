@@ -1,0 +1,158 @@
+{
+  "mode": "--strict-score",
+  "model": "sodu-prd-medium",
+  "candidateSha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
+  "sample": 24,
+  "attempts": 0,
+  "cacheHits": 39,
+  "errors": {},
+  "valid": 38,
+  "complete": true,
+  "rows": [
+    {
+      "id": "37-383/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "41-107/0",
+      "candidate": "C",
+      "mem0": "B"
+    },
+    {
+      "id": "32-94/0",
+      "candidate": "C",
+      "mem0": "A"
+    },
+    {
+      "id": "40-251/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "57-71/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "43-42/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "57-154/0",
+      "candidate": "D",
+      "mem0": "C"
+    },
+    {
+      "id": "4-28/0",
+      "candidate": "C",
+      "mem0": "B"
+    },
+    {
+      "id": "41-2/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "56-117/0",
+      "candidate": "D",
+      "mem0": "D"
+    },
+    {
+      "id": "56-61/0",
+      "candidate": "D",
+      "mem0": "D"
+    },
+    {
+      "id": "10-65/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "32-23/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "54-27/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "56-228/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "57-79/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "40-255/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "48-297/0",
+      "candidate": null,
+      "mem0": "C"
+    },
+    {
+      "id": "31-126/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "45-71/0",
+      "candidate": "D",
+      "mem0": "D"
+    },
+    {
+      "id": "17-29/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "35-23/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "39-147/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "m23-7/1",
+      "candidate": "B",
+      "mem0": "D"
+    }
+  ],
+  "invalid": {
+    "candidate": 1,
+    "mem0": 0
+  },
+  "invalidUnique": 1,
+  "correct": {
+    "candidate": 18,
+    "mem0": 20
+  },
+  "paired": {
+    "candidateOnly": 2,
+    "mem0Only": 4,
+    "both": 16,
+    "neither": 2
+  },
+  "protocol": "24 previously sampled public C3-D questions, a common remote reader, one completion per unique prompt, invalid choices scored as incorrect.",
+  "original_execution_archive_sha256": "7e21ba857a24a6f32929fdfc306735830c93821ab510f1d69014798a95d79e39",
+  "verified_final_candidate_contexts": 96,
+  "original_unique_remote_completions": 39,
+  "original_probe_and_incomplete_run_ledger": {
+    "attempts_probe": 1,
+    "attempts_run": 15,
+    "attempts_after_preserving_invalid": 23,
+    "invalid_responses_retained": 1
+  }
+}

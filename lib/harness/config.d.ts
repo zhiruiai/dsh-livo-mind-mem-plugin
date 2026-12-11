@@ -6,6 +6,7 @@ export interface Config extends EngineOptions {
     roleId?: string;
     episodes?: boolean;
     captureEpisodes?: 'conversation';
+    speakerWriteReceipts?: boolean;
     reasoner?: boolean;
     mind?: boolean;
     semantic?: SemanticConfig;
