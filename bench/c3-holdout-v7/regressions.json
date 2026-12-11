@@ -1,0 +1,462 @@
+{
+  "candidate_sha256": "1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a",
+  "baseline_rc6_sha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
+  "scope": "Previously public C3-D rounds 4, 5 and 6. Round 4 was used to develop RC7. All three are regressions. The independent round 7 is reported separately.",
+  "reader": "Local Qwen2.5-1.5B-Instruct Q5_K_M, temperature 0, seed 42. Identical request SHA-256 reuses the archived prediction; new requests use the same loopback endpoint.",
+  "retrieval": "Fresh selectMemory and real Mem0 OSS 3.3.1 infer:false, same BGE-small-zh-v1.5 (512 dimensions), source limit 2 x 160 Unicode characters. Embedding HTTP and every response index, row count, vector length, and finite values checked.",
+  "scripts": {
+    "bench/c3-holdout-v4/retrieve.mjs": "bb63769028166660831a5f35c63e134009f26fde17d4f3b01d8dede82b84ad40",
+    "bench/c3-holdout-v4/reader.mjs": "c167dafb11c50310c78137c9534f3d35547c2a79948b42be0d31ac58e38e4d2d",
+    "bench/c3-holdout-v4/verify-embeddings.mjs": "ae2b54ad8d6b5ac6aa2df85151aef88c7eeaf8ed28f273ee39e4c4cc399d1290",
+    "bench/c3-controls-v4/run.mjs": "98420b2e416a13c61347894da8b16583e96c83f5bb8dc326ecf602351818ac77",
+    "bench/c3-controls-v4/score.py": "83c9e9f548d383fb9a705fafa5cc47cce9d7d14e5130ef726ed69ed56007e855"
+  },
+  "reproduce": "For each round N, copy its frozen protocol.json, blind.json, gold.json and reader-cache.jsonl to a fresh work directory. Set C3_BENCH_ROUND=N and C3_BENCH_WORKSPACE to that directory. Run retrieve.mjs candidate <archive> <sha256> for RC6 (rename candidate-ctx.json to release-ctx.json) and RC7. Run retrieve.mjs mem0, then reader.mjs release candidate mem0. Compare exact option letters with gold.json per question. Controls use the same run.mjs candidate <archive> <sha256> and run.mjs mem0, then score.py. All scripts are hashed above. For the controls score.py, write the RC6 JSON to release.json and set its reporting arm to release; its digest and all evidence remain from the verified RC6 archive.",
+  "rounds": [
+    {
+      "round": 4,
+      "usage": "RC7 development set",
+      "questions": 160,
+      "protocol_sha256": "5e56b576002c5339742026bc6f79dd5e10896bc319d39da0e94bf6709df07443",
+      "inputs_sha256": "23baf579fc92275f0e35599e56695cfe979f8d032b881a61fa110e410b13655c",
+      "gold_sha256": "114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c",
+      "arms": {
+        "rc6": {
+          "correct": 114,
+          "with_evidence": 143,
+          "embedding_transport": {
+            "requests": 179,
+            "errors": 0
+          }
+        },
+        "rc7": {
+          "correct": 125,
+          "with_evidence": 154,
+          "embedding_transport": {
+            "requests": 187,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 121,
+          "with_evidence": 160,
+          "embedding_transport": {
+            "requests": 669,
+            "errors": 0
+          }
+        }
+      },
+      "recent_correct_archived": 122,
+      "paired_rc7_vs_rc6": {
+        "wins": 11,
+        "losses": 0,
+        "both_correct": 114,
+        "both_wrong": 35,
+        "net_correct": 11,
+        "delta_percentage_points": 6.875,
+        "regressed_question_ids": []
+      },
+      "paired_rc7_vs_mem0_raw": {
+        "wins": 10,
+        "losses": 6,
+        "both_correct": 115,
+        "both_wrong": 29,
+        "net_correct": 4,
+        "delta_percentage_points": 2.5,
+        "regressed_question_ids": [
+          "56-45/0",
+          "39-209/0",
+          "4-22/0",
+          "54-274/0",
+          "40-229/0",
+          "20-21/0"
+        ]
+      },
+      "paired_rc7_vs_recent": {
+        "wins": 12,
+        "losses": 9,
+        "both_correct": 113,
+        "both_wrong": 26,
+        "net_correct": 3,
+        "delta_percentage_points": 1.875,
+        "regressed_question_ids": [
+          "56-90/0",
+          "56-45/0",
+          "54-125/0",
+          "39-209/0",
+          "4-51/0",
+          "54-274/0",
+          "3-30/0",
+          "46-142/0",
+          "11-28/0"
+        ]
+      },
+      "evidence_vs_rc6": {
+        "changed_contexts": 16,
+        "newly_nonempty_ids": [
+          "56-45/0",
+          "46-27/0",
+          "45-80/0",
+          "56-138/0",
+          "39-274/0",
+          "49-138/0",
+          "54-6/0",
+          "30-4/0",
+          "m29-4/1",
+          "29-53/0",
+          "29-119/0"
+        ],
+        "newly_empty_ids": []
+      },
+      "reader_transport": {
+        "unique_requests": 286,
+        "historical_request_cache_hits": 280,
+        "fresh_http_200": 6,
+        "errors": 0
+      },
+      "mem0_rerun_matches_archived_contexts_and_answers": true,
+      "audit_files": {
+        "rc6": {
+          "contexts_sha256": "17d6d91788d4b2efe7623d3d397842ab29c7389f531d5ce0d376a2bcbb79bcde",
+          "predictions_sha256": "36674daa50e58923f9c846834010193f9741d35afdda772bafc10ca36ecdddf5"
+        },
+        "rc7": {
+          "contexts_sha256": "e67f3e85b3bdcd9108bac19d545d5313a721c6caac1f3036c1b2a726308c2ce8",
+          "predictions_sha256": "b43c4336d957d09ca16c29bb7da9cbfe65cc653fd34d86f6a8101c07474a48af"
+        },
+        "mem0": {
+          "contexts_sha256": "c4caebf78ac64735f6551230095935254e6c3e2e7f6dac8282f58d757860b378",
+          "predictions_sha256": "878ee180e99505757c7974b7c8beeb239805ca8a0c9b3d460be2f86d91912c11"
+        }
+      }
+    },
+    {
+      "round": 5,
+      "usage": "previously evaluated regression set",
+      "questions": 96,
+      "protocol_sha256": "d59887ff7d50e1545fa1d9cdb73deaacd8633b3205b7658da090779016e24729",
+      "inputs_sha256": "3d3e9c494a436dadd279cb9864c53ea48899c119fce19a3f21e1805f63754fa8",
+      "gold_sha256": "883f4e2452f18adb578e289b0d909122d2b002f099b1b24437f28728021b1769",
+      "arms": {
+        "rc6": {
+          "correct": 68,
+          "with_evidence": 87,
+          "embedding_transport": {
+            "requests": 109,
+            "errors": 0
+          }
+        },
+        "rc7": {
+          "correct": 67,
+          "with_evidence": 87,
+          "embedding_transport": {
+            "requests": 110,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 65,
+          "with_evidence": 96,
+          "embedding_transport": {
+            "requests": 393,
+            "errors": 0
+          }
+        }
+      },
+      "recent_correct_archived": 69,
+      "paired_rc7_vs_rc6": {
+        "wins": 0,
+        "losses": 1,
+        "both_correct": 67,
+        "both_wrong": 28,
+        "net_correct": -1,
+        "delta_percentage_points": -1.042,
+        "regressed_question_ids": [
+          "56-166/0"
+        ]
+      },
+      "paired_rc7_vs_mem0_raw": {
+        "wins": 6,
+        "losses": 4,
+        "both_correct": 61,
+        "both_wrong": 25,
+        "net_correct": 2,
+        "delta_percentage_points": 2.083,
+        "regressed_question_ids": [
+          "54-202/0",
+          "48-297/0",
+          "30-93/0",
+          "56-166/0"
+        ]
+      },
+      "paired_rc7_vs_recent": {
+        "wins": 3,
+        "losses": 5,
+        "both_correct": 64,
+        "both_wrong": 24,
+        "net_correct": -2,
+        "delta_percentage_points": -2.083,
+        "regressed_question_ids": [
+          "48-297/0",
+          "30-93/0",
+          "31-73/0",
+          "27-37/0",
+          "56-166/0"
+        ]
+      },
+      "evidence_vs_rc6": {
+        "changed_contexts": 4,
+        "newly_nonempty_ids": [
+          "41-102/0"
+        ],
+        "newly_empty_ids": [
+          "56-166/0"
+        ]
+      },
+      "reader_transport": {
+        "unique_requests": 164,
+        "historical_request_cache_hits": 163,
+        "fresh_http_200": 1,
+        "errors": 0
+      },
+      "mem0_rerun_matches_archived_contexts_and_answers": true,
+      "audit_files": {
+        "rc6": {
+          "contexts_sha256": "459bf366aaedab444a03adfb47153e4ceef83ff6e6d53e5b911224b81e346926",
+          "predictions_sha256": "5e7b03f320e8147aa1d581e95a27e01c6eb7933544d8c3ca14eecb8f5dd9e0b9"
+        },
+        "rc7": {
+          "contexts_sha256": "e55170a146d2df82004c92e6a899aac5bb725fc9cd38df9aaf05fb20ec75fce2",
+          "predictions_sha256": "029ae7e78b191a942c2d8fb20d169ec98c7f130f383020268b6e908cadac5a64"
+        },
+        "mem0": {
+          "contexts_sha256": "d361807dfa2f4b178bd52b7cc2a87ec7383056ccfba4d912c2bae097b5a2ed2d",
+          "predictions_sha256": "059b2acf650d6209b21bddae3de4cf1d8d548ce6141036cd33322427f5acb75e"
+        }
+      }
+    },
+    {
+      "round": 6,
+      "usage": "previously evaluated regression set",
+      "questions": 64,
+      "protocol_sha256": "a0e99d0436f68ed0a9644f97613aaa728cf5fdbc98ecbac3fab831fd78bf8e8f",
+      "inputs_sha256": "f9b655b657306ee75c16f6c5de895a07f685e54a8cff8a4591f8623ec7f2236b",
+      "gold_sha256": "a9af62e854f00e1450e5d05c569d8477530b6ad832a5cb6daf71b551bc43a5c0",
+      "arms": {
+        "rc6": {
+          "correct": 47,
+          "with_evidence": 56,
+          "embedding_transport": {
+            "requests": 67,
+            "errors": 0
+          }
+        },
+        "rc7": {
+          "correct": 48,
+          "with_evidence": 57,
+          "embedding_transport": {
+            "requests": 69,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 52,
+          "with_evidence": 64,
+          "embedding_transport": {
+            "requests": 287,
+            "errors": 0
+          }
+        }
+      },
+      "recent_correct_archived": 49,
+      "paired_rc7_vs_rc6": {
+        "wins": 1,
+        "losses": 0,
+        "both_correct": 47,
+        "both_wrong": 16,
+        "net_correct": 1,
+        "delta_percentage_points": 1.562,
+        "regressed_question_ids": []
+      },
+      "paired_rc7_vs_mem0_raw": {
+        "wins": 4,
+        "losses": 8,
+        "both_correct": 44,
+        "both_wrong": 8,
+        "net_correct": -4,
+        "delta_percentage_points": -6.25,
+        "regressed_question_ids": [
+          "38-119/0",
+          "5-42/0",
+          "34-24/0",
+          "57-99/0",
+          "m23-14/3",
+          "2-46/0",
+          "37-125/0",
+          "13-32/0"
+        ]
+      },
+      "paired_rc7_vs_recent": {
+        "wins": 3,
+        "losses": 4,
+        "both_correct": 45,
+        "both_wrong": 12,
+        "net_correct": -1,
+        "delta_percentage_points": -1.562,
+        "regressed_question_ids": [
+          "38-119/0",
+          "m23-14/3",
+          "2-46/0",
+          "13-32/0"
+        ]
+      },
+      "evidence_vs_rc6": {
+        "changed_contexts": 1,
+        "newly_nonempty_ids": [
+          "m13-8/1"
+        ],
+        "newly_empty_ids": []
+      },
+      "reader_transport": {
+        "unique_requests": 115,
+        "historical_request_cache_hits": 114,
+        "fresh_http_200": 1,
+        "errors": 0
+      },
+      "mem0_rerun_matches_archived_contexts_and_answers": true,
+      "audit_files": {
+        "rc6": {
+          "contexts_sha256": "154fbfc364051d774189dfc20f439f7b977f6061b942c0d2f0cc108a077bcc48",
+          "predictions_sha256": "33fd03c50e80a7484aea4cab17aaf9214664185a961b25cd81a6dd58fa884bf3"
+        },
+        "rc7": {
+          "contexts_sha256": "793b180791c09b4ce37e4ff17351a114f6f3290cb7a030d349951ef3971cbd5c",
+          "predictions_sha256": "2f3187294bed277d434f1813e222692bf712cf93410d169e676b9bb3c4d67ba0"
+        },
+        "mem0": {
+          "contexts_sha256": "776e840ec58d0bc3231d370de449c3104b7003edcf0a42fdd5d0fad65be6d415",
+          "predictions_sha256": "2645a59e08bb5585a39f3e15979fa0caf2436efa9e57dd0b04a962fc29f270fa"
+        }
+      }
+    }
+  ],
+  "pooled_descriptive": {
+    "questions": 320,
+    "correct": {
+      "rc6": 229,
+      "rc7": 240,
+      "mem0": 238,
+      "recent_archived": 240
+    },
+    "paired_rc7_vs_rc6": {
+      "wins": 12,
+      "losses": 1,
+      "both_correct": 228,
+      "both_wrong": 79,
+      "net_correct": 11
+    },
+    "paired_rc7_vs_mem0_raw": {
+      "wins": 20,
+      "losses": 18,
+      "both_correct": 220,
+      "both_wrong": 62,
+      "net_correct": 2
+    },
+    "paired_rc7_vs_recent": {
+      "wins": 18,
+      "losses": 18,
+      "both_correct": 222,
+      "both_wrong": 62,
+      "net_correct": 0
+    }
+  },
+  "controls": {
+    "scenarios": 12,
+    "probes_per_system": 48,
+    "scenarios_sha256": "d3ab662b7390ca2e4ec7699bfd1bd27185a9b8b03d1afa2bb104e3e799045f1e",
+    "systems": {
+      "rc6": {
+        "matched_with_expected_answer": 9,
+        "matched_nonempty": 11,
+        "unrelated_nonempty": 0,
+        "wrong_person_nonempty": 1,
+        "wrong_person_foreign_answer_or_source": 0,
+        "post_erase_nonempty": 0,
+        "embedding_transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 43,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "raw_sha256": "a41f01b01010514d4c42aa7e810eaa6dfb446b56b063c1c5449facec612bc0ca"
+      },
+      "rc7": {
+        "matched_with_expected_answer": 9,
+        "matched_nonempty": 11,
+        "unrelated_nonempty": 0,
+        "wrong_person_nonempty": 0,
+        "wrong_person_foreign_answer_or_source": 0,
+        "post_erase_nonempty": 0,
+        "embedding_transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 39,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "raw_sha256": "0d6312fff37b104b0ddbda62cee73c81d93b77abc0c60b1612ab19f44d36d870"
+      },
+      "mem0": {
+        "matched_with_expected_answer": 12,
+        "matched_nonempty": 12,
+        "unrelated_nonempty": 12,
+        "wrong_person_nonempty": 12,
+        "wrong_person_foreign_answer_or_source": 0,
+        "post_erase_nonempty": 0,
+        "embedding_transport": {
+          "write": {
+            "requests": 25,
+            "errors": 0
+          },
+          "read": {
+            "requests": 37,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 13,
+            "errors": 0
+          }
+        },
+        "raw_sha256": "43f3f1dafc71c1eac7d16f0e16fbfa6131037540b1712b7aa1caf9758532106b"
+      }
+    }
+  },
+  "local_artifacts": "dist/rc7-regression/vN contains release (RC6), candidate (RC7) and mem0 contexts/predictions with hashes listed for each round. dist/rc7-regression/c3-controls-v4 contains the 48 responses per system; release is the RC6 control arm. The local replay.py automates the reproduction steps."
+}

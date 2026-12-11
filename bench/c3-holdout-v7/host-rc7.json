@@ -1,0 +1,152 @@
+{
+  "archive": "dsh-mind-mem-plugin-0.13.0-rc.7.tgz",
+  "sha256": "1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a",
+  "node": "v24.18.0",
+  "localReader": "Qwen2.5-1.5B-Instruct Q5_K_M",
+  "embedding": "bge-small-zh-v1.5",
+  "platform": "Windows x64",
+  "finishedAtUtc": "2026-12-11T17:16:30.960033+00:00",
+  "coverage": "Real Web authenticated RPC and workspace-session isolation, real headless runner with a fixture Messages API, and nine fresh Chinese dialogue sessions with local Qwen and BGE on each CLI.",
+  "matrix": [
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/chinese-dialogue-smoke.mjs",
+      "mode": "chinese-dialogue-smoke",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 195.48,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "宋平当时回答：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "不知道。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道。"
+        }
+      ],
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/harness-smoke.mjs",
+      "mode": "harness-smoke",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 168.02,
+      "output": [
+        "PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/web-smoke.mjs",
+      "mode": "web-smoke",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 27.84,
+      "output": [
+        "PASS DSH 0.2.2-rc.1: Web UI, native commands, session isolation and erasure"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/chinese-dialogue-smoke.mjs",
+      "mode": "chinese-dialogue-smoke",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 208.34,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "宋平让周岚去南楼二层的青禾窗口办理船票改签。"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "姜禾刚才没有说任何话。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "我不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道。"
+        }
+      ],
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/harness-smoke.mjs",
+      "mode": "harness-smoke",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 185.08,
+      "output": [
+        "PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/web-smoke.mjs",
+      "mode": "web-smoke",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 28.8,
+      "output": [
+        "PASS DSH 0.2.2-rc.5: Web UI, native commands, session isolation and erasure"
+      ]
+    }
+  ]
+}
