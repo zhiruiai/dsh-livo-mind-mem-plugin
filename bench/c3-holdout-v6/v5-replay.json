@@ -1,0 +1,124 @@
+{
+  "prior_archive": "9ec5e62eb6a37d908568f38b79708d7dd6a2628dff518aaec311fd96008a4b59",
+  "replay_archive": "a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913",
+  "round": "v5 (previously evaluated, not independent)",
+  "changed_evidence": 0,
+  "arms": {
+    "closed": {
+      "correct": 24,
+      "n": 96,
+      "finishes": {
+        "stop": 96
+      }
+    },
+    "release": {
+      "correct": 68,
+      "n": 96,
+      "finishes": {
+        "stop": 96
+      },
+      "nonempty": 87,
+      "empty_no_stored_observation": 0,
+      "empty_with_stored_observation": 9,
+      "empty_decision_counts": {
+        "no_usable_evidence": 9
+      },
+      "embedding_transport": {
+        "requests": 109,
+        "errors": 0
+      },
+      "archive_sha256": "368e128a9a861e62c7af4b146e9d449ba516c4a66fa5983c1cf3fc0aa45f260f"
+    },
+    "mem0": {
+      "correct": 65,
+      "n": 96,
+      "finishes": {
+        "stop": 96
+      },
+      "nonempty": 96,
+      "embedding_transport": {
+        "requests": 393,
+        "errors": 0
+      }
+    },
+    "recent": {
+      "correct": 69,
+      "n": 96,
+      "finishes": {
+        "stop": 96
+      },
+      "nonempty": 96
+    },
+    "candidate": {
+      "correct": 68,
+      "n": 96,
+      "finishes": {
+        "stop": 96
+      },
+      "nonempty": 87,
+      "empty_no_stored_observation": 0,
+      "empty_with_stored_observation": 9,
+      "empty_decision_counts": {
+        "no_usable_evidence": 9
+      },
+      "embedding_transport": {
+        "requests": 109,
+        "errors": 0
+      },
+      "archive_sha256": "a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913"
+    }
+  },
+  "paired_vs_candidate": {
+    "closed": {
+      "wins": 50,
+      "losses": 6,
+      "both": 18,
+      "neither": 22,
+      "p": 1.0182093779231849e-09,
+      "delta_pp": 45.833333333333336,
+      "ci95_pp": [
+        33.333333333333336,
+        58.333333333333336
+      ]
+    },
+    "release": {
+      "wins": 0,
+      "losses": 0,
+      "both": 68,
+      "neither": 28,
+      "p": 1,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "mem0": {
+      "wins": 6,
+      "losses": 3,
+      "both": 62,
+      "neither": 25,
+      "p": 0.5078125,
+      "delta_pp": 3.125,
+      "ci95_pp": [
+        -3.125,
+        9.375
+      ]
+    },
+    "recent": {
+      "wins": 3,
+      "losses": 4,
+      "both": 65,
+      "neither": 24,
+      "p": 1,
+      "delta_pp": -1.0416666666666667,
+      "ci95_pp": [
+        -6.25,
+        4.166666666666667
+      ]
+    }
+  },
+  "inference_subset_n": 24,
+  "inference_subset_candidate": 16,
+  "inference_subset_mem0": 14
+}

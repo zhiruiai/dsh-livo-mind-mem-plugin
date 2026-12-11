@@ -5,21 +5,30 @@ from math import comb
 from pathlib import Path
 import csv
 import json
+import os
 import random
+import re
 
-root = Path(__file__).resolve().parent
+scripts = Path(__file__).resolve().parent
+suite = os.environ.get('C3_BENCH_ROUND','4')
+hashes = json.loads((scripts/'protocol-hashes.json').read_bytes())
+assert suite in hashes
+root = Path(os.environ.get('C3_BENCH_WORKSPACE',scripts.parent/f'c3-holdout-v{suite}'))
+protocol_file = (root/'protocol.json').read_bytes()
+assert sha256(protocol_file).hexdigest()==hashes[suite]
+protocol = json.loads(protocol_file)
 gold_file = root/'gold.json'
-assert sha256(gold_file.read_bytes()).hexdigest()=='114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c'
+assert sha256(gold_file.read_bytes()).hexdigest()==protocol.get('gold_sha256',protocol.get('goldSHA256'))
 gold = json.loads(gold_file.read_bytes())
 blind_file=root/'blind.json'
-assert sha256(blind_file.read_bytes()).hexdigest()=='23baf579fc92275f0e35599e56695cfe979f8d032b881a61fa110e410b13655c'
+assert sha256(blind_file.read_bytes()).hexdigest()==protocol.get('inputs_sha256',protocol.get('inputSHA256'))
 sample=json.loads(blind_file.read_bytes())
 allowed={r['id']:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[:len(r['choices'])] for r in sample}
 arms = ['closed','release','mem0','recent','candidate']
 scores, predictions, totals, paired = {}, {}, {}, {}
 for arm in arms:
     rows = json.loads((root/f'{arm}-predictions.json').read_bytes())
-    assert {r['id'] for r in rows} == set(gold) and len(rows) == len(gold) == 160
+    assert {r['id'] for r in rows} == set(gold) and len(rows) == len(gold) == protocol['questions']
     assert all(len(r['prediction'])==1 and r['prediction'] in allowed[r['id']] for r in rows)
     predictions[arm] = {r['id']: r for r in rows}
     scores[arm] = {r['id']: int(r['prediction']==gold[r['id']]) for r in rows}
@@ -67,10 +76,20 @@ def group(keys):
 subsets={
     k:group([i for i in gold if bool(evidence['candidate'][i])==v])
     for k,v in [('candidate_with_evidence',True),('candidate_without_evidence',False)]}
-subsets['candidate_changed_from_rc3']=group([i for i in gold if evidence['candidate'][i]!=evidence['release'][i]])
+subsets['candidate_changed_from_rc3' if suite=='4' else 'candidate_changed_from_rc4']=group([i for i in gold if evidence['candidate'][i]!=evidence['release'][i]])
 sizes={r['id']:len(r['text']) for r in sample}
 for title,low,high in [('one_or_two_turns',0,2),('three_or_four_turns',3,4),('five_plus_turns',5,10**9)]:
     subsets[title]=group([i for i in gold if low<=sizes[i]<=high])
 report=dict(arms=totals,paired_vs_candidate=paired,unique_requests=len(seen),subsets=subsets)
+if suite!='4':
+    report['protocol_sha256']=hashes[suite]
+    for arm in ('candidate','release','mem0'):
+        retrieval=json.loads((root/(arm+'-ctx.json')).read_bytes())
+        report['arms'][arm]['embedding_transport']=retrieval['transport']
+        if arm!='mem0':
+            digest=retrieval['digest']
+            assert re.fullmatch('[a-f0-9]{64}', digest)
+            report['arms'][arm]['archive_sha256']=digest
+    assert report['arms']['release']['archive_sha256']==protocol['release_sha256']
 (root/'metrics.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
 print(json.dumps(report))

@@ -1,0 +1,24 @@
+{
+  "seed": "dsh-c3-independent-v5/",
+  "questions": 96,
+  "excluded_prior_scenes": 448,
+  "corpus_sha256": "e9920491b31f9d00ecf31e51727b495dd6b0d05f4a96f273a343e81b6775a8f0",
+  "release_sha256": "368e128a9a861e62c7af4b146e9d449ba516c4a66fa5983c1cf3fc0aa45f260f",
+  "selection": "Ascending SHA256(seed+scene), then SHA256(seed+scene/questionIndex); deduplicate normalized transcripts from all previous rounds.",
+  "inputs_sha256": "3d3e9c494a436dadd279cb9864c53ea48899c119fce19a3f21e1805f63754fa8",
+  "gold_sha256": "883f4e2452f18adb578e289b0d909122d2b002f099b1b24437f28728021b1769",
+  "arms": [
+    "closed",
+    "recent",
+    "release",
+    "mem0",
+    "candidate"
+  ],
+  "inference_subset": "First 24 by SHA256('dsh-c3-v5-mem0-infer-audit-24/'+questionID)",
+  "inference_context": 16384,
+  "inference_max_output": 2048,
+  "primary": "Exact option agreement with C3-D published answers",
+  "reader": "v4 prompt; Qwen2.5-1.5B-Instruct Q5_K_M, seed 42, temperature 0",
+  "retrieval": "BGE-small-zh-v1.5; query stem only; <=2 sources x 160 Unicode code points",
+  "statistics": "Dialogue-paired two-sided exact McNemar and bootstrap interval, 10000 draws, seed 20261209."
+}

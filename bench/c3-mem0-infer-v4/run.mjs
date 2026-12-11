@@ -1,28 +1,23 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {appendFileSync,existsSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {verifyEmbeddings} from '../c3-holdout-v4/verify-embeddings.mjs';
+import {here as main, round, sample as all, sha} from '../c3-holdout-v4/inputs.mjs';
 
-const here = name => new URL(name,import.meta.url);
-const main = name => new URL('../c3-holdout-v4/'+name,import.meta.url);
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+assert(['4','5'].includes(round));
+const round5 = round === '5';
+const here = name => new URL((round5 ? '../c3-mem0-infer-v5/' : './')+name,import.meta.url);
 const [stage,archive,hash] = process.argv.slice(2);
 const out = here;
 assert(['ids','run','read'].includes(stage));
 assert.match(hash,/^[a-f0-9]{64}$/u);
 assert.equal(sha(readFileSync(archive)),hash);
-assert.equal(sha(readFileSync(here('protocol.json'))),'f9054f3dbb2460d4d3ff435e914a2c0c2f761d93e70028ec5a3dad50ed782948');
-assert.equal(sha(readFileSync(main('protocol.json'))),'5e56b576002c5339742026bc6f79dd5e10896bc319d39da0e94bf6709df07443');
-const blind = readFileSync(main('blind.json'));
-assert.equal(sha(blind),'23baf579fc92275f0e35599e56695cfe979f8d032b881a61fa110e410b13655c');
-const all = JSON.parse(blind);
-assert.equal(all.length,160);
-const rankId = id => sha('dsh-c3-v4-mem0-infer-audit-24/'+id);
+if (!round5) assert.equal(sha(readFileSync(here('protocol.json'))),'f9054f3dbb2460d4d3ff435e914a2c0c2f761d93e70028ec5a3dad50ed782948');
+const rankId = id => sha((round5 ? 'dsh-c3-v5-mem0-infer-audit-24/' : 'dsh-c3-v4-mem0-infer-audit-24/')+id);
 const ids = all.map(row=>row.id).sort((a,b)=>rankId(a).localeCompare(rankId(b),'en')).slice(0,24);
-const manifest = JSON.stringify({candidate:hash,ids},null,2);
+const manifest = JSON.stringify(round5 ? {referenceArchive:hash,ids} : {candidate:hash,ids},null,2);
 if (stage === 'ids') {
   if(existsSync(here('manifest.json'))) assert.equal(readFileSync(here('manifest.json'),'utf8'),manifest);
   else writeFileSync(here('manifest.json'),manifest,{flag:'wx'});

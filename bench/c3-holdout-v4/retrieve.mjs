@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { sample,sha,here } from './inputs.mjs';
+import { sample,sha,here,protocol } from './inputs.mjs';
 import { verifyEmbeddings } from './verify-embeddings.mjs';
 
 const [arm,archive,digest] = process.argv.slice(2);
@@ -64,7 +64,7 @@ if (arm === 'mem0') {
   });
 } else {
   assert.equal(sha(readFileSync(archive)),digest);
-  if (arm === 'release') assert.equal(digest,'c241417bae01622b4f1ed6f639b3a09aa7a78eaaa8b89734d26e1fc5e1985042');
+  if (arm === 'release') assert.equal(digest,protocol.release_sha256 ?? 'c241417bae01622b4f1ed6f639b3a09aa7a78eaaa8b89734d26e1fc5e1985042');
   execFileSync('tar',['-xf',archive,'-C',work]);
   const load = rel => import(pathToFileURL(join(work,'package','lib',rel+'.js')).href);
   plugin = {...await load('memory/engine'),...await load('retrieval/selection'),...await load('harness/recall-context')};

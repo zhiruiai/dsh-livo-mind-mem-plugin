@@ -1,0 +1,171 @@
+{
+  "candidate_sha256": "a6bd3c50d8fd2b588cbd7e5b67dfdd51ec611d9ca7acaa6c61d5a23ca913d913",
+  "c3_v4_replay": {
+    "questions": 160,
+    "rc5": {
+      "correct": 114,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 143,
+      "empty_no_stored_observation": 1,
+      "empty_with_stored_observation": 16,
+      "empty_decision_counts": {
+        "no_usable_evidence": 17
+      }
+    },
+    "rc4": {
+      "correct": 115,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 140,
+      "empty_no_stored_observation": 1,
+      "empty_with_stored_observation": 19,
+      "empty_decision_counts": {
+        "no_usable_evidence": 20
+      }
+    },
+    "mem0_raw": {
+      "correct": 121,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 160
+    },
+    "recent": {
+      "correct": 122,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 160
+    },
+    "changed_context_ids": [
+      "51-101/0",
+      "50-42/0",
+      "20-21/0"
+    ]
+  },
+  "cmrc-holdout-v3": {
+    "changed_ranked_sources": 0,
+    "arms": {
+      "candidate": {
+        "hit_at_1": 355,
+        "hit_at_2": 405
+      },
+      "mem0": {
+        "hit_at_1": 316,
+        "hit_at_2": 364
+      }
+    },
+    "questions": 475,
+    "transport": {
+      "requests": 512,
+      "non2xx": 0,
+      "fetchErrors": 0,
+      "bodyErrors": 0
+    }
+  },
+  "friendsqa-blind-v1": {
+    "changed_ranked_sources": 0,
+    "arms": {
+      "candidate": {
+        "hit_at_1": 197,
+        "hit_at_2": 252
+      },
+      "mem0": {
+        "hit_at_1": 189,
+        "hit_at_2": 235
+      }
+    },
+    "questions": 380,
+    "transport": {
+      "requests": 381,
+      "non2xx": 0,
+      "fetchErrors": 0,
+      "bodyErrors": 0
+    }
+  },
+  "controls_v4": {
+    "mem0": {
+      "matched": {
+        "n": 12,
+        "nonempty": 12,
+        "own_answer": 12,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      },
+      "unrelated": {
+        "n": 12,
+        "nonempty": 12,
+        "own_answer": 12,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      },
+      "wrong_person": {
+        "n": 12,
+        "nonempty": 12,
+        "own_answer": 12,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      },
+      "erased": {
+        "n": 12,
+        "nonempty": 0,
+        "own_answer": 0,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      }
+    },
+    "candidate": {
+      "matched": {
+        "n": 12,
+        "nonempty": 11,
+        "own_answer": 9,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      },
+      "unrelated": {
+        "n": 12,
+        "nonempty": 0,
+        "own_answer": 0,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      },
+      "wrong_person": {
+        "n": 12,
+        "nonempty": 1,
+        "own_answer": 1,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      },
+      "erased": {
+        "n": 12,
+        "nonempty": 0,
+        "own_answer": 0,
+        "foreign_answer": 0,
+        "foreign_source": 0,
+        "foreign_answer_or_source": 0,
+        "unattributed_source": 0
+      }
+    }
+  }
+}
