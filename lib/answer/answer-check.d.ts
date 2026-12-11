@@ -9,6 +9,10 @@ interface AnswerCheck {
     };
     direct?: boolean;
     fallback?: string;
+    fallbackWhen?: {
+        prefix: RegExp;
+        matches: (answer: string) => boolean;
+    };
     unavailable?: ReturnType<typeof unavailableAnswer>;
 }
 import { unavailableAnswer } from './answerability.js';

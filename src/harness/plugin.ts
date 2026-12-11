@@ -281,7 +281,7 @@ export function apply(ctx: Context, config: Config = {}): void {
             (text.startsWith(attributedLine.speaker + '：') ||
               text.startsWith(attributedLine.speaker + ':')) &&
             !/[“”「」『』"\n\r]/u.test(attributedLine.body);
-          const observationReceipt =
+          const canConfirmObservation =
             !facts?.length &&
             conversational &&
             !sensitive &&
@@ -289,12 +289,17 @@ export function apply(ctx: Context, config: Config = {}): void {
             message.content.length === 1 &&
             message.content[0].type === 'text' &&
             (standaloneQuote || (isConversationStatement(text) && declaresRelationship(text)));
+          const singleUtterance =
+            standaloneQuote &&
+            !/[：:，,；;。.!?！？]/u.test(attributedLine.body.replace(/[。.!?！？]$/u, ''));
           staged.set(message.id, {
             kind: 'write',
             input: { ...input, facts, ...(conversational && { captureEpisodes: 'conversation' }) },
             rememberRecent,
             acknowledge,
-            observationReceipt,
+            ...(canConfirmObservation && {
+              observationReceipt: singleUtterance ? 'speaker' : 'statement',
+            }),
             signal,
             ...(offline && { modelRoute: { ...modelSelection, llm: offline } }),
           });

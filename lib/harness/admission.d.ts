@@ -13,7 +13,7 @@ interface StagedOperation {
     admittedAt?: number;
     signal?: AbortSignal;
     acknowledge?: boolean;
-    observationReceipt?: boolean;
+    observationReceipt?: 'speaker' | 'statement';
     rememberRecent?: boolean;
     boundary?: boolean;
     modelRoute?: ModelRoute;

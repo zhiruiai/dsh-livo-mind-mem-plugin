@@ -1,5 +1,5 @@
-// Run the documented exchange through a real local reader and fresh DSH
-// processes. Only the temporary profile and workspace receive the test data.
+// Run the fictional exchange through fresh DSH processes. By default it uses
+// the local reader. --sodu selects the packaged SODU provider configuration.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -9,7 +9,16 @@ import { promisify } from 'node:util';
 import { findDsh } from './dsh-cli.mjs';
 
 const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
-assert(archive, 'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz>');
+assert(archive, 'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz> [--sodu]');
+const sodu = process.argv.slice(3).includes('--sodu');
+if (sodu) {
+  const gateway = new URL(process.env.SODU_BASE_URL);
+  assert(
+    gateway.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(gateway.hostname),
+    'SODU_BASE_URL must use HTTPS for a remote gateway.',
+  );
+  assert(process.env.SODU_API_KEY, 'Set SODU_API_KEY for the chosen gateway.');
+}
 const cli = await findDsh();
 const model = process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
 const base = new URL(process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
@@ -90,6 +99,7 @@ try {
     join(installed, 'chinese-local.patch.yml'),
     '--patch',
     patch,
+    ...(sodu ? ['--patch', join(installed, 'sodu.patch.yml')] : []),
     '--approval-policy',
     'never',
   ];

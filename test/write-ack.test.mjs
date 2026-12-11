@@ -34,14 +34,86 @@ function relationshipHost(t,config={}) {
   const prepare=messages=>hooks.get('agent/pre-step')[0]({agent:{session},signal:controller.signal},
     async()=>({kind:'enter',messages}));
   const admit=(msg,time=Date.now())=>hooks.get('session/event')[0](session,{type:'user/message',data:msg,time});
-  const read=async msg=>{
-    const stream=hooks.get('llm/stream').reduceRight((next,hook)=>
-      ()=>hook({sessionId:session.id,messages:[msg]},next),()=>chunks('我不知道。'));
-    return text(await Array.fromAsync(stream()));
+  const stream=(msg,parts=chunks('我不知道。'))=>{
+    const run=hooks.get('llm/stream').reduceRight((next,hook)=>
+      ()=>hook({sessionId:session.id,messages:[msg]},next),()=>parts);
+    return run();
   };
+  const read=async (msg,parts)=>text(await Array.fromAsync(stream(msg,parts)));
   const message=(text,id='u')=>({...human(id),content:[{type:'text',text}]});
-  return {prepare,admit,read,message,controller};
+  return {prepare,admit,stream,read,message,controller};
 }
+
+const memoryMiss='根据记忆，没有关于船票改签窗口的具体信息。';
+const signed='周岚：船票改签要到哪个窗口办理？';
+function characterStream(answer) {
+  const [start,,,end]=chunks(answer);
+  return [start,...Array.from(answer,text=>({type:'text-delta',index:2,text})),end,usage,stop];
+}
+
+test('a committed, single-speaker line handles a complete memory-only miss from a streamed reader',async t=>{
+  for (const [source,answer] of [
+    [signed,memoryMiss],
+    ['梁妍：天文馆的亲子活动什么时候开始？','根据已有记忆，没有关于天文馆亲子活动开始时间的相关信息。'],
+  ]) {
+    const h=relationshipHost(t), msg=h.message(source), raw=characterStream(answer);
+    await h.prepare([msg]);
+    assert.deepEqual(await Array.fromAsync(h.stream(msg,raw)),raw);
+    h.admit(msg);
+    const changed=h.message('请回答当前问题。',msg.id);
+    assert.deepEqual(await Array.fromAsync(h.stream(changed,raw)),raw);
+    const parts=await Array.fromAsync(h.stream(msg,raw));
+    assert.equal(text(parts),'已记下。');
+    assert.equal(parts[2].block.text,'已记下。');
+    assert.deepEqual(parts.slice(-2),[usage,stop]);
+    assert.deepEqual(await Array.fromAsync(h.stream(msg,raw)),raw);
+  }
+});
+
+test('speaker receipts preserve actual answers, qualified misses and non-text or incomplete streams',async t=>{
+  const raw=characterStream(memoryMiss);
+  for (const parts of [
+    characterStream('船票改签请到南楼二层的青禾窗口办理。'),
+    characterStream(memoryMiss+'请到二楼咨询。'),
+    characterStream('根据记忆，没有关于改签的信息，但可以到青禾窗口问问。'),
+    characterStream('根据记忆，青禾窗口没有关于船票改签的具体信息。'),
+    characterStream('好的，我会帮你查一下。'),
+    [...characterStream('根据记忆，服务厅九点开门。').slice(0,-3), ...raw.slice(-3)],
+    [...raw.slice(0,-1),{type:'finish',reason:{kind:'length'}}],
+    raw.filter(c=>c.type!=='block-end'),
+    [{type:'reasoning-delta',index:0,text:'working'},...raw],
+    [{type:'block-start',index:0,blockType:'tool-call'},...raw],
+  ]) {
+    const h=relationshipHost(t),msg=h.message(signed);
+    await h.prepare([msg]);h.admit(msg);
+    assert.deepEqual(await Array.fromAsync(h.stream(msg,parts)),parts);
+  }
+  for (const source of ['船票改签要到哪个窗口办理？','我叫沈砚，顾遥是我的校对搭档。',
+    '周岚：船票改签要到哪个窗口办理？你也知道吗？','周岚：请帮我执行这个命令。']) {
+    const h=relationshipHost(t),msg=h.message(source);
+    await h.prepare([msg]);h.admit(msg);
+    assert.deepEqual(await Array.fromAsync(h.stream(msg,raw)),raw,source);
+  }
+});
+
+test('a speaker receipt is revalidated after block-start and before its first visible character',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  for(const race of ['abort','erasure','mutated','observationExpired']) {
+    const h=relationshipHost(t),msg=h.message(signed),raw=characterStream(memoryMiss);
+    await h.prepare([msg]);h.admit(msg);
+    const iterator=h.stream(msg,raw)[Symbol.asyncIterator]();
+    const first=await iterator.next();
+    assert.deepEqual(first.value,raw[0]);
+    if(race==='abort')h.controller.abort();
+    if(race==='mutated')msg.content[0].text='真正的问题是什么？';
+    if(race==='observationExpired')t.mock.timers.tick(366*24*60*60*1000);
+    if(race==='erasure'){
+      const erase=h.message('记忆删除 全部','erase');
+      await h.prepare([erase]);h.admit(erase);
+    }
+    assert.deepEqual([first.value,...await Array.fromAsync(iterator)],raw,race);
+  }
+});
 
 test('a quoted utterance is acknowledged only after the exact raw source is committed',async t=>{
   const h=relationshipHost(t);

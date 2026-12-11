@@ -7,6 +7,7 @@ import type { ForgetReceipt } from '../memory/types.js';
 
 interface WriteConfirmation {
   declaration?: string;
+  speakerVisible?: () => boolean;
   text?: string;
   report?: ForgetReceipt;
   signal?: AbortSignal;
@@ -22,11 +23,24 @@ interface PendingAcknowledgment {
   reply?: string;
   signal?: AbortSignal;
   readingDeclaration?: boolean;
+  speakerVisible?: () => boolean;
 }
 
 const lifetime = 120_000;
 const maxSessions = 128;
 const acknowledgment = Object.freeze({ fallback: '已记下。' });
+// Only after a private speaker's exact words commit. Match one complete
+// absence statement, so a real answer or follow-up stays with the reader.
+const speakerAcknowledgment = Object.freeze({
+  ...acknowledgment,
+  fallbackWhen: {
+    prefix: /^[根现记]/u,
+    matches: (answer: string) =>
+      /^(?:根据(?:已有|现有)?记忆[，,]\s*|(?:现有)?记忆中[，,]?\s*)(?:没有|未找到|没有找到)(?:关于[\p{Script=Han}A-Za-z0-9]{1,40}的(?:具体|相关|详细)?|相关)(?:信息|记录)[。.!！]?$/u.test(
+        answer,
+      ) && !/但是|不过|然而|建议|你可以|您可以|请到|请去/u.test(answer),
+  },
+});
 const id = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 256;
 const textOnly = (message: { content: readonly { type: string; text?: string }[] }) =>
@@ -114,12 +128,13 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
     }
     const stream = checkStream(
       inspect(next()),
-      acknowledgment,
+      entry.speakerVisible ? speakerAcknowledgment : acknowledgment,
       () =>
         consistent &&
         (!opened || closed) &&
         current() &&
-        (!entry.source || matchesTurn(request, entry)),
+        (!entry.source || matchesTurn(request, entry)) &&
+        (!entry.speakerVisible || entry.speakerVisible()),
     );
     if (!entry.source) return stream;
     // The exact committed statement claimed this stream before its deadline.
@@ -163,6 +178,7 @@ export function installWriteAcknowledgment(ctx: Context, engine: MemoryEngine) {
       source,
       reply: reply ?? undefined,
       signal: receipt?.signal,
+      speakerVisible: typeof receipt?.declaration === 'string' ? receipt.speakerVisible : undefined,
     });
   };
 }

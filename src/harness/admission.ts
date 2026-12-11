@@ -18,7 +18,7 @@ interface StagedOperation {
   admittedAt?: number;
   signal?: AbortSignal;
   acknowledge?: boolean;
-  observationReceipt?: boolean;
+  observationReceipt?: 'speaker' | 'statement';
   rememberRecent?: boolean;
   boundary?: boolean;
   modelRoute?: ModelRoute;
@@ -88,12 +88,18 @@ export function createAdmissionQueue(
         operation.observationReceipt &&
         !operation.signal?.aborted &&
         report.stored &&
-        !report.duplicate &&
-        engine
-          .listObservations({ ...request, at: Date.now() })
-          .some((row) => row.id === id && row.value === request.text)
+        !report.duplicate
       ) {
-        confirmWrite(session, id, { declaration: request.text, signal: operation.signal });
+        const visible = () =>
+          engine
+            .listObservations({ ...request, at: Date.now() })
+            .some((row) => row.id === id && row.value === request.text);
+        if (visible())
+          confirmWrite(session, id, {
+            declaration: request.text,
+            signal: operation.signal,
+            speakerVisible: operation.observationReceipt === 'speaker' ? visible : undefined,
+          });
       }
       if (operation.boundary) recent.delete(session);
       if (report.stored && operation.modelRoute && engine.topicBatchDue(request)) {
@@ -137,7 +143,7 @@ export function createAdmissionQueue(
       operation.observationReceipt &&
       (event.data.content.length !== 1 || event.data.content[0]?.type !== 'text')
     ) {
-      operation.observationReceipt = false;
+      operation.observationReceipt = undefined;
     }
     commitOperation(session, staged, id, operation, operation.admittedAt ?? event.time);
   });
