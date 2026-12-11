@@ -46,6 +46,18 @@ test('Chinese possessives retain the speaker, the predicate and its direction',(
   ]),'摄影奖，奖金是三百元');
 });
 
+test('job descriptions bind the title to the named person on the same clause', () => {
+  const q = '乔木的职业是什么？';
+  const fact = (text) => attributedAnswer(q,[{id:'source',quote:text}]);
+  assert.equal(fact('我叫杨帆，我的职业是陶艺师。我的同事乔木是一名版画师。'),'版画师');
+  assert.equal(fact('乔木担任工程师。'),'工程师');
+  for (const source of [
+    '我是乔木所在公司的工程师。', '我的同事乔木想当版画师。',
+    '乔木是一名画家的助理。', '我的同事和乔木是一名版画师。', '听说乔木是一名版画师。',
+    '乔木是一名版画师吗？', '我的同事林杉是一名版画师。'
+  ]) assert.equal(fact(source),null);
+});
+
 test('multiple answers, hypotheticals and instructions cannot become literal facts',()=>{
   const texts=['我叫陶然，沈岸是我的搭档。','我叫陶然，柳禾是我的搭档。'];
   const q='陶然的搭档是谁？';

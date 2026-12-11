@@ -60,6 +60,30 @@ const namedProfile = new RegExp(
 );
 const profileClause = new RegExp('^(' + profileFields + ')(?:是|为|有)?(.+)$', 'u');
 
+// A role followed by the requested name, as in "我的同学林杉是一名设计师",
+// explicitly binds the occupation to that person. A goal or an incidental
+// reference to someone's employer, training or job title cannot bind it.
+function namedOccupation(clause: string, target: string): string | undefined {
+  const [subject, job, ...rest] = clause.split(/(?:是|担任)(?:一[名位个])?/u);
+  if (!job || rest.length || !subject.endsWith(target)) return;
+  const relation = subject.slice(0, -target.length);
+  if (
+    relation &&
+    (!relation.startsWith('我的') ||
+      relation.length > 8 ||
+      /[的说问称与和或]/u.test(relation.slice(2)) ||
+      !personRole.test(relation.slice(2)))
+  )
+    return;
+  if (/的|想|希望|打算|学习|候选|前任|退休|还是|或者|[我你他她]/u.test(job)) return;
+  if (
+    /^[\p{Script=Han}]{0,13}(?:工作者|工程师|医师|医生|护士|学者|研究员|作家|记者|演员|教练|律师|司机|厨师|师|员)$/u.test(
+      job,
+    )
+  )
+    return job;
+}
+
 // In a profile paragraph, elided subjects remain attached to the named
 // person only while every following clause continues the same description.
 function profileDetail(source: string, person: string, field: string, role: string): string | null {
@@ -145,6 +169,7 @@ function claims<Row extends SourceRow>(
   const witness = identified && intro[1] === '我是' && !q.includes(label) ? identity?.row : null;
   const owner = (label: string) => (label === '我' ? (speaker ?? '我') : label);
   const result: Claim<Row>[] = [];
+  const request = namedProfile.exec(q);
   const sentences = source.split(/[。；;！!]/u);
   for (const [index, sentence] of sentences.entries()) {
     const clauses = sentence.split(/[，,]/u);
@@ -153,6 +178,11 @@ function claims<Row extends SourceRow>(
       // claim. Only an independent first clause or a speaker intro is safe.
       if (i && !(i === 1 && index === 0 && intro && clauses[0].trim() === intro[0])) continue;
       const s = clause.trim();
+      if (request?.[2] === '职业') {
+        const job = namedOccupation(s, request[1]);
+        if (job)
+          result.push({ owner: request[1], self: false, field: '职业', value: job, edge: false });
+      }
       const back = inverse.exec(s);
       if (back) {
         const [, entity, actor, field] = back;
@@ -184,7 +214,6 @@ function claims<Row extends SourceRow>(
             detail,
             witness,
           });
-          const request = namedProfile.exec(q);
           if (
             actor === '我' &&
             request &&
