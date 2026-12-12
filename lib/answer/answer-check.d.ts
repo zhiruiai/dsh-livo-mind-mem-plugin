@@ -29,7 +29,7 @@ export declare function installAnswerCheck(ctx: Context, engine: Pick<MemoryEngi
         id: string;
     }, human: Pick<UserMessage, "id" | "content">, injection: {
         id: string;
-    }, data: AnswerContext, stillVisible?: () => boolean): void;
+    }, data: AnswerContext, stillVisible?: () => boolean, clearedScope?: (user: UserMessage) => boolean): void;
     afterWrite(session: {
         id: string;
     }, id: string, before: string, external: number): void;

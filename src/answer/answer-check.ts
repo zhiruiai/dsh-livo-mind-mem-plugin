@@ -19,6 +19,7 @@ interface PendingReply {
   spoken: boolean;
   speakerQuote: boolean;
   verifiedQuestion?: string;
+  clearedLookup?: { text: string; scope: (user: UserMessage) => boolean };
   revision: ReturnType<MemoryEngine['revision']>;
   expires: number;
 }
@@ -27,7 +28,11 @@ import { extractFacts } from '../memory/engine.js';
 import { isChineseTurn, renderMemoryContext } from './presentation.js';
 import { chineseVersion, offScene, requestsVerbatim } from '../language/chinese.js';
 import { applyGroundedCandidate, groundedAnswerCandidate } from './grounded-answer.js';
-import { requestedMissingReply, unavailableAnswer } from './answerability.js';
+import {
+  memoryOnlyMissingReply,
+  requestedMissingReply,
+  unavailableAnswer,
+} from './answerability.js';
 import { quotedDialogueReply } from './dialogue-reply.js';
 
 // Only an unqualified absence-of-knowledge answer is eligible. A qualified
@@ -435,6 +440,55 @@ export function installAnswerCheck(
     // The host can append runtime and skill context to the user's turn.
     // Another admission, assistant reply or tool result ends this opportunity.
     const at = messages.findLastIndex((m) => m.source?.kind === 'user');
+    if (entry.clearedLookup) {
+      const lookup = entry.clearedLookup;
+      pending.delete(request.sessionId);
+      const reply = () => {
+        const human = messages[at];
+        if (
+          request.messages !== messages ||
+          !human ||
+          human.role !== 'user' ||
+          human.source?.kind !== 'user' ||
+          human.id !== entry.humanId ||
+          !lookup.scope(human) ||
+          human.content.length !== 1 ||
+          human.content[0].type !== 'text' ||
+          human.content[0].text.trim() !== lookup.text ||
+          messages.some(
+            (m, i) =>
+              i !== at &&
+              !(
+                (m.role === 'system' && m.source?.kind === 'system-prompt') ||
+                (m.role === 'user' &&
+                  ['runtime-context', 'skill-catalog'].includes(m.source?.kind ?? ''))
+              ),
+          )
+        )
+          return;
+        const system = [
+          request.system ?? '',
+          ...messages
+            .filter((m) => m.role === 'system')
+            .flatMap((m) =>
+              m.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])),
+            ),
+        ].join('\n');
+        return memoryOnlyMissingReply(system);
+      };
+      const answer = reply();
+      if (!answer) return next();
+      return replyFromRecord(
+        next,
+        answer,
+        () =>
+          !request.signal?.aborted &&
+          Date.now() <= entry.expires &&
+          engine.revision() === entry.revision &&
+          entry.stillVisible?.() === true &&
+          reply() === answer,
+      );
+    }
     if (
       at < 1 ||
       messages[at].id !== entry.humanId ||
@@ -526,6 +580,7 @@ export function installAnswerCheck(
     injection: { id: string },
     data: AnswerContext,
     stillVisible?: () => boolean,
+    clearedScope?: (user: UserMessage) => boolean,
   ) => {
     pending.delete(session.id);
     const text = human.content
@@ -537,7 +592,7 @@ export function installAnswerCheck(
       data?.verifiedBehavior?.spokenAgreement &&
         (data.verifiedBehavior.literalTrigger || data.verifiedBehavior.verifiedScene),
     );
-    const check = answerCheck(text, data) ?? (spoken ? {} : null);
+    const check = answerCheck(text, data) ?? (spoken || clearedScope ? {} : null);
     if (!check) return;
     if (pending.size >= 128) {
       const oldest = pending.keys().next();
@@ -548,6 +603,7 @@ export function installAnswerCheck(
       evidenceId: injection.id,
       check,
       stillVisible,
+      ...(clearedScope && { clearedLookup: { text, scope: clearedScope } }),
       spoken,
       speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
       verifiedQuestion:

@@ -19,6 +19,7 @@ interface AttributedMatch<Row> {
     claims?: Claim<Row>[];
     withdrawn?: boolean;
 }
+export declare function asksNamedProfileField(text: string): boolean;
 export declare function foreignProfileQuestion(text: string, rows: SourceRow[]): boolean;
 export declare function declaresRelationship(source: string): boolean;
 export declare function attributedEvidence<Row extends SourceRow>(text: string, rows: Row[]): AttributedMatch<Row>[];

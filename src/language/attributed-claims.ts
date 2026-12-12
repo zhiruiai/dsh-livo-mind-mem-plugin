@@ -58,6 +58,9 @@ const namedProfile = new RegExp(
     ')(?:是什么|是哪些|有哪些|是什么样的|是多少|是什么样子)$',
   'u',
 );
+export function asksNamedProfileField(text: string): boolean {
+  return namedProfile.test(text);
+}
 const profileClause = new RegExp('^(' + profileFields + ')(?:是|为|有)?(.+)$', 'u');
 
 // A role followed by the requested name, as in "我的同学林杉是一名设计师",

@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { Context } from '@deepseek-ai/cordis';
 import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands';
 import { installAnswerCheck } from '../answer/answer-check.js';
+import { closedMemoryLookup, missingRecordedSpeaker } from '../answer/answerability.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
 import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
@@ -332,6 +333,36 @@ export function apply(ctx: Context, config: Config = {}): void {
         }
         if (forgotAll) continue;
         context = responseContext(result, plan, suppressedKeys, states, command ? '' : text);
+        if (
+          (!context || (context.action === 'missing' && !contextMessage(context, text, false))) &&
+          !result.evidence.length &&
+          !command &&
+          !sensitive &&
+          privateSession &&
+          singleHuman &&
+          message.content.length === 1 &&
+          message.content[0].type === 'text' &&
+          closedMemoryLookup(text)
+        ) {
+          const missing = () =>
+            engine.clearedForLookup(read, closedMemoryLookup) ||
+            missingRecordedSpeaker(text, engine.completeLookupSources({ ...read, at: Date.now() }));
+          if (missing()) {
+            const sameScope = (user: typeof message) => {
+              const now = identity(profile, config, session, user);
+              return (
+                isPrivateSession(profile, config, user) &&
+                now?.role === scope.role &&
+                now.subject === scope.subject
+              );
+            };
+            // Store the pending check separately from the model messages. A
+            // general-purpose reader must receive its normal, unmodified input.
+            track(session, message, message, {}, missing, sameScope);
+            context = undefined;
+            continue;
+          }
+        }
         if (
           (result.spokenAgreement ||
             result.reason === 'speaker_quote' ||
