@@ -43,6 +43,14 @@
 
 在候选包封存和查看该轮正确率之前，追加同一批全部 96 场的 Mem0 OSS `infer:true` 对照。已完成的预注册 16 场逐条复用原始 SDK 记录，其余 80 场以相同模型、输入、SDK 参数和独立用户范围执行，进度按场景保存。最终逐题与相同的候选包输出配对。成功写入且检索为空时向读者提供空上下文，SDK 抛错的场景记错，读取或模型服务中断时标记整轮未完成。报告同时给出抽取格式、SDK 错误、实际非空证据数及配对区间。原文对照仍是预注册主要指标。
 
+全量 96 场上，RC11 答对 76 场，Mem0 默认抽取答对 66 场，分别为 79.17% 和 68.75%。RC11 独对 18 场，Mem0 独对 8 场，共同答对 58 场、共同答错 12 场。差值 +10.42 个百分点，95% 配对区间为 [0.00，+20.83]，双侧精确 p = 0.076。区间包含零。Mem0 的 96 次写入与搜索均执行完毕，共存 243 条记忆，95 场找到证据。96 次模型抽取中，94 次返回符合 SDK 结构的 JSON，一次结构较宽松，一次 JSON 无效。95 次正常结束，一次达到 2,048 个生成 token 的上限。329 次向量请求成功。使用相同本地读者逐题验证全部请求摘要，16 条前期记录由运行时固定本地模型名，其余 80 条另含模型名审计字段。[完整抽取统计与逐题请求摘要](default96.json)
+
+## RC12 封包复核
+
+RC12 使用同一批题验证宿主输出修正。将安装包 `e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443` 解包后，从每个场景的空库重新写入并检索，实际发出 116 个成功的向量请求。全部 96 场的来源、引文、决策和写入统计与 RC11 一致。96 个本地候选读者请求逐题具有相同的 SHA-256，因此复用原始读者选项；重新配对得到对 Mem0 原文 76 比 70、对默认抽取 76 比 66，预注册的 16 场默认抽取为 13 比 9。该复核使用同一批数据。[逐场核验报告](verification.json) · [复核程序](verify-rc12.py)
+
+远端 24 场两臂共 48 个请求体均与 RC11 逐字节相同。另向 `sodu-prd-medium` 网关重新发送全部 42 个不同请求，跨运行缓存命中为零。RC12 实际答对 20/24，Mem0 原文 21/24，候选侧一次格式无效按错。成对结果为候选独对 1、Mem0 独对 2，差值 −4.17 个百分点，95% 配对区间为 [−16.67，+8.33]，双侧精确 p = 1.000。[RC12 独立网关实跑](rc12-remote-result.json)
+
 ## 复跑
 
 使用第九轮的公共检索和评分工具。在仓库根目录安装 `bench` 依赖，按第七轮说明启动监听 19872 的中文 BGE、19942 的本地读者和 19945 的本地抽取器。将 `$archive` 和 `$rc10` 分别指向待评估的候选包和 RC10 封存包。[模型与工具版本](../c3-holdout-v7/README.md)
@@ -72,4 +80,15 @@ python bench/c3-holdout-v10/score-default.py $candidateSha
 node bench/c3-holdout-v5/remote-reader.mjs --self-test bench/c3-holdout-v10/candidate-ctx.json $candidateSha
 $reportPath = (node bench/c3-holdout-v5/remote-reader.mjs --strict-score bench/c3-holdout-v10/candidate-ctx.json $candidateSha | ConvertFrom-Json).result
 python bench/c3-holdout-v7/remote-score.py $reportPath $candidateSha
+```
+
+复核 RC12 时，前述 `$archive` 使用 RC11，另将 `$rc12` 指向 RC12 安装包。保留前述 RC11 原始远端响应目录及本地抽取进度，以便逐项检查原始请求。单独的工作目录用于 RC12 写入与检索。
+
+```powershell
+$rc12Sha = 'e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443'
+python bench/c3-holdout-v10/verify-rc12.py $rc12 $rc12Sha --retrieve-only
+$rc12Context = 'dist/c3-rc12-v10-verify/candidate-ctx.json'
+$rc12Run = (node bench/c3-holdout-v5/remote-reader.mjs --strict-score $rc12Context $rc12Sha | ConvertFrom-Json).result
+python bench/c3-holdout-v7/remote-score.py $rc12Run $rc12Sha --candidate-context $rc12Context --output bench/c3-holdout-v10/rc12-remote-result.json
+python bench/c3-holdout-v10/verify-rc12.py $rc12 $rc12Sha --new-remote-report $rc12Run
 ```

@@ -127,6 +127,7 @@ result = dict(protocol_sha256=scores['protocol_sha256'], previous_sha256=old_sha
               remote=dict(n=remote['sample'],total_arm_requests=len(remote_new),
                           identical_request_bodies=sum(a==b for a,b in zip(remote_old,remote_new,strict=True)),
                           reused_rc11_responses=args.new_remote_report is None,correct=remote['correct'],
+                          report_sha256=remote['raw_report_sha256'],attempts=remote['attempts'],cache_hits=remote['cache_hits'],
                           invalid=remote['invalid'],paired=remote['paired'],requests=remote_new),
               rows=items)
 (here/'verification.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
