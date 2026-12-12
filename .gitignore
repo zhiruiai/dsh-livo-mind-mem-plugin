@@ -205,7 +205,9 @@ __pycache__/
 !/bench/c3-holdout-v10/infer-manifest.json
 !/bench/c3-holdout-v10/metrics.json
 !/bench/c3-holdout-v10/default96.json
+!/bench/c3-holdout-v10/verification.json
 !/bench/c3-holdout-v10/regressions.json
+!/bench/c3-holdout-v10/sensitivity.json
 !/bench/c3-holdout-v10/followup-controls.mjs
 !/bench/c3-holdout-v10/questions.csv
 !/bench/c3-holdout-v10/audit.csv
