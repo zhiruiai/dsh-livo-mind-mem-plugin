@@ -1,6 +1,6 @@
 {
   "name": "dsh-mind-mem-plugin",
-  "version": "0.13.0-rc.13",
+  "version": "0.13.0-rc.14",
   "description": "Evidence-linked conversational memory for DeepSeek Harness.",
   "license": "MIT",
   "repository": {

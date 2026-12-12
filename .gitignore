@@ -250,3 +250,15 @@ __pycache__/
 !/bench/cmrc-holdout-v7/rc13-metrics.json
 !/bench/perltqa-rc7/rc13-results.json
 !/bench/perltqa-rc7/README.md
+
+# Synthetic desktop dialogue fixtures and reproducible, scored host reports.
+!/bench/desktop-core-v1/
+/bench/desktop-core-v1/*
+!/bench/desktop-core-v1/*.mjs
+!/bench/desktop-core-v1/*.json
+!/bench/desktop-core-v1/README.md
+!/bench/desktop-core-validation/
+/bench/desktop-core-validation/*
+!/bench/desktop-core-validation/*.py
+!/bench/desktop-core-validation/*.json
+!/bench/desktop-core-validation/README.md

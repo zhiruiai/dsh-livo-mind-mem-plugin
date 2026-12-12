@@ -96,6 +96,30 @@ test('an inferred participant question retrieves the exchange backing the infere
   write(3,'胡曼：我撤回刚才那句话。',interpretation);
   assert.deepEqual(await lookup('胡曼想表达什么意思？',interpretation),[]);
 
+  // A request about the whole exchange should survive a polite closing.
+  // Vary where the informative exchange sits; chronology alone cannot find it.
+  const project = [
+    '白榆：我们要把温室的传感器移到天窗旁边，湿度记录才不会受水雾影响。',
+    '杜衡：那我今天把传感器移过去，再核对湿度记录。',
+  ];
+  const greeting = ['白榆：你现在方便吗？', '杜衡：方便，你说吧。'];
+  const closing = ['白榆：那就先这样吧。', '杜衡：好，回头再聊。'];
+  for (const [index, lines] of [
+    [...project, ...greeting, ...closing],
+    [...greeting, ...project, ...closing],
+  ].entries()) {
+    const subject = 'overview-' + index;
+    const who = { subject, speaker: subject, audience: [subject] };
+    lines.forEach((line, i) => write(i + 1, line, who));
+    const start = lines.indexOf(project[0]) + 1;
+    assert.deepEqual(await lookup('从刚才的对话中，我们可以知道什么？', who), [
+      't' + start, 't' + (start + 1),
+    ]);
+    assert.deepEqual(await lookup('从刚才的对话中，我们可以知道什么？', {
+      ...who, audience: [subject, 'visitor'],
+    }), []);
+  }
+
 });
 
 test('time and location replies must describe the same subject', () => {

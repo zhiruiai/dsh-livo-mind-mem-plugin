@@ -1,0 +1,16 @@
+{
+  "suite": "desktop-core-v1",
+  "casesSha256": "31812f0de8e22de000ae49e0574655b33f40279b061b1059cc1bb3aa8fa44c2c",
+  "goldSha256": "96fbf12e9023861f816b81696f2cae6a0689f8334fa0eb82ff317af781b43813",
+  "baselineSha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+  "cases": 8,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": ["mem0","baseline","candidate"],
+  "scoring": "One first real DSH final answer per arm per case, exact single uppercase option after trimming. Invalid format and native write failures count as wrong. Transport-level interruption is disclosed. No regeneration or tuning on this suite.",
+  "writes": "Two user messages in order per case, ingested one at a time. Plugin inputs are separate DSH sessions in one isolated workspace. Mem0 uses two separate SDK Memory.add operations with infer:true and the case userId.",
+  "nativeContext": "Both plugins use the same shipped Chinese local preset. Mem0 OSS 3.3.1 uses its native OpenAI extractor (local Qwen, 16384 token context, up to 2048 output tokens) and SQLite store with local BGE; search receives the question only, topK=2, each result capped at 160 Unicode code points. Plugins retain their native choice of history and formatting; their evidence count and character budget are not normalized against Mem0. Final answers all use Qwen2.5-1.5B-Instruct Q5_K_M on the same local endpoint (8192 token context, maxTokens=64), with the same options in the system message.",
+  "analysis": "Report raw counts for all eight paired questions, each arm's first response, correctness and injected evidence length. Author-written sanity check; no population or ranking claims. The new item contents and gold stay outside implementation work until the single candidate is frozen."
+}

@@ -4,7 +4,7 @@ import { chineseSpeakerTurn } from '../language/dialogue.js';
 import type { Observation } from '../memory/types.js';
 import { rankStates } from './semantic.js';
 import { locateDialogueHistory } from './dialogue-history.js';
-import { dialogueFocus } from './dialogue-focus.js';
+import { dialogueFocus, overviewCoverage } from './dialogue-focus.js';
 import { groundedFollowup } from './dialogue-followup.js';
 import {
   dialoguePerspective,
@@ -203,6 +203,14 @@ export async function dialogueWindow({
       : [];
   if (!aspect) return [];
   const aspects = new Map(aspect.map((r) => [r.key, r.score]));
+  // A summary refers to the exchange as a whole. Recency selects the last
+  // remark for “what did she mean?”, but often only a goodbye for a summary.
+  const coverage =
+    recent &&
+    turns.length > 2 &&
+    (reference?.kind === 'exchange' || perspective?.kind === 'overview')
+      ? overviewCoverage(bodies)
+      : [];
   const candidates = [];
   for (let i = 1; i < turns.length; i++) {
     const left = turns[i - 1],
@@ -242,6 +250,7 @@ export async function dialogueWindow({
     candidates.push({
       left,
       right,
+      coverage: coverage[i - 1] ?? 0,
       rank: facet
         ? Math.max(focalScore(left), focalScore(right)) +
           0.2 * Math.min(focalScore(left), focalScore(right)) +
@@ -253,7 +262,8 @@ export async function dialogueWindow({
           (abstract ? 0.65 : 0.1) * order,
     });
   }
-  for (const { left, right } of candidates.sort((a, b) => b.rank - a.rank).slice(0, 3)) {
+  candidates.sort((a, b) => b.coverage - a.coverage || b.rank - a.rank);
+  for (const { left, right } of candidates.slice(0, 3)) {
     const overlap = contentWords(left.body).some((t) => right.body.includes(t));
     // If a reply itself states the queried subject, its immediately preceding
     // question provides context even when their wording is quite different.
