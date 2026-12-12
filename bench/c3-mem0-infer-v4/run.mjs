@@ -6,14 +6,24 @@ import {join} from 'node:path';
 import {verifyEmbeddings} from '../c3-holdout-v4/verify-embeddings.mjs';
 import {here as main, round, sample as all, sha, protocol} from '../c3-holdout-v4/inputs.mjs';
 
-assert(['4','5','7','9'].includes(round));
-const embeddedSuite = round==='7' || round==='9';
-const size = round==='9' ? 16 : 24;
-const base = embeddedSuite ? main('infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
+assert(['4','5','7','9','10'].includes(round));
+const separateManifest = Boolean(protocol.infer_sha256);
+const embeddedSuite = round==='7' || separateManifest;
+const size = separateManifest ? 16 : 24;
+const [stage,archive,hash,...options] = process.argv.slice(2);
+const remoteExtractor = options.includes('--sodu-extractor');
+assert(options.every(option => option === '--sodu-extractor'));
+const extractionModel = remoteExtractor ? 'sodu-prd-medium' : 'qwen-1.5b';
+if (remoteExtractor) {
+  assert.equal(stage,'run');
+  assert.equal(round,'10');
+  assert.equal(process.env.SODU_BASE_URL,'https://base-ai.mdiri.com/v1');
+  assert(process.env.SODU_API_KEY,'Set the designated gateway key in the calling process');
+}
+const base = embeddedSuite ? main(remoteExtractor ? 'infer-sodu/' : 'infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
 mkdirSync(base,{recursive:true});
 const here = name => new URL(name,base);
-const manifestPath = embeddedSuite ? main(round==='9' ? 'infer-manifest.json' : 'manifest.json') : here('manifest.json');
-const [stage,archive,hash] = process.argv.slice(2);
+const manifestPath = embeddedSuite ? main(separateManifest ? 'infer-manifest.json' : 'manifest.json') : here('manifest.json');
 const out = here;
 assert(['ids','run','read'].includes(stage));
 assert.match(hash,/^[a-f0-9]{64}$/u);
@@ -77,8 +87,12 @@ const proxy=createServer(async(req,res)=>{
     const isEmbed=req.url==='/v1/embeddings';
     // Mem0's OpenAI provider leaves response length unspecified. Enforce the
     // predeclared local completion budget consistently and record truncations.
-    const transmitted=isEmbed?data:JSON.stringify({...params,max_tokens:2048,cache_prompt:true});
-    const upstream=await fetch('http://127.0.0.1:'+(isEmbed?'19872':'19945')+req.url,{method:'POST',headers:{'content-type':'application/json'},body:transmitted,signal:AbortSignal.timeout(300000)});
+    const remote = remoteExtractor && !isEmbed;
+    const transmitted=isEmbed?data:JSON.stringify({...params,max_tokens:2048,...(remote ? {} : {cache_prompt:true})});
+    const endpoint = remote ? 'https://base-ai.mdiri.com/v1/chat/completions' : 'http://127.0.0.1:'+(isEmbed?'19872':'19945')+req.url;
+    const headers = {'content-type':'application/json'};
+    if(remote) headers.authorization = 'Bearer '+process.env.SODU_API_KEY;
+    const upstream=await fetch(endpoint,{method:'POST',headers,body:transmitted,redirect:'error',signal:AbortSignal.timeout(300000)});
     if(!upstream.ok) {
       const error=(await upstream.json()).error;
       audit.transportErrors.push({path:req.url,status:upstream.status,reason:String(error?.type??error?.code??'provider rejected request'),message:String(error?.message??'').slice(0,240)});
@@ -88,7 +102,7 @@ const proxy=createServer(async(req,res)=>{
     if(isEmbed) { await verifyEmbeddings(upstream,data,512); audit.embedCalls++; }
     const payload=Buffer.from(await upstream.arrayBuffer());
     if(!isEmbed) {
-      assert.equal(params.model,'qwen-1.5b');assert.equal(params.response_format.type,'json_object');
+      assert.equal(params.model,extractionModel);assert.equal(params.response_format.type,'json_object');
       const output=JSON.parse(payload),choice=output.choices[0];
       let schema='invalid-json';
       try {
@@ -98,14 +112,14 @@ const proxy=createServer(async(req,res)=>{
           (!Object.hasOwn(m,'linked_memory_ids')||Array.isArray(m.linked_memory_ids)&&m.linked_memory_ids.every(v=>typeof v==='string'));
         schema=Array.isArray(body?.memory)?body.memory.every(validRecord)?'sdk-schema':'relaxed-shape':'missing-memory-array';
       } catch {}
-      audit.llm.push({status:upstream.status,finish:choice.finish_reason,tokens:output.usage,shape:schema,promptHash:sha(data),resultHash:sha(choice.message.content)});
+      audit.llm.push({model:extractionModel,status:upstream.status,finish:choice.finish_reason,tokens:output.usage,shape:schema,promptHash:sha(data),resultHash:sha(choice.message.content)});
     }
     res.writeHead(upstream.status,{'content-type':'application/json'}).end(payload);
   } catch(e) { audit.transportErrors.push(String(e));res.writeHead(502).end('Local audited provider failed'); }
 });
 await new Promise(resolve=>proxy.listen(0,'127.0.0.1',resolve));
 const baseURL='http://127.0.0.1:'+proxy.address().port+'/v1';
-const factory=new Memory({llm:{provider:'openai',config:{model:'qwen-1.5b',apiKey:'local',baseURL,timeout:300000}},embedder:{provider:'openai',config:{model:'bge-small-zh-v1.5',apiKey:'local',baseURL,embeddingDims:512}},vectorStore:{provider:'memory',config:{dimension:512,dbPath:join(tmp,'mem.db')}},historyDbPath:join(tmp,'history.db')});
+const factory=new Memory({llm:{provider:'openai',config:{model:extractionModel,apiKey:'local',baseURL,timeout:300000}},embedder:{provider:'openai',config:{model:'bge-small-zh-v1.5',apiKey:'local',baseURL,embeddingDims:512}},vectorStore:{provider:'memory',config:{dimension:512,dbPath:join(tmp,'mem.db')}},historyDbPath:join(tmp,'history.db')});
 try {
   for(const q of sample) {
     if(completed.has(q.id)||failed.has(q.id))continue;

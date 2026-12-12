@@ -13,13 +13,15 @@ import { findDsh } from '../../scripts/dsh-cli.mjs';
 const run = promisify(execFile),
   dir = dirname(fileURLToPath(import.meta.url));
 const [archiveArg, expectedPackage, output] = process.argv.slice(2);
+const round9 = process.argv.slice(5).includes('--round9');
+const dataDir = round9 ? join(dir, '../c3-holdout-v9') : dir;
 assert(
   archiveArg && expectedPackage && output,
   'node host-reader.mjs <archive> <sha256> <new output.json>',
 );
 const archive = resolve(archiveArg),
   sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const read = async (name) => readFile(join(dir, name), 'utf8');
+const read = async (name) => readFile(join(dataDir, name), 'utf8');
 assert.equal(sha(await readFile(archive)), expectedPackage);
 const previous = await stat(resolve(output)).catch((error) => {
   if (error.code !== 'ENOENT') throw error;
@@ -30,12 +32,13 @@ const protocolBytes = await read('protocol.json'),
   protocol = JSON.parse(protocolBytes);
 assert.equal(
   sha(protocolBytes),
-  '5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974',
+  round9 ? '51894e05549cd089ecbc7b7d7db56b593ad86006a39855ba2b5c595490cc965b' :
+    '5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974',
 );
 const blind = await read('blind.json'),
-  manifest = await read('manifest.json');
+  manifest = await read(round9 ? 'infer-manifest.json' : 'manifest.json');
 assert.equal(sha(blind), protocol.inputs_sha256);
-assert.equal(sha(manifest), protocol.subset_sha256);
+assert.equal(sha(manifest), round9 ? protocol.infer_sha256 : protocol.subset_sha256);
 const cases = JSON.parse(blind),
   ids = JSON.parse(manifest).ids.slice(0, 8);
 assert.equal(new Set(ids).size, 8);
@@ -61,15 +64,21 @@ const examples = ids.map((id) => {
 
 const cli = await findDsh(),
   version = (await run(process.execPath, [cli, '--version'])).stdout.trim();
-const base = new URL(process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
-assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local reader');
+const hosted = process.argv.slice(5).includes('--sodu');
+const base = new URL(hosted ? process.env.SODU_BASE_URL : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
+if (hosted) {
+  assert.equal(base.href, 'https://base-ai.mdiri.com/v1', 'Use the authorized gateway for the public corpus');
+  assert(process.env.SODU_API_KEY, 'Set SODU_API_KEY in the calling process');
+} else {
+  assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local reader');
+}
 const root = join(
   tmpdir(),
   'mindmem-c3-journal-' + sha(resolve(output) + expectedPackage).slice(0, 20),
 );
 await mkdir(root, { recursive: true });
 const pkg = 'dsh-benchmark-source',
-  model = process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
+  model = hosted ? 'sodu-prd-medium' : process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
 const off = [
   'session-title-llm',
   'tool-plugin-manager',
@@ -108,6 +117,9 @@ async function init(arm) {
     workspace = join(home, 'setup');
   await mkdir(workspace, { recursive: true });
   const env = { ...process.env, DSH_HOME: home, DSH_BENCH_LOCAL_KEY: 'local' };
+  if (hosted) {
+    env.NODE_OPTIONS = [env.NODE_OPTIONS, '--require "' + join(dir, 'observe-gateway.cjs').replaceAll('\\', '/') + '"'].filter(Boolean).join(' ');
+  }
   const invoke = async (cwd, ...args) => {
     try {
       return {
@@ -155,8 +167,8 @@ async function init(arm) {
           'score-reader': {
             api: 'openai-completions',
             baseURL: base.href,
-            apiKeyEnv: 'DSH_BENCH_LOCAL_KEY',
-            models: [{ id: model, name: model, contextWindow: 8192, maxTokens: 64 }],
+            apiKeyEnv: hosted ? 'SODU_API_KEY' : 'DSH_BENCH_LOCAL_KEY',
+            models: [{ id: model, name: model, contextWindow: hosted ? 32768 : 8192, maxTokens: hosted ? 2048 : 64 }],
           },
         },
       },
@@ -294,6 +306,8 @@ async function answer(arm, host, sample, index) {
   const finals = events.filter((e) => e.type === 'final');
   assert.equal(finals.length, 1);
   const actual = finals[0].text.trim();
+  const gatewayCalls = hosted ? (await readFile(join(cwd, 'gateway.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line)).filter(call => call.question) : [];
+  if (hosted) assert(gatewayCalls.length && gatewayCalls.every(call => call.model === model && call.status === 200));
   const history = await transcript(host.home, finals[0].sessionId);
   const user = (kind) =>
     history
@@ -321,6 +335,7 @@ async function answer(arm, host, sample, index) {
     contextChars: [...context].length,
     turns: arm === 'candidate' ? sample.text.length : 0,
     acknowledgementErrors,
+    ...(hosted && {gatewayCalls}),
   };
 }
 
@@ -376,7 +391,7 @@ async function answer(arm, host, sample, index) {
     reader: model,
     instruction,
     comparison:
-      'First eight IDs of the fixed 24-scene extraction subset. One fresh, real DSH query per arm. Candidate ingests prior turns in separate sessions. Mem0 OSS 3.3.1 infer=true supplies its native saved context through a DSH pre-step adapter. Identical options as a system prompt. Scores exact uppercase letters only.',
+      'First eight IDs of the fixed ' + (round9 ? 16 : 24) + '-scene extraction subset. One fresh, real DSH query per arm. Candidate ingests prior turns in separate sessions. Mem0 OSS 3.3.1 infer=true supplies its native saved context through a DSH pre-step adapter. Identical options as a system prompt. Scores exact uppercase letters only.',
     finishedAt: new Date().toISOString(),
     run: process.env.DSH_BENCH_RUN_LABEL ?? 'initial',
     arms,

@@ -229,4 +229,6 @@ __pycache__/
 !/bench/perltqa-rc7/rc9-results.json
 !/bench/cmrc-holdout-v7/rc8-metrics.json
 !/bench/cmrc-holdout-v7/rc9-metrics.json
+!/bench/cmrc-holdout-v7/rc10-metrics.json
+!/bench/perltqa-rc7/rc10-results.json
 !/bench/perltqa-rc7/README.md
