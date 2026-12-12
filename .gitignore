@@ -199,6 +199,7 @@ __pycache__/
 /bench/c3-holdout-v10/*
 !/bench/c3-holdout-v10/*.py
 !/bench/c3-holdout-v10/README.md
+!/bench/c3-holdout-v10/HISTORICAL.md
 !/bench/c3-holdout-v10/protocol.json
 !/bench/c3-holdout-v10/manifest.json
 !/bench/c3-holdout-v10/infer-manifest.json

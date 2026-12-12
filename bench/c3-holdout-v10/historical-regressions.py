@@ -157,6 +157,10 @@ def main():
                   "The local Qwen reader receives all other requests. All three arms rerun standard "
                   "controls; speaker and handwritten follow-up probes compare the two sealed plugins.",
         "archives_sha256": digests, "rc10_reference_report_sha256": sha(old_report),
+        "discarded_retrieval_attempt_logs": [
+            {"round": int(p.parent.name[1:]), "sha256": sha(p)}
+            for p in sorted(OUT.glob("v*/retrieve-first-attempt.log"))
+        ],
         "rounds": rounds, "pooled_rounds_4_to_8": pool(rounds[:-1]), "pooled_rounds_4_to_9": pool(rounds),
         "standard_controls": standard, "speaker_controls": speaker,
         "handwritten_followups": {"probe_sha256": sha(probe), "systems": followups},
