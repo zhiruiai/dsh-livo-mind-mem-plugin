@@ -18,7 +18,7 @@ RC9 在 CMRC 的 363 道中文资料题里有 **303 道**把正确原句放进�
 
 使用 PerLTQA 的 16 位留出人物，0.11.2 在 **617 道题中有 580 道把正确原话排在第一**，Mem0 OSS 3.3.1 原文模式为 **541 道**。双方使用相同的本地模型和证据预算。128 道独立盲评问答中，插件答对 **108 道**，Mem0 答对 **105 道**。检索提升更明确，问答准确率差的 95% 区间仍包含零。英文 LoCoMo 的 80 题问答和中文情境行动回归中，Mem0 得分更高。[评测方法、范围和完整对照](BENCHMARKS.md)
 
-当前源码候选版本为 **0.13.0-rc.11**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上面的 617 道 PerLTQA 成绩来自 **0.11.2** 封存包。[MIT 许可证](LICENSE)
+当前源码候选版本为 **0.13.0-rc.12**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上面的 617 道 PerLTQA 成绩来自 **0.11.2** 封存包。[MIT 许可证](LICENSE)
 
 在启用了私有对话记忆的会话中，候选版支持用两条可核对的原话回答中文人物关系，例如从“林澄的导师是季岚”和“简禾是季岚的助理”回答“林澄的导师的助理是谁”。英文查询可沿着具名提问定位紧接其后的回应。关系冲突或来源被撤销时，插件会重新检查可见证据。
 
@@ -46,10 +46,10 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-下面的命令将 RC11 预编译包装进 DSH 的 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC11 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.11)
+下面的命令将 RC12 预编译包装进 DSH 的 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC12 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.12)
 
 ```sh
-dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.11/dsh-mind-mem-plugin-0.13.0-rc.11.tgz"
+dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.12/dsh-mind-mem-plugin-0.13.0-rc.12.tgz"
 dsh headless --dump-config
 ```
 
@@ -66,7 +66,7 @@ dsh headless --dump-config | Select-String dsh-mind-mem-plugin
 
 ```powershell
 npm pack
-dsh plugin --profile headless add "file:./dsh-mind-mem-plugin-0.13.0-rc.11.tgz"
+dsh plugin --profile headless add "file:./dsh-mind-mem-plugin-0.13.0-rc.12.tgz"
 ```
 
 使用 SODU 网关时，在启动 DSH 的终端设置 `SODU_BASE_URL`（含 `/v1` 的地址）、`SODU_API_KEY` 和 `SODU_MODEL`（例如 `sodu-prd-medium`）。省略模型名时沿用 `sodu-prd-large`。运行 `dsh headless --patch ./sodu.patch.yml --patch ./chinese-local.patch.yml "谁是我的校对搭档？"` 即可使用。评测脚本的 `--sodu` 参数会把九轮虚构对话交给所选网关，默认使用本地读者。[SODU 配置示例](sodu.patch.yml)
