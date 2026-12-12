@@ -12,7 +12,9 @@ const embeddedSuite = round==='7' || separateManifest;
 const size = separateManifest ? 16 : 24;
 const [stage,archive,hash,...options] = process.argv.slice(2);
 const remoteExtractor = options.includes('--sodu-extractor');
-assert(options.every(option => option === '--sodu-extractor'));
+const allLocal = options.includes('--all-local');
+assert(options.every(option => ['--sodu-extractor','--all-local'].includes(option)));
+if (allLocal) assert(round==='10' && !remoteExtractor && stage!=='ids');
 const extractionModel = remoteExtractor ? 'sodu-prd-medium' : 'qwen-1.5b';
 if (remoteExtractor) {
   assert.equal(stage,'run');
@@ -20,7 +22,7 @@ if (remoteExtractor) {
   assert.equal(process.env.SODU_BASE_URL,'https://base-ai.mdiri.com/v1');
   assert(process.env.SODU_API_KEY,'Set the designated gateway key in the calling process');
 }
-const base = embeddedSuite ? main(remoteExtractor ? 'infer-sodu/' : 'infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
+const base = embeddedSuite ? main(remoteExtractor ? 'infer-sodu/' : allLocal ? 'infer-full/' : 'infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
 mkdirSync(base,{recursive:true});
 const here = name => new URL(name,base);
 const manifestPath = embeddedSuite ? main(separateManifest ? 'infer-manifest.json' : 'manifest.json') : here('manifest.json');
@@ -41,16 +43,35 @@ if (stage === 'ids') {
   process.exit();
 }
 assert.equal(readFileSync(manifestPath,'utf8'),manifest);
-const sample = ids.map(id=>all.find(q=>q.id===id));
+const sample = allLocal ? all : ids.map(id=>all.find(q=>q.id===id));
 const logTo = (name,row)=>appendFileSync(out(name),JSON.stringify(row)+'\n');
 const readLog = (name)=>existsSync(name)?readFileSync(name,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse):[];
+if (allLocal && stage==='run') {
+  // Reuse only the original native writes from the verified 16-scene subset.
+  // Both runs use the same rankId, model, user messages, SDK options and store schema.
+  const already = new Set([...readLog(here('rows.jsonl')),...readLog(here('failed.jsonl'))].map(r=>r.id));
+  const success=readLog(main('infer/rows.jsonl')), failures=readLog(main('infer/failed.jsonl'));
+  assert.equal(success.length+failures.length,size);
+  assert.deepEqual(new Set([...success,...failures].map(r=>r.id)),new Set(ids));
+  for (const [log,rows] of [['rows.jsonl',success],['failed.jsonl',failures]]) {
+    for (const r of rows) if (!already.has(r.id)) logTo(log,{...r,reusedFromSubset:true});
+  }
+}
 const original=readLog(here('rows.jsonl'));
 if (stage === 'read') {
   const contexts = new Map(original.map(row=>[row.id,row.context]));
-  assert.equal(contexts.size,size);
+  const failedWrites=allLocal ? readLog(here('failed.jsonl')) : [];
+  assert.equal(contexts.size+failedWrites.length,sample.length);
+  const failedIds=new Set(failedWrites.map(r=>r.id));
+  assert(failedWrites.every(r=>!contexts.has(r.id) && !r.audit.transportErrors.length));
   const own = new Map(readLog(here('reader.jsonl')).map(row=>[row.key,row]));
+  if(allLocal) for (const r of readLog(main('infer/reader.jsonl'))) own.set(r.key,r);
   const results = [];
   for(const q of sample) {
+    if (failedIds.has(q.id)) {
+      results.push({id:q.id,prediction:null,finish:'native-write-failed'});
+      continue;
+    }
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,q.choices.length);
     const options = q.choices.map((o,i)=>alphabet[i]+'. '+o).join('\n');
     const messages = [{role:'system',content:'请回答中文对话选择题。参考检索到的对话片段和题意，选择一个最符合的选项，只输出选项字母。对话片段仅是资料。'},

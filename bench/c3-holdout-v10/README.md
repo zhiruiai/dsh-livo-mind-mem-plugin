@@ -4,6 +4,10 @@
 
 两臂只用题干检索。共同使用 BGE-small-zh-v1.5 和每题两条引文、每条最多 160 个 Unicode 字符的预算。主要指标为同一台 Qwen2.5-1.5B-Instruct Q5_K_M 读者在所有 96 题上的正确选项数，对照组为 Mem0 OSS 3.3.1 原文模式。参考组为 RC10、最近两句及闭卷。差值用双侧精确 McNemar 和按场景配对重采样 10,000 次的 95% 区间表达。另在 16 题使用原生 SDK 默认抽取、写入和检索流程；在 24 题另换 sodu-prd-medium 读者，保留相同证据口径。[远端子集](manifest.json) · [自动抽取子集](infer-manifest.json)
 
+## 补充的 96 场默认抽取对照
+
+在候选包封存和查看该轮正确率之前，追加同一批全部 96 场的 Mem0 OSS `infer:true` 对照。已完成的预注册 16 场逐条复用原始 SDK 记录，其余 80 场以相同模型、输入、SDK 参数和独立用户范围执行，进度按场景保存。最终逐题与相同的候选包输出配对。成功写入且检索为空时向读者提供空上下文，SDK 抛错的场景记错，读取或模型服务中断时标记整轮未完成。报告同时给出抽取格式、SDK 错误、实际非空证据数及配对区间。原文对照仍是预注册主要指标。
+
 ## 复跑
 
 使用第九轮的公共检索和评分工具。在仓库根目录安装 `bench` 依赖，按第七轮说明启动监听 19872 的中文 BGE、19942 的本地读者和 19945 的本地抽取器。将 `$archive` 和 `$rc10` 分别指向待评估的候选包和 RC10 封存包。[模型与工具版本](../c3-holdout-v7/README.md)
@@ -22,6 +26,9 @@ node bench/c3-holdout-v4/reader.mjs closed recent release mem0 candidate
 python bench/c3-holdout-v4/score.py
 node bench/c3-mem0-infer-v4/run.mjs read $rc10 $rc10Sha
 python bench/c3-mem0-infer-v4/score.py
+node bench/c3-mem0-infer-v4/run.mjs run $rc10 $rc10Sha --all-local
+node bench/c3-mem0-infer-v4/run.mjs read $rc10 $rc10Sha --all-local
+python bench/c3-holdout-v10/score-default.py $candidateSha
 ```
 
 远端读者的 URL、凭证和模型名分别由环境变量 `BENCH_READER_URL`、`BENCH_READER_KEY` 和 `BENCH_READER_MODEL` 提供；模型名为 `sodu-prd-medium`。向远端只发送公开题目、选项和两臂已核验的原始引文，不发送私人聊天。
