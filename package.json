@@ -31,7 +31,6 @@
     "./headless-admin.patch.yml": "./headless-admin.patch.yml",
     "./chinese-local.patch.yml": "./chinese-local.patch.yml",
     "./chinese-rerank.patch.yml": "./chinese-rerank.patch.yml",
-    "./sodu.patch.yml": "./sodu.patch.yml",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -40,6 +39,7 @@
     "./scripts/harness-smoke.mjs",
     "./scripts/web-smoke.mjs",
     "./scripts/chinese-dialogue-smoke.mjs",
+    "./scripts/gateway-config.cjs",
     "./scripts/dsh-cli.mjs",
     "./bench/check-perltqa.mjs",
     "./bench/compat-0112/final-rows.json",
@@ -59,7 +59,6 @@
     "./headless-admin.patch.yml",
     "./chinese-local.patch.yml",
     "./chinese-rerank.patch.yml",
-    "./sodu.patch.yml",
     "./cordis.patch.yml",
     "./lib/",
     "./src/",
