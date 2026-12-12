@@ -15,7 +15,11 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 for arg in ('archive', 'sha', 'dsh_rc1', 'dsh_rc5', 'report'):
     parser.add_argument(arg)
+parser.add_argument('--sodu', action='store_true', help='Run Chinese behavior checks with the designated sodu-prd-medium gateway')
 args = parser.parse_args()
+if args.sodu:
+    assert os.environ.get('SODU_BASE_URL') == 'https://base-ai.mdiri.com/v1'
+    assert os.environ.get('SODU_API_KEY') and os.environ.get('SODU_MODEL') == 'sodu-prd-medium'
 repo = Path(__file__).resolve().parents[2]
 archive = Path(args.archive).resolve()
 assert sha256(archive.read_bytes()).hexdigest() == args.sha
@@ -45,6 +49,8 @@ def run(task):
         cmd += [args.sha, str(contacts)]
     if kind in ('followups','notebook'):
         cmd.append('--' + kind)
+    if args.sodu and kind in ('contacts', 'chinese', 'followups', 'notebook'):
+        cmd.append('--sodu')
     start = time.monotonic()
     p = subprocess.run(cmd, cwd=repo, env={**os.environ, 'DSH_CLI_JS': hosts[version],
                        'DSH_SMOKE_PACKAGE': str(archive)}, capture_output=True,
@@ -78,6 +84,7 @@ with ThreadPoolExecutor(max_workers=4) as pool:
     result = list(pool.map(run, tasks))
 with out.open('x', encoding='utf-8', newline='\n') as f:
     json.dump({'archive': archive.name, 'sha256': args.sha,
+               'behaviorReader': 'sodu-prd-medium' if args.sodu else 'qwen-1.5b',
                'node': subprocess.check_output(['node', '--version'], text=True).strip(),
                'matrix': result}, f, ensure_ascii=False, indent=2)
     f.write('\n')
