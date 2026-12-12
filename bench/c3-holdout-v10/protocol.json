@@ -1,0 +1,29 @@
+{
+  "seed": "dsh-c3-independent-v10/",
+  "questions": 96,
+  "excluded_prior_scenes": 960,
+  "corpus_sha256": "e9920491b31f9d00ecf31e51727b495dd6b0d05f4a96f273a343e81b6775a8f0",
+  "release_version": "0.13.0-rc.10",
+  "release_sha256": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
+  "inputs_sha256": "0171c607b67aefb4acf029348de85fde007670b89e732e0e5d60269c7f237e79",
+  "gold_sha256": "9bff2ec6cc1fb615fc877acf34bf72b2c5c4b588a0fb51205150ecc09a7381c5",
+  "subset_seed": "dsh-c3-v10-remote-24/",
+  "subset_sha256": "1f1493285539493611c79208c8c51c3b04bb3020fc81d0530666e3d01a83aa45",
+  "infer_seed": "dsh-c3-v10-mem0-infer-audit-16/",
+  "infer_sha256": "73538f98038c73f8402a9a5f63ac6e196d58fee2722fb4ebc8cf464e40286922",
+  "selection": "Official C3-D test. Exclude all nine prior rounds by scene ID and normalized transcript. Select one original question per scene by fixed hash order; keep all 96.",
+  "primary": "Correct official option, candidate minus Mem0 OSS 3.3.1 raw, all 96. Two-sided exact McNemar and 10000 paired scene bootstrap draws, seed 20261209.",
+  "arms": [
+    "closed",
+    "recent",
+    "release",
+    "mem0",
+    "candidate"
+  ],
+  "reader": "v4 fixed Qwen2.5-1.5B-Instruct Q5_K_M single-slot CPU seed=42 temperature=0. Equivalent requests share the answer.",
+  "retrieval": "Question only, no choices, 2 sources x 160 codepoints. BGE-small-zh-v1.5. One isolated subject per scene.",
+  "remote_subset": "First 24 by SHA256(subset_seed+questionID). Strict sodu-prd-medium, same prompt and evidence budget, all items; invalid normal answers count wrong. No scores with incomplete transport. Compare candidate vs raw Mem0.",
+  "inference_subset": "First 16 by SHA256(infer_seed+questionID), native SDK add(infer:true) once per isolated scene. Default SDK extraction instructions; same local Qwen weights, 16384 context, 2048 maximum generation. Read and compare all 16 against the shared primary arms.",
+  "host_subset": "For a supplemental true Harness comparison use the first 8 IDs in the infer manifest in that order, separate from the local reader. No replacements.",
+  "eligible_unique_transcripts": 667
+}
