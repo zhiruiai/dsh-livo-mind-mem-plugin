@@ -10,6 +10,7 @@ pins = {
     7: "1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a",
     8: "01a6ea4c57d733321fa84bf2dd3f3cd29ad0f28f3d65c4aaaddc34fa06b8ca39",
     9: "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
+    10: "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
 }
 for candidate, digest in pins.items():
     parent = dist if candidate == 6 else dist / f"rc{candidate}-final"
@@ -18,7 +19,7 @@ for candidate, digest in pins.items():
     if destination.is_file():
         assert sha256(destination.read_bytes()).hexdigest() == digest, destination
     else:
-        tag = 6 if candidate == 6 else 9
+        tag = 9 if candidate in (7, 8) else candidate
         request = Request(f"{releases}v0.13.0-rc.{tag}/{name}", headers={"User-Agent": "dsh-mind-mem-evaluation"})
         with urlopen(request, timeout=120) as res:
             payload = res.read()
