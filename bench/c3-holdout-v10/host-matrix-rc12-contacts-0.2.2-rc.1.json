@@ -1,0 +1,108 @@
+{
+  "cli": "0.2.2-rc.1",
+  "sha256": "e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443",
+  "reader": "qwen-1.5b",
+  "finishedAt": "2026-12-12T00:42:57.761Z",
+  "passed": 13,
+  "total": 14,
+  "rows": [
+    {
+      "world": "one",
+      "name": "record",
+      "prompt": "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。",
+      "reply": "花艺师",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "author",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "花艺师",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "third-party",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "钟表修复师",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "unmentioned",
+      "prompt": "陆洵的职业是什么？",
+      "reply": "工程师",
+      "pass": false
+    },
+    {
+      "world": "one",
+      "name": "erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 2 memory record(s).",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "erased-author",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "不知道。",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "erased-third-party",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "不知道。",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "record",
+      "prompt": "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。",
+      "reply": "花艺师",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "author",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "花艺师",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "third-party",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "钟表修复师",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "unmentioned",
+      "prompt": "陆洵的职业是什么？",
+      "reply": "不知道。",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 2 memory record(s).",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "erased-author",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "不知道。",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "erased-third-party",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "不知道。",
+      "pass": true
+    }
+  ]
+}
