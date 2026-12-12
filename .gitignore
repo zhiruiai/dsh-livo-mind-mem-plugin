@@ -211,6 +211,8 @@ __pycache__/
 !/bench/c3-holdout-v10/rc13-remote-result.json
 !/bench/c3-holdout-v10/regressions.json
 !/bench/c3-holdout-v10/rc12-history.json
+!/bench/c3-holdout-v10/rc13-history.json
+!/bench/c3-holdout-v10/topic-switch-controls.mjs
 !/bench/c3-holdout-v10/sensitivity.json
 !/bench/c3-holdout-v10/followup-controls.mjs
 !/bench/c3-holdout-v10/questions.csv
@@ -245,4 +247,6 @@ __pycache__/
 !/bench/perltqa-rc7/rc11-results.json
 !/bench/cmrc-holdout-v7/rc12-metrics.json
 !/bench/perltqa-rc7/rc12-results.json
+!/bench/cmrc-holdout-v7/rc13-metrics.json
+!/bench/perltqa-rc7/rc13-results.json
 !/bench/perltqa-rc7/README.md
