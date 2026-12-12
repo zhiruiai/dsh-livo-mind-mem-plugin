@@ -5,6 +5,7 @@ import type { Observation } from '../memory/types.js';
 import { rankStates } from './semantic.js';
 import { locateDialogueHistory } from './dialogue-history.js';
 import { dialogueFocus } from './dialogue-focus.js';
+import { groundedFollowup } from './dialogue-followup.js';
 import {
   dialoguePerspective,
   locatesAction,
@@ -136,6 +137,13 @@ export async function dialogueWindow({
   const bodies = turns.map((t) => t.body);
   if (missingDialogueReferent(text, speakers, bodies)) return [];
   const recent = Math.min(query.at, query.asOf ?? query.at) - rows.at(-1)!.at <= 30 * 60_000;
+  const followup = groundedFollowup(text, turns, recent);
+  if (followup !== undefined) {
+    const [first, reply] = turns;
+    return followup && !mismatchedDialogueSubject(first.body, reply.body)
+      ? [first.row, reply.row]
+      : [];
+  }
   const reference = speechInterpretation(text, speakers);
   if (reference?.kind === 'unknown') return [];
   if (reference && recent && turns.length === 2) {
