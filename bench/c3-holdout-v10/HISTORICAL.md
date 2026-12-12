@@ -29,3 +29,11 @@
 python bench/c3-holdout-v9/historical-regressions.py $rc10Archive $rc9Archive
 python bench/c3-holdout-v10/historical-regressions.py $rc11Archive ef0d23eede0c2ffbeb7abc6392b50cd2da55136cfb0c1b2d37cb800aa89891e4 $rc10Archive
 ```
+
+### RC12 的逐题检索核验
+
+RC12 安装包从空存储重新录入和检索了全部 672 场。每个场景的来源编号、引文、存储和判定字段以及最终本地读者请求哈希，都与已核验的 RC11 记录相同。672 个预测因此全部复用，RC12 和 RC11 均答对 490 场，Mem0 原文答对 484 场。此处检查插件检索到本地选择题读者的链路，真实宿主对引文的呈现另有测试。[两个封存包的哈希与六轮逐项核对结果](rc12-history.json) · [核验程序](verify-history.py)
+
+```powershell
+python bench/c3-holdout-v10/verify-history.py $rc12Archive e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443 $rc11Archive
+```
