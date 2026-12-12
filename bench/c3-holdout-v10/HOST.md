@@ -41,3 +41,25 @@ node bench/c3-holdout-v7/host-reader.mjs $archive $sha bench/c3-holdout-v10/host
 ## RC12 双宿主首轮
 
 封包 SHA-256 为 `e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443`。两个 CLI 的 headless 和 Web/RPC 均通过。两版均在跨会话中文对话得到 9/9，在后续追问得到 20/20，在混合笔记得到 9/9。两个曾被小模型拒答或误作确认的问题均返回了对应发言人的完整原句。职业归属和删除分别为 rc.1 13/14、rc.5 14/14。rc.1 把资料没有提到的人的职业猜为“工程师”。共 11/12 组全过，中文行为首轮 103/104。[完整矩阵](host-matrix-rc12.json) · [rc.1 联系人](host-matrix-rc12-contacts-0.2.2-rc.1.json) · [rc.5 联系人](host-matrix-rc12-contacts-0.2.2-rc.5.json)
+
+## RC13 最终封包
+
+`dsh-mind-mem-plugin@0.13.0-rc.13` 的 SHA-256 为 `79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc`。两款实际宿主分别用全新 profile 安装此归档。在 Windows / Node 24.18.0 上，本地与网关两次矩阵各有 12/12 组首遍完整通过。逐回合评分的四项合计各为 104/104。[本地完整矩阵](host-matrix-rc13.json) · [网关完整矩阵](host-matrix-rc13-gateway.json)
+
+| 功能 | 本地 rc.1 | 本地 rc.5 | 网关 rc.1 | 网关 rc.5 |
+| --- | ---: | ---: | ---: | ---: |
+| headless 安装及跨会话读写 | 通过 | 通过 | 通过 | 通过 |
+| 认证 Web/RPC | 通过 | 通过 | 通过 | 通过 |
+| 跨会话中文对话 | 9/9 | 9/9 | 9/9 | 9/9 |
+| 后续追问、换题与删除 | 20/20 | 20/20 | 20/20 | 20/20 |
+| 混合说话人与笔记 | 9/9 | 9/9 | 9/9 | 9/9 |
+| 联系人职业归属及删除 | 14/14 | 14/14 | 14/14 | 14/14 |
+
+两边均使用各自原有的固定模型检查 headless/Web 软件接口，后四项的用户回答分别使用本地 Qwen 或指定的 `sodu-prd-medium` 网关。换题后的追问均得到“不知道”，日志没有检测到已禁止的旧地点。双方两款 CLI 的联系人记录显示，用户询问档案未提及者时没有向读者注入记忆，原答是“不知道。”。四组功能检查使用自拟场景并在开发时用于回归；官方选择题另按预选的八场打分。[本地 rc.1 联系人逐问注入](host-matrix-rc13-contacts-0.2.2-rc.1.json) · [本地 rc.5 联系人逐问注入](host-matrix-rc13-contacts-0.2.2-rc.5.json)
+
+复现网关组时，请预先将授权地址与密钥分别配置到 `SODU_BASE_URL`、`SODU_API_KEY`。在前述 PowerShell 命令的同一环境中运行：
+
+```powershell
+$env:SODU_MODEL = 'sodu-prd-medium'
+python bench/c3-holdout-v9/host-matrix.py $archive $sha $cli1 $cli5 bench/c3-holdout-v10/host-gateway-reproduction.json --sodu
+```
