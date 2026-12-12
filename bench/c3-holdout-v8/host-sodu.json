@@ -1,0 +1,53 @@
+{
+  "sha256": "01a6ea4c57d733321fa84bf2dd3f3cd29ad0f28f3d65c4aaaddc34fa06b8ca39",
+  "runs": [
+    {
+      "cli": "0.2.2-rc.1",
+      "exit": 0,
+      "turns": 9,
+      "observedRequests": [
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        }
+      ],
+      "ok": true
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "exit": 0,
+      "turns": 9,
+      "observedRequests": [
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        },
+        {
+          "requestedModel": "sodu-prd-medium",
+          "status": 200
+        }
+      ],
+      "ok": true
+    }
+  ]
+}

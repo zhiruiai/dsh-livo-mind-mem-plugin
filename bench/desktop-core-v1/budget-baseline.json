@@ -1,0 +1,87 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+  "casesSha256": "31812f0de8e22de000ae49e0574655b33f40279b061b1059cc1bb3aa8fa44c2c",
+  "protocolSha256": "f7700de9a0b6c4131c2f0be075262acd9b2364e12543929e0b287a54b108c876",
+  "budgetProtocolSha256": "81ab4404028b7439bae343aa0738d51d3ac3c92894240bab7e3d9eb77573fcc0",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "desk-01",
+      "answer": "C",
+      "evidence": "相关历史记录：\n桑黎负责扫描仪，肖野负责装订机。",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\n蓝雀工作坊的签到台放在东侧门廊。",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-03",
+      "answer": "A",
+      "evidence": "相关历史记录：\n柳桥读书会最先约在周二晚。",
+      "contextChars": 21,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-04",
+      "answer": "B",
+      "evidence": "相关历史记录：\n组里把松涛植物观察笔记简称为松本。",
+      "contextChars": 25,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-05",
+      "answer": "A",
+      "evidence": "相关历史记录：\n过桥展的图稿以彩色水粉交付。",
+      "contextChars": 22,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-06",
+      "answer": "D",
+      "evidence": "相关历史记录：\n我喝花草茶只要洋甘菊，薄荷留给段遥。",
+      "contextChars": 26,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-07",
+      "answer": "A",
+      "evidence": "相关历史记录：\n柏河这两天也来剧场参加彩排。",
+      "contextChars": 22,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\n送图纸时，有人在前台就把信封交给前台。",
+      "contextChars": 27,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

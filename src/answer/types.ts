@@ -31,6 +31,8 @@ export interface AnswerContext {
   selectedSources?: boolean;
   sourceOrder?: string;
   attributed?: boolean;
+  verifiedSchedule?: { question: string; answer: string };
+  verifiedDialogue?: { question: string; answer: string; namedSpeaker?: boolean };
   verifiedBehavior?: MemoryItem & {
     grounding: string;
     spokenAgreement?: boolean;
@@ -47,7 +49,8 @@ export interface GroundedCandidate {
     | 'boundary'
     | 'permission_clarification'
     | 'document_field'
-    | 'attributed_fact';
+    | 'attributed_fact'
+    | 'weekday_schedule';
   certainty: 'direct';
   answer: string;
   value: string;

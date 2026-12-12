@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import test from 'node:test';
-import { gatewayBaseUrl } from '../scripts/gateway-config.cjs';
 import { apply as applyPlugin } from 'dsh-mind-mem-plugin';
 import { MemoryEngine } from 'dsh-mind-mem-plugin/engine';
 import { apply as applyRouter } from 'dsh-mind-mem-plugin/headless-router';
 import manifest from 'dsh-mind-mem-plugin/package.json' with { type: 'json' };
 import { storageCommand as legacyStorage } from '../storage.mjs';
 import { storageCommand } from '../lib/memory/storage.js';
+import { gatewayBaseUrl } from '../scripts/gateway-config.cjs';
 
 test('public module, command and Cordis patch paths resolve after compilation', async () => {
   assert.equal(typeof applyPlugin, 'function');

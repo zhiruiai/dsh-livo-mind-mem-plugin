@@ -6,13 +6,21 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 ## 中文记忆的实测表现
 
+RC14 修复了同一条消息里把别人的更正记到用户名下的问题。真实 DSH 中先说“我的座位是东排。她的座位不是南排，而是北排”，新会话能查到自己的座位是东排。用户随后更正自己的座位，也能读到新值。在新编的 8 道中文桌面对话题上，RC14 的真实 DSH 原生回答为 4/8，RC13 和 Mem0 OSS 3.3.1 各为 2/8；把证据量和回答入口统一后，三者均为 2/8。[新题逐项对照](bench/desktop-core-v1/README.md) · [归属和更正实测](bench/desktop-core-validation/owner-correction.json)
+
+同样给本地 Qwen 每题最多两条引文，第十轮 96 场中文短对话里，RC13 答对 **76 场**，Mem0 OSS 3.3.1 默认自动抽取答对 **66 场**，Mem0 原文检索答对 **70 场**。排除提前公布宿主参照的 8 题，剩余 88 题的结果为 **69、61、64**。换成 `sodu-prd-medium` 阅读预选的 24 场，RC13 答对 **20 场**，Mem0 原文检索答对 **21 场**。这些结果测量中文短对话，其他记忆任务可分别查看 CMRC、PerLTQA、LoCoMo 和 LongMemEval 的对应版本报告。[第十轮方法和成绩](bench/c3-holdout-v10/README.md) · [配对区间和真实 DSH 实测](BENCHMARKS.md)
+
+实际使用时，两个人可以对同一件事给出不同答案。先记下「迟月：蓝湾展的入口设在旧货栈二层」和「关桐：蓝湾展的入口在西码头」，另记几条日常笔记，再问「迟月当时说蓝湾展的入口在哪里？」。RC10 在真实 DeepSeek Harness 中只引用迟月给出的地点。迟月撤回刚才的说法后再问，助手回答「不知道」。[九轮输入、原始回复与引文](bench/c3-holdout-v9/host-notebook-rc10-sodu.json)
+
+在真实 DeepSeek Harness 中先说「我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。」换个会话再分别问两人的职业，RC9 能区分这两项工作。将姓名对换后仍然答对。问一位从未提及的人，或执行删除再问，助手会答「不知道」。[真实用户输入和逐轮答复](bench/perltqa-rc8/host-controls-rc9-dsh5.json)
+
 在启用私聊原话留存时，RC5 可以按说话人找回最近的发言。例如先记录「简宁：刻版纸只剩最后两张了」和「许桐：难道刻版纸还能等到明天再买吗？」，再问「许桐刚才说了什么？」，可以查到许桐的原问句。RC5 还会在写入本地记忆前比对 DSH 正式提交的文本，丢弃与提交内容不符的待写入事实。
 
-候选版 **0.13.0-rc.5** 在 CMRC 的 475 道中文资料题上有 **405 道**把正确原句放进前两条，Mem0 OSS 原文模式为 **364 道**。两者用同一本地模型回答中文短对话时，最终包在最新独立抽取的 64 场中答对 **47 场**，Mem0 答对 **52 场**；回放上一轮 96 场时，分别答对 **68 场和 65 场**。[测试配置、模型与成对比较](BENCHMARKS.md)
+RC9 在 CMRC 的 363 道中文资料题里有 **303 道**把正确原句放进前两条，Mem0 原文模式为 **287 道**。在 96 道资料问答中，两者分别有 **57 道和 55 道**与参考答案精确匹配。[测试配置、逐题结果与成对比较](bench/cmrc-holdout-v7/README.md)
 
 使用 PerLTQA 的 16 位留出人物，0.11.2 在 **617 道题中有 580 道把正确原话排在第一**，Mem0 OSS 3.3.1 原文模式为 **541 道**。双方使用相同的本地模型和证据预算。128 道独立盲评问答中，插件答对 **108 道**，Mem0 答对 **105 道**。检索提升更明确，问答准确率差的 95% 区间仍包含零。英文 LoCoMo 的 80 题问答和中文情境行动回归中，Mem0 得分更高。[评测方法、范围和完整对照](BENCHMARKS.md)
 
-当前源码版本为 **0.13.0-rc.6**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上面的 PerLTQA 成绩来自 **0.11.2** 封存包。[MIT 许可证](LICENSE)
+当前开发分支为 **0.13.0-rc.14**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。上面的 617 道 PerLTQA 成绩来自 **0.11.2** 封存包。[MIT 许可证](LICENSE)
 
 在启用了私有对话记忆的会话中，候选版支持用两条可核对的原话回答中文人物关系，例如从“林澄的导师是季岚”和“简禾是季岚的助理”回答“林澄的导师的助理是谁”。英文查询可沿着具名提问定位紧接其后的回应。关系冲突或来源被撤销时，插件会重新检查可见证据。
 
@@ -40,16 +48,6 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-在装好开发依赖的仓库中运行 `npm pack`。打包时会自动编译。将生成的 `.tgz` 复制到另一台安装了 DSH 的机器即可安装，目标机器只需 Node.js 和 DSH。
-
-```powershell
-npm ci
-$packageFile = npm pack --silent
-if ($LASTEXITCODE -ne 0) { throw "npm pack failed" }
-dsh plugin --profile headless add "file:./$packageFile"
-dsh headless --dump-config
-```
-
 在源码仓库根目录安装开发依赖并编译，再将目录链接进 headless profile。若要装进 Web，改用 `--profile web`。修改 TypeScript 后需重新编译并重启 DSH 进程。
 
 ```powershell
@@ -57,6 +55,13 @@ npm ci
 npm run build
 dsh plugin --profile headless add "link:$((Get-Location).Path)"
 dsh headless --dump-config | Select-String dsh-mind-mem-plugin
+```
+
+也可以在装好开发依赖的仓库中运行 `npm pack`。打包时会自动编译。将生成的 `.tgz` 复制到另一台安装了 DSH 的机器即可安装，目标机器只需 Node.js 和 DSH。
+
+```powershell
+$packageFile = npm pack --silent
+dsh plugin --profile headless add "file:./$packageFile"
 ```
 
 插件使用当前 DSH profile 配置的模型。私有模型服务的地址请保存在本机 profile 中，凭据通过环境变量提供。

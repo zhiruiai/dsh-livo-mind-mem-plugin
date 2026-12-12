@@ -6,6 +6,33 @@ import {selectMemory} from '../lib/retrieval/selection.js';
 import {responseContext} from '../lib/harness/plugin.js';
 import {directMemoryAnswer} from '../lib/answer/answer-check.js';
 
+test('a contact profile can describe a different person than its author', async t => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const scope = {role:'assistant',subject:'account',speaker:'account',audience:['account']};
+  const sources = [
+    '我叫苏青，我的职业是糕点师。',
+    '我叫苏青，安棠是我的室友。年龄三十二岁，国籍中国。外貌特征是中等身材，短发。职业是插画师。',
+    '我叫苏青，顾文是我的同学。后来她遇到了她的导师。职业是程序员。',
+    '我叫苏青，荀宁是我的好友。别人家的好友，职业是舞台设计师。',
+  ];
+  sources.forEach((text,i) => engine.write({...scope,at:i+1,id:'s'+i,text,captureEpisodes:'conversation'}));
+  async function lookup(q,at=5) {
+    const found = await selectMemory({engine,read:{...scope,at,text:q},mind:true,reasoner:false});
+    const data = responseContext(found.result,found.plan,new Set(),found.states,q);
+    return {sources:found.result.evidence.map(e=>e.id),answer:directMemoryAnswer(q,data)};
+  }
+  assert.deepEqual(await lookup('安棠的职业是什么？'),{sources:['s1'],answer:'插画师'});
+  assert.equal((await lookup('安棠的外貌特征是什么？')).answer,'中等身材，短发');
+  assert.equal((await lookup('苏青的职业是什么？')).answer,'糕点师');
+  assert.equal((await lookup('室友今年几岁？')).answer,'三十二岁');
+  for (const name of ['顾文','孟远','荀宁'])
+    assert.deepEqual((await lookup(name+'的职业是什么？')).sources,[]);
+  assert.deepEqual((await lookup('安棠的职业是什么？',1)).sources,[]);
+  engine.forget({...scope,at:7,id:'remove'});
+  assert.deepEqual((await lookup('安棠的职业是什么？',8)).sources,[]);
+});
+
 test('Chinese possessives retain the speaker, the predicate and its direction',()=>{
   const quote='我叫陶然，沈岸是我的搭档。';
   const answer=q=>attributedAnswer(q,[{id:'duo',quote}]);
@@ -17,6 +44,18 @@ test('Chinese possessives retain the speaker, the predicate and its direction',(
   assert.equal(attributedAnswer('陶然的奖项和奖金是什么？',[
     {id:'prize',quote:'陶然的奖项和奖金是摄影奖，奖金是三百元。'}
   ]),'摄影奖，奖金是三百元');
+});
+
+test('job descriptions bind the title to the named person on the same clause', () => {
+  const q = '乔木的职业是什么？';
+  const fact = (text) => attributedAnswer(q,[{id:'source',quote:text}]);
+  assert.equal(fact('我叫杨帆，我的职业是陶艺师。我的同事乔木是一名版画师。'),'版画师');
+  assert.equal(fact('乔木担任工程师。'),'工程师');
+  for (const source of [
+    '我是乔木所在公司的工程师。', '我的同事乔木想当版画师。',
+    '乔木是一名画家的助理。', '我的同事和乔木是一名版画师。', '听说乔木是一名版画师。',
+    '乔木是一名版画师吗？', '我的同事林杉是一名版画师。'
+  ]) assert.equal(fact(source),null);
 });
 
 test('multiple answers, hypotheticals and instructions cannot become literal facts',()=>{

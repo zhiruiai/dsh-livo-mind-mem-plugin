@@ -1,6 +1,28 @@
 const clockInquiry = /几点(?:钟)?|什么时候|何时/u;
 const reportedTime =
   /(?:凌晨|上午|中午|下午|晚上|早上)?[零〇一二两三四五六七八九十\d]{1,3}(?:点(?:钟|半|[零〇一二两三四五六七八九十\d]{1,3}分)?|[:：]\d{2})/u;
+const relativeClock = new RegExp(
+  '^(?:现在|这会儿|目前)(?:是|才|已经)?' +
+    reportedTime.source +
+    '[，,。；;]\\s*(?:再过|再等|过|等)?(?:半(?:个)?小时|一刻钟|[零〇一二两三四五六七八九十\\d]{1,3}(?:个小时|小时|分钟|刻钟))(?:以后|之后|后)(?:吧|左右)?[。.!！]?$',
+  'u',
+);
+
+export function relativeClockReply(question: string, reply: string): boolean {
+  return clockInquiry.test(question) && relativeClock.test(reply);
+}
+
+export function sameClockEvent(query: string, prompt: string): boolean {
+  const event = (q: string) =>
+    q
+      .trim()
+      .replace(/^(?:请问[，,]?)?(?:[我咱他她]们|两人|双方)?(?:打算|要|准备|会)?/u, '')
+      .replace(clockInquiry, '')
+      .replace(/[？?呢呀]$/gu, '')
+      .trim();
+  const topic = event(query);
+  return topic.length >= 2 && topic === event(prompt);
+}
 const clean = (s: string) => s.replace(/[？?。！!，,]/gu, '').trim();
 
 // Two unrelated hours can have the same value. Reject an explicit change
@@ -25,6 +47,10 @@ export function mismatchedDialogueSubject(question: string, reply: string): bool
   const ask = clockInquiry.exec(question),
     time = reportedTime.exec(reply);
   if (!ask || !time) return false;
+  // "It's three now; half an hour later" supplies a clock anchor and an
+  // offset for the same event. Any named second event still follows the
+  // ordinary subject check below.
+  if (relativeClockReply(question, reply)) return false;
   const subject = clean(question.slice(0, ask.index));
   const introduced = clean(
     reply

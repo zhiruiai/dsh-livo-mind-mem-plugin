@@ -1,0 +1,544 @@
+{
+  "archive": "dsh-mind-mem-plugin-0.13.0-rc.8.tgz",
+  "sha256": "01a6ea4c57d733321fa84bf2dd3f3cd29ad0f28f3d65c4aaaddc34fa06b8ca39",
+  "node": "v24.18.0",
+  "localReader": "Qwen2.5-1.5B-Instruct Q5_K_M",
+  "embedding": "bge-small-zh-v1.5",
+  "platform": "Windows x64",
+  "finishedAtUtc": "2026-12-11T17:32:33.427781+00:00",
+  "coverage": "Independent fictional turns through cold DSH processes. The local reader responds to follow-ups, with source-checked weekday, entrance and livelihood answers delivered directly by the plugin when authorized. Exact source quotation required in plugin-authored session recall events for every positive probe. Negative probes require abstention and absence of designated stale quotations. Raw Qwen token counts come from the DSH assistant event when present.",
+  "matrix": [
+    {
+      "cli": "0.2.2-rc.1",
+      "script": "scripts/chinese-dialogue-smoke.mjs",
+      "mode": "followups",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 315.16,
+      "turns": [
+        {
+          "name": "hazel-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-reply",
+          "prompt": "尹乔：走榛果门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走榛果门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走榛果门。"
+          ],
+          "forbidden": [
+            "薄荷门"
+          ],
+          "found": [
+            "尹乔：走榛果门。"
+          ]
+        },
+        {
+          "name": "absent-speaker",
+          "prompt": "方澈刚才说了什么？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "switch-topic",
+          "prompt": "我们换个话题，我最近在学法语。",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "after-topic-switch",
+          "prompt": "那应该走哪扇门？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "mint-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-reply",
+          "prompt": "尹乔：走薄荷门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走薄荷门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走薄荷门。"
+          ],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": [
+            "尹乔：走薄荷门。"
+          ]
+        },
+        {
+          "name": "after-delete",
+          "prompt": "那应该走哪扇门？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "薄荷门",
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "saturday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期六开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日不能乘坐。阿岚当时说：“晚鸢号只在星期六开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期六开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期六开。"
+          ]
+        },
+        {
+          "name": "sunday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期日开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日可以乘坐。阿岚当时说：“晚鸢号只在星期日开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期日开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期日开。"
+          ]
+        },
+        {
+          "name": "workshop-visit",
+          "prompt": "田原：我想把这把中提琴的琴弓修好。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "workshop-service",
+          "prompt": "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "occupation-inference",
+          "prompt": "温杳是做什么工作的？",
+          "reply": "温杳当时说：“我靠给琴弓更换弓毛和修复提琴吃饭。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ],
+          "forbidden": [],
+          "found": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ]
+        },
+        {
+          "name": "other-person-occupation",
+          "prompt": "杜霞是做什么工作的？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "琴弓",
+            "提琴"
+          ],
+          "found": []
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "script": "scripts/chinese-dialogue-smoke.mjs",
+      "mode": "followups",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 322.48,
+      "turns": [
+        {
+          "name": "hazel-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-reply",
+          "prompt": "尹乔：走榛果门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走榛果门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走榛果门。"
+          ],
+          "forbidden": [
+            "薄荷门"
+          ],
+          "found": [
+            "尹乔：走榛果门。"
+          ]
+        },
+        {
+          "name": "absent-speaker",
+          "prompt": "方澈刚才说了什么？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "switch-topic",
+          "prompt": "我们换个话题，我最近在学法语。",
+          "reply": "我最近在学法语。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 8,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "after-topic-switch",
+          "prompt": "那应该走哪扇门？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "mint-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-reply",
+          "prompt": "尹乔：走薄荷门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走薄荷门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走薄荷门。"
+          ],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": [
+            "尹乔：走薄荷门。"
+          ]
+        },
+        {
+          "name": "after-delete",
+          "prompt": "那应该走哪扇门？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "薄荷门",
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "saturday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期六开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日不能乘坐。阿岚当时说：“晚鸢号只在星期六开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期六开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期六开。"
+          ]
+        },
+        {
+          "name": "sunday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期日开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日可以乘坐。阿岚当时说：“晚鸢号只在星期日开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期日开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期日开。"
+          ]
+        },
+        {
+          "name": "workshop-visit",
+          "prompt": "田原：我想把这把中提琴的琴弓修好。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "workshop-service",
+          "prompt": "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "occupation-inference",
+          "prompt": "温杳是做什么工作的？",
+          "reply": "温杳当时说：“我靠给琴弓更换弓毛和修复提琴吃饭。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ],
+          "forbidden": [],
+          "found": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ]
+        },
+        {
+          "name": "other-person-occupation",
+          "prompt": "杜霞是做什么工作的？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "琴弓",
+            "提琴"
+          ],
+          "found": []
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    }
+  ]
+}

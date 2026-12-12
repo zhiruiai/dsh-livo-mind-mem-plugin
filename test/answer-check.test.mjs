@@ -107,6 +107,28 @@ function harness() {
   return {run,request,user,evidence,register,open:()=>middleware(request,async function*(){}),revise:()=>revision++};
 }
 
+test('a topical named quotation preserves choice, attachment and conversation reader requests', async () => {
+  const q='李暖上次提到园艺课的讲台在哪里？', answer='李暖当时说：“园艺课的讲台在池边。”';
+  for (const situation of ['clean','neutral','json','english','value','options','inline-options','history','other-context','attachment']) {
+    const h=harness();
+    h.user.content[0].text=q;
+    h.request.system='根据记忆回答问题。没有证据时只回答不知道。';
+    h.register({tentative:true,selectedSources:true,verifiedDialogue:{question:q,answer,namedSpeaker:true}},()=>true);
+    if (situation==='options') h.request.system='只选一个字母。\nA．池边\nB．楼顶';
+    if (situation==='inline-options') h.request.system='从下列选项中选择。A. 池边 B. 楼顶';
+    if (situation==='neutral') h.request.system='你是通用助手。';
+    if (situation==='json') h.request.system+='只输出 JSON。';
+    if (situation==='english') h.request.system+='Answer only in English.';
+    if (situation==='value') h.request.system+='只输出地名。';
+    if (situation==='history') h.request.messages.unshift({role:'assistant',source:{kind:'model'},content:[]});
+    if (situation==='other-context') h.request.messages.unshift({role:'user',source:{kind:'tool-result'},content:[]});
+    if (situation==='attachment') h.user.content.push({type:'image',data:'fixture'});
+    const upstream=[{type:'text-delta',index:0,text:'reader'}];
+    const chunks=await h.run(upstream);
+    assert.equal(chunks.find(c=>c.type==='text-delta')?.text,situation==='clean'?answer:'reader',situation);
+  }
+});
+
 test('a selected speaker quote remains authorized when its text is actually emitted', async () => {
   const h=harness();
   h.user.content[0].text='周岚刚才说了什么？';
@@ -121,7 +143,44 @@ test('a selected speaker quote remains authorized when its text is actually emit
   await stream.return();
 });
 
+test('an exclusive weekday calculation is bound to its source, audience and exact text at delivery',async()=>{
+  for (const race of ['none','withdrawn','revised','amended','attachment','history']) {
+    const h=harness();
+    const question='那星期日能坐这趟船吗？', answer='按记录的班期，星期日不能乘坐。';
+    h.user.content[0].text=question;
+    let visible=true;
+    h.register({tentative:true,selectedSources:true,verifiedSchedule:{question,answer}},()=>visible);
+    if(race==='history') {
+      const raw=transcript('模型结合先前已有的发言回答。');
+      assert.deepEqual(await h.run(raw,{...h.request,messages:[{role:'assistant',content:[]},...h.request.messages]}),raw);
+      continue;
+    }
+    const stream=h.open()[Symbol.asyncIterator]();
+    assert.equal((await stream.next()).value.type,'block-start');
+    if(race==='withdrawn')visible=false;
+    if(race==='revised')h.revise();
+    if(race==='amended')h.user.content[0].text='替我订这趟船。';
+    if(race==='attachment')h.user.content.push({type:'image',url:'fixture'});
+    assert.equal((await stream.next()).value.text,race==='none'?answer:'无法核对这趟班次。',race);
+    await stream.return();
+  }
+});
+
 const start = {type:'block-start',index:2,blockType:'text'};
+test('a grounded conversational follow-up rechecks the selected quotation before delivery',async()=>{
+  for(const change of ['none','withdraw','different-source']) {
+    const h=harness(),question='那该走哪扇门？',answer='叶汀当时说：“走云杉门。”';
+    h.user.content[0].text=question;
+    let visible=true;
+    h.register({tentative:true,selectedSources:true,verifiedDialogue:{question,answer}},()=>visible);
+    const iterator=h.open()[Symbol.asyncIterator]();
+    assert.equal((await iterator.next()).value.type,'block-start');
+    if(change==='withdraw')visible=false;
+    if(change==='different-source')h.user.content[0].text='有钥匙吗？';
+    assert.equal((await iterator.next()).value.text,change==='none'?answer:'没有可核对的原话。');
+    await iterator.return();
+  }
+});
 const usage = {type:'usage',usage:{inputTokens:12,outputTokens:7}};
 const stop = {type:'finish',reason:{kind:'stop'}};
 function transcript(text, finish=stop) {

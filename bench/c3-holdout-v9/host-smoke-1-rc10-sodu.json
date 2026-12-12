@@ -1,0 +1,47 @@
+{
+  "sha256": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
+  "cli": "0.2.2-rc.1",
+  "model": "sodu-prd-medium",
+  "exit": 0,
+  "flags": [
+    "--sodu"
+  ],
+  "rows": [
+    {
+      "prompt": "周岚：船票改签要到哪个窗口办理？",
+      "reply": "已记下。"
+    },
+    {
+      "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+      "reply": "已记下。"
+    },
+    {
+      "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+      "reply": "南楼二层的青禾窗口"
+    },
+    {
+      "prompt": "宋平刚才说了什么？",
+      "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+    },
+    {
+      "prompt": "周岚刚才说了什么？",
+      "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+    },
+    {
+      "prompt": "姜禾刚才说了什么？",
+      "reply": "不知道。"
+    },
+    {
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s)."
+    },
+    {
+      "prompt": "宋平刚才说了什么？",
+      "reply": "不知道"
+    },
+    {
+      "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+      "reply": "不知道"
+    }
+  ]
+}

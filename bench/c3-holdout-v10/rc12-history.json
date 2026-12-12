@@ -1,0 +1,165 @@
+{
+  "scope": "Public C3-D rounds 4 through 9; 672 historical scenes.",
+  "method": "Fresh ingestion and retrieval from sealed RC12. Verify inputs and RC11 outputs against its published report. Compare source IDs, quoted text, all retrieval fields, and complete Qwen reader request hashes for each individual scene. Reuse only identical requests, score against the original official answers.",
+  "rc12_sha256": "e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443",
+  "rc11_sha256": "ef0d23eede0c2ffbeb7abc6392b50cd2da55136cfb0c1b2d37cb800aa89891e4",
+  "rc11_report_sha256": "1d6ee444bf3b2c98a0f40332d75a99484196ba87fcf63eaa0612bf52cc36ab94",
+  "rounds": [
+    {
+      "round": 4,
+      "n": 160,
+      "protocol_sha256": "5e56b576002c5339742026bc6f79dd5e10896bc319d39da0e94bf6709df07443",
+      "identical_source_id_lists": 160,
+      "identical_contexts": 160,
+      "identical_all_retrieval_fields": 160,
+      "identical_same_case_reader_request": 160,
+      "identical_predictions": 160,
+      "rc12_correct": 125,
+      "rc11_correct": 125,
+      "mem0_raw_correct": 121,
+      "newly_evaluated_unique_reader_requests": 0,
+      "embedding_transport": {
+        "requests": 187,
+        "errors": 0
+      },
+      "contexts_sha256": "b0d79e7c319404b423d0a574f26d5d1f6ac0891a489c1089ef17ad1c0958bb27",
+      "predictions_sha256": "b43c4336d957d09ca16c29bb7da9cbfe65cc653fd34d86f6a8101c07474a48af",
+      "rc11_outputs": {
+        "contexts_sha256": "dec6a311ee6188d34f9d7ba8fa20e2d20e98f43f2df5fcd08f552e93c3bc2456",
+        "predictions_sha256": "b43c4336d957d09ca16c29bb7da9cbfe65cc653fd34d86f6a8101c07474a48af"
+      }
+    },
+    {
+      "round": 5,
+      "n": 96,
+      "protocol_sha256": "d59887ff7d50e1545fa1d9cdb73deaacd8633b3205b7658da090779016e24729",
+      "identical_source_id_lists": 96,
+      "identical_contexts": 96,
+      "identical_all_retrieval_fields": 96,
+      "identical_same_case_reader_request": 96,
+      "identical_predictions": 96,
+      "rc12_correct": 69,
+      "rc11_correct": 69,
+      "mem0_raw_correct": 65,
+      "newly_evaluated_unique_reader_requests": 0,
+      "embedding_transport": {
+        "requests": 111,
+        "errors": 0
+      },
+      "contexts_sha256": "db74f661044fb11d867dbd7d626cd88a97749ac19d1270bf391a2d274fcd55d4",
+      "predictions_sha256": "cfef0acdfc15b585cd9c1ab0026ca1ed3f1d24f815029cf96e6bf1eca36c3245",
+      "rc11_outputs": {
+        "contexts_sha256": "cc3fed0f158679f9a53da1fbab77ac1d179046133ca32808b64381f341d324d6",
+        "predictions_sha256": "cfef0acdfc15b585cd9c1ab0026ca1ed3f1d24f815029cf96e6bf1eca36c3245"
+      }
+    },
+    {
+      "round": 6,
+      "n": 64,
+      "protocol_sha256": "a0e99d0436f68ed0a9644f97613aaa728cf5fdbc98ecbac3fab831fd78bf8e8f",
+      "identical_source_id_lists": 64,
+      "identical_contexts": 64,
+      "identical_all_retrieval_fields": 64,
+      "identical_same_case_reader_request": 64,
+      "identical_predictions": 64,
+      "rc12_correct": 49,
+      "rc11_correct": 49,
+      "mem0_raw_correct": 52,
+      "newly_evaluated_unique_reader_requests": 0,
+      "embedding_transport": {
+        "requests": 67,
+        "errors": 0
+      },
+      "contexts_sha256": "872e523ccd8cd68d45ef8e94f93d7434275fd08e5542197db94a538a229be7b9",
+      "predictions_sha256": "4a1516a6c3fbf6f55b6fce27bcea9d08b302c72975a9506231794f3633d806db",
+      "rc11_outputs": {
+        "contexts_sha256": "c87113dd01e34bab3ac95ae8dc897183f270e448881b1861356e4fb2f971275d",
+        "predictions_sha256": "4a1516a6c3fbf6f55b6fce27bcea9d08b302c72975a9506231794f3633d806db"
+      }
+    },
+    {
+      "round": 7,
+      "n": 160,
+      "protocol_sha256": "5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974",
+      "identical_source_id_lists": 160,
+      "identical_contexts": 160,
+      "identical_all_retrieval_fields": 160,
+      "identical_same_case_reader_request": 160,
+      "identical_predictions": 160,
+      "rc12_correct": 110,
+      "rc11_correct": 110,
+      "mem0_raw_correct": 112,
+      "newly_evaluated_unique_reader_requests": 0,
+      "embedding_transport": {
+        "requests": 184,
+        "errors": 0
+      },
+      "contexts_sha256": "990ba42f4f24bc63d5f00b3d3e6beadf27645a686f963c89c7c567d006662ba5",
+      "predictions_sha256": "4b9212e93bddef5dc5dd403e78f7312ee9ca2e36fa22af1ff584a3b9f1807be8",
+      "rc11_outputs": {
+        "contexts_sha256": "e07fc95b2e3cea63ca349debba493aea459c9d78769567f86c0eb6198593a873",
+        "predictions_sha256": "4b9212e93bddef5dc5dd403e78f7312ee9ca2e36fa22af1ff584a3b9f1807be8"
+      }
+    },
+    {
+      "round": 8,
+      "n": 96,
+      "protocol_sha256": "8fdd060087003d8d1e419172e75b9eb02554acaf00c252b9df5f4d602f0d323e",
+      "identical_source_id_lists": 96,
+      "identical_contexts": 96,
+      "identical_all_retrieval_fields": 96,
+      "identical_same_case_reader_request": 96,
+      "identical_predictions": 96,
+      "rc12_correct": 74,
+      "rc11_correct": 74,
+      "mem0_raw_correct": 71,
+      "newly_evaluated_unique_reader_requests": 0,
+      "embedding_transport": {
+        "requests": 108,
+        "errors": 0
+      },
+      "contexts_sha256": "c06773102ff0cc58eec57396ffdc45e4d3c7d7b4f838f4a8142300e984bd83de",
+      "predictions_sha256": "de8ee72dda3f53746b9551e07c252a149734b802413e029f79636e7d0531a645",
+      "rc11_outputs": {
+        "contexts_sha256": "be08d66f666dc82c8d889ec2fea7df5af240084b220918755241bde13898c2fd",
+        "predictions_sha256": "de8ee72dda3f53746b9551e07c252a149734b802413e029f79636e7d0531a645"
+      }
+    },
+    {
+      "round": 9,
+      "n": 96,
+      "protocol_sha256": "51894e05549cd089ecbc7b7d7db56b593ad86006a39855ba2b5c595490cc965b",
+      "identical_source_id_lists": 96,
+      "identical_contexts": 96,
+      "identical_all_retrieval_fields": 96,
+      "identical_same_case_reader_request": 96,
+      "identical_predictions": 96,
+      "rc12_correct": 63,
+      "rc11_correct": 63,
+      "mem0_raw_correct": 63,
+      "newly_evaluated_unique_reader_requests": 0,
+      "embedding_transport": {
+        "requests": 99,
+        "errors": 0
+      },
+      "contexts_sha256": "963f7ef3e742964b7f8cf889594ab73beb6ad4e58e7b08e996a8e0cfe7f16ae1",
+      "predictions_sha256": "0f847d19f539b0ff0fa55e5e0927f7a405b30e8ef3623fc43d74028db9c1832e",
+      "rc11_outputs": {
+        "contexts_sha256": "90cf04a6b5c77f79156736fa3bf60092c407a5167c753fe7fef60f17ec66fa59",
+        "predictions_sha256": "0f847d19f539b0ff0fa55e5e0927f7a405b30e8ef3623fc43d74028db9c1832e"
+      }
+    }
+  ],
+  "pooled": {
+    "n": 672,
+    "identical_source_id_lists": 672,
+    "identical_contexts": 672,
+    "identical_all_retrieval_fields": 672,
+    "identical_same_case_reader_request": 672,
+    "identical_predictions": 672,
+    "rc12_correct": 490,
+    "rc11_correct": 490,
+    "mem0_raw_correct": 484,
+    "newly_evaluated_unique_reader_requests": 0
+  }
+}

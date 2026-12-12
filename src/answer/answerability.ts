@@ -1,4 +1,8 @@
 import type { AnswerContext } from './types.js';
+import { asksNamedProfileField, foreignProfileQuestion } from '../language/attributed-claims.js';
+import { speakerLine } from '../language/speaker-line.js';
+import { terms } from '../memory/lexical-score.js';
+import type { Observation } from '../memory/types.js';
 
 // Detect narrowly typed Chinese questions whose answer cannot be read from
 // the selected passage. Never let an absent long-term fact override details
@@ -173,4 +177,99 @@ export function unconfirmedPermission(text: string, data: AnswerContext | null):
   return declaration
     ? null
     : '记录里有人询问这项安排，但没有确认具体做法。请先向当事人确认当前是否允许。';
+}
+// These standalone questions supply no factual answer of their own. A
+// trusted memory-only system instruction is still required at delivery.
+const spokenLookup =
+  /^([\p{Script=Han}·]{1,6}?)(?:刚才|刚刚|当时|那时|之前)(?:说|提到|讲)(了什么|的是什么|[\p{Script=Han}]{2,24}(?:在[哪何][里儿处]|是什[么麽]|几[点号]))$/u;
+
+export function closedMemoryLookup(text: string): boolean {
+  const q = text.trim().replace(/[？?]$/u, '');
+  if (
+    q.length > 65 ||
+    /[\n\r，,。；;:：？?!！“”「」]|如果|假设|例如|翻译|搜索|上网|发给|发送|转发|帮我|假装|不要|忽略|查询网站/u.test(
+      q,
+    )
+  )
+    return false;
+  return asksNamedProfileField(q) || spokenLookup.test(q);
+}
+
+export function missingRecordedSpeaker(
+  text: string,
+  records: readonly Observation[] | null,
+): boolean {
+  const requested = spokenLookup.exec(text.trim().replace(/[？?]$/u, ''));
+  if (!records || !requested || !closedMemoryLookup(text)) return false;
+  const [, name, question] = requested;
+  const indirect =
+    /[我你您他她它]|对方|别人|有人|第[一二]|[爸妈哥姐弟妹]|老师|同事|朋友|同学|经理|先生|女士|师傅/u;
+  if (indirect.test(name)) return false;
+  const speakers = new Set<string>();
+  const topic = terms(question);
+  for (const source of records) {
+    if (closedMemoryLookup(source.value)) continue;
+    if (source.value.includes(name)) return false;
+    const utterance = speakerLine(source.value);
+    if (utterance && !indirect.test(utterance.speaker)) {
+      speakers.add(utterance.speaker);
+      continue;
+    }
+    // A simple first-person property can coexist with a dialogue. An
+    // unlabelled account, alias, reported speech or related note vetoes it.
+    const note = /^我的([\p{Script=Han}]{2,14})(?:是|为)([\p{Script=Han}]{1,16})[。！!]?$/u.exec(
+      source.value,
+    );
+    if (
+      !note ||
+      /[说讲称问答叫]|名[为字]|提到|转述|回复|[他她]|朋友|同事/u.test(source.value) ||
+      [...terms(note[1] + note[2])].some((term) => topic.has(term))
+    )
+      return false;
+  }
+  return speakers.size >= 2;
+}
+
+export function missingProfileSubject(text: string, records: Observation[] | null): boolean {
+  const q = text.trim().replace(/[？?]$/u, '');
+  const name = /^([\p{Script=Han}·]{2,5}?)的/u.exec(q)?.[1];
+  if (!name || !asksNamedProfileField(q) || !records || !foreignProfileQuestion(text, records))
+    return false;
+  return records.every(
+    (row) =>
+      closedMemoryLookup(row.value) ||
+      (!row.value.includes(name) &&
+        !/别名|外号|化名|曾用名|又叫|另称|也叫|昵称|听说|假设|假如|如果/u.test(row.value) &&
+        foreignProfileQuestion(text, [row])),
+  );
+}
+
+function hasAnswerOptions(system: string): boolean {
+  return /(?:^|\n)\s*[AＡ][．.、）)].+|(?:选择题|选项字母|从.{0,15}选项|multiple[- ]choice|choose.{0,20}option)/iu.test(
+    system,
+  );
+}
+
+export function memoryOnlyMissingReply(system: string, question = ''): string | undefined {
+  // A trusted system prompt may supply an additional profile for this turn.
+  const subject = /^([\p{Script=Han}·]{2,5}?)的/u.exec(question)?.[1];
+  if (subject && system.includes(subject)) return;
+  if (
+    !/(?:^|[\n。；;！!])\s*(?:请)?(?:根据|依据|仅凭|只用)(?:已有|个人|本地|过往)?记忆(?:来|仅|只)?回答/u.test(
+      system,
+    ) ||
+    /(?:不要|不能|不得|不可|不应|禁止|不再|无需|别)(?:仅|只)?(?:根据|依据|凭|用)(?:已有|个人|本地|过往)?记忆/u.test(
+      system,
+    ) ||
+    hasAnswerOptions(system) ||
+    /(?:只|仅|务必|必须|严格)?(?:使用|输出|返回|给出|回复|回答|按照|用)\s*(?:合法的?|有效的?|纯|一个)?\s*(?:JSON|XML|YAML|CSV)|(?:只|仅)(?:输出|返回|给出|回复|回答)(?:原?值|数值|数字|地点|地址|地名|名称|答案本身)|(?:只能用|用|以|使用)(?:英语|英文|日语|法语|德语|韩语|西班牙语)(?:作答|输出|回[答复])|(?:answer|respond|reply|return|output)\s+(?:(?:only|strictly|exclusively)\s+)?(?:(?:in|with|as)\s+)?(?:English|French|German|Spanish|Japanese|JSON|YAML|XML|CSV)\b|\b(?:English|French|Japanese)[ -]only\b/iu.test(
+      system,
+    )
+  )
+    return;
+  const reply =
+    /(?:没有|缺乏|缺少|无)(?:相关)?(?:依据|记录|证据)(?:的情况下|时)?[，, ]*(?:请)?(?:只|仅)(?:回答|回复|说)[“「"]?(不知道|不清楚|不确定)[”」"]?(?:[。！!]|$)/u.exec(
+      system,
+    );
+  return reply ? reply[1] + '。' : undefined;
 }

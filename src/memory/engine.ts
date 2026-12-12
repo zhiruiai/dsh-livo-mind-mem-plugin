@@ -80,6 +80,10 @@ function string(value: unknown, label: string) {
     throw new TypeError(`${label} must be a nonempty string`);
   return value.trim();
 }
+function inCurrentTopic(read: MemoryRead, row: { recorded: number; id: string }) {
+  const start = read.conversationStart;
+  return !start || row.recorded > start.at || (row.recorded === start.at && row.id === start.id);
+}
 function time(value: number, label: string) {
   if (!Number.isSafeInteger(value))
     throw new TypeError(`${label} must be a safe integer timestamp`);
@@ -242,6 +246,49 @@ export class MemoryEngine {
     // data_version covers commits from other connections. total_changes()
     // also changes on this connection's own writes.
     return this.externalRevision() + '/' + this.#db.prepare('SELECT total_changes() AS n').get()!.n;
+  }
+
+  /** A bulk erasure leaves a scoped cutoff, with no names or past values. */
+  clearedForLookup(input: MemoryRead, readOnlyQuestion: (text: string) => boolean): boolean {
+    const { role, subject, speaker, audience: members } = input;
+    if (members.length !== 1 || members[0] !== subject || speaker !== subject) return false;
+    const cleared = this.#db
+      .prepare(
+        `SELECT 1 FROM mem_erasures
+      WHERE role=? AND subject=? AND key_hash=''
+      AND NOT EXISTS (SELECT 1 FROM mem_states WHERE role=? AND subject=?)`,
+      )
+      .get(role, subject, role, subject);
+    if (!cleared) return false;
+    // Conversation capture can archive the question itself. Any actual new
+    // statement or ambiguous observation restores ordinary generation.
+    for (const row of this.#db
+      .prepare('SELECT quote FROM mem_observations WHERE role=? AND subject=?')
+      .iterate(role, subject)) {
+      if (typeof row.quote !== 'string' || !readOnlyQuestion(row.quote)) return false;
+    }
+    return true;
+  }
+
+  /** A missing speaker can only be verified against a complete, visible set
+   * of original source records. Truncated, expired and hidden sources veto. */
+  completeLookupSources(input: MemoryRead): Observation[] | null {
+    const { role, subject, speaker, audience: members } = input;
+    if (members.length !== 1 || members[0] !== subject || speaker !== subject) return null;
+    const revision = this.revision();
+    const sources = this.#db
+      .prepare(
+        `SELECT id,quote FROM mem_states WHERE role=? AND subject=?
+          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=? LIMIT 65`,
+      )
+      .all(role, subject, role, subject);
+    if (sources.length > 64) return null;
+    const visible = this.listObservations(input);
+    const quotes = new Map(visible.map((row) => [row.id, row.value]));
+    return this.revision() === revision &&
+      sources.every((row) => typeof row.id === 'string' && quotes.get(row.id) === row.quote)
+      ? visible
+      : null;
   }
 
   #transaction<T>(fn: () => T): T {
@@ -649,6 +696,7 @@ export class MemoryEngine {
       (group) =>
         group.length &&
         group.every((r) => {
+          if (!inCurrentTopic(input, r)) return false;
           if (sceneInventory && (r.kind !== 'commitment' || !r.key.startsWith('when/')))
             return false;
           if (
@@ -995,6 +1043,7 @@ export class MemoryEngine {
     const heads = groups.flat().filter((s) => s.kind !== 'episode');
     const boundaries = this.#boundaryHeads(input);
     return rows.flatMap((row) => {
+      if (!inCurrentTopic(input, row)) return [];
       if (hostRoleLine.test(row.quote) || spokenAgreementSource(row.quote)) return [];
       if (boundaries.some((rule) => supersededByBoundary(row.quote, rule))) return [];
       const keys = (JSON.parse(row.keys_json) as string[]).filter(

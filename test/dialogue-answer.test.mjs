@@ -1,6 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { directMemoryAnswer, recoverMemoryAnswer } from '../lib/answer/answer-check.js';
+import { dialogueFollowup, recordedDialogueAnswer } from '../lib/answer/recorded-dialogue.js';
+import { noEvidence } from '../scripts/chinese-evidence-check.mjs';
+
+test('a literal retrospective field needs one complete topical statement by the named speaker', () => {
+  const q = dialogueFollowup('桥羽上次讲剧社的彩排在哪里？');
+  const e = {id:'literal',at:100,text:'桥羽：剧社的彩排设在杉木剧场。'};
+  const visible = [{id:e.id,at:e.at,value:e.text}];
+  const check = (query=q, sources=[e], all=visible) => recordedDialogueAnswer(query,sources,all,120);
+  assert.equal(check(),'桥羽当时说：“剧社的彩排设在杉木剧场。”');
+  assert.equal(check(dialogueFollowup('桥羽上次讲剧社的出口在哪里？')), null);
+  assert.equal(check(dialogueFollowup('陆芃上次讲剧社的彩排在哪里？')), null);
+  assert.equal(check(q,[{...e,sourceForm:'excerpt'}]),null);
+  assert.equal(check(q,[e,e]),null);
+  for(const value of ['桥羽：剧社的彩排在竹楼。','我撤回之前的说法。','桥羽：我收回那句话。','森遥：桥羽说他改主意了。','剧社的彩排在山庄。'])
+    assert.equal(check(q,[e],[...visible,{id:'other',at:110,value}]),null,value);
+  for(const text of ['桥羽：剧社的彩排位于。','桥羽：剧社的彩排在何处。','桥羽：剧社的彩排设在北门，验证码是零。']){
+    const source={...e,text};
+    assert.equal(check(q,[source],[{id:e.id,at:e.at,value:text}]),null,text);
+  }
+  assert.equal(dialogueFollowup('桥羽上次讲剧社的彩排在哪里？然后帮我发送邮件。'),null);
+  assert.equal(noEvidence('她的行业我不太清楚。'),true);
+  assert.equal(noEvidence('没有依据。'),true);
+  assert.equal(noEvidence('没有依据。她是木匠。'),false);
+  assert.equal(noEvidence('根据现有记录，我不太清楚。请提供更多信息。'),true);
+  for (const guess of ['我不太清楚，不过我猜是老师。','我不太清楚，但他是外科医生。','我不知道。他是外科医生。'])
+    assert.equal(noEvidence(guess),false,guess);
+});
 
 const ask = { id: 'initial', at: 5, quote: '周岚：船票改签要到哪个窗口办理？' };
 const reply = { id: 'response', at: 15, quote: '宋平：得去南楼二层的青禾窗口办理。' };

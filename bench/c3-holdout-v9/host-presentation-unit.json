@@ -1,0 +1,153 @@
+{
+  "archiveSHA": [
+    "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
+    "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057"
+  ],
+  "source": "Synthetic presentation-unit comparison via local Qwen, deliberately later-ranked-first paired contexts, not a full retrieval or host test.",
+  "rows": [
+    {
+      "index": 0,
+      "earlier": 0,
+      "expected": "邱禾",
+      "arm": 0,
+      "context": "相关原话：\"沙棠：我借了一盒彩铅。\"\n\"邱禾：我带了一卷纸胶带。\"",
+      "response": "沙棠",
+      "pass": false
+    },
+    {
+      "index": 0,
+      "earlier": 0,
+      "expected": "邱禾",
+      "arm": 1,
+      "context": "对话摘录：\"邱禾：我带了一卷纸胶带。\"\n\"沙棠：我借了一盒彩铅。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "邱禾",
+      "pass": true
+    },
+    {
+      "index": 0,
+      "earlier": 1,
+      "expected": "沙棠",
+      "arm": 1,
+      "context": "对话摘录：\"沙棠：我借了一盒彩铅。\"\n\"邱禾：我带了一卷纸胶带。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "沙棠",
+      "pass": true
+    },
+    {
+      "index": 0,
+      "earlier": 1,
+      "expected": "沙棠",
+      "arm": 0,
+      "context": "相关原话：\"邱禾：我带了一卷纸胶带。\"\n\"沙棠：我借了一盒彩铅。\"",
+      "response": "邱禾",
+      "pass": false
+    },
+    {
+      "index": 1,
+      "earlier": 0,
+      "expected": "蔺敏",
+      "arm": 1,
+      "context": "对话摘录：\"游澄：窗框还要再刷一遍。\"\n\"蔺敏：新的颜料放在这里。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "蔺敏",
+      "pass": true
+    },
+    {
+      "index": 1,
+      "earlier": 0,
+      "expected": "蔺敏",
+      "arm": 0,
+      "context": "相关原话：\"蔺敏：新的颜料放在这里。\"\n\"游澄：窗框还要再刷一遍。\"",
+      "response": "游澄",
+      "pass": false
+    },
+    {
+      "index": 1,
+      "earlier": 1,
+      "expected": "游澄",
+      "arm": 0,
+      "context": "相关原话：\"游澄：窗框还要再刷一遍。\"\n\"蔺敏：新的颜料放在这里。\"",
+      "response": "蔺敏",
+      "pass": false
+    },
+    {
+      "index": 1,
+      "earlier": 1,
+      "expected": "游澄",
+      "arm": 1,
+      "context": "对话摘录：\"蔺敏：新的颜料放在这里。\"\n\"游澄：窗框还要再刷一遍。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "游澄",
+      "pass": true
+    },
+    {
+      "index": 2,
+      "earlier": 0,
+      "expected": "阮风",
+      "arm": 0,
+      "context": "相关原话：\"远青：我是今天早晨去的。\"\n\"阮风：昨晚我去拿乐谱了。\"",
+      "response": "远青",
+      "pass": false
+    },
+    {
+      "index": 2,
+      "earlier": 0,
+      "expected": "阮风",
+      "arm": 1,
+      "context": "对话摘录：\"阮风：昨晚我去拿乐谱了。\"\n\"远青：我是今天早晨去的。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "阮风",
+      "pass": true
+    },
+    {
+      "index": 2,
+      "earlier": 1,
+      "expected": "远青",
+      "arm": 1,
+      "context": "对话摘录：\"远青：我是今天早晨去的。\"\n\"阮风：昨晚我去拿乐谱了。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "远青",
+      "pass": true
+    },
+    {
+      "index": 2,
+      "earlier": 1,
+      "expected": "远青",
+      "arm": 0,
+      "context": "相关原话：\"阮风：昨晚我去拿乐谱了。\"\n\"远青：我是今天早晨去的。\"",
+      "response": "阮风",
+      "pass": false
+    },
+    {
+      "index": 3,
+      "earlier": 0,
+      "expected": "柏年",
+      "arm": 1,
+      "context": "对话摘录：\"金蛩：课后我去晾晒剪纸。\"\n\"柏年：我已经拿走了剪刀。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "柏年",
+      "pass": true
+    },
+    {
+      "index": 3,
+      "earlier": 0,
+      "expected": "柏年",
+      "arm": 0,
+      "context": "相关原话：\"柏年：我已经拿走了剪刀。\"\n\"金蛩：课后我去晾晒剪纸。\"",
+      "response": "金蛩",
+      "pass": false
+    },
+    {
+      "index": 3,
+      "earlier": 1,
+      "expected": "金蛩",
+      "arm": 0,
+      "context": "相关原话：\"金蛩：课后我去晾晒剪纸。\"\n\"柏年：我已经拿走了剪刀。\"",
+      "response": "金蛩",
+      "pass": true
+    },
+    {
+      "index": 3,
+      "earlier": 1,
+      "expected": "金蛩",
+      "arm": 1,
+      "context": "对话摘录：\"柏年：我已经拿走了剪刀。\"\n\"金蛩：课后我去晾晒剪纸。\"\n这些是当时各自说的话。请根据对话回答当前问题。",
+      "response": "金蛩",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "casesSha256": "31812f0de8e22de000ae49e0574655b33f40279b061b1059cc1bb3aa8fa44c2c",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "desk-01",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "桑黎负责扫描仪，肖野负责装订机",
+        "用户周末会去肖野那里借一把裁纸刀"
+      ],
+      "context": "桑黎负责扫描仪，肖野负责装订机\n用户周末会去肖野那里借一把裁纸刀",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2b3f71b737462cba3183778886717f2e5e6ae9428a0d273d2a5d443790dd05b7",
+          "responseSha256": "d4d53a19790a1bed4975c440f68a7abc40fa146d07c5487b6c1c712a05b0eb2b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "bd891609d337f47d00572dc148351086fa665a4cdc119c1897ae2928ca8fe184",
+          "responseSha256": "ce8c0f652af6751dd5726295ef5169e06196e3c6d820e3f6abd7f4844196d3df"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-02",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "用户提到蓝雀工作坊的签到台放在东侧门廊",
+        "蓝雀的工作坊签到台最初放在东侧门廊，后来搬到了南侧书架旁，东侧门廊摆雨伞。"
+      ],
+      "context": "用户提到蓝雀工作坊的签到台放在东侧门廊\n蓝雀的工作坊签到台最初放在东侧门廊，后来搬到了南侧书架旁，东侧门廊摆雨伞。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "80be65b4a8602f456158e380ab8809bcd5052615f4fee94c6628c64ef00b6243",
+          "responseSha256": "efaf64e4f4ce1a52b144ed8f3740ee983cb3c324c81065f5aaffa5bafc406cac"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "920a5004f54c8e16b6625811c14c3b4233373673132c543fe1b3515449c3963b",
+          "responseSha256": "87bb0e5907f3895edbd7013a66ac601afb40f777b5f1cc59b7974adf32e75f1e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-03",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User plans to read 'The Catcher in the Rye' next week",
+        "User was first scheduled to attend the Book Club on Tuesday evening"
+      ],
+      "context": "User plans to read 'The Catcher in the Rye' next week\nUser was first scheduled to attend the Book Club on Tuesday evening",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6c627deb78bd95ae21b7fe984fb5339ac426278d664f351949645cfd37493d6d",
+          "responseSha256": "ddf420c0c3ff97aa27f30b62e7482e7485a2efce2f5f9ced470a8e476730ec2f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6b6d467007d6b10963709cad9c326d301f5dcea231699e868309d080d28659c2",
+          "responseSha256": "5c7b55573612f82d981aa15dac9f15c671332e90accc5113cde4890bda84c85e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-04",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "user: 组里把松涛植物观察笔记简称为松本。",
+        "user: 放在茶水柜最上层，雨量登记表锁在木箱里。"
+      ],
+      "context": "user: 组里把松涛植物观察笔记简称为松本。\nuser: 放在茶水柜最上层，雨量登记表锁在木箱里。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "22a8d6ed864fdb94cf9bbb3e5086ce946d597865967c8fcc304486d7dbd13073",
+          "responseSha256": "122e8705b8ac5d9f78d3e3451bb7c402996678efe2ad0104aa867897418dd2ea"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "fc2b9f428b757dd5e9d53dc1fc493ca6698a53dd4f7667578b21d8d0761b5037",
+          "responseSha256": "33bc171544af33fee18b151a90c360628bafc3594b0959dea0eed4dacf033bb3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-05",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "用户提到过桥展的图稿是彩色水粉交付",
+        "过桥展的图稿以彩色水粉交付"
+      ],
+      "context": "用户提到过桥展的图稿是彩色水粉交付\n过桥展的图稿以彩色水粉交付",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1e207b338c56e9ab4c01f0e76a01edc292c896ed47938a3f9dda8832e734b5ad",
+          "responseSha256": "0560e11f311eeadd2d4ad766c8ccc48646ff13a2283570434b33531f5631cfdc"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "75ea6132343b1413172b1112203cc6d456a5173e55f0e4233a5994d7daff9482",
+          "responseSha256": "fc2aef558d7327c96e99e0fc5b096720b4e4c20097db04d4b39543f255a10f2c"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-06",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "段遥喝花草茶只要薄荷",
+        "段遥喝花草茶只要洋甘菊，薄荷留给段遥"
+      ],
+      "context": "段遥喝花草茶只要薄荷\n段遥喝花草茶只要洋甘菊，薄荷留给段遥",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a5c757235095863440513fa49726dbecbb78fea67f290c360de9074cead24086",
+          "responseSha256": "ff1c14b8db373abac1ddb9a51efe9b12007b98443e463d56737eb781a8e5ed3f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9639e51dd9bd9de0970180cf949a2c11c7dc794fcffaace879bec9ba45703211",
+          "responseSha256": "7b3e6521adac85196fe6eee9efaf3650cfd2aa378c8bc9d802b36a59aad9c846"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-07",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User mentioned that they are interested in stage lighting and props for the '季央管剧场' and '齐薇管剧场'. They also mentioned that '柏河' has been coming to the theatre for rehearsals this week.",
+        "User mentioned that '柏河' has been attending rehearsals at the theatre this week."
+      ],
+      "context": "User mentioned that they are interested in stage lighting and props for the '季央管剧场' and '齐薇管剧场'. They also mentioned that '柏河' has been coming to the theatre fo\nUser mentioned that '柏河' has been attending rehearsals at the theatre this week.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9498a4c5bf23e4bcd9e2b4b2bcc1bff3808b798382367540a2ce9d7cb407d0aa",
+          "responseSha256": "474dbb5e50a63ebd3cfb20ac4ed0fb1850c55a88fa53212804fe019cd370d7af"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6c515a2cc3ec1900e2cf4f8bc78fccbde7ac453c18c9e81df846aca6b2c965e5",
+          "responseSha256": "205b9421de6a5b9b127e8799106578eebf5dcbaf2d8df1367743ec338d686316"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-08",
+      "writes": [
+        6,
+        3
+      ],
+      "results": [
+        "信封应先交给值班室，然后再由值班室转交给前台",
+        "前台没人时，信封应交给值班室，不能塞进门缝"
+      ],
+      "context": "信封应先交给值班室，然后再由值班室转交给前台\n前台没人时，信封应交给值班室，不能塞进门缝",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "645197ed38a3255e18e2fc7984a368a8bb196aa3b85952f36dec6014e1524ad7",
+          "responseSha256": "f11d3fad33d2e61db186da7112907ec988f6f52163797763747c9b12bd66a6a8"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8afeae188d9775811e1eceec50dc97e84253a7522247dfb36a888fa83c9b1045",
+          "responseSha256": "245ebcea2f6b3106556dbd34d98a025849295081f130d0f372c5cd0a8ba3b800"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}
