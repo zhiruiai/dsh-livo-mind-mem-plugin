@@ -22,7 +22,6 @@ DIGEST = {
     "rc10": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
     "rc9": "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
 }
-ARCHIVE = dict(zip(DIGEST, (Path(arg).resolve() for arg in sys.argv[1:]), strict=True))
 SYSTEMS = [*DIGEST, "mem0"]
 
 
@@ -73,7 +72,7 @@ def cache_reference_requests(round_number, work):
     return set(cache)
 
 
-def replay(n):
+def replay(n, archives):
     source = BENCH / f"c3-holdout-v{n}"
     work = WORK / f"v{n}"
     work.mkdir(parents=True, exist_ok=True)
@@ -91,7 +90,7 @@ def replay(n):
     for system in SYSTEMS:
         output = work / system
         mode = "mem0" if system == "mem0" else "candidate"
-        args = [] if mode == "mem0" else [ARCHIVE[system], DIGEST[system]]
+        args = [] if mode == "mem0" else [archives[system], DIGEST[system]]
         run(work / (system + "-retrieve.log"), DRIVER / "retrieve.mjs", mode, *args,
             env={**env, "C3_AUDIT_DIR": str(output)})
         path = output / (mode + "-ctx.json")
@@ -135,11 +134,11 @@ def replay(n):
     return result
 
 
-def control_suites():
+def control_suites(work_root, archives, digests, systems):
     # The frozen control driver writes to its own directory; isolate its copies.
-    work = WORK / "c3-controls-v4"
+    work = work_root / "c3-controls-v4"
     work.mkdir(exist_ok=True)
-    common = WORK / "c3-holdout-v4"
+    common = work_root / "c3-holdout-v4"
     common.mkdir(exist_ok=True)
     shutil.copyfile(DRIVER / "verify-embeddings.mjs", common / "verify-embeddings.mjs")
     for name in ("run.mjs", "scenarios.json"):
@@ -147,7 +146,7 @@ def control_suites():
     # Mem0 OSS version checks expect ../node_modules relative to the driver.
     # Run the original, hash-pinned control implementation in the copied tree.
     dependency_dir = (BENCH / "node_modules").resolve()
-    link = WORK / "node_modules"
+    link = work_root / "node_modules"
     if not link.exists():
         if os.name == "nt":
             subprocess.run(["cmd", "/d", "/c", "mklink", "/J", str(link), str(dependency_dir)],
@@ -157,9 +156,9 @@ def control_suites():
     scenarios = read(work / "scenarios.json")
     standard, speaker = {}, {}
     probe = BENCH / "c3-holdout-v8/speaker-controls.mjs"
-    for system in SYSTEMS:
+    for system in systems:
         mode = "mem0" if system == "mem0" else "candidate"
-        args = [] if mode == "mem0" else [ARCHIVE[system], DIGEST[system]]
+        args = [] if mode == "mem0" else [archives[system], digests[system]]
         run(work / (system + ".log"), work / "run.mjs", mode, *args)
         raw = work / (system + "-results.json")
         shutil.copyfile(work / (mode + ".json"), raw)
@@ -179,11 +178,11 @@ def control_suites():
             "embedding_transport": obj["audit"], "results_sha256": sha(raw),
         }
         if mode == "candidate":
-            unpack = WORK / (system + "-unpacked")
+            unpack = work_root / (system + "-unpacked")
             unpack.mkdir(exist_ok=True)
-            subprocess.run(["tar", "-xf", ARCHIVE[system], "-C", unpack], check=True)
-            target = WORK / (system + "-speaker.json")
-            run(WORK / (system + "-speaker.log"), probe, unpack / "package", target)
+            subprocess.run(["tar", "-xf", archives[system], "-C", unpack], check=True)
+            target = work_root / (system + "-speaker.json")
+            run(work_root / (system + "-speaker.log"), probe, unpack / "package", target)
             records = read(target)
             assert len({r["id"] for r in records}) == len(records) == 26
             speaker[system] = {
@@ -197,11 +196,12 @@ def control_suites():
 
 
 def main():
-    for system, path in ARCHIVE.items():
+    archives = dict(zip(DIGEST, (Path(arg).resolve() for arg in sys.argv[1:]), strict=True))
+    for system, path in archives.items():
         assert sha(path) == DIGEST[system]
     WORK.mkdir(parents=True, exist_ok=True)
-    rounds = [replay(n) for n in range(4, 9)]
-    standard, speaker = control_suites()
+    rounds = [replay(n, archives) for n in range(4, 9)]
+    standard, speaker = control_suites(WORK, archives, DIGEST, SYSTEMS)
     pooled = {"n": sum(r["n"] for r in rounds)}
     for field in ("correct", "rc10_vs_rc9", "rc10_vs_mem0", "nonempty_contexts"):
         pooled[field] = {k: sum(r[field][k] for r in rounds) for k in rounds[0][field]}
