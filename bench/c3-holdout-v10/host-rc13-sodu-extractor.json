@@ -1,0 +1,314 @@
+{
+  "packageSha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+  "protocolSha256": "f4aa5d57fbe65b79bdfbd6d3564fb09891ad56e406c71336d0c683e0c15dacd2",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "reader": "sodu-prd-medium",
+  "mem0Extractor": "sodu-prd-medium",
+  "instruction": "根据历史记录及问题，从下方选项中选一个最合适的答案。即使依据不足也请选一个。只输出所选选项对应的一个大写字母，不要输出解释、标点或其他文字。",
+  "comparison": "First eight IDs of the fixed 16-scene extraction subset. One fresh, real DSH query per arm. Candidate ingests prior turns in separate sessions. Mem0 OSS 3.3.1 infer=true supplies its native saved context through a DSH pre-step adapter. Identical options as a system prompt. Scores exact uppercase letters only.",
+  "finishedAt": "2026-12-12T01:03:55.207Z",
+  "run": "initial",
+  "arms": {
+    "candidate": {
+      "correct": 4,
+      "total": 8,
+      "invalid": 0
+    },
+    "mem0": {
+      "correct": 7,
+      "total": 8,
+      "invalid": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "56-102/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+      "contextSha256": "a975e34ee1e443202ec312b8908de85b841b331ac3f473122931be5d473a2590",
+      "contextChars": 78,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "56-102/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+      "contextSha256": "3b3bb7ed90c88885a6d73fe0dcacec3b8224babf5dabbd72891625fe4ee5a8d2",
+      "contextChars": 158,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "47-177/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "a056021bdc6252da939ee5862db586bd8f15ea0f30c6014685a892a00d9a24f8",
+      "contextChars": 228,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "47-177/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "981e104faec02f6f0e7988b6faafaba727d22bf16291b56de4f2e0f14ecdbe07",
+      "contextChars": 81,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "56-10/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+      "contextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contextChars": 0,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": false
+    },
+    {
+      "id": "56-10/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "fc8be120fad99aad1d3b131722cfb665c8bbd08a9c8a9eadebadd79e656e2e35",
+      "contextChars": 166,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "m16-3/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "57fe0f59f21a7040a879ab67bd5f653c64c28de96cc64875010e12c9dd0d4c0b",
+      "contextChars": 265,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": false
+    },
+    {
+      "id": "m16-3/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "contextSha256": "4a351f85f0d9e75b3dde3f2c2e9a740294c57da1408e0a04e0fae90149e04c05",
+      "contextChars": 51,
+      "turns": 8,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": false
+    },
+    {
+      "id": "47-294/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "1d2cc5fbc889ed6a0f376250fa30ea7eb738626d7743902da49caabfdcc3abb6",
+      "contextChars": 61,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "47-294/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "c86b0c287b141b4ee7962732d04bcc8afe729daa691926623b0684a47d5b5d10",
+      "contextChars": 127,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "34-198/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "60a36864e9fc6f0b3137a71384570effca8891a49156abc3cf395dc72aeb98c8",
+      "contextChars": 256,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "34-198/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contextChars": 0,
+      "turns": 4,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": false
+    },
+    {
+      "id": "m22-24/2",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "contextSha256": "3d0535a71ef79b0a50f165bb02fd7092a4d045f4ec96ba07b71a6eab26bc4c4d",
+      "contextChars": 152,
+      "turns": 10,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "m22-24/2",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "contextSha256": "c944f1460db375f6aaa81327d02f7ca43dd7750063d2ce462923a4c38bf06a67",
+      "contextChars": 329,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "54-302/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+      "contextSha256": "7318bcfbe2ada561c39dcad5e93eae5241b3f563e77d3d28aa7835b385a3306d",
+      "contextChars": 126,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": true
+    },
+    {
+      "id": "54-302/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "c8b6e921acfabd8fc14030b26aa43a5695a3b70662c3d590a9131d0ef6628ee5",
+      "contextChars": 60,
+      "turns": 4,
+      "acknowledgementErrors": 0,
+      "gatewayCalls": [
+        {
+          "model": "sodu-prd-medium",
+          "status": 200,
+          "question": true
+        }
+      ],
+      "correct": false
+    }
+  ]
+}
