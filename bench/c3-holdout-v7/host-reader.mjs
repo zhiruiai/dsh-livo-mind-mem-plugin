@@ -13,8 +13,15 @@ import { findDsh } from '../../scripts/dsh-cli.mjs';
 const run = promisify(execFile),
   dir = dirname(fileURLToPath(import.meta.url));
 const [archiveArg, expectedPackage, output] = process.argv.slice(2);
-const round9 = process.argv.slice(5).includes('--round9');
-const dataDir = round9 ? join(dir, '../c3-holdout-v9') : dir;
+const flags = process.argv.slice(5);
+assert(flags.every((flag) => ['--round9', '--round10', '--sodu', '--sodu-extractor'].includes(flag)));
+const rounds = flags.filter((flag) => flag.startsWith('--round'));
+assert(rounds.length <= 1, 'Select one frozen protocol');
+const round = Number(rounds[0]?.slice('--round'.length) ?? 7);
+const dataDir = join(dir, '..', 'c3-holdout-v' + round);
+const hostedExtractor = flags.includes('--sodu-extractor');
+assert(!hostedExtractor || round === 10, 'The hosted extraction arm belongs to the tenth round');
+const extractor = hostedExtractor ? 'sodu-prd-medium' : 'Qwen2.5-1.5B-Instruct Q5_K_M';
 assert(
   archiveArg && expectedPackage && output,
   'node host-reader.mjs <archive> <sha256> <new output.json>',
@@ -32,17 +39,21 @@ const protocolBytes = await read('protocol.json'),
   protocol = JSON.parse(protocolBytes);
 assert.equal(
   sha(protocolBytes),
-  round9 ? '51894e05549cd089ecbc7b7d7db56b593ad86006a39855ba2b5c595490cc965b' :
-    '5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974',
+  {
+    7: '5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974',
+    9: '51894e05549cd089ecbc7b7d7db56b593ad86006a39855ba2b5c595490cc965b',
+    10: 'f4aa5d57fbe65b79bdfbd6d3564fb09891ad56e406c71336d0c683e0c15dacd2',
+  }[round],
 );
 const blind = await read('blind.json'),
-  manifest = await read(round9 ? 'infer-manifest.json' : 'manifest.json');
+  manifest = await read(round === 7 ? 'manifest.json' : 'infer-manifest.json');
 assert.equal(sha(blind), protocol.inputs_sha256);
-assert.equal(sha(manifest), round9 ? protocol.infer_sha256 : protocol.subset_sha256);
+assert.equal(sha(manifest), round === 7 ? protocol.subset_sha256 : protocol.infer_sha256);
 const cases = JSON.parse(blind),
-  ids = JSON.parse(manifest).ids.slice(0, 8);
+  extractionIds = JSON.parse(manifest).ids,
+  ids = extractionIds.slice(0, 8);
 assert.equal(new Set(ids).size, 8);
-const extracted = (await read('infer/rows.jsonl'))
+const extracted = (await read(hostedExtractor ? 'infer-sodu/rows.jsonl' : 'infer/rows.jsonl'))
   .trim()
   .split(/\r?\n/u)
   .map((line) => JSON.parse(line));
@@ -58,13 +69,20 @@ const examples = ids.map((id) => {
       example.text.length > 0,
   );
   assert.equal(source.audit.transportErrors.length + source.audit.sdkErrors.length, 0);
+  if (hostedExtractor) {
+    assert(source.audit.llm.length > 0, 'Require an audited SDK model call');
+    assert(source.audit.llm.every((call) => call.model === extractor && call.status === 200 &&
+      call.finish === 'stop' && call.shape === 'sdk-schema' &&
+      /^[0-9a-f]{64}$/.test(call.promptHash) && /^[0-9a-f]{64}$/.test(call.resultHash)),
+      'Require a completed native extraction with the expected model and schema');
+  }
   assert.equal(typeof source.context, 'string');
   return { ...example, context: source.context };
 });
 
 const cli = await findDsh(),
   version = (await run(process.execPath, [cli, '--version'])).stdout.trim();
-const hosted = process.argv.slice(5).includes('--sodu');
+const hosted = flags.includes('--sodu');
 const base = new URL(hosted ? process.env.SODU_BASE_URL : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
 if (hosted) {
   assert.equal(base.href, 'https://base-ai.mdiri.com/v1', 'Use the authorized gateway for the public corpus');
@@ -343,6 +361,7 @@ async function answer(arm, host, sample, index) {
   const signature = JSON.stringify({
     expectedPackage,
     model,
+    ...(hostedExtractor && { extractor }),
     cli: version,
     protocol: sha(protocolBytes),
     questions: sha(blind),
@@ -389,9 +408,10 @@ async function answer(arm, host, sample, index) {
     cli: version,
     node: process.version,
     reader: model,
+    mem0Extractor: extractor,
     instruction,
     comparison:
-      'First eight IDs of the fixed ' + (round9 ? 16 : 24) + '-scene extraction subset. One fresh, real DSH query per arm. Candidate ingests prior turns in separate sessions. Mem0 OSS 3.3.1 infer=true supplies its native saved context through a DSH pre-step adapter. Identical options as a system prompt. Scores exact uppercase letters only.',
+      'First eight IDs of the fixed ' + extractionIds.length + '-scene extraction subset. One fresh, real DSH query per arm. Candidate ingests prior turns in separate sessions. Mem0 OSS 3.3.1 infer=true supplies its native saved context through a DSH pre-step adapter. Identical options as a system prompt. Scores exact uppercase letters only.',
     finishedAt: new Date().toISOString(),
     run: process.env.DSH_BENCH_RUN_LABEL ?? 'initial',
     arms,
