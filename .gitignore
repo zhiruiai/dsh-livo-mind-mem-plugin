@@ -262,3 +262,5 @@ __pycache__/
 !/bench/desktop-core-validation/*.py
 !/bench/desktop-core-validation/*.json
 !/bench/desktop-core-validation/README.md
+!/bench/desktop-core-validation/HOST.md
+/bench/desktop-core-validation/*-owner-limited.json

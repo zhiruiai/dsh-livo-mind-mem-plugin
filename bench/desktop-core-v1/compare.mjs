@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+
+const [mem0Path, baselinePath, candidatePath, output] = process.argv.slice(2);
+assert.ok(
+  output,
+  'node compare.mjs <mem0.json> <baseline.json> <candidate.json> <new summary.json>',
+);
+const sha = (b) => createHash('sha256').update(b).digest('hex');
+const local = (name) => new URL(name, import.meta.url);
+const protocolBytes = await readFile(local('protocol.json'));
+const protocol = JSON.parse(protocolBytes);
+const data = await readFile(local('cases.json'));
+const keyBytes = await readFile(local('gold.json'));
+assert.equal(sha(data), protocol.casesSha256);
+assert.equal(sha(keyBytes), protocol.goldSha256);
+const key = JSON.parse(keyBytes);
+const reports = await Promise.all(
+  [mem0Path, baselinePath, candidatePath].map(async (path) => JSON.parse(await readFile(path))),
+);
+for (const [index, report] of reports.entries()) {
+  assert.equal(report.arm, protocol.arms[index]);
+  assert.equal(report.cli, protocol.cli);
+  assert.equal(report.reader, protocol.model);
+  assert.equal(report.casesSha256, protocol.casesSha256);
+  assert.equal(report.total, protocol.cases);
+  assert.equal(report.correct, report.rows.filter((r) => r.correct).length);
+  assert.equal(report.invalid, report.rows.filter((r) => !/^[ABCD]$/u.test(r.answer)).length);
+  assert.equal(report.protocolSha256, sha(protocolBytes));
+  assert.equal(report.budgetProtocolSha256, reports[0].budgetProtocolSha256);
+  if (report.budgetProtocolSha256)
+    assert.equal(report.budgetProtocolSha256, sha(await readFile(local('budget-protocol.json'))));
+  assert.deepEqual(
+    report.rows.map((r) => r.id),
+    JSON.parse(data).map((s) => s.id),
+  );
+  for (const row of report.rows) {
+    assert.equal(row.correct, !row.writeFailed && row.answer === key[row.id]);
+    assert.equal(row.contextChars, [...row.evidence].length);
+  }
+}
+function paired(a, b) {
+  const counts = { bothCorrect: 0, bothWrong: 0, candidateOnly: 0, referenceOnly: 0 };
+  for (const [i, row] of a.rows.entries()) {
+    const reference = b.rows[i].correct;
+    if (row.correct && reference) counts.bothCorrect++;
+    else if (row.correct) counts.candidateOnly++;
+    else if (reference) counts.referenceOnly++;
+    else counts.bothWrong++;
+  }
+  const n = counts.candidateOnly + counts.referenceOnly;
+  const k = Math.min(counts.candidateOnly, counts.referenceOnly);
+  let sum = 1;
+  let coefficient = 1;
+  for (let i = 1; i <= k; i++) {
+    coefficient *= (n - i + 1) / i;
+    sum += coefficient;
+  }
+  return { ...counts, exactTwoSidedP: Math.min(1, (2 * sum) / 2 ** n) };
+}
+const counts = reports.map((r) => ({
+  arm: r.arm,
+  correct: r.correct,
+  total: r.total,
+  invalid: r.invalid,
+  nativeWriteFailed: r.rows.filter((row) => row.writeFailed).length,
+  evidenceChars: r.rows.map((row) => row.contextChars),
+}));
+const summary = {
+  suite: protocol.suite,
+  protocolSha256: sha(protocolBytes),
+  budgetProtocolSha256: reports[0].budgetProtocolSha256,
+  counts,
+  candidateVsMem0: paired(reports[2], reports[0]),
+  candidateVsBaseline: paired(reports[2], reports[1]),
+};
+await writeFile(output, JSON.stringify(summary, null, 2) + '\n', { flag: 'wx' });
+console.log(JSON.stringify(summary));
