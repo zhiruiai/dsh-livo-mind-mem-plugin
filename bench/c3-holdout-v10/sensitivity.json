@@ -1,0 +1,69 @@
+{
+  "method": "Post-hoc sensitivity check. Remove the eight scenes with published RC10 host results before the final RC11 runtime change. The preregistered estimates remain full-sample.",
+  "commits": {
+    "protocol": "d13d65bc9db30473bf013e97ac39e239b23e03a1",
+    "early_rc10_host_results": "0e5a2ff8077b84606be1caca84129b56b0781345",
+    "last_rc11_runtime_before_package": "ebccb110c09e89d297bf78aeed7d4b2d384a26ae"
+  },
+  "candidate_sha256": "ef0d23eede0c2ffbeb7abc6392b50cd2da55136cfb0c1b2d37cb800aa89891e4",
+  "early_host_blob_sha256": "07fde0ca409f0d01726847cdd4ad101d20d0e249afd45ff343ea5af35e0692f4",
+  "excluded_scenes": 8,
+  "labels_directly_recoverable_from_published_answer_hash_and_correct": 7,
+  "local_raw": {
+    "full_n": 96,
+    "excluded_n": 8,
+    "n": 88,
+    "candidate_correct": 69,
+    "baseline_correct": 64,
+    "paired": {
+      "candidate_only": 10,
+      "baseline_only": 5,
+      "both_correct": 59,
+      "neither_correct": 14,
+      "p_exact_two_sided": 0.3017578125,
+      "delta_pp": 5.681818181818182,
+      "ci95_pp": [
+        -2.272727272727273,
+        14.772727272727273
+      ]
+    }
+  },
+  "remote_raw": {
+    "full_n": 24,
+    "excluded_n": 3,
+    "n": 21,
+    "candidate_correct": 17,
+    "baseline_correct": 18,
+    "paired": {
+      "candidate_only": 1,
+      "baseline_only": 2,
+      "both_correct": 16,
+      "neither_correct": 2,
+      "p_exact_two_sided": 1,
+      "delta_pp": -4.761904761904762,
+      "ci95_pp": [
+        -19.047619047619047,
+        9.523809523809524
+      ]
+    }
+  },
+  "registered_local_infer": {
+    "full_n": 16,
+    "excluded_n": 8,
+    "n": 8,
+    "candidate_correct": 6,
+    "baseline_correct": 4,
+    "paired": {
+      "candidate_only": 3,
+      "baseline_only": 1,
+      "both_correct": 3,
+      "neither_correct": 1,
+      "p_exact_two_sided": 0.625,
+      "delta_pp": 25.0,
+      "ci95_pp": [
+        -25.0,
+        75.0
+      ]
+    }
+  }
+}
