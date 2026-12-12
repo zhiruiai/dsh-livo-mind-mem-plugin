@@ -65,6 +65,25 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a dedicated profile reader abstains on an unmentioned person only after an unsupported selection', async t => {
+  const run = host(t,{reasoner:true,captureEpisodes:'conversation'});
+  const q = '远杭的职业是什么？';
+  const policy = '根据记忆回答问题。没有依据时只说不知道。';
+  const read = async (id, question=q, system=policy) => {
+    const current=session(id), step=await run.step(current,[human(question)]);
+    return run.reply(current,step.messages,{system});
+  };
+  await run(session('record'),[human('我叫竹禾，我的职业是插画师。我的搭档秋茗是一名文物修复师。')]);
+  assert.equal(await read('unmentioned'), '不知道。');
+  assert.equal(await read('open',q,'你是通用助手。'), 'reader passthrough');
+  assert.equal(await read('system-evidence',q,policy+'远杭的职业是电工。'), 'reader passthrough');
+  assert.equal(await read('known-name','秋茗的职业是什么？'),'文物修复师');
+  await run(session('mixed'),[human('今天有一封未署名的职业介绍信。')]);
+  assert.equal(await read('mixed-source'), 'reader passthrough');
+  await run(session('alias'),[human('秋茗的别名是远杭。')]);
+  assert.notEqual(await read('mentioned-by-alias'),'不知道。');
+});
+
 test('a missing named speaker needs a complete multi-speaker inventory and explicit reader policy', async t => {
   const run = host(t, {captureEpisodes:'conversation'});
   const system = '根据记忆回答问题。缺少证据时只回复不确定。';

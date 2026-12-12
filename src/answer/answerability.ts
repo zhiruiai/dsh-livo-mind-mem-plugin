@@ -1,5 +1,5 @@
 import type { AnswerContext } from './types.js';
-import { asksNamedProfileField } from '../language/attributed-claims.js';
+import { asksNamedProfileField, foreignProfileQuestion } from '../language/attributed-claims.js';
 import { speakerLine } from '../language/speaker-line.js';
 import { terms } from '../memory/lexical-score.js';
 import type { Observation } from '../memory/types.js';
@@ -230,13 +230,30 @@ export function missingRecordedSpeaker(
   return speakers.size >= 2;
 }
 
+export function missingProfileSubject(text: string, records: Observation[] | null): boolean {
+  const q = text.trim().replace(/[？?]$/u, '');
+  const name = /^([\p{Script=Han}·]{2,5}?)的/u.exec(q)?.[1];
+  if (!name || !asksNamedProfileField(q) || !records || !foreignProfileQuestion(text, records))
+    return false;
+  return records.every(
+    (row) =>
+      closedMemoryLookup(row.value) ||
+      (!row.value.includes(name) &&
+        !/别名|外号|化名|曾用名|又叫|另称|也叫|昵称|听说|假设|假如|如果/u.test(row.value) &&
+        foreignProfileQuestion(text, [row])),
+  );
+}
+
 function hasAnswerOptions(system: string): boolean {
   return /(?:^|\n)\s*[AＡ][．.、）)].+|(?:选择题|选项字母|从.{0,15}选项|multiple[- ]choice|choose.{0,20}option)/iu.test(
     system,
   );
 }
 
-export function memoryOnlyMissingReply(system: string): string | undefined {
+export function memoryOnlyMissingReply(system: string, question = ''): string | undefined {
+  // A trusted system prompt may supply an additional profile for this turn.
+  const subject = /^([\p{Script=Han}·]{2,5}?)的/u.exec(question)?.[1];
+  if (subject && system.includes(subject)) return;
   if (
     !/(?:^|[\n。；;！!])\s*(?:请)?(?:根据|依据|仅凭|只用)(?:已有|个人|本地|过往)?记忆(?:来|仅|只)?回答/u.test(
       system,

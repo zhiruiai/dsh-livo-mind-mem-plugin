@@ -9,7 +9,7 @@ const receipt = (answer) => answer === '已记下。';
 const gateQuestion = '那应该走哪扇门？';
 const restDayQuestion = '那星期日能坐这趟船吗？';
 
-async function sessionEvidence(root, sessionId) {
+export async function sessionEvidence(root, sessionId) {
   const files = await Array.fromAsync(glob('**/session*.jsonl', { cwd: root }));
   const path = files.find((path) => path.split(/[\\/]/u).includes(sessionId));
   assert.ok(path, 'Expected a persisted log for the current DSH session');

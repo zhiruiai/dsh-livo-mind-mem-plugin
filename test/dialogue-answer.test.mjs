@@ -22,6 +22,8 @@ test('a literal retrospective field needs one complete topical statement by the 
   }
   assert.equal(dialogueFollowup('桥羽上次讲剧社的彩排在哪里？然后帮我发送邮件。'),null);
   assert.equal(noEvidence('她的行业我不太清楚。'),true);
+  assert.equal(noEvidence('没有依据。'),true);
+  assert.equal(noEvidence('没有依据。她是木匠。'),false);
   assert.equal(noEvidence('根据现有记录，我不太清楚。请提供更多信息。'),true);
   for (const guess of ['我不太清楚，不过我猜是老师。','我不太清楚，但他是外科医生。','我不知道。他是外科医生。'])
     assert.equal(noEvidence(guess),false,guess);

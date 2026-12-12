@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { findDsh } from '../../scripts/dsh-cli.mjs';
 import { noEvidence } from '../../scripts/chinese-evidence-check.mjs';
+import { sessionEvidence } from '../../scripts/chinese-followup-smoke.mjs';
 
 const [file, digest, destination, mode] = process.argv.slice(2);
 const hosted = mode === '--sodu';
@@ -71,6 +72,7 @@ try {
   await writeFile(
     settings,
     JSON.stringify([
+      { id: 'session-persistence-jsonl', config: { root: join(root, 'logs'), compression: 'none' } },
       {
         id: 'llm-pi-ai',
         config: {
@@ -118,12 +120,17 @@ try {
     async function turn(name, prompt, accept) {
       const ask = async (...patch) =>
         (await invoke(cwd, ...args, ...patch, '--approval-policy', 'never', prompt)).stdout;
+      const logQuery = !baseline && /[？?]$/u.test(prompt);
       const { stdout, audit } = baseline
         ? await baseline(cwd, world, name, prompt, ask)
-        : { stdout: await ask() };
-      const reply = stdout.trim(),
+        : { stdout: await ask(...(logQuery ? ['--json'] : [])) };
+      const final = logQuery ? stdout.trim().split(/\r?\n/u).map(line => JSON.parse(line)).find(e => e.type === 'final') : null;
+      if (logQuery) assert.ok(final, 'Expected a completed native DSH query');
+      const evidence = final ? await sessionEvidence(join(root, 'logs'), final.sessionId) : null;
+      const reply = (final?.text ?? stdout).trim(),
         pass = accept(reply);
-      const row = { world, name, prompt, reply, pass, ...(audit && { audit }) };
+      const row = { world, name, prompt, reply, pass, ...(audit && { audit }), ...(evidence && {
+        memoryInjected: Boolean(evidence.memory), memory: evidence.memory, outputTokens: evidence.outputTokens }) };
       rows.push(row);
       console.log(JSON.stringify(row));
     }

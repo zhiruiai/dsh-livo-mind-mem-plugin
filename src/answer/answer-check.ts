@@ -476,7 +476,7 @@ export function installAnswerCheck(
           )
         )
           return;
-        return memoryOnlyMissingReply(systemText());
+        return memoryOnlyMissingReply(systemText(), lookup.text);
       };
       const answer = reply();
       if (!answer) return next();

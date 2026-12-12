@@ -10,4 +10,5 @@ export declare function unavailableAnswer(text: string, data: AnswerContext | nu
 export declare function unconfirmedPermission(text: string, data: AnswerContext | null): string | null;
 export declare function closedMemoryLookup(text: string): boolean;
 export declare function missingRecordedSpeaker(text: string, records: readonly Observation[] | null): boolean;
-export declare function memoryOnlyMissingReply(system: string): string | undefined;
+export declare function missingProfileSubject(text: string, records: Observation[] | null): boolean;
+export declare function memoryOnlyMissingReply(system: string, question?: string): string | undefined;

@@ -4,7 +4,11 @@ import { dirname, join, resolve } from 'node:path';
 import type { Context } from '@deepseek-ai/cordis';
 import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands';
 import { installAnswerCheck } from '../answer/answer-check.js';
-import { closedMemoryLookup, missingRecordedSpeaker } from '../answer/answerability.js';
+import {
+  closedMemoryLookup,
+  missingProfileSubject,
+  missingRecordedSpeaker,
+} from '../answer/answerability.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
 import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
@@ -344,9 +348,16 @@ export function apply(ctx: Context, config: Config = {}): void {
           message.content[0].type === 'text' &&
           closedMemoryLookup(text)
         ) {
-          const missing = () =>
-            engine.clearedForLookup(read, closedMemoryLookup) ||
-            missingRecordedSpeaker(text, engine.completeLookupSources({ ...read, at: Date.now() }));
+          const missing = () => {
+            if (engine.clearedForLookup(read, closedMemoryLookup)) return true;
+            const visible = engine.completeLookupSources({ ...read, at: Date.now() });
+            return (
+              missingRecordedSpeaker(text, visible) ||
+              (result.action === 'skip' &&
+                result.reason === 'no_usable_evidence' &&
+                missingProfileSubject(text, visible))
+            );
+          };
           if (missing()) {
             const sameScope = (user: typeof message) => {
               const now = identity(profile, config, session, user);
