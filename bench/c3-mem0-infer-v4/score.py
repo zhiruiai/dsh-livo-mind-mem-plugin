@@ -10,9 +10,9 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 main = root.parent / 'c3-holdout-v4'
 suite = os.environ.get('C3_BENCH_ROUND', '4')
-assert suite in ('4', '5', '7', '9')
-current = suite in ('7', '9')
-size = 16 if suite == '9' else 24
+assert suite in ('4', '5', '7', '9', '10')
+current = suite in ('7', '9', '10')
+size = 16 if suite in ('9','10') else 24
 round5 = suite == '5'
 if round5:
     root = root.parent/'c3-mem0-infer-v5'
@@ -23,7 +23,7 @@ if current:
     sys.path.insert(0, str(main.parent/'c3-holdout-v7'))
     from paired import compare
 dest = root
-manifest = ((main if current else root)/('infer-manifest.json' if suite == '9' else 'manifest.json')).read_bytes()
+manifest = ((main if current else root)/('infer-manifest.json' if size == 16 else 'manifest.json')).read_bytes()
 if current:
     protocol_bytes = (main/'protocol.json').read_bytes()
     assert hashlib.sha256(protocol_bytes).hexdigest() == json.loads((main.parent/'c3-holdout-v4/protocol-hashes.json').read_bytes())[suite]

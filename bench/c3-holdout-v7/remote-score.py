@@ -14,7 +14,7 @@ parser.add_argument('--candidate-context', type=Path)
 parser.add_argument('--output', type=Path)
 args = parser.parse_args()
 suite = os.environ.get('C3_BENCH_ROUND', '7')
-assert suite in ('7','8','9')
+assert suite in ('7','8','9','10')
 here = Path(__file__).resolve().parent.parent / ('c3-holdout-v'+suite)
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
@@ -56,7 +56,7 @@ result = {k: report[k] for k in ('mode','model','candidateSha256','protocolSha25
                                   'sample','valid','invalidUnique','invalid','correct','rows')}
 result.update(complete=True, unique_inputs=report['valid']+report['invalidUnique'], errors=report['errors'],
               paired=paired, raw_report_sha256=sha(report_bytes))
-if suite in ('8','9'):
+if suite in ('8','9','10'):
     result.update(attempts=report['attempts'],cache_hits=report['cacheHits'])
 (args.output or here/'remote-result.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf8')
 print(json.dumps({k: result[k] for k in ('sample','correct','invalid','paired','unique_inputs')}))

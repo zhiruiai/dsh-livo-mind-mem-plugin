@@ -1,0 +1,33 @@
+# 第十轮中文对话评测
+
+第九轮用于定位修复后，另从 C³-D 官方 test 开辟独立验证样本。按原场景编号和去除空白后的全文去重，排除前九轮的 960 个场景，共剩 667 段不同对话。提交 `d13d65b` 在候选包封存前按固定哈希顺序取其中 96 场，每场只取一道原题。另按两个固定种子选 24 场作远端读者对照、16 场作原生 Mem0 自动抽取对照，后者中的前 8 场用于补充宿主实测。各子集不合并。[抽样程序](prepare.py) · [题目与子集摘要](protocol.json) · [官方语料](https://github.com/nlpdata/c3)
+
+两臂只用题干检索。共同使用 BGE-small-zh-v1.5 和每题两条引文、每条最多 160 个 Unicode 字符的预算。主要指标为同一台 Qwen2.5-1.5B-Instruct Q5_K_M 读者在所有 96 题上的正确选项数，对照组为 Mem0 OSS 3.3.1 原文模式。参考组为 RC10、最近两句及闭卷。差值用双侧精确 McNemar 和按场景配对重采样 10,000 次的 95% 区间表达。另在 16 题使用原生 SDK 默认抽取、写入和检索流程；在 24 题另换 sodu-prd-medium 读者，保留相同证据口径。[远端子集](manifest.json) · [自动抽取子集](infer-manifest.json)
+
+## 复跑
+
+使用第九轮的公共检索和评分工具。在仓库根目录安装 `bench` 依赖，按第七轮说明启动监听 19872 的中文 BGE、19942 的本地读者和 19945 的本地抽取器。将 `$archive` 和 `$rc10` 分别指向待评估的候选包和 RC10 封存包。[模型与工具版本](../c3-holdout-v7/README.md)
+
+```powershell
+$env:C3_BENCH_ROUND = '10'
+python bench/c3-holdout-v10/prepare.py
+$candidateSha = (Get-FileHash $archive).Hash.ToLowerInvariant()
+$rc10Sha = '377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057'
+node bench/c3-holdout-v4/retrieve.mjs release $rc10 $rc10Sha
+node bench/c3-holdout-v4/retrieve.mjs mem0
+node bench/c3-holdout-v4/recent.mjs
+node bench/c3-mem0-infer-v4/run.mjs run $rc10 $rc10Sha
+node bench/c3-holdout-v4/retrieve.mjs candidate $archive $candidateSha
+node bench/c3-holdout-v4/reader.mjs closed recent release mem0 candidate
+python bench/c3-holdout-v4/score.py
+node bench/c3-mem0-infer-v4/run.mjs read $rc10 $rc10Sha
+python bench/c3-mem0-infer-v4/score.py
+```
+
+远端读者的 URL、凭证和模型名分别由环境变量 `BENCH_READER_URL`、`BENCH_READER_KEY` 和 `BENCH_READER_MODEL` 提供；模型名为 `sodu-prd-medium`。向远端只发送公开题目、选项和两臂已核验的原始引文，不发送私人聊天。
+
+```powershell
+node bench/c3-holdout-v5/remote-reader.mjs --self-test bench/c3-holdout-v10/candidate-ctx.json $candidateSha
+$reportPath = (node bench/c3-holdout-v5/remote-reader.mjs --strict-score bench/c3-holdout-v10/candidate-ctx.json $candidateSha | ConvertFrom-Json).result
+python bench/c3-holdout-v7/remote-score.py $reportPath $candidateSha
+```
