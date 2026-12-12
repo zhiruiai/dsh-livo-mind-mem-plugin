@@ -16,8 +16,6 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent
 ROOT = SUITE.parents[1]
 DRIVER = SUITE.parent / "c3-holdout-v4"
-WORK = ROOT / "dist/rc12-historical"
-REFERENCE = ROOT / "dist/rc11-historical"
 
 
 def sha(path):
@@ -36,16 +34,17 @@ def rows(path, key=None):
     return indexed
 
 
-def replay(previous, archive, digest, prior_digest):
+def replay(previous, archive, digest, prior_digest, candidate="rc12", baseline="rc11"):
     n = previous["round"]
-    reference, work = REFERENCE / f"v{n}", WORK / f"v{n}"
+    reference = ROOT / "dist" / (baseline + "-historical") / f"v{n}"
+    work = ROOT / "dist" / (candidate + "-historical") / f"v{n}"
     work.mkdir(parents=True, exist_ok=True)
     for name, field in (("blind.json", "inputs_sha256"), ("gold.json", "gold_sha256"),
                         ("protocol.json", "protocol_sha256")):
         assert sha(reference / name) == previous[field]
         shutil.copyfile(reference / name, work / name)
     pp, cp = reference / "candidate-predictions.json", reference / "candidate-ctx.json"
-    proof = previous["outputs"]["rc11"]
+    proof = previous["outputs"][baseline]
     assert sha(pp) == proof["predictions_sha256"] and sha(cp) == proof["contexts_sha256"]
     assert read(cp)["digest"] == prior_digest
     old_context, old = rows(cp, "rows"), rows(pp)
@@ -75,14 +74,14 @@ def replay(previous, archive, digest, prior_digest):
         identical_all_retrieval_fields=sum(old_context[i] == new_context[i] for i in gold),
         identical_same_case_reader_request=sum(old[i]["key"] == actual[i]["key"] for i in gold),
         identical_predictions=sum(old[i]["prediction"] == actual[i]["prediction"] for i in gold),
-        rc12_correct=sum(actual[i]["prediction"] == gold[i] for i in gold),
-        rc11_correct=sum(old[i]["prediction"] == gold[i] for i in gold),
         mem0_raw_correct=previous["correct"]["mem0"],
         newly_evaluated_unique_reader_requests=len({r["key"] for r in actual.values()} - cache.keys()),
         embedding_transport=ctx["transport"], contexts_sha256=sha(cp), predictions_sha256=sha(pp),
-        rc11_outputs=proof,
     )
-    assert data["rc11_correct"] == previous["correct"]["rc11"] and len(gold) == previous["n"]
+    data[candidate + "_correct"] = sum(actual[i]["prediction"] == gold[i] for i in gold)
+    data[baseline + "_correct"] = sum(old[i]["prediction"] == gold[i] for i in gold)
+    data[baseline + "_outputs"] = proof
+    assert data[baseline + "_correct"] == previous["correct"][baseline] and len(gold) == previous["n"]
     print(n, data["identical_same_case_reader_request"], "/", len(gold), flush=True)
     return data
 

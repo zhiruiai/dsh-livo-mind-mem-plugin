@@ -37,3 +37,13 @@ RC12 安装包从空存储重新录入和检索了全部 672 场。每个场景�
 ```powershell
 python bench/c3-holdout-v10/verify-history.py $rc12Archive e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443 $rc11Archive
 ```
+
+### RC13 的历史回放与换题控制
+
+RC13 从空库重新录入和检索 672 场。全部来源编号、引文、检索字段和完整读者请求哈希与 RC12 逐题相同。全部 756 次向量调用通过校验。RC13 与 RC12 均答对 490/672，原先测得的 Mem0 原文模式为 484/672。[两个封存包、分轮哈希与结果](rc13-history.json)
+
+12 项换题相关手写控制中，RC13 通过 12 项，RC12 通过 8 项。RC13 在切换到无关话题后弃引，在新话题出现新的问答后只引用新地点。明确点名回顾旧话题、读取稳定昵称、切换账户和删除后的行为也符合预期。先前的 26 项说话人控制、27 项省略追问控制，两版均全部通过。另有 48 项跨进程控制，两版都能从 12 个正例中找回 9 个指定答案，各自的错人、无关、删除后场景均有 0/12 返回内容。[换题控制与判断条件](topic-switch-controls.mjs) · [复跑程序](verify-rc13-history.py)
+
+```powershell
+python bench/c3-holdout-v10/verify-rc13-history.py $rc13Archive $rc12Archive
+```
