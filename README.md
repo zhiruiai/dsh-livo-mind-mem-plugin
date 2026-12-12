@@ -38,10 +38,13 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-已安装 DSH 的用户可以直接安装候选版。下面的命令下载预编译包并装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC5 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.5)
+在装好开发依赖的仓库中运行 `npm pack`。打包时会自动编译。将生成的 `.tgz` 复制到另一台安装了 DSH 的机器即可安装，目标机器只需 Node.js 和 DSH。
 
-```sh
-dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.5/dsh-mind-mem-plugin-0.13.0-rc.5.tgz"
+```powershell
+npm ci
+$packageFile = npm pack --silent
+if ($LASTEXITCODE -ne 0) { throw "npm pack failed" }
+dsh plugin --profile headless add "file:./$packageFile"
 dsh headless --dump-config
 ```
 
@@ -54,14 +57,7 @@ dsh plugin --profile headless add "link:$((Get-Location).Path)"
 dsh headless --dump-config | Select-String dsh-mind-mem-plugin
 ```
 
-也可以在装好开发依赖的仓库中运行 `npm pack`。打包时会自动编译。将生成的 `.tgz` 复制到另一台安装了 DSH 的机器即可安装，目标机器只需 Node.js 和 DSH。
-
-```powershell
-npm pack
-dsh plugin --profile headless add "file:./dsh-mind-mem-plugin-0.13.0-rc.5.tgz"
-```
-
-使用 SODU 的 OpenAI 兼容网关时，在启动 DSH 的终端设置 `SODU_BASE_URL`（含 `/v1` 的服务根地址）和 `SODU_API_KEY`，然后运行 `dsh headless --patch ./sodu.patch.yml --patch ./chinese-local.patch.yml "谁是我的校对搭档？"`。也可以沿用自己已配置的 DSH 模型。[SODU 配置示例](sodu.patch.yml)
+插件使用当前 DSH profile 配置的模型。私有模型服务的地址请保存在本机 profile 中，凭据通过环境变量提供。
 
 0.11 在可见原话中核对中文关系的方向。例如“顾遥是我的校对搭档”可以帮助回答“谁是我的校对搭档”。英文长历史的检索结合词项匹配、向量相似度和同一说话人的相邻记录。写入新的发言后，仍可见且内容相同的记录可以复用已有向量。
 
