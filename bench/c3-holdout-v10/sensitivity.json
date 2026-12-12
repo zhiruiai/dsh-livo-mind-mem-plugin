@@ -65,5 +65,24 @@
         75.0
       ]
     }
+  },
+  "supplemental_local_infer": {
+    "full_n": 96,
+    "excluded_n": 8,
+    "n": 88,
+    "candidate_correct": 69,
+    "baseline_correct": 61,
+    "paired": {
+      "candidate_only": 16,
+      "baseline_only": 8,
+      "both_correct": 53,
+      "neither_correct": 11,
+      "p_exact_two_sided": 0.15158963203430176,
+      "delta_pp": 9.090909090909092,
+      "ci95_pp": [
+        -2.272727272727273,
+        19.318181818181817
+      ]
+    }
   }
 }
