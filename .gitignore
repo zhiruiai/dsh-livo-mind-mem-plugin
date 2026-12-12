@@ -207,6 +207,8 @@ __pycache__/
 !/bench/c3-holdout-v10/default96.json
 !/bench/c3-holdout-v10/verification.json
 !/bench/c3-holdout-v10/rc12-remote-result.json
+!/bench/c3-holdout-v10/rc13-verification.json
+!/bench/c3-holdout-v10/rc13-remote-result.json
 !/bench/c3-holdout-v10/regressions.json
 !/bench/c3-holdout-v10/rc12-history.json
 !/bench/c3-holdout-v10/sensitivity.json
