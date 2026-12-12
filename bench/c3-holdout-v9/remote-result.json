@@ -1,0 +1,158 @@
+{
+  "mode": "--strict-score",
+  "model": "sodu-prd-medium",
+  "candidateSha256": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
+  "protocolSha256": "51894e05549cd089ecbc7b7d7db56b593ad86006a39855ba2b5c595490cc965b",
+  "manifestSha256": "9700cb0e291c75ac28af8fbaed8aa12a48c3e5f40395879c25d0aa44558aaf80",
+  "sample": 24,
+  "valid": 43,
+  "invalidUnique": 0,
+  "invalid": {
+    "candidate": 0,
+    "mem0": 0
+  },
+  "correct": {
+    "candidate": 20,
+    "mem0": 24
+  },
+  "rows": [
+    {
+      "id": "29-9/0",
+      "candidate": "D",
+      "mem0": "D"
+    },
+    {
+      "id": "50-115/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "32-6/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "31-41/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "16-27/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "47-147/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "32-121/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "48-189/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "46-104/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "40-138/0",
+      "candidate": "A",
+      "mem0": "C"
+    },
+    {
+      "id": "39-191/0",
+      "candidate": "D",
+      "mem0": "D"
+    },
+    {
+      "id": "51-172/0",
+      "candidate": "D",
+      "mem0": "C"
+    },
+    {
+      "id": "40-202/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "19-38/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "39-132/0",
+      "candidate": "B",
+      "mem0": "D"
+    },
+    {
+      "id": "10-60/0",
+      "candidate": "D",
+      "mem0": "D"
+    },
+    {
+      "id": "39-264/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "38-46/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "33-80/0",
+      "candidate": "A",
+      "mem0": "A"
+    },
+    {
+      "id": "39-249/0",
+      "candidate": "A",
+      "mem0": "C"
+    },
+    {
+      "id": "20-9/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "46-78/0",
+      "candidate": "B",
+      "mem0": "B"
+    },
+    {
+      "id": "47-68/0",
+      "candidate": "C",
+      "mem0": "C"
+    },
+    {
+      "id": "37-138/0",
+      "candidate": "D",
+      "mem0": "D"
+    }
+  ],
+  "complete": true,
+  "unique_inputs": 43,
+  "errors": {},
+  "paired": {
+    "candidate_only": 0,
+    "baseline_only": 4,
+    "both_correct": 20,
+    "neither_correct": 0,
+    "p_exact_two_sided": 0.125,
+    "delta_pp": -16.666666666666668,
+    "ci95_pp": [
+      -33.333333333333336,
+      -4.166666666666667
+    ]
+  },
+  "raw_report_sha256": "1adca8a36f9496a2525f1961fc694697ab083b1f01f3ec6436496fab23b7a593",
+  "attempts": 43,
+  "cache_hits": 0
+}
