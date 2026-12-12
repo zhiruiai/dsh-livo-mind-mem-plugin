@@ -107,6 +107,28 @@ function harness() {
   return {run,request,user,evidence,register,open:()=>middleware(request,async function*(){}),revise:()=>revision++};
 }
 
+test('a topical named quotation preserves choice, attachment and conversation reader requests', async () => {
+  const q='李暖上次提到园艺课的讲台在哪里？', answer='李暖当时说：“园艺课的讲台在池边。”';
+  for (const situation of ['clean','neutral','json','english','value','options','inline-options','history','other-context','attachment']) {
+    const h=harness();
+    h.user.content[0].text=q;
+    h.request.system='根据记忆回答问题。没有证据时只回答不知道。';
+    h.register({tentative:true,selectedSources:true,verifiedDialogue:{question:q,answer,namedSpeaker:true}},()=>true);
+    if (situation==='options') h.request.system='只选一个字母。\nA．池边\nB．楼顶';
+    if (situation==='inline-options') h.request.system='从下列选项中选择。A. 池边 B. 楼顶';
+    if (situation==='neutral') h.request.system='你是通用助手。';
+    if (situation==='json') h.request.system+='只输出 JSON。';
+    if (situation==='english') h.request.system+='Answer only in English.';
+    if (situation==='value') h.request.system+='只输出地名。';
+    if (situation==='history') h.request.messages.unshift({role:'assistant',source:{kind:'model'},content:[]});
+    if (situation==='other-context') h.request.messages.unshift({role:'user',source:{kind:'tool-result'},content:[]});
+    if (situation==='attachment') h.user.content.push({type:'image',data:'fixture'});
+    const upstream=[{type:'text-delta',index:0,text:'reader'}];
+    const chunks=await h.run(upstream);
+    assert.equal(chunks.find(c=>c.type==='text-delta')?.text,situation==='clean'?answer:'reader',situation);
+  }
+});
+
 test('a selected speaker quote remains authorized when its text is actually emitted', async () => {
   const h=harness();
   h.user.content[0].text='周岚刚才说了什么？';

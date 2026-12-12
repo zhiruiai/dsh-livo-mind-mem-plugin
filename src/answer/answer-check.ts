@@ -19,6 +19,7 @@ interface PendingReply {
   spoken: boolean;
   speakerQuote: boolean;
   verifiedQuestion?: string;
+  namedSpeaker?: boolean;
   clearedLookup?: { text: string; scope: (user: UserMessage) => boolean };
   revision: ReturnType<MemoryEngine['revision']>;
   expires: number;
@@ -440,6 +441,15 @@ export function installAnswerCheck(
     // The host can append runtime and skill context to the user's turn.
     // Another admission, assistant reply or tool result ends this opportunity.
     const at = messages.findLastIndex((m) => m.source?.kind === 'user');
+    const systemText = () =>
+      [
+        request.system ?? '',
+        ...messages
+          .filter((m) => m.role === 'system')
+          .flatMap((m) =>
+            m.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])),
+          ),
+      ].join('\n');
     if (entry.clearedLookup) {
       const lookup = entry.clearedLookup;
       pending.delete(request.sessionId);
@@ -466,15 +476,7 @@ export function installAnswerCheck(
           )
         )
           return;
-        const system = [
-          request.system ?? '',
-          ...messages
-            .filter((m) => m.role === 'system')
-            .flatMap((m) =>
-              m.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])),
-            ),
-        ].join('\n');
-        return memoryOnlyMissingReply(system);
+        return memoryOnlyMissingReply(systemText());
       };
       const answer = reply();
       if (!answer) return next();
@@ -541,6 +543,16 @@ export function installAnswerCheck(
         messages[at].content.length === 1 &&
         messages[at].content[0].type === 'text' &&
         messages[at].content[0].text.trim() === question &&
+        (!entry.namedSpeaker ||
+          (Boolean(memoryOnlyMissingReply(systemText())) &&
+            messages
+              .slice(0, at - 1)
+              .every(
+                (m) =>
+                  (m.role === 'system' && m.source?.kind === 'system-prompt') ||
+                  (m.role === 'user' &&
+                    ['runtime-context', 'skill-catalog'].includes(m.source?.kind ?? '')),
+              ))) &&
         !messages
           .slice(0, at - 1)
           .some((m) => m.role === 'assistant' || m.role === 'tool' || m.source?.kind === 'user') &&
@@ -606,6 +618,7 @@ export function installAnswerCheck(
       ...(clearedScope && { clearedLookup: { text, scope: clearedScope } }),
       spoken,
       speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
+      namedSpeaker: data.verifiedDialogue?.namedSpeaker,
       verifiedQuestion:
         (data.verifiedSchedule || data.verifiedDialogue)?.question === text && check.direct
           ? text

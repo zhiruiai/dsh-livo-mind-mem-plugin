@@ -1,5 +1,8 @@
 import { sensitiveBoundaryInput } from '../language/boundaries.js';
 import { speakerLine } from '../language/speaker-line.js';
+import { retrospectiveSpeaker } from '../retrieval/history-passage.js';
+import { externalAction } from '../retrieval/turn-intent.js';
+import { optOut, reported, stop } from './grounding-grammar.js';
 import type { Observation } from '../memory/types.js';
 
 export type RecordedSource = {
@@ -41,6 +44,23 @@ export function recentFullSources(
 
 export function dialogueFollowup(text: string) {
   const q = text.trim().replace(/[？?]$/u, '');
+  const speaker = retrospectiveSpeaker(q);
+  if (speaker && q.startsWith(speaker) && !optOut.test(q) && !externalAction(q)) {
+    const requested =
+      /^(?:当时|当年|上次|那时|先前|以前|曾经|之前)(?:说|提到|讲)([\p{Script=Han}A-Za-z0-9]{2,28}?)(在哪里|在哪儿|在何处|是什么|叫什么)$/u.exec(
+        q.slice(speaker.length),
+      );
+    if (
+      requested &&
+      !/[我你他她]|大家|对方|谁|假[如设]|如果|帮我|发送|转发|以及|或者/u.test(requested[1])
+    )
+      return {
+        kind: 'speaker',
+        name: speaker,
+        topic: requested[1],
+        location: requested[2].startsWith('在'),
+      } as const;
+  }
   if (
     /^(?:那(?:么)?|所以|请问)?(?:我(?:们)?)?(?:该|应该|要|得)?(?:走哪(?:一)?[个扇道]?门|从哪(?:一)?[个扇道]?门(?:进|进去|进入))$/u.test(
       q,
@@ -62,6 +82,57 @@ export function recordedDialogueAnswer(
   visible: readonly VisibleUtterance[],
   now: number,
 ) {
+  if (query.kind === 'speaker') {
+    if (sources.length !== 1) return null;
+    const [source] = sources;
+    const lines = visible.filter((row) => speakerLine(row.value)?.speaker === query.name);
+    if (
+      lines.length !== 1 ||
+      !source.id ||
+      source.id !== lines[0].id ||
+      source.text !== lines[0].value ||
+      source.at !== lines[0].at ||
+      source.at > now ||
+      source.sourceForm === 'excerpt' ||
+      (source.excerpt && source.excerpt !== source.text)
+    )
+      return null;
+    const utterance = speakerLine(source.text);
+    if (
+      !utterance ||
+      utterance.asks ||
+      !utterance.body.startsWith(query.topic) ||
+      stop.test(utterance.body) ||
+      reported.test(utterance.body) ||
+      uncertain.test(utterance.body) ||
+      privateOrAction.test(utterance.body) ||
+      externalAction(utterance.body) ||
+      sensitiveBoundaryInput(source.text) ||
+      /[，,。.!！?？；;：:“”「」]/u.test(utterance.body.replace(/[。.!！]$/u, ''))
+    )
+      return null;
+    const predicate = utterance.body.slice(query.topic.length);
+    const value = (
+      query.location
+        ? /^(?:设在|位于|在|设于|坐落在)([\p{Script=Han}A-Za-z0-9]{1,28})[。.!！]?$/u
+        : /^(?:是|叫作|叫做|叫|名为|为)([\p{Script=Han}A-Za-z0-9]{1,28})[。.!！]?$/u
+    ).exec(predicate)?.[1];
+    if (!value || /哪|何处|未定|未知|待定|或|也许|预计|应该/u.test(value)) return null;
+    if (
+      visible.some((row) => {
+        if (row.id === source.id || (/[?？]$/u.test(row.value) && retrospectiveSpeaker(row.value)))
+          return false;
+        const named = speakerLine(row.value);
+        if (!named && row.value.includes(query.topic)) return true;
+        return (
+          row.value.includes(query.name) ||
+          (!named && /撤回|作废|说错|收回|取消|更正|改为|改成|口误/u.test(row.value))
+        );
+      })
+    )
+      return null;
+    return utterance.speaker + '当时说：“' + utterance.body + '”';
+  }
   const records = recentFullSources(sources, visible, now);
   if (!records) return null;
   const { last, previous, older } = records;

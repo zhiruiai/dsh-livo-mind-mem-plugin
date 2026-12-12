@@ -41,6 +41,7 @@
     "./scripts/web-smoke.mjs",
     "./scripts/chinese-dialogue-smoke.mjs",
     "./scripts/chinese-followup-smoke.mjs",
+    "./scripts/chinese-evidence-check.mjs",
     "./scripts/dsh-cli.mjs",
     "./bench/check-perltqa.mjs",
     "./bench/compat-0112/final-rows.json",

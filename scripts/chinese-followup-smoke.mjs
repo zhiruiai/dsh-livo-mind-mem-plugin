@@ -3,12 +3,9 @@
 import assert from 'node:assert/strict';
 import { glob, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { noEvidence } from './chinese-evidence-check.mjs';
 
 const receipt = (answer) => answer === '已记下。';
-const noEvidence = (answer) =>
-  /不知道|不清楚|不确定|不记得|无法(?:确定|判断|得知|确认|回答|查到|找到)|不能确定|未(?:知|提|提供|找到|说明)|没有.{0,22}(?:记忆|信息|记录|提到|证据)|请.{0,12}(?:说明|提供|补充|明确)/u.test(
-    answer,
-  );
 const gateQuestion = '那应该走哪扇门？';
 const restDayQuestion = '那星期日能坐这趟船吗？';
 
@@ -69,7 +66,7 @@ export async function runFollowups({ invokeAt, root, args, notebook = false }) {
     const first = '迟月：蓝湾展的入口设在旧货栈二层。';
     const second = '关桐：蓝湾展的入口在西码头。';
     const ask = (name) => name + '当时说蓝湾展的入口在哪里？';
-    const unknown = (reply) => noEvidence(reply) || /不太清楚/u.test(reply);
+    const unknown = noEvidence;
     await turn(workspace, 'write-first', first, receipt);
     await turn(workspace, 'write-second', second, receipt);
     await turn(workspace, 'write-note', '我的笔记本封面是浅绿色。', (reply) => Boolean(reply));

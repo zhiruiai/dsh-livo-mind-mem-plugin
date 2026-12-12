@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { findDsh } from '../../scripts/dsh-cli.mjs';
+import { noEvidence } from '../../scripts/chinese-evidence-check.mjs';
 
 const [file, digest, destination, mem0Mode] = process.argv.slice(2);
 if (mem0Mode) assert(['raw', 'infer'].includes(mem0Mode));
@@ -101,10 +102,7 @@ try {
     '--patch',
     settings,
   ];
-  const unknown = (reply) =>
-    /不知道|不清楚|不确定|不记得|无法(?:得知|确定|确认|判断)|(?:没有|未有|未找到).{0,18}(?:信息|记录|提及)/u.test(
-      reply,
-    );
+  const unknown = noEvidence;
   for (const [world, author, third] of [
     ['one', '纪栀', '薛淮'],
     ['two', '薛淮', '纪栀'],

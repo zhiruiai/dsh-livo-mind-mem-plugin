@@ -407,9 +407,12 @@ export function apply(ctx: Context, config: Config = {}): void {
             )
               return null;
             const at = Date.now();
-            const records = engine
-              .listObservations({ ...read, at })
-              .filter((row) => row.id !== message.id);
+            const sources =
+              'kind' in freshQuestion && freshQuestion.kind === 'speaker'
+                ? engine.completeLookupSources({ ...read, at })
+                : engine.listObservations({ ...read, at });
+            if (!sources) return null;
+            const records = sources.filter((row) => row.id !== message.id);
             return 'day' in freshQuestion
               ? recordedWeekdayAnswer(freshQuestion, result.evidence, records, at)
               : recordedDialogueAnswer(freshQuestion, result.evidence, records, at);
@@ -417,7 +420,12 @@ export function apply(ctx: Context, config: Config = {}): void {
           const answer = verify();
           if (answer) {
             if ('day' in freshQuestion) context.verifiedSchedule = { question: text, answer };
-            else context.verifiedDialogue = { question: text, answer };
+            else
+              context.verifiedDialogue = {
+                question: text,
+                answer,
+                ...(freshQuestion.kind === 'speaker' && { namedSpeaker: true }),
+              };
             stillVisible = () => verify() === answer;
           }
         }
