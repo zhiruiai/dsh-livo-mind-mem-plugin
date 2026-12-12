@@ -12,12 +12,13 @@ import { fileURLToPath } from 'node:url';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const round = process.env.C3_BENCH_ROUND ?? '5';
-assert(['5','7','8'].includes(round));
+assert(['5','7','8','9'].includes(round));
 const suite = new URL('../c3-holdout-v'+round+'/', import.meta.url);
 const mem0ContextSha = {
   '5': 'd361807dfa2f4b178bd52b7cc2a87ec7383056ccfba4d912c2bae097b5a2ed2d',
   '7': '2cf00130ae86e781d502697e66f606967b5b7c1f1aa12bd3fcf1a93cbb99bf41',
   '8': 'ad5c2d1d9b52659b604b337b5635b7c5d9a0b884f8c20c0f06a5a62bb12ec632',
+  '9': '09db671720331c1c2993e5b315d41fe1df3ac14bd22fcb6c3bdd2559c9626f48',
 };
 function frozen(file, digest) {
   const bytes = readFileSync(new URL(file, suite));

@@ -6,22 +6,24 @@ import {join} from 'node:path';
 import {verifyEmbeddings} from '../c3-holdout-v4/verify-embeddings.mjs';
 import {here as main, round, sample as all, sha, protocol} from '../c3-holdout-v4/inputs.mjs';
 
-assert(['4','5','7'].includes(round));
-const base = round==='7' ? main('infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
+assert(['4','5','7','9'].includes(round));
+const embeddedSuite = round==='7' || round==='9';
+const size = round==='9' ? 16 : 24;
+const base = embeddedSuite ? main('infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
 mkdirSync(base,{recursive:true});
 const here = name => new URL(name,base);
-const manifestPath = round==='7' ? main('manifest.json') : here('manifest.json');
+const manifestPath = embeddedSuite ? main(round==='9' ? 'infer-manifest.json' : 'manifest.json') : here('manifest.json');
 const [stage,archive,hash] = process.argv.slice(2);
 const out = here;
 assert(['ids','run','read'].includes(stage));
 assert.match(hash,/^[a-f0-9]{64}$/u);
 assert.equal(sha(readFileSync(archive)),hash);
 if (round==='4') assert.equal(sha(readFileSync(here('protocol.json'))),'f9054f3dbb2460d4d3ff435e914a2c0c2f761d93e70028ec5a3dad50ed782948');
-if (round==='7') assert.equal(hash,protocol.release_sha256);
-const rankId = id => sha('dsh-c3-v'+round+'-mem0-infer-audit-24/'+id);
-const ids = all.map(row=>row.id).sort((a,b)=>rankId(a).localeCompare(rankId(b),'en')).slice(0,24);
+if (embeddedSuite) assert.equal(hash,protocol.release_sha256);
+const rankId = id => sha('dsh-c3-v'+round+'-mem0-infer-audit-'+size+'/'+id);
+const ids = all.map(row=>row.id).sort((a,b)=>rankId(a).localeCompare(rankId(b),'en')).slice(0,size);
 const manifest = JSON.stringify(round==='4' ? {candidate:hash,ids} : {referenceArchive:hash,ids},null,2);
-if (round==='7') assert.equal(sha(manifest),protocol.subset_sha256);
+if (embeddedSuite) assert.equal(sha(manifest),protocol.infer_sha256 ?? protocol.subset_sha256);
 if (stage === 'ids') {
   if(existsSync(manifestPath)) assert.equal(readFileSync(manifestPath,'utf8'),manifest);
   else writeFileSync(manifestPath,manifest,{flag:'wx'});
@@ -35,7 +37,7 @@ const readLog = (name)=>existsSync(name)?readFileSync(name,'utf8').trim().split(
 const original=readLog(here('rows.jsonl'));
 if (stage === 'read') {
   const contexts = new Map(original.map(row=>[row.id,row.context]));
-  assert.equal(contexts.size,24);
+  assert.equal(contexts.size,size);
   const own = new Map(readLog(here('reader.jsonl')).map(row=>[row.key,row]));
   const results = [];
   for(const q of sample) {

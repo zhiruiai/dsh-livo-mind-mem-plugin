@@ -30,7 +30,7 @@ for arm in arms:
     rows = json.loads((root/f'{arm}-predictions.json').read_bytes())
     assert {r['id'] for r in rows} == set(gold) and len(rows) == len(gold) == protocol['questions']
     assert all(len(r['prediction'])==1 and r['prediction'] in allowed[r['id']] for r in rows)
-    if suite in ('7','8'):
+    if suite in ('7','8','9'):
         assert all(r['finish'] == 'stop' for r in rows)
     predictions[arm] = {r['id']: r for r in rows}
     scores[arm] = {r['id']: int(r['prediction']==gold[r['id']]) for r in rows}
@@ -78,7 +78,7 @@ def group(keys):
 subsets={
     k:group([i for i in gold if bool(evidence['candidate'][i])==v])
     for k,v in [('candidate_with_evidence',True),('candidate_without_evidence',False)]}
-reference_name = {'4':'rc3','5':'rc4','6':'rc4','7':'rc6','8':'rc7'}[suite]
+reference_name = {'4':'rc3','5':'rc4','6':'rc4','7':'rc6','8':'rc7','9':'rc9'}[suite]
 subsets['candidate_changed_from_'+reference_name]=group([i for i in gold if evidence['candidate'][i]!=evidence['release'][i]])
 sizes={r['id']:len(r['text']) for r in sample}
 for title,low,high in [('one_or_two_turns',0,2),('three_or_four_turns',3,4),('five_plus_turns',5,10**9)]:
