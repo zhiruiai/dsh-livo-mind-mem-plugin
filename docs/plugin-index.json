@@ -32,7 +32,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
-            "commit": "723ddb3cface5b6ee34242d6caa046eb99b9236c"
+            "commit": "7256d01abdcbece44f6047c22d1c5b767cda0c60"
           }
         },
         {
@@ -42,17 +42,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
-            "commit": "64d51c599f29742a1aab8e97ce5690201fad3797"
-          }
-        },
-        {
-          "version": "0.13.0-rc.4",
-          "publishTimestamp": 1796780363,
-          "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0" },
-          "source": {
-            "type": "git",
-            "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
-            "commit": "9ddc90c5452bedcfefaf0e20644597ca0959ac50"
+            "commit": "4821c9f5096a505d258fcc347890b5f5e9cdf37b"
           }
         }
       ]
