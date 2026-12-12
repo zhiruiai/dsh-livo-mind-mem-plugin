@@ -1,5 +1,6 @@
 // Run from the repository. Only final scoring reads the separate answer key.
 import assert from 'node:assert/strict';
+import { gatewayBaseUrl } from '../../scripts/gateway-config.cjs';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { glob, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
@@ -83,9 +84,8 @@ const examples = ids.map((id) => {
 const cli = await findDsh(),
   version = (await run(process.execPath, [cli, '--version'])).stdout.trim();
 const hosted = flags.includes('--sodu');
-const base = new URL(hosted ? process.env.SODU_BASE_URL : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
+const base = new URL(hosted ? gatewayBaseUrl() : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
 if (hosted) {
-  assert.equal(base.href, 'https://base-ai.mdiri.com/v1', 'Use the authorized gateway for the public corpus');
   assert(process.env.SODU_API_KEY, 'Set SODU_API_KEY in the calling process');
 } else {
   assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local reader');

@@ -4,6 +4,7 @@ __pycache__/
 /dist/
 .env
 .env.*
+/sodu.patch.yml
 *.sqlite
 *.sqlite-*
 *.db

@@ -1,5 +1,6 @@
 // Isolated fictional role reversal, independent of the PerLTQA records.
 import assert from 'node:assert/strict';
+import { gatewayBaseUrl } from '../../scripts/gateway-config.cjs';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -31,9 +32,8 @@ const version = (await run(process.execPath, [cli, '--version'])).stdout.trim();
 const root = await mkdtemp(join(tmpdir(), 'dsh-who-said-'));
 const home = join(root, 'home'),
   env = { ...process.env, DSH_HOME: home, DSH_BENCH_TOKEN: 'local' };
-const base = new URL(hosted ? process.env.SODU_BASE_URL : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
+const base = new URL(hosted ? gatewayBaseUrl() : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
 if (hosted) {
-  assert.equal(base.href, 'https://base-ai.mdiri.com/v1');
   assert(process.env.SODU_API_KEY);
 } else assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname));
 const model = hosted ? 'sodu-prd-medium' : process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';

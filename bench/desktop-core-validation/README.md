@@ -6,7 +6,7 @@ RC14 调整了两处用户可感知的行为。写入一条包含多人陈述的
 
 Windows x64、Node.js 24.18.0。被测包为 `dsh-mind-mem-plugin-0.13.0-rc.14.tgz`，SHA-256 为 `e468b28700f3d0628b67cf16ae9d5aff3c9b5ec45a4d8866f3d214a1952cc02f`。源码及编译件与被测包内对应的 190 个文件字节一致。类型检查、Prettier 和 256 项自动化测试通过。本地读者为 Qwen2.5-1.5B-Instruct Q5_K_M，嵌入模型为 BGE-small-zh-v1.5。[本地服务配置与模型哈希](../c3-holdout-v3/README.md)
 
-使用包含冻结提交历史的克隆、Python 3.12 和 npm 11.16.0，可运行 `python bench/desktop-core-validation/repack.py rc14.tgz`。脚本从 Git 取出封存源码与编译件，复原当时 Windows 工作区的文本换行并校验整个包的 SHA-256。已在本机从 Git 重新生成与被测包逐字节相同的归档。[重建脚本](repack.py)
+以上哈希标识当时参与评测的归档。测试当前版本时，从当前检出运行 `npm ci` 和 `npm pack` 生成安装包，另外记录其 SHA-256。
 
 ## 归属与更正
 

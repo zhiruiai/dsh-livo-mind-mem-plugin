@@ -18,7 +18,8 @@ for arg in ('archive', 'sha', 'dsh_rc1', 'dsh_rc5', 'report'):
 parser.add_argument('--sodu', action='store_true', help='Run Chinese behavior checks with the designated sodu-prd-medium gateway')
 args = parser.parse_args()
 if args.sodu:
-    assert os.environ.get('SODU_BASE_URL') == 'https://base-ai.mdiri.com/v1'
+    # Hosted readers validate the explicit URL before constructing any request.
+    assert os.environ.get('SODU_BASE_URL'), 'Set SODU_BASE_URL in the calling process'
     assert os.environ.get('SODU_API_KEY') and os.environ.get('SODU_MODEL') == 'sodu-prd-medium'
 repo = Path(__file__).resolve().parents[2]
 archive = Path(args.archive).resolve()

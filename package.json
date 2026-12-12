@@ -31,13 +31,13 @@
     "./headless-admin.patch.yml": "./headless-admin.patch.yml",
     "./chinese-local.patch.yml": "./chinese-local.patch.yml",
     "./chinese-rerank.patch.yml": "./chinese-rerank.patch.yml",
-    "./sodu.patch.yml": "./sodu.patch.yml",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "./BENCHMARKS.md",
     "./scripts/harness-smoke.mjs",
+    "./scripts/gateway-config.cjs",
     "./scripts/web-smoke.mjs",
     "./scripts/chinese-dialogue-smoke.mjs",
     "./scripts/chinese-followup-smoke.mjs",
@@ -61,7 +61,6 @@
     "./headless-admin.patch.yml",
     "./chinese-local.patch.yml",
     "./chinese-rerank.patch.yml",
-    "./sodu.patch.yml",
     "./cordis.patch.yml",
     "./lib/",
     "./src/",

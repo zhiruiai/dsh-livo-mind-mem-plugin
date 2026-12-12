@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { gatewayBaseUrl } from '../../scripts/gateway-config.cjs';
 import {createServer} from 'node:http';
 import {appendFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -16,10 +17,10 @@ const allLocal = options.includes('--all-local');
 assert(options.every(option => ['--sodu-extractor','--all-local'].includes(option)));
 if (allLocal) assert(round==='10' && !remoteExtractor && stage!=='ids');
 const extractionModel = remoteExtractor ? 'sodu-prd-medium' : 'qwen-1.5b';
+const remoteChatEndpoint = remoteExtractor ? gatewayBaseUrl() + '/chat/completions' : undefined;
 if (remoteExtractor) {
   assert.equal(stage,'run');
   assert.equal(round,'10');
-  assert.equal(process.env.SODU_BASE_URL,'https://base-ai.mdiri.com/v1');
   assert(process.env.SODU_API_KEY,'Set the designated gateway key in the calling process');
 }
 const base = embeddedSuite ? main(remoteExtractor ? 'infer-sodu/' : allLocal ? 'infer-full/' : 'infer/') : new URL('../c3-mem0-infer-v'+round+'/',import.meta.url);
@@ -110,7 +111,7 @@ const proxy=createServer(async(req,res)=>{
     // predeclared local completion budget consistently and record truncations.
     const remote = remoteExtractor && !isEmbed;
     const transmitted=isEmbed?data:JSON.stringify({...params,max_tokens:2048,...(remote ? {} : {cache_prompt:true})});
-    const endpoint = remote ? 'https://base-ai.mdiri.com/v1/chat/completions' : 'http://127.0.0.1:'+(isEmbed?'19872':'19945')+req.url;
+    const endpoint = remote ? remoteChatEndpoint : 'http://127.0.0.1:'+(isEmbed?'19872':'19945')+req.url;
     const headers = {'content-type':'application/json'};
     if(remote) headers.authorization = 'Bearer '+process.env.SODU_API_KEY;
     const upstream=await fetch(endpoint,{method:'POST',headers,body:transmitted,redirect:'error',signal:AbortSignal.timeout(300000)});

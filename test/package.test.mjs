@@ -7,6 +7,7 @@ import { apply as applyRouter } from 'dsh-mind-mem-plugin/headless-router';
 import manifest from 'dsh-mind-mem-plugin/package.json' with { type: 'json' };
 import { storageCommand as legacyStorage } from '../storage.mjs';
 import { storageCommand } from '../lib/memory/storage.js';
+import { gatewayBaseUrl } from '../scripts/gateway-config.cjs';
 
 test('public module, command and Cordis patch paths resolve after compilation', async () => {
   assert.equal(typeof applyPlugin, 'function');
@@ -21,4 +22,20 @@ test('public module, command and Cordis patch paths resolve after compilation', 
 
 test('legacy storage imports expose the compiled command without running the CLI', () => {
   assert.equal(legacyStorage, storageCommand);
+});
+
+test('gateway smoke runs accept caller-selected endpoints and reject credentials in URLs', () => {
+  assert.equal(gatewayBaseUrl('https://example.invalid/v1/'), 'https://example.invalid/v1');
+  assert.equal(gatewayBaseUrl('http://[::1]:8080/v1'), 'http://[::1]:8080/v1');
+  for (const invalid of [
+    '',
+    'http://example.invalid/v1',
+    'https://demo@example.invalid/v1',
+    'https://example.invalid/v1?session=fixture',
+    'https://example.invalid/v1#fixture',
+  ]) {
+    assert.throws(() => gatewayBaseUrl(invalid), (error) =>
+      error.message.includes('SODU_BASE_URL') && (!invalid || !error.message.includes(invalid)),
+    );
+  }
 });
