@@ -1,0 +1,2459 @@
+{
+  "protocol_sha256": "169cb679e9690c405db7ef664dcf7bbbbf693afecc5197c5226dc2bacbe1bcf5",
+  "people": 8,
+  "questions": 344,
+  "arms": {
+    "candidate": {
+      "artifact": "e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443",
+      "transport": {
+        "requests": 155,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "hit_at_1": 309,
+      "hit_at_2": 315
+    },
+    "mem0": {
+      "artifact": "mem0ai/oss@3.3.1",
+      "transport": {
+        "requests": 539,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "hit_at_1": 298,
+      "hit_at_2": 321
+    }
+  },
+  "candidate_vs_mem0": {
+    "hit_at_1": {
+      "candidate_only": 26,
+      "mem0_only": 15,
+      "delta_pp": 3.198,
+      "ci95_person_bootstrap_pp": [
+        -0.567,
+        6.854
+      ]
+    },
+    "hit_at_2": {
+      "candidate_only": 11,
+      "mem0_only": 17,
+      "delta_pp": -1.744,
+      "ci95_person_bootstrap_pp": [
+        -5.57,
+        2.121
+      ]
+    }
+  },
+  "rows": [
+    {
+      "key": "p24#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#profile-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-17",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p24#social-18",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-19",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-20",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-21",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-22",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-23",
+      "candidate_1": false,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-24",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-25",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-26",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-27",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-28",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-29",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-30",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-31",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-32",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-33",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-34",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-35",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-36",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p24#social-37",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-38",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-39",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p24#social-40",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-41",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-42",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-43",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-44",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-45",
+      "candidate_1": false,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-46",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-47",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-48",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-49",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-50",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-51",
+      "candidate_1": false,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-52",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-53",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-54",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-55",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-56",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p24#social-57",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p24#social-58",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p24#social-59",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-7",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-17",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-18",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-19",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-20",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-21",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-22",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p25#social-23",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#profile-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p26#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-2",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p26#social-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-12",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-13",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-17",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-18",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p26#social-19",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-2",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p27#profile-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#profile-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-9",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-17",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-18",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-19",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-20",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-21",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-22",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-23",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-24",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-25",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-26",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-27",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-28",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-29",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-30",
+      "candidate_1": false,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p27#social-31",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#profile-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#profile-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-15",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#social-16",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-17",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#social-18",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#social-19",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#social-20",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#social-21",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p28#social-22",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-23",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-24",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-25",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-26",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-27",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-28",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-29",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-30",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-31",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-32",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-33",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-34",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-35",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-36",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-37",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-38",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-39",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-40",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-41",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-42",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-43",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-44",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-45",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-46",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-47",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-48",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-49",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-50",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-51",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-52",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-53",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-54",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-55",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-56",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-57",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-58",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p28#social-59",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p29#profile-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-9",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p29#profile-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#profile-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-8",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p29#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-12",
+      "candidate_1": false,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-17",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-18",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-19",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-20",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-21",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-22",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-23",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-24",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-25",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p29#social-26",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p30#profile-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#profile-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-3",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-7",
+      "candidate_1": false,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p30#social-8",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p30#social-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p30#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p30#social-17",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#profile-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#profile-1",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#profile-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-0",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-1",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-2",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-3",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-4",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-5",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-6",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-7",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-8",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-9",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-10",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-11",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-12",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-13",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-14",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-15",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-16",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-17",
+      "candidate_1": false,
+      "candidate_2": false,
+      "mem0_1": false,
+      "mem0_2": false
+    },
+    {
+      "key": "p31#social-18",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-19",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-20",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-21",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    },
+    {
+      "key": "p31#social-22",
+      "candidate_1": true,
+      "candidate_2": true,
+      "mem0_1": true,
+      "mem0_2": true
+    }
+  ]
+}

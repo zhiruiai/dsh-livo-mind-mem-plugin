@@ -9,7 +9,9 @@ import { promisify } from 'node:util';
 import { findDsh } from '../../scripts/dsh-cli.mjs';
 import { noEvidence } from '../../scripts/chinese-evidence-check.mjs';
 
-const [file, digest, destination, mem0Mode] = process.argv.slice(2);
+const [file, digest, destination, mode] = process.argv.slice(2);
+const hosted = mode === '--sodu';
+const mem0Mode = hosted ? undefined : mode;
 if (mem0Mode) assert(['raw', 'infer'].includes(mem0Mode));
 assert(
   file && digest && destination,
@@ -28,9 +30,13 @@ const version = (await run(process.execPath, [cli, '--version'])).stdout.trim();
 const root = await mkdtemp(join(tmpdir(), 'dsh-who-said-'));
 const home = join(root, 'home'),
   env = { ...process.env, DSH_HOME: home, DSH_BENCH_TOKEN: 'local' };
-const base = new URL(process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
-assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname));
-const model = process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
+const base = new URL(hosted ? process.env.SODU_BASE_URL : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
+if (hosted) {
+  assert.equal(base.href, 'https://base-ai.mdiri.com/v1');
+  assert(process.env.SODU_API_KEY);
+} else assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname));
+const model = hosted ? 'sodu-prd-medium' : process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
+const provider = hosted ? 'sodu' : 'local';
 const invoke = (cwd, ...args) =>
   run(process.execPath, [cli, ...args], { cwd, env, timeout: 180000, windowsHide: true });
 const rows = [];
@@ -69,16 +75,16 @@ try {
         id: 'llm-pi-ai',
         config: {
           providers: {
-            local: {
+            [provider]: {
               api: 'openai-completions',
               baseURL: base.href,
-              apiKeyEnv: 'DSH_BENCH_TOKEN',
-              models: [{ id: model, name: model, contextWindow: 8192, maxTokens: 128 }],
+              apiKeyEnv: hosted ? 'SODU_API_KEY' : 'DSH_BENCH_TOKEN',
+              models: [{ id: model, name: model, contextWindow: hosted ? 32768 : 8192, maxTokens: hosted ? 2048 : 128 }],
             },
           },
         },
       },
-      { id: 'agent-default-model', config: { provider: 'local', model } },
+      { id: 'agent-default-model', config: { provider, model } },
       {
         id: 'system-prompt',
         config: {
