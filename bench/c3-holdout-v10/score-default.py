@@ -71,8 +71,18 @@ for r in success.values():
     assert r['audit']['embedCalls'] > 0 and r['audit']['llm']
 assert all(not r['audit']['transportErrors'] for r in all_writes.values())
 calls = [call for r in all_writes.values() for call in r['audit']['llm']]
-assert all(call['model'] == 'qwen-1.5b' and call['status'] == 200 for call in calls)
+for i,r in all_writes.items():
+    for call in r['audit']['llm']:
+        assert call['status'] == 200
+        if 'model' in call:
+            assert call['model'] == 'qwen-1.5b'
+        else:
+            # Before multi-model extraction was introduced, the original
+            # d13d65b proxy asserted this exact local model on every request.
+            assert i in subset and r['reusedFromSubset']
 audit = dict(added_scenes=len(success), failed_add_or_search=len(failed), reused_from_registered_subset=len(subset),
+             explicit_model_audit_calls=sum('model' in c for c in calls),
+             legacy_fixed_local_model_calls=sum('model' not in c for c in calls),
              scenes_with_context=sum(bool(r['context']) for r in success.values()),
              scenes_with_zero_stored_rows=sum(not r['stored'] for r in success.values()),
              stored_rows=sum(r['stored'] for r in success.values()),
