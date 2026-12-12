@@ -6,7 +6,9 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 ## 中文记忆的实测表现
 
-RC9 在最新一轮 96 场中文短对话中答对 **74 场**，Mem0 OSS 3.3.1 原文模式答对 **71 场**。在预选的 32 场上，双方改用同一个 `sodu-prd-medium` 作答，分别答对 **29 场和 27 场**。两轮差值的 95% 区间都包含零。此前 480 道短对话题回放中，两者都是 350 分。[第八轮与历史测评](BENCHMARKS.md)
+RC10 在第九轮 96 场未见中文短对话中答对 **62 场**，Mem0 OSS 3.3.1 原文模式答对 **63 场**。在预选的 24 场上，双方改用同一个 `sodu-prd-medium` 作答，分别答对 **20 场和 24 场**。在另选的 16 场上，RC10 用本地 Qwen 答对 **11 场**，Mem0 开启原生自动抽取后答对 **10 场**。回放此前公开的 576 场，RC10 与 Mem0 原文分别答对 427 和 421 场。[每轮结果、差值区间与复现方式](BENCHMARKS.md)
+
+实际使用时，两个人可以对同一件事给出不同答案。先记下「迟月：蓝湾展的入口设在旧货栈二层」和「关桐：蓝湾展的入口在西码头」，另记几条日常笔记，再问「迟月当时说蓝湾展的入口在哪里？」。RC10 在真实 DeepSeek Harness 中只引用迟月给出的地点。迟月撤回刚才的说法后再问，助手回答「不知道」。[九轮输入、原始回复与引文](bench/c3-holdout-v9/host-notebook-rc10-sodu.json)
 
 在真实 DeepSeek Harness 中先说「我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。」换个会话再分别问两人的职业，RC9 能区分这两项工作。将姓名对换后仍然答对。问一位从未提及的人，或执行删除再问，助手会答「不知道」。[真实用户输入和逐轮答复](bench/perltqa-rc8/host-controls-rc9-dsh5.json)
 
@@ -44,10 +46,10 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 已验证的组合为 DeepSeek Harness CLI `0.2.2-rc.1`、`0.2.2-rc.5` 和 Node.js `24.18.0`。运行包使用原生 ES modules、Cordis 和 `node:sqlite`，没有额外 npm 运行依赖。自然语言推理沿用当前 DSH 会话的 provider 和 model。首次使用 DSH 的用户需先在宿主配置一个可用模型。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-已安装 DSH 的用户可以直接试用 RC9。下面的命令下载预编译包装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC9 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.9)
+已安装 DSH 的用户可以直接试用 RC10。下面的命令下载预编译包装进 headless profile，再打印配置供核对。配置中应出现 `id: dsh-mind-mem-plugin`。[RC10 安装包和 SHA-256 校验文件](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v0.13.0-rc.10)
 
 ```sh
-dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.9/dsh-mind-mem-plugin-0.13.0-rc.9.tgz"
+dsh plugin --profile headless add "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/download/v0.13.0-rc.10/dsh-mind-mem-plugin-0.13.0-rc.10.tgz"
 dsh headless --dump-config
 ```
 

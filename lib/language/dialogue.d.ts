@@ -4,6 +4,11 @@ export declare function chineseSpeakerTurn(text: string, quotedConditional?: boo
     body: string;
     asks: boolean;
 } | undefined;
+/** A request to explain one particular utterance. Keep an explicit speaker
+ * as an argument to be checked against the original label by the caller. */
+export declare function utteranceSummary(text: string): {
+    speaker?: string;
+} | undefined;
 export declare function speechReference(query: string): {
     name: string;
     meaning: boolean;

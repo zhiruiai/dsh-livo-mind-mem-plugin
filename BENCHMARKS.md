@@ -1,5 +1,25 @@
 # 记忆质量与宿主验证
 
+## 0.13.0-rc.10 的独立中文测评
+
+第九轮测试前锁定了 96 个全新 C³-D 对话场景。每个场景有独立记忆范围，检索只看题干。双方使用同一个 BGE 中文向量模型，最多给问答模型两条引文，每条最多 160 个字符。数据集的作者答案在作答后用于评分。[封存协议、逐题记录与复现方法](bench/c3-holdout-v9/README.md)
+
+| 实际作答或检索 | RC10 | Mem0 OSS 3.3.1 |
+| --- | ---: | ---: |
+| 新对话，本地 Qwen，Mem0 原文 | 62/96 | 63/96 |
+| 新对话，sodu-prd-medium，Mem0 原文 | 20/24 | 24/24 |
+| 新对话，本地 Qwen，Mem0 原生自动抽取 | 11/16 | 10/16 |
+| 新对话，真实 DSH + sodu-prd-medium，Mem0 原生自动抽取 | 7/8 | 8/8 |
+| 已公开对话，同一真实 DSH 与网关配置 | 8/8 | 5/8 |
+| 旧对话回归，本地 Qwen，Mem0 原文 | 427/576 | 421/576 |
+| CMRC 中文资料，正确原句进入前两条 | 303/363 | 287/363 |
+| PerLTQA 人物资料，正确来源排第一 | 309/344 | 298/344 |
+| PerLTQA 同组，正确来源进入前两条 | 315/344 | 321/344 |
+
+主测两者相差 −1.04 个百分点，95% 配对区间为 [−11.46，+9.38]。16 个未找到原话的场景中，RC10 答对 4 个，Mem0 原文答对 11 个；两者均能从头写入这 16 段对话。96 场中，最近两句直接交给 Qwen 可答对 67 场。真实 DSH 对照中 Mem0 由本地 Qwen 做原生抽取，最终作答由表中模型完成。这些子集存在重叠。[远端读者](bench/c3-holdout-v9/remote-result.json) · [真实 DSH 新题](bench/c3-holdout-v9/host-rc10-sodu.json) · [真实 DSH 回归](bench/c3-holdout-v7/host-rc10-sodu-paired.json) · [576 场回归与无关问题控制](bench/c3-holdout-v9/regressions.json) · [CMRC](bench/cmrc-holdout-v7/rc10-metrics.json) · [PerLTQA](bench/perltqa-rc7/rc10-results.json)
+
+封存包通过 243 项自动化测试。两版 DSH CLI（0.2.2-rc.1 和 rc.5）分别通过 headless、认证 Web/RPC 和本地九轮中文对话。所有中文行为合计 101/104 步通过。三次失败发生在清除后：插件给出的证据为空，但本地 Qwen 猜了一个地点和两次职业。指定网关模型在新笔记案例中通过 9/9；RC9 同一案例为 6/9。案例中先分别问两个人给出的展览入口，再撤回其中一人的原话，最后清空记忆。[本地宿主矩阵](bench/c3-holdout-v9/host-matrix-rc10.json) · [RC10 真实输入与回复](bench/c3-holdout-v9/host-notebook-rc10-sodu.json) · [RC9 对照](bench/c3-holdout-v9/host-notebook-rc9.json)
+
 ## 0.13.0-rc.9 与 Mem0 的同题比较
 
 最终安装包的 SHA-256 为 `53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59`。RC9 在最近封存的中文短对话题上，用本地 Qwen 和远端 sodu-prd-medium 作答时，都领先 Mem0 原文模式；两组的配对区间仍包含零。此前 480 道已公开短对话题上两者总分持平。
