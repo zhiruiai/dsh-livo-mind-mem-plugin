@@ -6,6 +6,7 @@ import {
   wantsSource,
 } from './turn-intent.js';
 import { chineseNomination, currentCorrection, sourceForRequest } from './chinese-nomination.js';
+import { currentTopic, needsCurrentTopic } from './current-topic.js';
 import type { MemoryEngine } from '../memory/engine.js';
 import type { MemoryFact, MemoryRead, MemoryState, Observation } from '../memory/types.js';
 import type {
@@ -122,6 +123,27 @@ export async function selectMemory({
   suppressHistory ||= declinesHistory(read.text);
   const revision = engine.revision();
   const chinese = isChineseTurn(read.text);
+  if (chinese && !suppressHistory && needsCurrentTopic(read.text)) {
+    const topic = currentTopic(read.text, engine.listObservations(read));
+    if (topic) {
+      if (!topic.hasEvidence) return early(skipped);
+      if (
+        topic.initialAnswer &&
+        (mind || semantic) &&
+        read.audience.length === 1 &&
+        read.audience[0] === read.subject &&
+        read.speaker === read.subject &&
+        !excludedKeys.size &&
+        semantic?.observationSearch !== false &&
+        !externalAction(read.text)
+      )
+        return early(dialogueDecision([topic.initialAnswer]));
+      read = { ...read, conversationStart: topic.start };
+      // In-process recent strings have no source timestamps. The persisted
+      // post-change rows supply the context in this branch, including on restart.
+      recent = [];
+    }
+  }
   // Exact entity and predicate matches are resolved on the same authorized
   // original observations that passage retrieval uses. Do not reconstruct
   // a quote from an adapt-only or excluded state.

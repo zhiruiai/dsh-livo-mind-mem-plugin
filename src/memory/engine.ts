@@ -80,6 +80,10 @@ function string(value: unknown, label: string) {
     throw new TypeError(`${label} must be a nonempty string`);
   return value.trim();
 }
+function inCurrentTopic(read: MemoryRead, row: { recorded: number; id: string }) {
+  const start = read.conversationStart;
+  return !start || row.recorded > start.at || (row.recorded === start.at && row.id === start.id);
+}
 function time(value: number, label: string) {
   if (!Number.isSafeInteger(value))
     throw new TypeError(`${label} must be a safe integer timestamp`);
@@ -692,6 +696,7 @@ export class MemoryEngine {
       (group) =>
         group.length &&
         group.every((r) => {
+          if (!inCurrentTopic(input, r)) return false;
           if (sceneInventory && (r.kind !== 'commitment' || !r.key.startsWith('when/')))
             return false;
           if (
@@ -1038,6 +1043,7 @@ export class MemoryEngine {
     const heads = groups.flat().filter((s) => s.kind !== 'episode');
     const boundaries = this.#boundaryHeads(input);
     return rows.flatMap((row) => {
+      if (!inCurrentTopic(input, row)) return [];
       if (hostRoleLine.test(row.quote) || spokenAgreementSource(row.quote)) return [];
       if (boundaries.some((rule) => supersededByBoundary(row.quote, rule))) return [];
       const keys = (JSON.parse(row.keys_json) as string[]).filter(
