@@ -1,7 +1,7 @@
 {
   "model": "sodu-prd-medium",
   "sha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
-  "connection": "DSH packaged sodu.patch.yml, gateway direct, synthetic inputs",
+  "connection": "DSH with a hosted model, direct gateway connection, synthetic inputs",
   "runs": [
     {
       "version": "0.2.2-rc.1",

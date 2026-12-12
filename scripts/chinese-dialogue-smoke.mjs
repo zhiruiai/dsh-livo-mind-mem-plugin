@@ -1,5 +1,5 @@
 // Run the fictional exchange through fresh DSH processes. By default it uses
-// the local reader. --sodu selects the packaged SODU provider configuration.
+// the local reader. --sodu uses the gateway selected in this process's environment.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -7,25 +7,26 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { findDsh } from './dsh-cli.mjs';
+import { gatewayBaseUrl } from './gateway-config.cjs';
 
 const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
 assert(archive, 'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz> [--sodu]');
 const sodu = process.argv.slice(3).includes('--sodu');
-if (sodu) {
-  const gateway = new URL(process.env.SODU_BASE_URL);
-  assert(
-    gateway.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(gateway.hostname),
-    'SODU_BASE_URL must use HTTPS for a remote gateway.',
-  );
-  assert(process.env.SODU_API_KEY, 'Set SODU_API_KEY for the chosen gateway.');
-}
 const cli = await findDsh();
-const model = process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
-const base = new URL(process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1');
-assert(
-  ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname),
-  'This smoke test uses a local reader.',
+const provider = sodu ? 'sodu' : 'local-reader';
+const model = sodu ? process.env.SODU_MODEL : process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
+const base = new URL(
+  sodu ? gatewayBaseUrl() : process.env.DSH_SMOKE_LLM_URL ?? 'http://127.0.0.1:19942/v1',
 );
+if (sodu) {
+  assert(model, 'Set SODU_MODEL for the chosen gateway.');
+  assert(process.env.SODU_API_KEY, 'Set SODU_API_KEY for the chosen gateway.');
+} else {
+  assert(
+    ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname),
+    'This smoke test uses a local reader.',
+  );
+}
 const root = await mkdtemp(join(tmpdir(), 'dsh-dialogue-smoke-'));
 const cwd = join(root, 'workspace'),
   home = join(root, 'profile');
@@ -68,16 +69,23 @@ try {
           id: 'llm-pi-ai',
           config: {
             providers: {
-              'local-reader': {
+              [provider]: {
                 api: 'openai-completions',
                 baseURL: base.href,
-                apiKeyEnv: 'DSH_DIALOGUE_READER_TOKEN',
-                models: [{ id: model, name: model, contextWindow: 8192, maxTokens: 128 }],
+                apiKeyEnv: sodu ? 'SODU_API_KEY' : 'DSH_DIALOGUE_READER_TOKEN',
+                models: [
+                  {
+                    id: model,
+                    name: model,
+                    contextWindow: sodu ? 32768 : 8192,
+                    maxTokens: sodu ? 2048 : 128,
+                  },
+                ],
               },
             },
           },
         },
-        { id: 'agent-default-model', config: { provider: 'local-reader', model } },
+        { id: 'agent-default-model', config: { provider, model } },
         ...disabled.map((id) => ({ id, disabled: true })),
         {
           id: 'system-prompt',
@@ -90,6 +98,7 @@ try {
       null,
       2,
     ),
+    { mode: 0o600 },
   );
   const args = [
     'headless',
@@ -99,7 +108,6 @@ try {
     join(installed, 'chinese-local.patch.yml'),
     '--patch',
     patch,
-    ...(sodu ? ['--patch', join(installed, 'sodu.patch.yml')] : []),
     '--approval-policy',
     'never',
   ];
