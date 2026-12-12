@@ -11,10 +11,11 @@ import { findDsh } from './dsh-cli.mjs';
 const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
 assert(
   archive,
-  'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz> [--sodu] [--followups]',
+  'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz> [--sodu] [--followups | --notebook]',
 );
 const sodu = process.argv.slice(3).includes('--sodu');
-const followups = process.argv.slice(3).includes('--followups');
+const notebook = process.argv.slice(3).includes('--notebook');
+const followups = notebook || process.argv.slice(3).includes('--followups');
 if (sodu) {
   const gateway = new URL(process.env.SODU_BASE_URL);
   assert(
@@ -123,7 +124,7 @@ try {
   ];
   if (followups) {
     const { runFollowups } = await import('./chinese-followup-smoke.mjs');
-    await runFollowups({ invokeAt, root, args });
+    await runFollowups({ invokeAt, root, args, notebook });
   } else {
     const question = '周岚问船票改签时，宋平让她去哪个窗口？';
     const acknowledged = /^已记下。$/u;

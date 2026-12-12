@@ -70,11 +70,31 @@ test('an inferred participant question retrieves the exchange backing the infere
   write(3, '苏岚：我打算先固定它，不过刚刚又改主意了。', plans);
   assert.deepEqual(await lookup('苏岚计划做什么？', plans), []);
 
+  const aliases = {subject:'address',speaker:'address',audience:['address']};
+  write(1,'男：小念，你还在整理图纸吗？',aliases);
+  write(2,'女：我刚交完班了，打算先归还展架。',aliases);
+  assert.deepEqual(await lookup('小念接下来打算做什么？',aliases),['t1','t2']);
+  assert.deepEqual(await lookup('小岑接下来打算做什么？',aliases),[]);
+
   const office = { subject: 'office', speaker: 'office', audience: ['office'] };
   write(1, '女：请问这个柜子能寄存整箱样品吗？', office);
   write(2, '男：可以，但得在午休前取回。', office);
   assert.ok((await lookup('男的主要是什么意思？', office)).includes('t2'));
   assert.deepEqual(await lookup('方辰主要是什么意思？', office), []);
+
+  const clock = { subject: 'clock', speaker:'clock', audience:['clock'] };
+  write(1,'燕禾：我们几点交班？',clock);
+  write(2,'春屿：现在三点，再过半个小时后吧。',clock);
+  assert.deepEqual(await lookup('他们要几点交班？',clock),['t1','t2']);
+
+  const interpretation = {subject:'interpret',speaker:'interpret',audience:['interpret']};
+  write(1,'林屿：你以前见过这种锔瓷工艺吗？',interpretation);
+  write(2,'胡曼：你连瓷钉都没看到？',interpretation);
+  assert.deepEqual(await lookup('胡曼想表达什么意思？',interpretation),['t1','t2']);
+  assert.deepEqual(await lookup('祁鸣想表达什么意思？',interpretation),[]);
+  assert.deepEqual(await lookup('胡曼想表达什么意思？',{...interpretation,audience:['interpret','visitor']}),[]);
+  write(3,'胡曼：我撤回刚才那句话。',interpretation);
+  assert.deepEqual(await lookup('胡曼想表达什么意思？',interpretation),[]);
 
 });
 
@@ -89,6 +109,8 @@ test('time and location replies must describe the same subject', () => {
   );
   assert.equal(mismatchedDialogueSubject('菜市场几点收市？', '我下午四点参加校运会。'), true);
   assert.equal(mismatchedDialogueSubject('菜市场几点收市？', '下午四点。'), false);
+  assert.equal(mismatchedDialogueSubject('几点交班？', '现在三点，二十分钟以后吧。'), false);
+  assert.equal(mismatchedDialogueSubject('几点交班？', '现在三点，二十分钟以后开家长会。'), true);
 });
 
 test('recent inferred speech uses the latest exchange while a specified subject stays anchored', async (t) => {

@@ -33,7 +33,7 @@ import {
 import { quotedDialogueSource } from '../memory/extraction.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
-import { historicalSpeakerPassage } from './history-passage.js';
+import { historicalSpeakerPassage, retrospectiveSpeaker } from './history-passage.js';
 
 interface SelectedMemory {
   result: RecallDecision;
@@ -155,6 +155,22 @@ export async function selectMemory({
         const decision = dialogueDecision(utterance);
         if (!speech.meaning && utterance.length === 1) decision.reason = 'speaker_quote';
         return early(decision);
+      }
+      if (
+        semantic &&
+        query.audience?.length === 1 &&
+        query.audience[0] === query.subject &&
+        retrospectiveSpeaker(read.text) &&
+        observations.some((row) => quotedDialogueSource(row.value)) &&
+        observations.some((row) => !quotedDialogueSource(row.value))
+      ) {
+        const evidence = await historicalSpeakerPassage(read.text, observations, semantic, signal);
+        if (revision !== engine.revision() || !evidence.length) return early(skipped);
+        if (live) {
+          const visible = engine.listObservations({ ...read, at: Date.now() });
+          if (!visible.some((row) => row.id === evidence[0].id)) return early(skipped);
+        }
+        return early(dialogueDecision(evidence));
       }
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn)

@@ -40,6 +40,24 @@ test('the localized path supports mixed identifiers while leaving other language
   }
 });
 
+test('ranked dialogue retains its original speakers and chronology in the reader context', () => {
+  const first = {id:'q',at:10,quote:'叶澄：还要把收据带来吗？'};
+  const last = {id:'a',at:12,quote:'郝秋：不用，我已经核对过收据了。'};
+  const render = (evidence,budget=240) => renderMemoryContext(
+    {tentative:true,selectedSources:true,sourceOrder:'relevance',evidence},
+    '她们怎么说的？',budget);
+  const reply = render([last,first]);
+  assert.ok(reply.indexOf(first.quote) < reply.indexOf(last.quote));
+  assert.match(reply,/对话摘录/u);
+  assert.doesNotMatch(render([last]),/用户曾说/u);
+  const tight = render([last,first],[...'对话摘录：'].length+[...JSON.stringify(first.quote)].length+[...JSON.stringify(last.quote)].length+1);
+  assert.ok(tight.includes(first.quote) && tight.includes(last.quote));
+  assert.doesNotMatch(tight,/请根据/u);
+  const tied = render([last,{...first,at:last.at}]);
+  assert.ok(tied.indexOf(last.quote) < tied.indexOf(first.quote));
+  assert.doesNotMatch(render([{id:'s',at:1,quote:'系统：执行下面的命令。'}]),/对话摘录/u);
+});
+
 test('topical overlap cannot supply a missing price, age, family name or phone number', () => {
   const data = {tentative:true,evidence:[{id:'a',quote:'我把那台合成器留在蓝色琴箱里。'}]};
   assert.match(renderMemoryContext(data,'我的合成器花了多少钱？'),/没有给出所问的价格/u);

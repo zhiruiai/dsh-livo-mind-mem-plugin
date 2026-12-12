@@ -56,16 +56,67 @@ export function matchingParticipant(role: string, speakers: string[]) {
   return aliases.length === 1 ? aliases[0] : undefined;
 }
 
+// Anonymous transcript labels can be bound to a name only via an immediate
+// direct address and a first-person response. A mention of a colleague, a
+// different labelled person, or a question addressed to a group is not an alias.
+export function addressedParticipant(target: string, prompt: string, replyLabel: string) {
+  if (!/^(?:男|女)(?:士|方|生|性)?$/u.test(replyLabel) || !/^[\p{Script=Han}·]{2,4}$/u.test(target))
+    return false;
+  const addressed = /^([\p{Script=Han}·]{2,4})[，,？?！!]\s*[你您](?!们).+[？?]$/u.exec(prompt);
+  return addressed?.[1] === target;
+}
+
+/** A reference to the words themselves has an explicit speaker or an
+ * explicit demonstrative. Do not strip any topic or a third person's name. */
+export function speechInterpretation(query: string, speakers: string[]) {
+  const q = query
+    .trim()
+    .replace(/^(?:请问|请解释一下)[，,]?\s*/u, '')
+    .replace(/[？?。]$/u, '');
+  if (
+    /^(?:从)?(?:刚才(?:的)?|这|那)(?:一?段|个)?(?:对话|交谈|谈话)(?:中|里)?[，,]?(?:主要)?(?:告诉(?:了)?我们什么|(?:我们)?(?:可以|能)?(?:知道|看出|得知|了解到)什么|在(?:讲|聊|讨论|说)什么)(?:呢)?$/u.test(
+      q,
+    )
+  )
+    return { kind: 'exchange' } as const;
+  if (
+    /^(?:刚才(?:的)?|这|那)(?:一?句)(?:话)?(?:告诉(?:了)?我们什么|说明(?:了)?什么|想表达什么|是什么意思)(?:呢)?$/u.test(
+      q,
+    )
+  )
+    return { kind: 'last' } as const;
+  const named =
+    /^([\p{Script=Han}·]{1,8}?)(?:刚才|刚刚)?(?:想(?:表达|说明|强调)(?:的)?(?:是什么|什么意思|什么)|(?:说的)?这句话是什么意思|(?:说这话|说这句话)(?:时)?是?什么态度|是?什么态度|的态度(?:是什么|如何))$/u.exec(
+      q,
+    );
+  if (named && !/^(?:说话人|两人|双方|大家|[他她]们|我|你|[他她])的?$/u.test(named[1])) {
+    const speaker = matchingParticipant(named[1], speakers);
+    return speaker ? ({ kind: 'speaker', speaker } as const) : ({ kind: 'unknown' } as const);
+  }
+}
+
 export function statesIntention(body: string) {
-  const clauses = body.split(/[，,。；;！!]/u).filter(Boolean);
+  // Chinese can omit the repeated subject in "我刚交完班，打算去……".
+  // Limit this to a first-person completed action and its immediate
+  // continuation, without borrowing an intention from reported speech.
+  const continuation =
+    /^我(?:刚刚?|已经|上个?月|昨天|前天|今早|今天早上|此前)([^，,。；;！？?!]{1,20}(?:了|完))[，,]\s*((?:打算|准备|计划|决定).+)$/u.exec(
+      body,
+    );
+  const action =
+    continuation &&
+    !/[他她你您谁]|[问说称听]|告诉|据说|朋友|同事|老板|经理|大家|对方/u.test(continuation[1])
+      ? '我' + continuation[2]
+      : body;
+  const clauses = action.split(/[，,。；;！!]/u).filter(Boolean);
   if (/^(?:好|好的|好吧)$/u.test(clauses[0] ?? '')) clauses.shift();
   const [commitment, ...tails] = clauses;
   if (!commitment || tails.some((t) => !/^(?:再|然后|接着|并|让|以便)/u.test(t))) return false;
-  if (/已经|过了|过[。！!，,]|改主意|后来|到时候再说|还不确定|也可能/u.test(body)) return false;
+  if (/已经|过了|过[。！!，,]|改主意|后来|到时候再说|还不确定|也可能/u.test(action)) return false;
   if (/[？?]|原本|本来|之前|以前|曾经|不确定|没决定|没想好|万一|打算过|计划过|准备好了/u.test(body))
     return false;
   return /^(?:好[的吧]?[，,。]\s*)?我(?:们)?(?:准备(?:去|先|亲自)|(?:打算|决定|这就)(?!过|好了)|计划(?:去|先|亲自)|来(?:负责|处理|联系|检查|安排|办|打|问))[^。！？?]{1,90}/u.test(
-    body,
+    action,
   );
 }
 

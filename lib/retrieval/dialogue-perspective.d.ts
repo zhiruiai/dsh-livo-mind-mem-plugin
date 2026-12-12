@@ -1,5 +1,21 @@
 export declare function intendedSpeaker(query: string): string | undefined;
 export declare function matchingParticipant(role: string, speakers: string[]): string | undefined;
+export declare function addressedParticipant(target: string, prompt: string, replyLabel: string): boolean;
+/** A reference to the words themselves has an explicit speaker or an
+ * explicit demonstrative. Do not strip any topic or a third person's name. */
+export declare function speechInterpretation(query: string, speakers: string[]): {
+    readonly kind: "exchange";
+    readonly speaker?: undefined;
+} | {
+    readonly kind: "last";
+    readonly speaker?: undefined;
+} | {
+    readonly kind: "speaker";
+    readonly speaker: string;
+} | {
+    readonly kind: "unknown";
+    readonly speaker?: undefined;
+} | undefined;
 export declare function statesIntention(body: string): boolean;
 export declare function locatesAction(body: string, action: string): boolean;
 export declare function dialoguePerspective(query: string, speakers: string[], bodies?: string[]): {

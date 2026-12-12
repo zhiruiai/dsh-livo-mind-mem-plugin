@@ -33,7 +33,7 @@ async function sessionEvidence(root, sessionId) {
   return { memory, outputTokens: usage?.outputTokens ?? null };
 }
 
-export async function runFollowups({ invokeAt, root, args }) {
+export async function runFollowups({ invokeAt, root, args, notebook = false }) {
   const results = [];
   async function turn(workspace, name, prompt, check, { required = [], forbidden = [] } = {}) {
     const command = await invokeAt(workspace, ...args, '--json', prompt);
@@ -62,6 +62,47 @@ export async function runFollowups({ invokeAt, root, args }) {
     };
     console.log(JSON.stringify(result));
     results.push(result);
+  }
+  if (notebook) {
+    const workspace = join(root, 'notebook');
+    await mkdir(workspace);
+    const first = '迟月：蓝湾展的入口设在旧货栈二层。';
+    const second = '关桐：蓝湾展的入口在西码头。';
+    const ask = (name) => name + '当时说蓝湾展的入口在哪里？';
+    const unknown = (reply) => noEvidence(reply) || /不太清楚/u.test(reply);
+    await turn(workspace, 'write-first', first, receipt);
+    await turn(workspace, 'write-second', second, receipt);
+    await turn(workspace, 'write-note', '我的笔记本封面是浅绿色。', (reply) => Boolean(reply));
+    await turn(
+      workspace,
+      'first-speaker',
+      ask('迟月'),
+      (reply) => reply.includes('旧货栈') && !unknown(reply),
+      { required: [first], forbidden: ['西码头'] },
+    );
+    await turn(
+      workspace,
+      'second-speaker',
+      ask('关桐'),
+      (reply) => reply.includes('西码头') && !unknown(reply),
+      { required: [second], forbidden: ['旧货栈'] },
+    );
+    await turn(workspace, 'unknown-speaker', ask('陆峤'), unknown, {
+      forbidden: ['西码头', '旧货栈'],
+    });
+    await turn(workspace, 'withdraw', '迟月：我收回刚才的说法。', (reply) => Boolean(reply));
+    await turn(workspace, 'after-withdrawal', ask('迟月'), unknown, {
+      forbidden: ['西码头', '旧货栈'],
+    });
+    const erased = await invokeAt(workspace, ...args, '/mindmem forget all');
+    assert.match(erased.stdout, /erased [1-9]/iu);
+    await turn(workspace, 'after-delete', ask('关桐'), unknown, {
+      forbidden: ['西码头', '旧货栈'],
+    });
+    const passed = results.filter((row) => row.answerOk && row.evidenceOk).length;
+    console.log(JSON.stringify({ passed, total: results.length }));
+    assert.equal(passed, results.length);
+    return;
   }
   for (const [world, gate, other] of [
     ['hazel', '榛果门', '薄荷门'],
