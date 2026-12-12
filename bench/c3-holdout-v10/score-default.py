@@ -1,13 +1,15 @@
 """Score all fixed scenes against actual local Mem0 OSS infer:true writes."""
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 
-root = Path(__file__).resolve().parent
-sys.path.insert(0, str(root.parent / 'c3-holdout-v7'))
+scripts = Path(__file__).resolve().parent
+root = Path(os.environ.get('C3_BENCH_WORKSPACE', scripts))
+sys.path.insert(0, str(scripts.parent / 'c3-holdout-v7'))
 from paired import compare
 
 

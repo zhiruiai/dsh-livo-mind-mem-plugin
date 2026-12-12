@@ -110,13 +110,14 @@ async function predict(url, key, body, alphabet) {
 
 async function run() {
   const [mode, input, digest] = process.argv.slice(2);
-  assert(['--self-test','--probe','--run','--strict-score'].includes(mode));
+  assert(['--self-test','--probe','--run','--strict-score','--request-hashes'].includes(mode));
   const strict=mode==='--strict-score';
   const local = mode === '--self-test';
-  const model = local ? 'loopback-fixture' : process.env.BENCH_READER_MODEL;
+  const hashesOnly = mode === '--request-hashes';
+  const model = local ? 'loopback-fixture' : hashesOnly ? 'sodu-prd-medium' : process.env.BENCH_READER_MODEL;
   const token = local ? 'loopback-only' : process.env.BENCH_READER_KEY;
-  assert(token && model && model.length < 200);
-  if (round !== '5' && !local) assert(strict && model==='sodu-prd-medium');
+  assert((token || hashesOnly) && model && model.length < 200);
+  if (round !== '5' && !local) assert((strict || hashesOnly) && model==='sodu-prd-medium');
   const pins = JSON.parse(readFileSync(new URL('../c3-holdout-v4/protocol-hashes.json',suite)));
   const protocol = frozen('protocol.json',pins[round]);
   const test = frozen('blind.json',protocol.inputs_sha256);
@@ -124,7 +125,7 @@ async function run() {
   const manifest = round !== '5' ? frozen('manifest.json',protocol.subset_sha256) :
     frozen('../c3-mem0-infer-v5/manifest.json','40745b7c0d12e34d5116022ddea5b4875307944259fdfb8ee436ddfbadcdc9d1');
   assert.equal(new Set(manifest.ids).size, round === '8' ? 32 : 24);
-  const ids = mode === '--run' || strict ? manifest.ids : manifest.ids.slice(0, 1);
+  const ids = mode === '--run' || strict || hashesOnly ? manifest.ids : manifest.ids.slice(0, 1);
   const mem0 = frozen('mem0-ctx.json',mem0ContextSha[round]);
   const candidate = JSON.parse(readFileSync(input ?? new URL('candidate-ctx.json',suite)));
   assert.equal(candidate.arm, 'candidate');
@@ -142,6 +143,10 @@ async function run() {
     }
   }
 
+  if (hashesOnly) {
+    console.log(JSON.stringify(work.map(({id,arm,hash}) => ({id,arm,hash}))));
+    return;
+  }
   let fixture;
   try {
     let url;
