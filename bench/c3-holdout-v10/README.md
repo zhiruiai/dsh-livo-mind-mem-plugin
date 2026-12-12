@@ -51,6 +51,12 @@ RC12 使用同一批题验证宿主输出修正。将安装包 `e0be6bf2e00f3dac
 
 远端 24 场两臂共 48 个请求体均与 RC11 逐字节相同。另向 `sodu-prd-medium` 网关重新发送全部 42 个不同请求，跨运行缓存命中为零。RC12 实际答对 20/24，Mem0 原文 21/24，候选侧一次格式无效按错。成对结果为候选独对 1、Mem0 独对 2，差值 −4.17 个百分点，95% 配对区间为 [−16.67，+8.33]，双侧精确 p = 1.000。[RC12 独立网关实跑](rc12-remote-result.json)
 
+## RC13 封包复核
+
+RC13 再次从 96 个空库写入并检索。与 RC12 逐题相比，全部 96 条检索审计记录及本地读者请求相同，116 次向量请求成功。沿用各题相同请求的原始本地回答，RC13 为 76/96，Mem0 原文为 70/96，Mem0 默认自动抽取为 66/96。此前的 16 题默认抽取子集仍为 13 比 9。这组对照复核了宿主修复前后的检索行为，未增加独立样本数。[RC13 逐题核验](rc13-verification.json)
+
+在预先选定的 24 题上，两个系统的 48 个远端请求体也均与 RC12 相同。用 RC13 重新向 `sodu-prd-medium` 网关发送 42 个不同请求，缓存命中 0 次。RC13 答对 20/24，Mem0 原文答对 21/24。RC13 一次未按要求返回单个选项，按错计。成对差值 −4.17 个百分点，95% 区间 [−16.67，+8.33]，p = 1.000。安装包 SHA-256 为 `79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc`。[RC13 独立网关实跑](rc13-remote-result.json)
+
 ## 复跑
 
 使用第九轮的公共检索和评分工具。在仓库根目录安装 `bench` 依赖，按第七轮说明启动监听 19872 的中文 BGE、19942 的本地读者和 19945 的本地抽取器。将 `$archive` 和 `$rc10` 分别指向待评估的候选包和 RC10 封存包。[模型与工具版本](../c3-holdout-v7/README.md)
@@ -92,3 +98,5 @@ $rc12Run = (node bench/c3-holdout-v5/remote-reader.mjs --strict-score $rc12Conte
 python bench/c3-holdout-v7/remote-score.py $rc12Run $rc12Sha --candidate-context $rc12Context --output bench/c3-holdout-v10/rc12-remote-result.json
 python bench/c3-holdout-v10/verify-rc12.py $rc12 $rc12Sha --new-remote-report $rc12Run
 ```
+
+按上述顺序生成 RC12 结果后，复核 RC13 时给 `verify-rc12.py` 的两次调用均传入 `--version 13` 与 RC13 安装包、SHA-256。网关输入使用 `dist/c3-rc13-v10-verify/candidate-ctx.json`，输出使用 `bench/c3-holdout-v10/rc13-remote-result.json`。程序逐场与 RC12 留存的检索结果和读者请求核对，将报告写入 `rc13-verification.json`。
