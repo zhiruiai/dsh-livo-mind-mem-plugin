@@ -1,0 +1,181 @@
+{
+  "arms": {
+    "closed": {
+      "correct": 57,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      }
+    },
+    "release": {
+      "correct": 109,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 139,
+      "empty_no_stored_observation": 1,
+      "empty_with_stored_observation": 20,
+      "empty_decision_counts": {
+        "no_usable_evidence": 21
+      },
+      "embedding_transport": {
+        "requests": 188,
+        "errors": 0
+      },
+      "archive_sha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41"
+    },
+    "mem0": {
+      "correct": 112,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 160,
+      "embedding_transport": {
+        "requests": 648,
+        "errors": 0
+      }
+    },
+    "recent": {
+      "correct": 111,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 160
+    },
+    "candidate": {
+      "correct": 109,
+      "n": 160,
+      "finishes": {
+        "stop": 160
+      },
+      "nonempty": 138,
+      "empty_no_stored_observation": 1,
+      "empty_with_stored_observation": 21,
+      "empty_decision_counts": {
+        "no_usable_evidence": 22
+      },
+      "embedding_transport": {
+        "requests": 190,
+        "errors": 0
+      },
+      "archive_sha256": "1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a"
+    }
+  },
+  "paired_vs_candidate": {
+    "closed": {
+      "wins": 58,
+      "losses": 6,
+      "both": 51,
+      "neither": 45,
+      "p": 9.029018960445001e-12,
+      "delta_pp": 32.5,
+      "ci95_pp": [
+        24.375,
+        40.625
+      ]
+    },
+    "release": {
+      "wins": 1,
+      "losses": 1,
+      "both": 108,
+      "neither": 50,
+      "p": 1,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        -1.875,
+        1.875
+      ]
+    },
+    "mem0": {
+      "wins": 15,
+      "losses": 18,
+      "both": 94,
+      "neither": 33,
+      "p": 0.7283324808813632,
+      "delta_pp": -1.875,
+      "ci95_pp": [
+        -9.375,
+        5.0
+      ]
+    },
+    "recent": {
+      "wins": 11,
+      "losses": 13,
+      "both": 98,
+      "neither": 38,
+      "p": 0.8388197422027588,
+      "delta_pp": -1.25,
+      "ci95_pp": [
+        -7.5,
+        4.375
+      ]
+    }
+  },
+  "unique_requests": 455,
+  "subsets": {
+    "candidate_with_evidence": {
+      "n": 138,
+      "correct": {
+        "closed": 48,
+        "release": 99,
+        "mem0": 95,
+        "recent": 93,
+        "candidate": 100
+      }
+    },
+    "candidate_without_evidence": {
+      "n": 22,
+      "correct": {
+        "closed": 9,
+        "release": 10,
+        "mem0": 17,
+        "recent": 18,
+        "candidate": 9
+      }
+    },
+    "candidate_changed_from_rc6": {
+      "n": 6,
+      "correct": {
+        "closed": 2,
+        "release": 4,
+        "mem0": 5,
+        "recent": 4,
+        "candidate": 4
+      }
+    },
+    "one_or_two_turns": {
+      "n": 97,
+      "correct": {
+        "closed": 31,
+        "release": 66,
+        "mem0": 69,
+        "recent": 74,
+        "candidate": 66
+      }
+    },
+    "three_or_four_turns": {
+      "n": 49,
+      "correct": {
+        "closed": 19,
+        "release": 31,
+        "mem0": 33,
+        "recent": 28,
+        "candidate": 32
+      }
+    },
+    "five_plus_turns": {
+      "n": 14,
+      "correct": {
+        "closed": 7,
+        "release": 12,
+        "mem0": 10,
+        "recent": 9,
+        "candidate": 11
+      }
+    }
+  },
+  "protocol_sha256": "5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974"
+}

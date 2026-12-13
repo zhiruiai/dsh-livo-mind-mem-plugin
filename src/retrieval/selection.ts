@@ -6,6 +6,7 @@ import {
   wantsSource,
 } from './turn-intent.js';
 import { chineseNomination, currentCorrection, sourceForRequest } from './chinese-nomination.js';
+import { currentTopic, needsCurrentTopic } from './current-topic.js';
 import type { MemoryEngine } from '../memory/engine.js';
 import type { MemoryFact, MemoryRead, MemoryState, Observation } from '../memory/types.js';
 import type {
@@ -24,7 +25,7 @@ import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.
 import { factualQuestion, rankPassages } from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
-import { attributedEvidence } from '../language/attributed-claims.js';
+import { attributedEvidence, foreignProfileQuestion } from '../language/attributed-claims.js';
 import {
   chineseDialogueRecall,
   recentSpeechEvidence,
@@ -33,6 +34,7 @@ import {
 import { quotedDialogueSource } from '../memory/extraction.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
+import { historicalSpeakerPassage, retrospectiveSpeaker } from './history-passage.js';
 
 interface SelectedMemory {
   result: RecallDecision;
@@ -121,6 +123,27 @@ export async function selectMemory({
   suppressHistory ||= declinesHistory(read.text);
   const revision = engine.revision();
   const chinese = isChineseTurn(read.text);
+  if (chinese && !suppressHistory && needsCurrentTopic(read.text)) {
+    const topic = currentTopic(read.text, engine.listObservations(read));
+    if (topic) {
+      if (!topic.hasEvidence) return early(skipped);
+      if (
+        topic.initialAnswer &&
+        (mind || semantic) &&
+        read.audience.length === 1 &&
+        read.audience[0] === read.subject &&
+        read.speaker === read.subject &&
+        !excludedKeys.size &&
+        semantic?.observationSearch !== false &&
+        !externalAction(read.text)
+      )
+        return early(dialogueDecision([topic.initialAnswer]));
+      read = { ...read, conversationStart: topic.start };
+      // In-process recent strings have no source timestamps. The persisted
+      // post-change rows supply the context in this branch, including on restart.
+      recent = [];
+    }
+  }
   // Exact entity and predicate matches are resolved on the same authorized
   // original observations that passage retrieval uses. Do not reconstruct
   // a quote from an adapt-only or excluded state.
@@ -155,6 +178,22 @@ export async function selectMemory({
         if (!speech.meaning && utterance.length === 1) decision.reason = 'speaker_quote';
         return early(decision);
       }
+      if (
+        semantic &&
+        query.audience?.length === 1 &&
+        query.audience[0] === query.subject &&
+        retrospectiveSpeaker(read.text) &&
+        observations.some((row) => quotedDialogueSource(row.value)) &&
+        observations.some((row) => !quotedDialogueSource(row.value))
+      ) {
+        const evidence = await historicalSpeakerPassage(read.text, observations, semantic, signal);
+        if (revision !== engine.revision() || !evidence.length) return early(skipped);
+        if (live) {
+          const visible = engine.listObservations({ ...read, at: Date.now() });
+          if (!visible.some((row) => row.id === evidence[0].id)) return early(skipped);
+        }
+        return early(dialogueDecision(evidence));
+      }
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn)
         return early({
@@ -168,6 +207,8 @@ export async function selectMemory({
       // not necessarily its requested predicate. Let the sources compete
       // unless this is a description request or the relation itself matched.
       const topicOnly = selected.length === 1 && selected[0].rank === 1;
+      if ((!selected.length || topicOnly) && foreignProfileQuestion(read.text, observations))
+        return early(skipped);
       const describe = /^(?:请)?(?:介绍|描述)(?:一下)?/u.test(read.text);
       if (selected.length && !(topicOnly && semantic && observations.length >= 12 && !describe))
         return early({
@@ -197,6 +238,18 @@ export async function selectMemory({
             evidence = window;
         }
         if (!directSource && !evidence.length && utterance) evidence = utterance;
+        if (
+          !directSource &&
+          !evidence.length &&
+          semantic &&
+          query.audience?.length === 1 &&
+          query.audience[0] === query.subject &&
+          observations.length > 12 &&
+          observations.every((row) => quotedDialogueSource(row.value))
+        ) {
+          evidence = await historicalSpeakerPassage(read.text, observations, semantic, signal);
+          if (revision !== engine.revision()) return early(skipped);
+        }
         if (live && evidence.length) {
           const visible = new Set(
             engine.listObservations({ ...read, at: Date.now() }).map((r) => r.id),

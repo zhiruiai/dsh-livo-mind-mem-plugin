@@ -251,6 +251,13 @@ export function extractChinese(
   for (const segment of body.split(/[，,。；;]/u)) {
     let piece = segment.trim().replace(lead, '');
     if (!piece) continue;
+    // An omitted subject can refer to the immediately preceding clause.
+    // Once the speaker or topic changes, a later “而是…” belongs to that
+    // new clause, even when it follows the user's own declaration.
+    const previousField = lastField;
+    const previousPast = lastPast;
+    lastField = '';
+    lastPast = false;
     // A previous statement must keep its historical interpretation. Bare
     // continuation words may inherit an attribute only within this message.
     let past = oldMarker.test(piece);
@@ -269,21 +276,21 @@ export function extractChinese(
       past ||= /(?:以前|之前|原先|原来|当初|最初|过去)$/u.test(pair[1]);
       field = property(pair[1]);
       value = pair[2];
-    } else if (lastField) {
+    } else if (previousField) {
       const follow = new RegExp('^(?:后来|不过|其实)?(?:而是|' + change + ')(.+)$', 'u').exec(
         piece,
       );
       if (!follow) continue;
-      field = lastField;
+      field = previousField;
       value = follow[1];
-      if (lastPast && !past && !/(?:现在|目前|改|换|后来|其实|而是)/u.test(segment)) continue;
+      if (previousPast && !past && !/(?:现在|目前|改|换|后来|其实|而是)/u.test(segment)) continue;
     } else {
       // An attribute explicitly named in a correction does not need another
       // possessive ("更正一下，集合地点换成北门"). Ordinary third-party
       // assertions require the first-person form above.
       if (
         !/(?:更正|纠正|说错|改成|换成|改为|换到|改到|改用|调整为)/u.test(original) ||
-        /^(?:他|她|别人|他们|她们|朋友|同事|如果|不是|从)/u.test(piece)
+        /^(?:他|她|别人|他们|她们|朋友|同事|如果|不是|从|而是)/u.test(piece)
       )
         continue;
       const pair = attribute.exec(piece);

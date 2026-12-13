@@ -5,6 +5,9 @@ export interface MemoryRead {
   audience: readonly string[];
   at: number;
   asOf?: number;
+  /** Lower source bound for a follow-up after a change of conversation topic.
+   * Only the named starting row may belong to the new topic at the same instant. */
+  conversationStart?: { at: number; id?: string };
   text?: string;
   speaker?: string;
   limit?: number;

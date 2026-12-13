@@ -3,11 +3,16 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 import unicodedata
 from tempfile import gettempdir
 from urllib.request import urlopen
 
-root=Path(__file__).resolve().parent
+prior=Path(__file__).resolve().parent
+round7=sys.argv[1:]==['--round7']
+assert round7 or not sys.argv[1:]
+root=prior.parent/'cmrc-holdout-v7' if round7 else prior
+root.mkdir(exist_ok=True)
 rev = 'c0eb1b6ba219847457e6af3180da722bbeb656af'
 url = f'https://raw.githubusercontent.com/ymcui/cmrc2018/{rev}/squad-style-data/cmrc2018_dev.json'
 expected = 'e9ff74231f05c230c6fa88b84441ee334d97234cbb610991cd94b82db00c7f1f'
@@ -21,23 +26,31 @@ assert len(articles) == len({v['id'] for v in articles}) == 848
 
 def signature(s):
     return sha(''.join(unicodedata.normalize('NFKC',s).casefold().split()).encode())
-previous_ids=(root/'previous-sample-ids.json').read_bytes()
+previous_ids=(prior/'previous-sample-ids.json').read_bytes()
 assert sha(previous_ids)=='93f7c7754f8808bbba3280ecaa7b216b61ada1fa2437f4f6818dd42a484de7c5'
 old_ids=set(json.loads(previous_ids))
 assert len(old_ids)==160
+if round7:
+    earlier=(prior/'inputs.json').read_bytes()
+    assert sha(earlier)==json.loads((prior/'protocol.json').read_bytes())['inputs_sha256']
+    old_ids.update(r['id'].split('/')[0] for scene in json.loads(earlier) for r in scene['records'])
+    assert len(old_ids)==288
 previous=[a for a in articles if str(a['id']) in old_ids]
 seen_title={signature(a['title']) for a in previous}
 seen_body={signature(a['paragraphs'][0]['context']) for a in previous}
 chosen=[]
-for a in sorted(articles,key=lambda a:sha(('dsh-cmrc2018-independent-v3/'+str(a['id'])).encode())):
+seed='dsh-cmrc2018-independent-v7/' if round7 else 'dsh-cmrc2018-independent-v3/'
+limit=96 if round7 else 128
+for a in sorted(articles,key=lambda a:sha((seed+str(a['id'])).encode())):
     t,b=signature(a['title']),signature(a['paragraphs'][0]['context'])
     if str(a['id']) in old_ids or t in seen_title or b in seen_body:continue
     chosen.append(a)
     seen_title.add(t)
     seen_body.add(b)
-    if len(chosen)==128:break
-assert len(chosen)==128
+    if len(chosen)==limit:break
+assert len(chosen)==limit
 inputs, gold, excluded = [], {}, []
+reader_gold={}
 for i in range(0,len(chosen),8):
     title = 'lib-'+str(i//8)
     records, questions = [], []
@@ -53,6 +66,7 @@ for i in range(0,len(chosen),8):
             rid= str(article['id'])+'/'+str(begin)
             records.append({'id':rid,'text':context[begin:end].strip()})
             spans.append((begin,end,rid))
+        eligible={}
         for q in pp['qas']:
             labelled = set()
             for a in q['answers']:
@@ -66,6 +80,11 @@ for i in range(0,len(chosen),8):
                 continue
             questions.append({'key':key,'question':q['question']})
             gold[key] = sorted(labelled)
+            if round7:
+                eligible[key]=[a['text'] for a in q['answers'] if a['text']]
+        if round7 and eligible:
+            key=min(eligible,key=lambda key:sha(('dsh-cmrc-reader-v7/'+key).encode()))
+            reader_gold[key]=eligible[key]
     inputs.append({'title':title,'records':records,'questions':questions})
 def save(name,value):
     data=json.dumps(value,ensure_ascii=False,separators=(',',':')).encode()
@@ -79,5 +98,10 @@ manifest={'url':url,'revision':rev,'raw_sha256':expected,'split':'public dev',
           'turns':sum(len(s['records']) for s in inputs),
           'inputs_sha256':save('inputs.json',inputs),'gold_sha256':save('gold.json',gold)}
 
+if round7:
+    assert len(reader_gold)==limit
+    manifest.update(selection='First 96 by article hash with seed '+seed+'; exclude 288 previous IDs, titles and normalized texts; 8 articles per library',
+                    reader='One prespecified question per article; actual two excerpts, 160 Unicode characters each; same Qwen reader, normalized exact match across all reference answers',
+                    reader_questions=len(reader_gold),reader_gold_sha256=save('reader-gold.json',reader_gold))
 save('protocol.json',manifest)
 print('n articles/scenes/questions/turns, inputs/gold',manifest['articles'],manifest['scenes'],manifest['questions'],manifest['turns'],manifest['inputs_sha256'],manifest['gold_sha256'])

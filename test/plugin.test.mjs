@@ -65,6 +65,91 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a dedicated profile reader abstains on an unmentioned person only after an unsupported selection', async t => {
+  const run = host(t,{reasoner:true,captureEpisodes:'conversation'});
+  const q = '远杭的职业是什么？';
+  const policy = '根据记忆回答问题。没有依据时只说不知道。';
+  const read = async (id, question=q, system=policy) => {
+    const current=session(id), step=await run.step(current,[human(question)]);
+    return run.reply(current,step.messages,{system});
+  };
+  await run(session('record'),[human('我叫竹禾，我的职业是插画师。我的搭档秋茗是一名文物修复师。')]);
+  assert.equal(await read('unmentioned'), '不知道。');
+  assert.equal(await read('open',q,'你是通用助手。'), 'reader passthrough');
+  assert.equal(await read('system-evidence',q,policy+'远杭的职业是电工。'), 'reader passthrough');
+  assert.equal(await read('known-name','秋茗的职业是什么？'),'文物修复师');
+  await run(session('mixed'),[human('今天有一封未署名的职业介绍信。')]);
+  assert.equal(await read('mixed-source'), 'reader passthrough');
+  await run(session('alias'),[human('秋茗的别名是远杭。')]);
+  assert.notEqual(await read('mentioned-by-alias'),'不知道。');
+});
+
+test('a missing named speaker needs a complete multi-speaker inventory and explicit reader policy', async t => {
+  const run = host(t, {captureEpisodes:'conversation'});
+  const system = '根据记忆回答问题。缺少证据时只回复不确定。';
+  const ask = '魏塘当时提到钟楼的彩排在何处？';
+  const read = async (id, question = ask, policy = system) => {
+    const current = session(id);
+    const step = await run.step(current, [human(question)]);
+    return run.reply(current, step.messages, {system:policy});
+  };
+  const write = async (id,text) => run(session(id), [human(text)]);
+  await write('one', '庭殊：钟楼的彩排在南廊。');
+  assert.equal(await read('single'), 'reader passthrough');
+  await write('two', '初溪：钟楼的彩排在西梯。');
+  await write('personal-note', '我的邮票册封面是银白色。');
+  assert.equal(await read('confirmed'), '不确定。');
+  assert.equal(await read('distinct-reader', ask, '你是通用助手。'), 'reader passthrough');
+  assert.equal(await read('public-options', ask, system+'\nA．南廊\nB．西梯'), 'reader passthrough');
+  assert.notEqual(await read('known-speaker', ask.replace('魏塘','初溪')), '不确定。');
+  assert.equal(await read('pronoun', ask.replace('魏塘','他')), 'reader passthrough');
+  await write('unattributed', '我昨天听魏塘提到钟楼的彩排会在东门举办。');
+  assert.notEqual(await read('another-source'), '不确定。');
+});
+
+test('a memory-only reader abstains after an authenticated bulk erase and repeated private reads', async t => {
+  const run = host(t, {captureEpisodes:'conversation'});
+  const system = '仅凭记忆回答问题。没有证据时只回答不清楚。';
+  const named = '星霁的学历是什么？';
+  const recalled = '方燕之前提到海边书店的讲座在何处？';
+  const write = session('original');
+  const stream = async (id, question, options = {}) => {
+    const current = session(id);
+    const read = await run.step(current, [human(question)]);
+    return run.reply(current, read.messages, {system, ...options});
+  };
+  assert.equal(await stream('never-erased', named), 'reader passthrough');
+  await run(write, [human('memory set ribbon = 岩青')]);
+  await run(write, [human('memory forget ribbon')]);
+  assert.equal(await stream('targeted', named), 'reader passthrough');
+  await run(write, [human('memory forget all')]);
+  assert.equal(await stream('first-read', named), '不清楚。');
+  assert.equal(await stream('second-read', recalled), '不清楚。');
+  assert.equal(await stream('other-model', named, {purpose:'summarize'}), 'reader passthrough');
+  assert.equal(await stream('public-knowledge', named, {system:'你是通用助手。'}), 'reader passthrough');
+  assert.equal(await stream('negative', named, {system:'不要根据记忆回答。没有依据时只回答不知道。'}), 'reader passthrough');
+  assert.equal(await stream('overridden', named, {system:system+'不能仅凭记忆回答。'}), 'reader passthrough');
+  assert.equal(await stream('options', named, {system:system + '\nA．专科\nB．本科'}), 'reader passthrough');
+  const fresh = session('with-attachment');
+  const media = human(named);
+  media.content.push({type:'image',data:'fixture'});
+  assert.equal(await run.reply(fresh, (await run.step(fresh, [media])).messages, {system}), 'reader passthrough');
+  const past = session('session-history');
+  const current = await run.step(past, [human(named)]);
+  assert.equal(await run.reply(past, [human('刚才我提到的学历是硕士。'), ...current.messages], {system}), 'reader passthrough');
+  const changed = session('concurrent-write');
+  const stale = await run.step(changed, [human(named)]);
+  await run(write, [human('memory set ribbon = 朱红')]);
+  assert.equal(await run.reply(changed, stale.messages, {system}), 'reader passthrough');
+  assert.equal(await stream('after-new-fact', recalled), 'reader passthrough');
+  await run(write, [human('memory forget all')]);
+  const explicit = session('caller-missing-reply');
+  const admitted = await run.step(explicit, [human('我的行李牌是什么颜色？如果找不到记录，就只回答不确定。')]);
+  assert.ok(admitted.messages.some(m => m.source.kind === name));
+  assert.equal(await run.reply(explicit, admitted.messages), '不确定。');
+  assert.equal(await stream('action', '帮我联系星霁询问学历。'), 'reader passthrough');
+});
+
 test('durable memory reflects the admitted message even when preparation and delivery share an ID', async t => {
   const run = host(t, {captureEpisodes: 'conversation'});
   const current = session('admission');

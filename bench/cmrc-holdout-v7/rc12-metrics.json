@@ -1,0 +1,5000 @@
+{
+  "protocol_sha256": "13b0a61676ed282ce0173c62cfa6fb8ed9e417ebed10a32a69954eefc088df4d",
+  "articles": 96,
+  "libraries": 12,
+  "retrieval_questions": 363,
+  "qa_questions": 96,
+  "reader": "Qwen2.5-1.5B-Instruct Q5_K_M",
+  "arms": {
+    "mem0": {
+      "artifact": "mem0ai/oss@3.3.1",
+      "hit_at_1": 246,
+      "hit_at_2": 287,
+      "exact_match": 55
+    },
+    "rc6": {
+      "artifact": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
+      "hit_at_1": 261,
+      "hit_at_2": 303,
+      "exact_match": 57
+    },
+    "candidate": {
+      "artifact": "e0be6bf2e00f3dac688b3927c05333fac8b9aa4f329b59b90bc315c68e407443",
+      "hit_at_1": 261,
+      "hit_at_2": 303,
+      "exact_match": 57
+    }
+  },
+  "candidate_vs_mem0": {
+    "hit1": {
+      "metric": "hit1",
+      "wins": 33,
+      "losses": 18,
+      "delta_pp": 4.132231404958677,
+      "ci95_library_pp": [
+        -0.8287292817679558,
+        8.767123287671232
+      ]
+    },
+    "hit2": {
+      "metric": "hit2",
+      "wins": 29,
+      "losses": 13,
+      "delta_pp": 4.40771349862259,
+      "ci95_library_pp": [
+        1.6483516483516483,
+        6.868131868131868
+      ]
+    },
+    "em": {
+      "metric": "em",
+      "wins": 4,
+      "losses": 2,
+      "delta_pp": 2.0833333333333335,
+      "ci95_library_pp": [
+        -4.166666666666667,
+        8.333333333333334
+      ]
+    }
+  },
+  "rows": {
+    "mem0": {
+      "lib-0#DEV_217_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "d15466e1dab2cc510c77b7a17b53f38a7a3caf0f9268e74187d7629d1ad6cc0a"
+      },
+      "lib-0#DEV_217_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_217_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9cde0b5fa9a28374b906a7cc7508ea2b0f43b90168409bb484fe0e8c34d04238"
+      },
+      "lib-0#DEV_1120_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1096_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5b3490280a7599ed6234a160ca6c4b7dc5ad56fe2bf07b1c47d96686673b4991"
+      },
+      "lib-0#DEV_1096_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1096_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1096_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1625_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d4b723ced71561ea2f790f49d544acc19481e09363bb741093579fdc0e5c3955"
+      },
+      "lib-0#DEV_1625_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1625_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "83f0598ccea273c54efd5e8c235748d00b33778d95efcfbf02d76bbbd8723fa3"
+      },
+      "lib-0#DEV_182_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1156_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1156_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "54f8bd68cb6c74dad0d52012a4b6cfb9c1114865192be2c3ca4280f3d59e629b"
+      },
+      "lib-0#DEV_623_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_623_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_623_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_623_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "525013fd8a0afae1fa93df6c8af869478caf8b22299ffa04189d24a36c974c07"
+      },
+      "lib-0#DEV_552_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_552_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_552_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "294500b8be8dc6386fb1543f89074876aa955d7247f54a383a1c88cb97024f56"
+      },
+      "lib-0#DEV_552_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5e9c50c0f13beed55ebc95290191615e0b4792b16da0906bc1e1226e538709d8"
+      },
+      "lib-1#DEV_461_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_324_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "9215f7046349f5ce0f7bc5051235125f41f7423ce435cabd4ea3c228ccd4ef76"
+      },
+      "lib-1#DEV_204_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "03d4fb5121dc2d505de72ab0d62d6fc2b96171c1abb996786bc3689edbdd548d"
+      },
+      "lib-1#DEV_204_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_175_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_175_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "8aeb21c7408221bbc29cc80b577448803125ce764d14cfa121de1c7feadc84ed"
+      },
+      "lib-1#DEV_175_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_343_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "107e92a086dba82850927c50baaf1cb0752ed6a6c12195ed7b0bdba7adb4eb07"
+      },
+      "lib-1#DEV_343_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_343_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_343_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "c2332cc02b82147a3e2f8a2060b8fc9bbe56607dc67a3074a536168ef97d89f7"
+      },
+      "lib-1#DEV_607_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "a76391926ebc867082198b9a5de3e5296f9b65e50894b7652ae85d3b6ece4b9d"
+      },
+      "lib-1#DEV_384_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_384_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_1113_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_1113_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "498d06cf8dd4fcfcab5a123cbaef79b43c3e44b2f20574d4f4d7723c1d213f9a"
+      },
+      "lib-1#DEV_1113_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_1099_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1099_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "00f84843fa0abd495e673b5a585bc17fb3b5b1672a29ecfca5226a28a53437bb"
+      },
+      "lib-2#DEV_279_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_279_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "9c4db3061950859e910cc02d4f4466b9b226c7e5df3269a2d140424714c302e5"
+      },
+      "lib-2#DEV_279_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_279_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_549_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "fa04c4ffe5b8c6db59ec150d8f8357833dbc231259adbf8d400b4d787dc7e456"
+      },
+      "lib-2#DEV_549_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "00738ce29e05c5a7e921312e678467f4be1a0e4d59fc4a7aed19b86ebea87592"
+      },
+      "lib-2#DEV_327_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_36_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "95cd7e3b3a6886bc28b44605fc3269693d8e73cb0e6eaddeceaafcc8a877401d"
+      },
+      "lib-2#DEV_224_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_224_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "8be9cfe9394779883ccb5638f9285be0f7f02253623c41bdee6e38446669ab27"
+      },
+      "lib-2#DEV_224_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bb81810237277d55a455923faad5bbf98c297cb71032aada5a5c6f9ccea2d41d"
+      },
+      "lib-2#DEV_635_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_1088_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1088_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "616ec9726b3a798fd22dbc30a90d42e84386a87f9b0f80a661d34f592c90fb7b"
+      },
+      "lib-2#DEV_1088_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_1088_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_14_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "8dd04bb7de19df778c646a917fca1615fc9fdfed4b241414cb244c478d90b32a"
+      },
+      "lib-3#DEV_14_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_14_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_14_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_371_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "3db2db340f4e3acdcec9cc87407de1ba6c5e37a4ae10cb8bb3542b1411292157"
+      },
+      "lib-3#DEV_371_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_371_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_1149_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_1149_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_1149_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "345b111d1db042c718b83610a35ff4ca77eae9b7de64638974a25964b23b476c"
+      },
+      "lib-3#DEV_360_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_360_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_360_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "64447eb4fa25c8094b36578a9503fb31f06dbbe3446db155e4957ba0e99b9474"
+      },
+      "lib-3#DEV_360_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_1784_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "8f6d5d14c640fd94c7e7a35c0e1aa4aeabee2a3fd29a6804356741a413c57e56"
+      },
+      "lib-3#DEV_1784_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_338_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_338_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "48e80a4aaf540809675d5a58419c8d804a2e69943a5396b194449559ed24030a"
+      },
+      "lib-3#DEV_338_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_355_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "6f091df7aa8bdaa63f7922702672adee500d60b3de4fc1dc1dcd611d9d42ad1c"
+      },
+      "lib-3#DEV_355_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_355_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "3d39ea09a0cb4ac8845008ba0de8f21043442a1186304e12db551962310a884c"
+      },
+      "lib-3#DEV_1623_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "156f9546e4c6b7ea8e7013469a98411a751ba66a1be0182fecd3880c8b941bc0"
+      },
+      "lib-4#DEV_116_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "983bd9120152167b68bed4a8fb532614f68ebce4bce83fd6a35d9f0bf272ea08"
+      },
+      "lib-4#DEV_116_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_116_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_209_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "b7ac9410480e9f875d8a1ff53f0b3a5b07e9a77c32abdc1d87314c121b3717a2"
+      },
+      "lib-4#DEV_209_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_209_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_636_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_636_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bf319a750fd2a32e02470452744305e88ce3718770844613b4a785b4dad6ff52"
+      },
+      "lib-4#DEV_636_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_636_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "857a725f16651b23e3b6104f39c535433b779f9bd18e594321c9a73e6f008aae"
+      },
+      "lib-4#DEV_517_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1175_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1175_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "f2176a10a82d768aa9894b4d70b2931cede37d5dfe9b1ef55f189b44345ade85"
+      },
+      "lib-4#DEV_1175_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_1175_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_1175_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_639_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_639_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_639_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "a5dffef9a3d22ba8ca7f64c0eba0f2e0492a4daf3596d10f87f165e55936801a"
+      },
+      "lib-4#DEV_639_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "a8dc2a87ec9bc18ff3244f565f8b43a81ad60b84a9eb592ae068973f4c116b16"
+      },
+      "lib-5#DEV_187_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "512e3c7397e333783a0ea48711212522cc9057a71c74944e8cdaeaf9406909c4"
+      },
+      "lib-5#DEV_187_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_187_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_187_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_297_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_297_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "e808ee474eee78178e862acf9832e82b69c3f5c22b9a1c01beebba601eed4886"
+      },
+      "lib-5#DEV_297_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_135_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_135_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "fe6765b4e6ae882282433e726cd39773ca11d18333ca401f12f19abc4915665d"
+      },
+      "lib-5#DEV_135_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_135_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_135_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1082_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_1082_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_1082_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ff6c999a5505b2deb3d5ed129938cc434abac4e6394f27d2bd060f45859590d0"
+      },
+      "lib-5#DEV_1082_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "05809c4e6accd1eb3fe32e95e5e3a182597d89091438f641fad4b0500ef70af5"
+      },
+      "lib-5#DEV_1758_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1037_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1037_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "83a82a75e7cb8a61df85a83743ce463db04916d34e09abcf3e36eed35b0b91da"
+      },
+      "lib-5#DEV_1037_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "1adacda880d6ff0be4ddc16979bc0e60cf15bdc498c80c0a2b16bdff47faaf1d"
+      },
+      "lib-5#DEV_203_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "679d0ea594bd786d8750ca02ae78f5435ed69a9c3f102f1a080d56a4f8ae68b6"
+      },
+      "lib-5#DEV_364_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9c44ac2d7977e56c7f3b2185979009ef3b7700a04beb5726ad7d322f0c18fe35"
+      },
+      "lib-6#DEV_1668_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "dc060fc1a942154c54b2c512d4337715137827002dbc3a162651553e25062d6f"
+      },
+      "lib-6#DEV_1162_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1162_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "4894f001f2b80371996afd8d3edf5212d0beff7bee2f0c5a2408a4c799e996de"
+      },
+      "lib-6#DEV_1162_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_382_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_382_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5d3ba48f9b6f34405dda21899c23271e72859331628b49b37e9e399bb58aecdd"
+      },
+      "lib-6#DEV_460_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_460_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "667d840c6adf2b588edf3411cc2cfb2cbb239942dcb024e03588373f7828c949"
+      },
+      "lib-6#DEV_460_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_547_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_547_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "f95849de721e145531c30d16342e2fff9330e056999e44950430609fe8c79e0c"
+      },
+      "lib-6#DEV_547_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_1135_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "cf00797552866389e1c9506ba52b5848b5508fc5312c960a2017cc878ee40118"
+      },
+      "lib-6#DEV_1135_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_1135_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_491_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "77d4e71f778530c14dfdcd211a1df80e5d581d11e917124cc7121ef574771eca"
+      },
+      "lib-7#DEV_1888_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "b17592093a7e1090954f256522b367fa6514d9e9b8c41f0a946b6c170e8e9ede"
+      },
+      "lib-7#DEV_1888_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1888_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1888_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1888_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1141_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1141_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "ad253ee175f08c72764be077f777bf6dee3773ddb9d5ae48f17b8895d3af890c"
+      },
+      "lib-7#DEV_229_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_229_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "0874fb13b9c9558a340fd2423cce1d7857061dadbb106807545c8cac2d5a31fc"
+      },
+      "lib-7#DEV_229_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_395_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_395_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "76360439ad716ce73c64addc4dbf59860611ed1a08dad44c41760aa8aa7a2e08"
+      },
+      "lib-7#DEV_1026_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1026_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "62ecc32d951292a36858cae6dbefe22eb6b3d7aeba6ed8f7c4b9037c3de6a998"
+      },
+      "lib-7#DEV_1026_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1026_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_609_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "02c0fa08281b719993a5f9da7e4166c890f55104044626e58188633f6b5ab314"
+      },
+      "lib-7#DEV_1863_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "6ae33976cf9583b9a845da9ea9f6470377905cc3124f782cfb4ed8d721b42964"
+      },
+      "lib-7#DEV_201_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_201_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f00b7a87d6d6f9d6bd41aea72fdc7822438f2b318a2ebab77a70fec9e1d0f0a7"
+      },
+      "lib-7#DEV_201_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_201_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "96eaab71f42c5f71622d945f522ef31f8dffadf06e85d88e3b911fd1a211fbb3"
+      },
+      "lib-8#DEV_581_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "2140338db2a101c3096f7b21ef9c09a4e5ae0b4bc61f3b745efacb48e2d3543e"
+      },
+      "lib-8#DEV_329_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c30596328ac3b557aef6c9c294be94b378f7771c7225c833e5eb9430c642ce96"
+      },
+      "lib-8#DEV_1161_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "81ef83f3afcdee8eabdd9a55d76ca0910425997aff79688a14b5bd1933ca75af"
+      },
+      "lib-8#DEV_1161_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_215_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "86c0c6999a58dac6c4fe4341aa5063f2a38db820fc27154ebf38671548c6ca9f"
+      },
+      "lib-8#DEV_215_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_215_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_358_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_358_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "71b500270bc2c5d4e95517a7d25ca6ac3758069a2db5db2b4f7331c3909aeb3f"
+      },
+      "lib-8#DEV_358_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_1144_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "22305a45859ce3a2e026e0ed2a6172d4bf08610870060748aeff9cdc28055f66"
+      },
+      "lib-8#DEV_1144_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1144_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_272_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_272_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_272_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "1f130faa02c146ac7a08d31a10539e85b0c319b64509a412e3508a26a089d6f3"
+      },
+      "lib-8#DEV_272_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-9#DEV_55_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_55_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_55_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "ccb51d7f321d559630d0daba36f1e0115fefd48fc359b62e46aa1a62971a3417"
+      },
+      "lib-9#DEV_1686_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1686_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "da734505a35f93f754463d5c61360dca98765bd45cdbc4ec26077a49ece8bb74"
+      },
+      "lib-9#DEV_1686_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_262_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_262_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d1dc1dd84ba32789024db06028af2f2bc1412ee39dac23e4bbcbaf98c34c7e30"
+      },
+      "lib-9#DEV_262_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "b638c2094ba7ed1ed43872570c4cc6d64a13abc70a5a17eed1231b45c5ae15a3"
+      },
+      "lib-9#DEV_415_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "24ca5ea50949bd04d52bd30b234db762edf43449d60b6c8c353013218db3ffb3"
+      },
+      "lib-9#DEV_1587_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-9#DEV_1095_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "862332cf69b8f2663eb3632d28c25765ca439dcfafd5a5398504ccade853631d"
+      },
+      "lib-9#DEV_1095_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "c95393375da3a05a7903bc06b0aa800d4678cdbcdb98fdeba6857e5adff897cc"
+      },
+      "lib-9#DEV_35_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "79c1f29b383da7a5d680407258fca380dd569b0bb585d7ecf2c9e21d64c4e073"
+      },
+      "lib-9#DEV_476_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ef6779e1c68fa50a2ff107d8e16e39aa4b33eee3a2831ce7f5b6752c9654757a"
+      },
+      "lib-10#DEV_489_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_489_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_489_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "420c54f4047205fc995ef098f5f26a869e7c6bb86f4c546b7dbda12b859de1e0"
+      },
+      "lib-10#DEV_489_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_578_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_578_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "ef0773b05e8d014454e9a03ab723eb4c75a49003bb22db0bf18bbe0e4b0d9a5e"
+      },
+      "lib-10#DEV_578_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1133_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5c39359d322a4a866a1967f200a55b7198d8150f64d1868f28c49f38e7f5dd5c"
+      },
+      "lib-10#DEV_1133_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1133_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "4ae8342033c77fd810c6e045e94a67985e70305cd4cef29c79651418954de324"
+      },
+      "lib-10#DEV_629_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5d2cde7b9c7b78635b324bc04428e1e2b3fa884218f9004b36c2949517bdd56c"
+      },
+      "lib-10#DEV_1651_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-10#DEV_1651_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "3c461582c1e7e76b2539978ad7bc6d484bc1ad853b2f5eabdf4bf24796214781"
+      },
+      "lib-10#DEV_1054_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1054_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "5abc3eb5267e69db8963d19d4bf0eb81de9e92663b652f27099a90fb628357f3"
+      },
+      "lib-10#DEV_1054_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_1172_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_1172_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "24f60acfea0b6da55fb511a6d030f2265ee3e6af50033cceb0463c0b132578f2"
+      },
+      "lib-11#DEV_181_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_181_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_181_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "b13095bbbd6603c6cf9dd53c69eecd066974e8adab45e2ed5310b8c4ecad70b8"
+      },
+      "lib-11#DEV_181_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_288_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "117177379892084aa0330e8731dfa9203103e34ef5f2c51121e4bc401f345077"
+      },
+      "lib-11#DEV_288_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_288_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_566_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_566_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "c893297d52c2c7894154e630a7db0ff176c0441bc499a27e5fb244518e63be78"
+      },
+      "lib-11#DEV_566_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_566_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_52_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_52_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_52_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fea379cb5d9a21171f2751cf872e7798779577bc6be344122a2e4a2ef91f3d7a"
+      },
+      "lib-11#DEV_52_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_298_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_298_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_298_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_298_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5e8c0e39ffd0d17baa4835646e063901a28fdce52d33b005b49ed8785fead2d7"
+      },
+      "lib-11#DEV_220_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bce797094dc371ae1205d961b49f08730e079097850675744096ea23ab8254de"
+      },
+      "lib-11#DEV_220_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "e7b4b0dece07897c5236e459af2578fd157a1472731c1f1494558ab753cc20ba"
+      },
+      "lib-11#DEV_3_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      }
+    },
+    "rc6": {
+      "lib-0#DEV_217_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "d15466e1dab2cc510c77b7a17b53f38a7a3caf0f9268e74187d7629d1ad6cc0a"
+      },
+      "lib-0#DEV_217_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_217_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "0ca453329ed0dfa21b4d9c63a85ac36a7a24f09a535c54d8dda6aaf3afbc377d"
+      },
+      "lib-0#DEV_1120_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1096_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5ae22d1d6ec218f1c632cd233bdd65bc0c5250c11d2d9fca41793f6e71dbc836"
+      },
+      "lib-0#DEV_1096_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1096_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1096_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1625_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d4b723ced71561ea2f790f49d544acc19481e09363bb741093579fdc0e5c3955"
+      },
+      "lib-0#DEV_1625_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1625_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "83f0598ccea273c54efd5e8c235748d00b33778d95efcfbf02d76bbbd8723fa3"
+      },
+      "lib-0#DEV_182_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1156_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "26e210e4df2cb7bced214ed7dfc566e4a358f2cba8012921422f0762baf1c573"
+      },
+      "lib-0#DEV_623_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_623_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_623_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_623_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "7249c4678d1fe1aaf87d5363779f043e00ec1a838b093dd471f756b503f222a7"
+      },
+      "lib-0#DEV_552_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_552_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_552_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "294500b8be8dc6386fb1543f89074876aa955d7247f54a383a1c88cb97024f56"
+      },
+      "lib-0#DEV_552_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_461_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5e9c50c0f13beed55ebc95290191615e0b4792b16da0906bc1e1226e538709d8"
+      },
+      "lib-1#DEV_461_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_324_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fe62d0950069fbc12816d7b4e02ed3fc376c84902672eff25e47763439c49677"
+      },
+      "lib-1#DEV_204_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "03d4fb5121dc2d505de72ab0d62d6fc2b96171c1abb996786bc3689edbdd548d"
+      },
+      "lib-1#DEV_204_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_175_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_175_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "7b420e6f9c4a7a9716eb19b0b57a086b2c42354fbfd66a1d492f4269c19b75a7"
+      },
+      "lib-1#DEV_175_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_343_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "59011d2ebf04e06aeb33ca557fb07e876b097028b981ccf46ea50cde8d49cb66"
+      },
+      "lib-1#DEV_343_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_343_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_343_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "1a1c4eccf36a6a2e8dfecfe3594b4ba0f6cdb18ebe3571378c177d48b7c57b05"
+      },
+      "lib-1#DEV_607_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "a76391926ebc867082198b9a5de3e5296f9b65e50894b7652ae85d3b6ece4b9d"
+      },
+      "lib-1#DEV_384_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_1113_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_1113_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "498d06cf8dd4fcfcab5a123cbaef79b43c3e44b2f20574d4f4d7723c1d213f9a"
+      },
+      "lib-1#DEV_1113_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_1099_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1099_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "00f84843fa0abd495e673b5a585bc17fb3b5b1672a29ecfca5226a28a53437bb"
+      },
+      "lib-2#DEV_279_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_279_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c02872ad0ae818d508c6b821d7e993d95ccdb790492cb944f56b54227057e096"
+      },
+      "lib-2#DEV_279_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_279_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "8389e7b1bd7620bde244053b05f566f725af48c61673dedeb479f9833786cfec"
+      },
+      "lib-2#DEV_549_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "00738ce29e05c5a7e921312e678467f4be1a0e4d59fc4a7aed19b86ebea87592"
+      },
+      "lib-2#DEV_327_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_36_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "3d5db26723553a8edb8c941720e311f4ace3deb31999b812b22012705a0fb03a"
+      },
+      "lib-2#DEV_224_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_224_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "e881d2c2863e8b3dfcd990b068f8fc0f54b734e22f16bac48eefed466253c4f7"
+      },
+      "lib-2#DEV_224_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "68e04860e0c665ec979e6fd7f6297e501ab42da552ead83c7feb1dd495fde74c"
+      },
+      "lib-2#DEV_635_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1088_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1088_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "616ec9726b3a798fd22dbc30a90d42e84386a87f9b0f80a661d34f592c90fb7b"
+      },
+      "lib-2#DEV_1088_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_1088_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_14_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "8dd04bb7de19df778c646a917fca1615fc9fdfed4b241414cb244c478d90b32a"
+      },
+      "lib-3#DEV_14_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_14_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_14_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_371_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "3db2db340f4e3acdcec9cc87407de1ba6c5e37a4ae10cb8bb3542b1411292157"
+      },
+      "lib-3#DEV_371_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_371_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_1149_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_1149_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1149_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "345b111d1db042c718b83610a35ff4ca77eae9b7de64638974a25964b23b476c"
+      },
+      "lib-3#DEV_360_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_360_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_360_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "64447eb4fa25c8094b36578a9503fb31f06dbbe3446db155e4957ba0e99b9474"
+      },
+      "lib-3#DEV_360_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_1784_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d0a625cf2ae0f8187f5ed326fae918663a2daaa1489fae581959a3277d877f7e"
+      },
+      "lib-3#DEV_1784_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_338_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_338_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "303c387ee7aed36af78101ba6ca3a1f1f5644a18a30360d3f248626e5b63b949"
+      },
+      "lib-3#DEV_338_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_355_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fd7a3b63b245f352cb439b35e74bba9956d0f76219756826f2401348be41d07c"
+      },
+      "lib-3#DEV_355_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_355_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "2660db5d0bfd16105f24696bc7fd0981647ce9473e12e8d68bf195424df0935c"
+      },
+      "lib-3#DEV_1623_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "48900cd735738b794e28a3ec0579b3a6b801cc85b1b38594c9380e27eef61032"
+      },
+      "lib-4#DEV_116_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "efd9515647181c0d396a7bcffe81f1084c28056cb4aa4b04523958a59b73a0c1"
+      },
+      "lib-4#DEV_116_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_209_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "b7ac9410480e9f875d8a1ff53f0b3a5b07e9a77c32abdc1d87314c121b3717a2"
+      },
+      "lib-4#DEV_209_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_209_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_636_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_636_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bf319a750fd2a32e02470452744305e88ce3718770844613b4a785b4dad6ff52"
+      },
+      "lib-4#DEV_636_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_636_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fe777c99b6352af804727f497c3628eda00e9283a444d49e1c95b4fc0f906e5b"
+      },
+      "lib-4#DEV_517_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1175_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1175_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "f2176a10a82d768aa9894b4d70b2931cede37d5dfe9b1ef55f189b44345ade85"
+      },
+      "lib-4#DEV_1175_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_1175_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_1175_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_639_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_639_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_639_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "3350a4f9fb19b2f724a1bfafc30ed523afe1fe5cad40790797f4c83c7ffba461"
+      },
+      "lib-4#DEV_639_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "a8dc2a87ec9bc18ff3244f565f8b43a81ad60b84a9eb592ae068973f4c116b16"
+      },
+      "lib-5#DEV_187_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "54a12a417bb65d51ebc8b2796b1c050b31616df4278b86a8d29dda411bccb681"
+      },
+      "lib-5#DEV_187_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_187_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_187_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_297_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_297_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f1f9812fc78342d3b87f264ff72cd5de821e8c7d9b8218998d52b1b30fa2f322"
+      },
+      "lib-5#DEV_297_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-5#DEV_135_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_135_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "076e52cd8c1f81a500279fd0b286dd1e58e75e3ac86585d95d485e78c6374fe5"
+      },
+      "lib-5#DEV_135_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_135_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_135_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1082_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-5#DEV_1082_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_1082_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ff6c999a5505b2deb3d5ed129938cc434abac4e6394f27d2bd060f45859590d0"
+      },
+      "lib-5#DEV_1082_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "05809c4e6accd1eb3fe32e95e5e3a182597d89091438f641fad4b0500ef70af5"
+      },
+      "lib-5#DEV_1758_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1037_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1037_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "4d6c87ce541d8f99f5bab11ada8fa210f004f8a25a042ccaed862be266d7aabc"
+      },
+      "lib-5#DEV_1037_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "1adacda880d6ff0be4ddc16979bc0e60cf15bdc498c80c0a2b16bdff47faaf1d"
+      },
+      "lib-5#DEV_203_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "679d0ea594bd786d8750ca02ae78f5435ed69a9c3f102f1a080d56a4f8ae68b6"
+      },
+      "lib-5#DEV_364_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9c44ac2d7977e56c7f3b2185979009ef3b7700a04beb5726ad7d322f0c18fe35"
+      },
+      "lib-6#DEV_1668_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "dc060fc1a942154c54b2c512d4337715137827002dbc3a162651553e25062d6f"
+      },
+      "lib-6#DEV_1162_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1162_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "dc140c4ea9d4b1a488de1d54e974bba13f49620043b1c32be55c7a7ee51b5598"
+      },
+      "lib-6#DEV_1162_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_382_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d29abe307f7277e91488706dee49508a09e372776acc9f05a4f4469a4d5e8b47"
+      },
+      "lib-6#DEV_460_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_460_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "667d840c6adf2b588edf3411cc2cfb2cbb239942dcb024e03588373f7828c949"
+      },
+      "lib-6#DEV_460_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_547_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_547_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "0176b1f304395ba4d703c087d9df1fa93dc83e5c2be3dcf97e88fd1a564a6f17"
+      },
+      "lib-6#DEV_547_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1135_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "cf00797552866389e1c9506ba52b5848b5508fc5312c960a2017cc878ee40118"
+      },
+      "lib-6#DEV_1135_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_1135_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "a13a425ebe4e2201fb3b36c2944056ed4d2fe86a0844ed167e328ab5a85657e6"
+      },
+      "lib-7#DEV_1888_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "a0a4e22da5da888c9fa9b61298c91f94df521fca5160ef8283f30fd14e7ef15d"
+      },
+      "lib-7#DEV_1888_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1888_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1888_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1888_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1141_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1141_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c20495fbfc537ae6eb034a2b2f618dd381f843a60deda5897a2ecb9b6c587d86"
+      },
+      "lib-7#DEV_229_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_229_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "202c5feb5bdcfac18a249ad0e85f20fb4a48defbcf7def44b6f2843cbde3fa06"
+      },
+      "lib-7#DEV_229_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-7#DEV_395_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_395_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "76360439ad716ce73c64addc4dbf59860611ed1a08dad44c41760aa8aa7a2e08"
+      },
+      "lib-7#DEV_1026_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "62ecc32d951292a36858cae6dbefe22eb6b3d7aeba6ed8f7c4b9037c3de6a998"
+      },
+      "lib-7#DEV_1026_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_609_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9f5dd315ce22ec5e059acd235c0f5155e09134d01b7239e135bb099bb8332488"
+      },
+      "lib-7#DEV_1863_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "6ae33976cf9583b9a845da9ea9f6470377905cc3124f782cfb4ed8d721b42964"
+      },
+      "lib-7#DEV_201_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_201_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f00b7a87d6d6f9d6bd41aea72fdc7822438f2b318a2ebab77a70fec9e1d0f0a7"
+      },
+      "lib-7#DEV_201_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_201_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "6b883ebc2acf9cdde6a69e7d4bbc4a6a56152cff6e69897a2ebb1f2953ae6568"
+      },
+      "lib-8#DEV_581_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_329_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "55d5bb7ea7d6c6ec18aedbe2076cf5f5ffb2465e273698728fb831db92827fcc"
+      },
+      "lib-8#DEV_329_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c30596328ac3b557aef6c9c294be94b378f7771c7225c833e5eb9430c642ce96"
+      },
+      "lib-8#DEV_1161_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "81ef83f3afcdee8eabdd9a55d76ca0910425997aff79688a14b5bd1933ca75af"
+      },
+      "lib-8#DEV_1161_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_215_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "ea1d97520e7579d635a8d283e14aa56f1e480333e23730faf5d4b5a1b8260efa"
+      },
+      "lib-8#DEV_215_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_215_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_358_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_358_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "71b500270bc2c5d4e95517a7d25ca6ac3758069a2db5db2b4f7331c3909aeb3f"
+      },
+      "lib-8#DEV_358_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_1144_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "22305a45859ce3a2e026e0ed2a6172d4bf08610870060748aeff9cdc28055f66"
+      },
+      "lib-8#DEV_1144_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1144_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_272_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_272_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_272_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "015c73f32970f8e77535fab77f40cf13b97e1db9bf59d59db9a095851b6ad539"
+      },
+      "lib-8#DEV_272_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-9#DEV_55_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_55_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-9#DEV_55_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "ccb51d7f321d559630d0daba36f1e0115fefd48fc359b62e46aa1a62971a3417"
+      },
+      "lib-9#DEV_1686_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1686_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "3e4a277a36a78bc8b67ad12aedbb3de804af9fa57dbc301eac0299d22b3a8f4b"
+      },
+      "lib-9#DEV_1686_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_262_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_262_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "a1b219e3564f5169f4114594aabdced2317da52693ba813cfee94caf3189c076"
+      },
+      "lib-9#DEV_262_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ba3160e2418ca89b7c60984115cae63e053dd105cd21299a5cbabfb943117274"
+      },
+      "lib-9#DEV_415_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "24ca5ea50949bd04d52bd30b234db762edf43449d60b6c8c353013218db3ffb3"
+      },
+      "lib-9#DEV_1587_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "862332cf69b8f2663eb3632d28c25765ca439dcfafd5a5398504ccade853631d"
+      },
+      "lib-9#DEV_1095_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "34cb70b8c85f59b56004ebde52c1150a0f4adfca9b05ce0a5e3377c6c37d4422"
+      },
+      "lib-9#DEV_35_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "73df0193b76ced5cdbb757631fb5f4c0abd4fca9a4fb724782c276fc5314eed4"
+      },
+      "lib-9#DEV_476_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ef6779e1c68fa50a2ff107d8e16e39aa4b33eee3a2831ce7f5b6752c9654757a"
+      },
+      "lib-10#DEV_489_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_489_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_489_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "420c54f4047205fc995ef098f5f26a869e7c6bb86f4c546b7dbda12b859de1e0"
+      },
+      "lib-10#DEV_489_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-10#DEV_578_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_578_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ae6b2ade557c8df3ad556c5295291178c106804da69e71039ca022d76c0c5d70"
+      },
+      "lib-10#DEV_578_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1133_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9dbd1c3eecaf0a1ba237deea4a699f795ba8fa6a48ec52d18f0139ea1175375e"
+      },
+      "lib-10#DEV_1133_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1133_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-10#DEV_629_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ab931f3a46ba27ddfb257a964a49f01e169fc9597b85bff9918e7039a8b4b911"
+      },
+      "lib-10#DEV_629_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5d2cde7b9c7b78635b324bc04428e1e2b3fa884218f9004b36c2949517bdd56c"
+      },
+      "lib-10#DEV_1651_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "9f4231773220d4829d5cbf1914b7809f4ce991cc472f15b17391ec2d2711ab7c"
+      },
+      "lib-10#DEV_1054_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1054_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "5abc3eb5267e69db8963d19d4bf0eb81de9e92663b652f27099a90fb628357f3"
+      },
+      "lib-10#DEV_1054_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_1172_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "15ebdfc8c09173acc3e60c0a3c8f65a44798cf9762553d1fab4a576b259c7a5f"
+      },
+      "lib-11#DEV_181_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_181_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_181_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "b37efd761fd54639dd132bac1ce12b02f007e62bf78439a3192765496892b325"
+      },
+      "lib-11#DEV_181_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_288_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "48f34f511f7e55ee2af4d0670c5f76cbdc4903f36ac0cd4126d1d5645f0b4385"
+      },
+      "lib-11#DEV_288_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_288_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_566_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_566_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "511a761cce92e1472ab718bb87baebfaf0f4b3f01fb67b1fab8f12123fe21821"
+      },
+      "lib-11#DEV_566_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_566_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_52_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_52_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_52_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fea379cb5d9a21171f2751cf872e7798779577bc6be344122a2e4a2ef91f3d7a"
+      },
+      "lib-11#DEV_52_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_298_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_298_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_298_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_298_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5e8c0e39ffd0d17baa4835646e063901a28fdce52d33b005b49ed8785fead2d7"
+      },
+      "lib-11#DEV_220_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bce797094dc371ae1205d961b49f08730e079097850675744096ea23ab8254de"
+      },
+      "lib-11#DEV_220_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f91a7771e8afcdde88bd14c0057ab7671133516e6c9c029cab4133b9aff3739f"
+      },
+      "lib-11#DEV_3_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      }
+    },
+    "candidate": {
+      "lib-0#DEV_217_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "d15466e1dab2cc510c77b7a17b53f38a7a3caf0f9268e74187d7629d1ad6cc0a"
+      },
+      "lib-0#DEV_217_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_217_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "0ca453329ed0dfa21b4d9c63a85ac36a7a24f09a535c54d8dda6aaf3afbc377d"
+      },
+      "lib-0#DEV_1120_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1120_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1096_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5ae22d1d6ec218f1c632cd233bdd65bc0c5250c11d2d9fca41793f6e71dbc836"
+      },
+      "lib-0#DEV_1096_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1096_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1096_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1625_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d4b723ced71561ea2f790f49d544acc19481e09363bb741093579fdc0e5c3955"
+      },
+      "lib-0#DEV_1625_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1625_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "83f0598ccea273c54efd5e8c235748d00b33778d95efcfbf02d76bbbd8723fa3"
+      },
+      "lib-0#DEV_182_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_182_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_1156_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_1156_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "26e210e4df2cb7bced214ed7dfc566e4a358f2cba8012921422f0762baf1c573"
+      },
+      "lib-0#DEV_623_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-0#DEV_623_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-0#DEV_623_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_623_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "7249c4678d1fe1aaf87d5363779f043e00ec1a838b093dd471f756b503f222a7"
+      },
+      "lib-0#DEV_552_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_552_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-0#DEV_552_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "294500b8be8dc6386fb1543f89074876aa955d7247f54a383a1c88cb97024f56"
+      },
+      "lib-0#DEV_552_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_461_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5e9c50c0f13beed55ebc95290191615e0b4792b16da0906bc1e1226e538709d8"
+      },
+      "lib-1#DEV_461_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_461_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_324_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_324_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fe62d0950069fbc12816d7b4e02ed3fc376c84902672eff25e47763439c49677"
+      },
+      "lib-1#DEV_204_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "03d4fb5121dc2d505de72ab0d62d6fc2b96171c1abb996786bc3689edbdd548d"
+      },
+      "lib-1#DEV_204_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_175_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_175_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "7b420e6f9c4a7a9716eb19b0b57a086b2c42354fbfd66a1d492f4269c19b75a7"
+      },
+      "lib-1#DEV_175_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_343_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "59011d2ebf04e06aeb33ca557fb07e876b097028b981ccf46ea50cde8d49cb66"
+      },
+      "lib-1#DEV_343_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-1#DEV_343_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_343_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "1a1c4eccf36a6a2e8dfecfe3594b4ba0f6cdb18ebe3571378c177d48b7c57b05"
+      },
+      "lib-1#DEV_607_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_607_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "a76391926ebc867082198b9a5de3e5296f9b65e50894b7652ae85d3b6ece4b9d"
+      },
+      "lib-1#DEV_384_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_384_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_1113_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-1#DEV_1113_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "498d06cf8dd4fcfcab5a123cbaef79b43c3e44b2f20574d4f4d7723c1d213f9a"
+      },
+      "lib-1#DEV_1113_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_1099_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1099_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "00f84843fa0abd495e673b5a585bc17fb3b5b1672a29ecfca5226a28a53437bb"
+      },
+      "lib-2#DEV_279_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_279_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c02872ad0ae818d508c6b821d7e993d95ccdb790492cb944f56b54227057e096"
+      },
+      "lib-2#DEV_279_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_279_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_549_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "8389e7b1bd7620bde244053b05f566f725af48c61673dedeb479f9833786cfec"
+      },
+      "lib-2#DEV_549_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "00738ce29e05c5a7e921312e678467f4be1a0e4d59fc4a7aed19b86ebea87592"
+      },
+      "lib-2#DEV_327_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_327_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_36_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_36_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "3d5db26723553a8edb8c941720e311f4ace3deb31999b812b22012705a0fb03a"
+      },
+      "lib-2#DEV_224_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_224_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "e881d2c2863e8b3dfcd990b068f8fc0f54b734e22f16bac48eefed466253c4f7"
+      },
+      "lib-2#DEV_224_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "68e04860e0c665ec979e6fd7f6297e501ab42da552ead83c7feb1dd495fde74c"
+      },
+      "lib-2#DEV_635_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_635_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1088_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-2#DEV_1088_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "616ec9726b3a798fd22dbc30a90d42e84386a87f9b0f80a661d34f592c90fb7b"
+      },
+      "lib-2#DEV_1088_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-2#DEV_1088_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_14_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "8dd04bb7de19df778c646a917fca1615fc9fdfed4b241414cb244c478d90b32a"
+      },
+      "lib-3#DEV_14_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_14_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_14_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_371_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "3db2db340f4e3acdcec9cc87407de1ba6c5e37a4ae10cb8bb3542b1411292157"
+      },
+      "lib-3#DEV_371_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_371_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_1149_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-3#DEV_1149_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1149_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "345b111d1db042c718b83610a35ff4ca77eae9b7de64638974a25964b23b476c"
+      },
+      "lib-3#DEV_360_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_360_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_360_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "64447eb4fa25c8094b36578a9503fb31f06dbbe3446db155e4957ba0e99b9474"
+      },
+      "lib-3#DEV_360_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_1784_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d0a625cf2ae0f8187f5ed326fae918663a2daaa1489fae581959a3277d877f7e"
+      },
+      "lib-3#DEV_1784_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1784_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_338_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_338_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "303c387ee7aed36af78101ba6ca3a1f1f5644a18a30360d3f248626e5b63b949"
+      },
+      "lib-3#DEV_338_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-3#DEV_355_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fd7a3b63b245f352cb439b35e74bba9956d0f76219756826f2401348be41d07c"
+      },
+      "lib-3#DEV_355_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_355_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "2660db5d0bfd16105f24696bc7fd0981647ce9473e12e8d68bf195424df0935c"
+      },
+      "lib-3#DEV_1623_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-3#DEV_1623_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_259_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "48900cd735738b794e28a3ec0579b3a6b801cc85b1b38594c9380e27eef61032"
+      },
+      "lib-4#DEV_116_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "efd9515647181c0d396a7bcffe81f1084c28056cb4aa4b04523958a59b73a0c1"
+      },
+      "lib-4#DEV_116_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_116_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_209_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "b7ac9410480e9f875d8a1ff53f0b3a5b07e9a77c32abdc1d87314c121b3717a2"
+      },
+      "lib-4#DEV_209_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_209_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_636_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_636_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bf319a750fd2a32e02470452744305e88ce3718770844613b4a785b4dad6ff52"
+      },
+      "lib-4#DEV_636_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_636_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fe777c99b6352af804727f497c3628eda00e9283a444d49e1c95b4fc0f906e5b"
+      },
+      "lib-4#DEV_517_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_517_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1175_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1175_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "f2176a10a82d768aa9894b4d70b2931cede37d5dfe9b1ef55f189b44345ade85"
+      },
+      "lib-4#DEV_1175_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_1175_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_1175_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-4#DEV_639_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_639_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_639_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "3350a4f9fb19b2f724a1bfafc30ed523afe1fe5cad40790797f4c83c7ffba461"
+      },
+      "lib-4#DEV_639_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-4#DEV_1025_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "a8dc2a87ec9bc18ff3244f565f8b43a81ad60b84a9eb592ae068973f4c116b16"
+      },
+      "lib-5#DEV_187_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "54a12a417bb65d51ebc8b2796b1c050b31616df4278b86a8d29dda411bccb681"
+      },
+      "lib-5#DEV_187_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_187_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_187_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_297_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_297_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f1f9812fc78342d3b87f264ff72cd5de821e8c7d9b8218998d52b1b30fa2f322"
+      },
+      "lib-5#DEV_297_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-5#DEV_135_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_135_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "076e52cd8c1f81a500279fd0b286dd1e58e75e3ac86585d95d485e78c6374fe5"
+      },
+      "lib-5#DEV_135_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_135_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_135_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1082_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-5#DEV_1082_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-5#DEV_1082_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ff6c999a5505b2deb3d5ed129938cc434abac4e6394f27d2bd060f45859590d0"
+      },
+      "lib-5#DEV_1082_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "05809c4e6accd1eb3fe32e95e5e3a182597d89091438f641fad4b0500ef70af5"
+      },
+      "lib-5#DEV_1758_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1758_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1037_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_1037_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "4d6c87ce541d8f99f5bab11ada8fa210f004f8a25a042ccaed862be266d7aabc"
+      },
+      "lib-5#DEV_1037_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "1adacda880d6ff0be4ddc16979bc0e60cf15bdc498c80c0a2b16bdff47faaf1d"
+      },
+      "lib-5#DEV_203_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_203_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "679d0ea594bd786d8750ca02ae78f5435ed69a9c3f102f1a080d56a4f8ae68b6"
+      },
+      "lib-5#DEV_364_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-5#DEV_364_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_260_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9c44ac2d7977e56c7f3b2185979009ef3b7700a04beb5726ad7d322f0c18fe35"
+      },
+      "lib-6#DEV_1668_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1668_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "dc060fc1a942154c54b2c512d4337715137827002dbc3a162651553e25062d6f"
+      },
+      "lib-6#DEV_1162_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1162_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "dc140c4ea9d4b1a488de1d54e974bba13f49620043b1c32be55c7a7ee51b5598"
+      },
+      "lib-6#DEV_1162_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_382_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_382_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "d29abe307f7277e91488706dee49508a09e372776acc9f05a4f4469a4d5e8b47"
+      },
+      "lib-6#DEV_460_QUERY_0": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_460_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "667d840c6adf2b588edf3411cc2cfb2cbb239942dcb024e03588373f7828c949"
+      },
+      "lib-6#DEV_460_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-6#DEV_547_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_547_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "0176b1f304395ba4d703c087d9df1fa93dc83e5c2be3dcf97e88fd1a564a6f17"
+      },
+      "lib-6#DEV_547_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_1135_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "cf00797552866389e1c9506ba52b5848b5508fc5312c960a2017cc878ee40118"
+      },
+      "lib-6#DEV_1135_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_1135_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-6#DEV_491_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "a13a425ebe4e2201fb3b36c2944056ed4d2fe86a0844ed167e328ab5a85657e6"
+      },
+      "lib-7#DEV_1888_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "a0a4e22da5da888c9fa9b61298c91f94df521fca5160ef8283f30fd14e7ef15d"
+      },
+      "lib-7#DEV_1888_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1888_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_1888_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1888_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1141_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1141_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c20495fbfc537ae6eb034a2b2f618dd381f843a60deda5897a2ecb9b6c587d86"
+      },
+      "lib-7#DEV_229_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_229_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "202c5feb5bdcfac18a249ad0e85f20fb4a48defbcf7def44b6f2843cbde3fa06"
+      },
+      "lib-7#DEV_229_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-7#DEV_395_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_395_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "76360439ad716ce73c64addc4dbf59860611ed1a08dad44c41760aa8aa7a2e08"
+      },
+      "lib-7#DEV_1026_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "62ecc32d951292a36858cae6dbefe22eb6b3d7aeba6ed8f7c4b9037c3de6a998"
+      },
+      "lib-7#DEV_1026_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1026_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-7#DEV_609_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_609_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9f5dd315ce22ec5e059acd235c0f5155e09134d01b7239e135bb099bb8332488"
+      },
+      "lib-7#DEV_1863_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_1863_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "6ae33976cf9583b9a845da9ea9f6470377905cc3124f782cfb4ed8d721b42964"
+      },
+      "lib-7#DEV_201_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_201_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f00b7a87d6d6f9d6bd41aea72fdc7822438f2b318a2ebab77a70fec9e1d0f0a7"
+      },
+      "lib-7#DEV_201_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-7#DEV_201_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "6b883ebc2acf9cdde6a69e7d4bbc4a6a56152cff6e69897a2ebb1f2953ae6568"
+      },
+      "lib-8#DEV_581_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_581_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_329_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_329_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "55d5bb7ea7d6c6ec18aedbe2076cf5f5ffb2465e273698728fb831db92827fcc"
+      },
+      "lib-8#DEV_329_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1629_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "c30596328ac3b557aef6c9c294be94b378f7771c7225c833e5eb9430c642ce96"
+      },
+      "lib-8#DEV_1161_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "81ef83f3afcdee8eabdd9a55d76ca0910425997aff79688a14b5bd1933ca75af"
+      },
+      "lib-8#DEV_1161_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1161_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-8#DEV_215_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "ea1d97520e7579d635a8d283e14aa56f1e480333e23730faf5d4b5a1b8260efa"
+      },
+      "lib-8#DEV_215_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_215_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_358_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_358_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "71b500270bc2c5d4e95517a7d25ca6ac3758069a2db5db2b4f7331c3909aeb3f"
+      },
+      "lib-8#DEV_358_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_1144_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "22305a45859ce3a2e026e0ed2a6172d4bf08610870060748aeff9cdc28055f66"
+      },
+      "lib-8#DEV_1144_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_1144_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_272_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-8#DEV_272_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-8#DEV_272_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "015c73f32970f8e77535fab77f40cf13b97e1db9bf59d59db9a095851b6ad539"
+      },
+      "lib-8#DEV_272_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-9#DEV_55_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_55_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-9#DEV_55_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 0,
+        "request_sha256": "ccb51d7f321d559630d0daba36f1e0115fefd48fc359b62e46aa1a62971a3417"
+      },
+      "lib-9#DEV_1686_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1686_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "3e4a277a36a78bc8b67ad12aedbb3de804af9fa57dbc301eac0299d22b3a8f4b"
+      },
+      "lib-9#DEV_1686_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_262_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_262_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "a1b219e3564f5169f4114594aabdced2317da52693ba813cfee94caf3189c076"
+      },
+      "lib-9#DEV_262_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_415_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ba3160e2418ca89b7c60984115cae63e053dd105cd21299a5cbabfb943117274"
+      },
+      "lib-9#DEV_415_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "24ca5ea50949bd04d52bd30b234db762edf43449d60b6c8c353013218db3ffb3"
+      },
+      "lib-9#DEV_1587_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1587_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "862332cf69b8f2663eb3632d28c25765ca439dcfafd5a5398504ccade853631d"
+      },
+      "lib-9#DEV_1095_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_1095_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_35_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "34cb70b8c85f59b56004ebde52c1150a0f4adfca9b05ce0a5e3377c6c37d4422"
+      },
+      "lib-9#DEV_35_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "73df0193b76ced5cdbb757631fb5f4c0abd4fca9a4fb724782c276fc5314eed4"
+      },
+      "lib-9#DEV_476_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-9#DEV_476_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_154_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ef6779e1c68fa50a2ff107d8e16e39aa4b33eee3a2831ce7f5b6752c9654757a"
+      },
+      "lib-10#DEV_489_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_489_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_489_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "420c54f4047205fc995ef098f5f26a869e7c6bb86f4c546b7dbda12b859de1e0"
+      },
+      "lib-10#DEV_489_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-10#DEV_578_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_578_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ae6b2ade557c8df3ad556c5295291178c106804da69e71039ca022d76c0c5d70"
+      },
+      "lib-10#DEV_578_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1133_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "9dbd1c3eecaf0a1ba237deea4a699f795ba8fa6a48ec52d18f0139ea1175375e"
+      },
+      "lib-10#DEV_1133_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1133_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-10#DEV_629_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "ab931f3a46ba27ddfb257a964a49f01e169fc9597b85bff9918e7039a8b4b911"
+      },
+      "lib-10#DEV_629_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_629_QUERY_4": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_430_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5d2cde7b9c7b78635b324bc04428e1e2b3fa884218f9004b36c2949517bdd56c"
+      },
+      "lib-10#DEV_1651_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_2": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_3": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-10#DEV_1651_QUERY_4": {
+        "hit1": 0,
+        "hit2": 0,
+        "em": 1,
+        "request_sha256": "9f4231773220d4829d5cbf1914b7809f4ce991cc472f15b17391ec2d2711ab7c"
+      },
+      "lib-10#DEV_1054_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-10#DEV_1054_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "5abc3eb5267e69db8963d19d4bf0eb81de9e92663b652f27099a90fb628357f3"
+      },
+      "lib-10#DEV_1054_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_1172_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_1172_QUERY_4": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "15ebdfc8c09173acc3e60c0a3c8f65a44798cf9762553d1fab4a576b259c7a5f"
+      },
+      "lib-11#DEV_181_QUERY_0": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_181_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_181_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "b37efd761fd54639dd132bac1ce12b02f007e62bf78439a3192765496892b325"
+      },
+      "lib-11#DEV_181_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_288_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "48f34f511f7e55ee2af4d0670c5f76cbdc4903f36ac0cd4126d1d5645f0b4385"
+      },
+      "lib-11#DEV_288_QUERY_1": {
+        "hit1": 0,
+        "hit2": 1
+      },
+      "lib-11#DEV_288_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_566_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_566_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "511a761cce92e1472ab718bb87baebfaf0f4b3f01fb67b1fab8f12123fe21821"
+      },
+      "lib-11#DEV_566_QUERY_2": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_566_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_52_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_52_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_52_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 0,
+        "request_sha256": "fea379cb5d9a21171f2751cf872e7798779577bc6be344122a2e4a2ef91f3d7a"
+      },
+      "lib-11#DEV_52_QUERY_3": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_298_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_298_QUERY_1": {
+        "hit1": 0,
+        "hit2": 0
+      },
+      "lib-11#DEV_298_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_298_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "5e8c0e39ffd0d17baa4835646e063901a28fdce52d33b005b49ed8785fead2d7"
+      },
+      "lib-11#DEV_220_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "bce797094dc371ae1205d961b49f08730e079097850675744096ea23ab8254de"
+      },
+      "lib-11#DEV_220_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_0": {
+        "hit1": 1,
+        "hit2": 1,
+        "em": 1,
+        "request_sha256": "f91a7771e8afcdde88bd14c0057ab7671133516e6c9c029cab4133b9aff3739f"
+      },
+      "lib-11#DEV_3_QUERY_1": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_2": {
+        "hit1": 1,
+        "hit2": 1
+      },
+      "lib-11#DEV_3_QUERY_3": {
+        "hit1": 1,
+        "hit2": 1
+      }
+    }
+  }
+}

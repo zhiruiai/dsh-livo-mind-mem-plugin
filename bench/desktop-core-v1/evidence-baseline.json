@@ -1,0 +1,112 @@
+{
+  "arm": "baseline",
+  "packageSha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+  "budgetProtocolSha256": "81ab4404028b7439bae343aa0738d51d3ac3c92894240bab7e3d9eb77573fcc0",
+  "casesSha256": "31812f0de8e22de000ae49e0574655b33f40279b061b1059cc1bb3aa8fa44c2c",
+  "rows": [
+    {
+      "id": "desk-01",
+      "context": "桑黎负责扫描仪，肖野负责装订机。",
+      "partLengths": [
+        16
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "3fd5e9a8-abd0-4d62-a684-a60ef93ffa03",
+        "976541e4-f9a9-4183-aaf1-adcf9b35a5eb"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-02",
+      "context": "蓝雀工作坊的签到台放在东侧门廊。",
+      "partLengths": [
+        16
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "0bb647d6-5825-4618-94a5-13d3aff88b16",
+        "b9b67568-d8ae-4ac7-913c-8cfecc47799e"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-03",
+      "context": "柳桥读书会最先约在周二晚。",
+      "partLengths": [
+        13
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "39155932-39bb-4e11-9c3d-f6c1286808cd",
+        "dad7f15e-0dcc-4a7f-854d-e4b636a54a9d"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-04",
+      "context": "组里把松涛植物观察笔记简称为松本。",
+      "partLengths": [
+        17
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "5a7cba87-bb07-4bd8-9d8d-84926c19c5f5",
+        "7212ab41-28f0-4476-9c21-2f392140f411"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-05",
+      "context": "过桥展的图稿以彩色水粉交付。",
+      "partLengths": [
+        14
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "c8155ffa-9354-4a30-a993-710031d1b16e",
+        "aee59c28-162d-4afd-89d9-c76ad7590a12"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-06",
+      "context": "我喝花草茶只要洋甘菊，薄荷留给段遥。",
+      "partLengths": [
+        18
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "49f2e816-d174-4f8e-ba8b-e8002c88f9c7",
+        "92f2f278-9dc9-4786-addd-d7266ff8332d"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-07",
+      "context": "柏河这两天也来剧场参加彩排。",
+      "partLengths": [
+        14
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "bb566d6a-36b7-4ea8-8add-c9ef97f5d731",
+        "2700c3a0-5f8e-4b3e-803e-27cf56e69abb"
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-08",
+      "context": "送图纸时，有人在前台就把信封交给前台。",
+      "partLengths": [
+        19
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        "5e6683e1-b62a-4bd0-8580-9fc195440c71",
+        "fadb3e81-a2b8-49a6-85c7-e556d2ed64e4"
+      ],
+      "writeFailed": false
+    }
+  ]
+}

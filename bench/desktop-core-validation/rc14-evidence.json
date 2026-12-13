@@ -1,0 +1,129 @@
+{
+  "packageSha256": "e468b28700f3d0628b67cf16ae9d5aff3c9b5ec45a4d8866f3d214a1952cc02f",
+  "reader": "qwen-1.5b",
+  "measure": "Full source turn coverage using the declared witness sets",
+  "rows": [
+    {
+      "id": "56-102/0",
+      "inputTurns": 2,
+      "savedTurns": [
+        0,
+        1
+      ],
+      "quotedTurns": [
+        0,
+        1
+      ],
+      "sufficientOriginalQuoted": true,
+      "correct": true
+    },
+    {
+      "id": "47-177/0",
+      "inputTurns": 2,
+      "savedTurns": [
+        0,
+        1
+      ],
+      "quotedTurns": [
+        0,
+        1
+      ],
+      "sufficientOriginalQuoted": true,
+      "correct": false
+    },
+    {
+      "id": "56-10/0",
+      "inputTurns": 2,
+      "savedTurns": [
+        0,
+        1
+      ],
+      "quotedTurns": [],
+      "sufficientOriginalQuoted": false,
+      "correct": true
+    },
+    {
+      "id": "m16-3/0",
+      "inputTurns": 8,
+      "savedTurns": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "quotedTurns": [
+        0,
+        1
+      ],
+      "sufficientOriginalQuoted": true,
+      "correct": false
+    },
+    {
+      "id": "47-294/0",
+      "inputTurns": 2,
+      "savedTurns": [
+        0,
+        1
+      ],
+      "quotedTurns": [
+        0,
+        1
+      ],
+      "sufficientOriginalQuoted": true,
+      "correct": false
+    },
+    {
+      "id": "34-198/0",
+      "inputTurns": 4,
+      "savedTurns": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "quotedTurns": [],
+      "sufficientOriginalQuoted": false,
+      "correct": false
+    },
+    {
+      "id": "m22-24/2",
+      "inputTurns": 10,
+      "savedTurns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "quotedTurns": [
+        5,
+        6
+      ],
+      "sufficientOriginalQuoted": true,
+      "correct": true
+    },
+    {
+      "id": "54-302/0",
+      "inputTurns": 4,
+      "savedTurns": [
+        0,
+        1,
+        3
+      ],
+      "quotedTurns": [
+        0,
+        1
+      ],
+      "sufficientOriginalQuoted": false,
+      "correct": false
+    }
+  ]
+}

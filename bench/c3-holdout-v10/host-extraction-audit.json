@@ -1,0 +1,170 @@
+{
+  "comparison": "Mem0 OSS 3.3.1 infer:true, the preregistered 16 scenes; additional hosted extractor",
+  "extractor": "sodu-prd-medium",
+  "embeddings": "local BGE-small-zh-v1.5",
+  "manifestSha256": "73538f98038c73f8402a9a5f63ac6e196d58fee2722fb4ebc8cf464e40286922",
+  "stored": 28,
+  "sdkSchemaAndStop": 16,
+  "rows": [
+    {
+      "id": "56-102/0",
+      "stored": 2,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "9b635668f8a10bb7740aa8874555245cdf3df823319fab8ddb6b0439bba4262b"
+      ],
+      "contextSha256": "ed1133b49f99c7ed3b7551666b6c0db5f6d24f5aaf401159cc4ed781ab7117c1"
+    },
+    {
+      "id": "47-177/0",
+      "stored": 2,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "643c10a84c540bcffdbf2d5ae24892a6561144871e43cfb8d30590eb89ad5807"
+      ],
+      "contextSha256": "7d62bbbcb313b548dc02ee90e7ca95305ed40fd991b4ab07b6173bc4824ca5dc"
+    },
+    {
+      "id": "56-10/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "c77c449ecb6dd36fbeb8737ebc91030c458b2a81a2a12fdbf35bde5b9c9afae5"
+      ],
+      "contextSha256": "1785d2a868b3ce1cf38d771bce931e656ae1e077149253f323e40e53d8a874d4"
+    },
+    {
+      "id": "m16-3/0",
+      "stored": 5,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "4d77499906c547bf1624746c0a83e90b08305bf82fbe1f5949ac966d4c728e89"
+      ],
+      "contextSha256": "852ffdd7a99dbd62b4bd0654c4e03c1ee0c757ecfd14778f25c048c68282de8e"
+    },
+    {
+      "id": "47-294/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "7f0fd7a35b40846b0fcb0c424f632b5a05573428a197214ed3ca8cc21a099e8a"
+      ],
+      "contextSha256": "18f0588f5ba1bff75be9adeb207d7b3588ad6218fda92dfd36a385bf52b808f0"
+    },
+    {
+      "id": "34-198/0",
+      "stored": 2,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "fe5d2f52f90bd4b43c03ef9a04555987e179c471f92e3715a2c8332dd6ea2a13"
+      ],
+      "contextSha256": "773ef4dc4adfa18eee31c03183fd7900e4acbe5b17910249cd2426aad81b7517"
+    },
+    {
+      "id": "m22-24/2",
+      "stored": 4,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "585cda9872c0e12d1bde863eb064c54356e0d2d6dcef2683d3256497523f09ee"
+      ],
+      "contextSha256": "9112d7d1e98c16f08d5151ba70f61d1d9eb9536323b1836d73fa5f10c246e568"
+    },
+    {
+      "id": "54-302/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "0fe28c30153dee300c0af4375acfa21b6a415cf19fc28b8176a35179b4db7e64"
+      ],
+      "contextSha256": "582490bbb950c3ba8150b664b302db8afbc2281e896e7b9485ae61547b0c3ed4"
+    },
+    {
+      "id": "53-58/0",
+      "stored": 3,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "5f56878182c3dd6142e026e5160d84c7bd702558eb7104adc9d151199c3e1348"
+      ],
+      "contextSha256": "f7467c30e150f803e669a46183b622d87eed33df1baf0e18092a3c2caf333b43"
+    },
+    {
+      "id": "32-81/0",
+      "stored": 0,
+      "embeddingRequests": 2,
+      "llmRequests": 1,
+      "resultHashes": [
+        "8891c0ce5dab80bd906315d0f702e9bd9844c32b148310dc7cdccb48344c0923"
+      ],
+      "contextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "5-10/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "a06f8a8ea71889324402549f9fa146eed0e58076c949d3591b2ee4ca78dacfac"
+      ],
+      "contextSha256": "681ce1854c7a9e5b8d6c63c6115087adf487d501f58ee908ce88470a12522164"
+    },
+    {
+      "id": "41-181/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "7ca615b6767356e836926e336a576ab563d2460ee1fa5d352f35eb163912aaf1"
+      ],
+      "contextSha256": "e32addd36f74753c9d21f2315e04c530ef13461c4b7e8e3d9c449d46f8189d36"
+    },
+    {
+      "id": "m14-1/2",
+      "stored": 3,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "8dead1dd2f9ffa8a5be15b3ff80c29e04b705eb3e6b643142452a2db50b3928f"
+      ],
+      "contextSha256": "e79326e9ff8035d312c7ecdde82518630f16fccf15afe3220d6606c064a73f38"
+    },
+    {
+      "id": "16-29/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "8d63aa1ebc22d5bd9167be367ae0780d2cc389a0f809c82276aa1cca3878a883"
+      ],
+      "contextSha256": "90d96a1fea78a8323152973de2492b96274c99b12e55a9eb97c0d647d4adeb80"
+    },
+    {
+      "id": "25-52/0",
+      "stored": 1,
+      "embeddingRequests": 4,
+      "llmRequests": 1,
+      "resultHashes": [
+        "069da686bc97235df3b72e8c52edc5e9ce17da3e9eeea7c86d9ec280969582b6"
+      ],
+      "contextSha256": "65054556d9960721edde18d3d62708ae60e9babac225f608f4e95ff3fc9c09db"
+    },
+    {
+      "id": "5-62/0",
+      "stored": 0,
+      "embeddingRequests": 2,
+      "llmRequests": 1,
+      "resultHashes": [
+        "fdbb214c373a7623c39d4707eafbb5887225219e1269bc48af56e7b2a820fdc8"
+      ],
+      "contextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

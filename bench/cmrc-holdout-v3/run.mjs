@@ -18,7 +18,7 @@ const inputs = readFileSync(join(dir,'inputs.json'));
 assert.equal(sha(inputs), protocol.inputs_sha256);
 const scenes = JSON.parse(inputs);
 const work = mkdtempSync(join(tmpdir(),'friendsqa-'+arm+'-'));
-const chinese = protocol.url.includes('/cmrc2018/');
+const chinese = protocol.language === 'zh' || protocol.url.includes('/cmrc2018/');
 const endpoint = chinese ? 'http://127.0.0.1:19872/v1' : 'http://127.0.0.1:19939/v1';
 const model = chinese ? 'bge-small-zh-v1.5' : 'bge-small-en-v1.5';
 const dims = chinese ? 512 : 384;
@@ -109,18 +109,25 @@ for (const s of scenes) {
   }
   const known=new Set(s.records.map(r=>r.id));
   for (const q of s.questions) {
-    let ids;
+    let ids, evidenceText;
     if (engine) {
       const found=await product.selectMemory({engine,read:{...scope,at,text:q.question},reasoner:false,mind:true,semantic});
       const data=product.responseContext(found.result,found.plan,new Set(),found.states,q.question);
       const evidence=data?.evidence ?? (data?.items??[]).filter(v=>v.action==='explicit').flatMap(v=>v.evidence??[]);
       ids=[...new Set(evidence.map(e=>e.id).filter(Boolean))].slice(0,2);
+      if (protocol.reader) evidenceText=ids.map(id=>evidence.find(e=>e.id===id)?.quote ?? '');
     } else {
       const result=await db.search(q.question,{topK:2,filters:{user_id:s.title}});
       ids=[...new Set(result.results.map(r=>r.metadata.source))].slice(0,2);
+      if (protocol.reader) evidenceText=ids.map(id=>result.results.find(r=>r.metadata.source===id).memory);
     }
     assert(ids.every(id=>known.has(id)));
-    rows.push({key:q.key,ids});
+    if (evidenceText) {
+      for (const [i,text] of evidenceText.entries()) {
+        assert(text && s.records.find(r=>r.id===ids[i]).text.includes(text),'Expected a verbatim source');
+      }
+    }
+    rows.push({key:q.key,ids,...(evidenceText && {quotes:evidenceText.map(text=>[...text].slice(0,160).join(''))})});
   }
   engine?.close();
   stats.push({scene:s.title,stored,input:s.records.length,...(observationIds && {observationIds})});

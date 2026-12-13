@@ -1,0 +1,138 @@
+{
+  "cli": "0.2.2-rc.5",
+  "sha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+  "reader": "sodu-prd-medium",
+  "finishedAt": "2026-12-12T01:02:10.931Z",
+  "passed": 14,
+  "total": 14,
+  "rows": [
+    {
+      "world": "one",
+      "name": "record",
+      "prompt": "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。",
+      "reply": "花艺师",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "author",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "花艺师",
+      "pass": true,
+      "memoryInjected": true,
+      "memory": "问：纪栀的职业是什么？\n答：花艺师",
+      "outputTokens": null
+    },
+    {
+      "world": "one",
+      "name": "third-party",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "钟表修复师",
+      "pass": true,
+      "memoryInjected": true,
+      "memory": "问：薛淮的职业是什么？\n答：钟表修复师",
+      "outputTokens": null
+    },
+    {
+      "world": "one",
+      "name": "unmentioned",
+      "prompt": "陆洵的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "memoryInjected": false,
+      "memory": "",
+      "outputTokens": null
+    },
+    {
+      "world": "one",
+      "name": "erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 2 memory record(s).",
+      "pass": true
+    },
+    {
+      "world": "one",
+      "name": "erased-author",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "memoryInjected": false,
+      "memory": "",
+      "outputTokens": null
+    },
+    {
+      "world": "one",
+      "name": "erased-third-party",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "memoryInjected": false,
+      "memory": "",
+      "outputTokens": null
+    },
+    {
+      "world": "two",
+      "name": "record",
+      "prompt": "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。",
+      "reply": "已知，薛淮的职业是花艺师。",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "author",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "花艺师",
+      "pass": true,
+      "memoryInjected": true,
+      "memory": "问：薛淮的职业是什么？\n答：花艺师",
+      "outputTokens": null
+    },
+    {
+      "world": "two",
+      "name": "third-party",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "钟表修复师",
+      "pass": true,
+      "memoryInjected": true,
+      "memory": "问：纪栀的职业是什么？\n答：钟表修复师",
+      "outputTokens": null
+    },
+    {
+      "world": "two",
+      "name": "unmentioned",
+      "prompt": "陆洵的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "memoryInjected": false,
+      "memory": "",
+      "outputTokens": null
+    },
+    {
+      "world": "two",
+      "name": "erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 2 memory record(s).",
+      "pass": true
+    },
+    {
+      "world": "two",
+      "name": "erased-author",
+      "prompt": "薛淮的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "memoryInjected": false,
+      "memory": "",
+      "outputTokens": null
+    },
+    {
+      "world": "two",
+      "name": "erased-third-party",
+      "prompt": "纪栀的职业是什么？",
+      "reply": "不知道。",
+      "pass": true,
+      "memoryInjected": false,
+      "memory": "",
+      "outputTokens": null
+    }
+  ]
+}

@@ -22,6 +22,11 @@ export declare class MemoryEngine {
     externalRevision(): number;
     embeddingEpoch(): string;
     revision(): string;
+    /** A bulk erasure leaves a scoped cutoff, with no names or past values. */
+    clearedForLookup(input: MemoryRead, readOnlyQuestion: (text: string) => boolean): boolean;
+    /** A missing speaker can only be verified against a complete, visible set
+     * of original source records. Truncated, expired and hidden sources veto. */
+    completeLookupSources(input: MemoryRead): Observation[] | null;
     extractFacts(input: MemoryRead & {
         text: string;
     }): MemoryFact[];

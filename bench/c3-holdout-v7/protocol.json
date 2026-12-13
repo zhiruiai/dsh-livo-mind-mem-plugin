@@ -1,0 +1,25 @@
+{
+  "seed": "dsh-c3-independent-v7/",
+  "questions": 160,
+  "excluded_prior_scenes": 608,
+  "corpus_sha256": "e9920491b31f9d00ecf31e51727b495dd6b0d05f4a96f273a343e81b6775a8f0",
+  "release_sha256": "a4f3ff718919e30a8ebc48aa50512c07d3300b82400f11a8bfd343baafbd1f41",
+  "release_version": "0.13.0-rc.6",
+  "inputs_sha256": "7915ec0470aca3f7df2e2e75af89b2ffdf5eba94500bbcb74c6d2815f46bedfa",
+  "gold_sha256": "726bf427f84331f608cc8fb9bac1b2960eacb1ff79648b6c5d8b6d0fe3fccc8e",
+  "subset_seed": "dsh-c3-v7-mem0-infer-audit-24/",
+  "subset_sha256": "7048046fcef5fe8c84ec8e73546b045b92b26fb1aa2febfeb2a3c93b5f4a2d98",
+  "selection": "One original question per new dialogue using SHA256(seed+sceneID) then SHA256(seed+sceneID/index). Exclude prior IDs and identical whitespace-normalized transcript; no replacements.",
+  "primary": "All 160 single-choice official C3-D answers. Matched-pair exact two-sided McNemar and scene bootstrap percentile 95% interval, 10000 draws seed 20261209.",
+  "arms": [
+    "closed",
+    "recent",
+    "release",
+    "mem0",
+    "candidate"
+  ],
+  "reader": "v4 fixed prompt and choices; Qwen2.5-1.5B-Instruct Q5_K_M single-slot CPU seed=42 temperature=0",
+  "retrieval": "Question only without choices, 2 snippets x 160 codepoints, BGE-small-zh-v1.5. Each scene is an isolated subject.",
+  "infer_subset": "First 24 by SHA256(subset_seed+questionID); compare all primary arms and actual OSS 3.3.1 infer:true, 16384 context and 2048 output tokens, same local reader. Keep all scenes and score paired intervals.",
+  "remote_subset": "Same 24 IDs; secondary comparison of candidate vs Mem0 raw using sodu-prd-medium, identical public C3 inputs, chat prompt, temperature 0 and 2048 output tokens. Cache byte-identical requests. Normal stop without a single valid option counts as incorrect per arm, transport and incomplete completions prevent a complete score. Two-sided paired McNemar and 95% scene-paired bootstrap. Hosted reader requires user authorization."
+}

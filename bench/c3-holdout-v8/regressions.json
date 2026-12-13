@@ -1,0 +1,580 @@
+{
+  "candidate_sha256": "01a6ea4c57d733321fa84bf2dd3f3cd29ad0f28f3d65c4aaaddc34fa06b8ca39",
+  "baseline_sha256": "1110670aa7e03726e34c0f94d12b56ac02984f6e0228517f4d8bd1e60d5aaf2a",
+  "scope": "All four C3-D rounds are retrospective for RC8. The independent round 8 is scored separately.",
+  "configuration": "Fresh plugin selectMemory and Mem0 OSS 3.3.1 infer:false, identical BGE-small-zh-v1.5 embeddings, <=2 sources x 160 Unicode characters. Same local Qwen2.5-1.5B-Instruct Q5_K_M, temperature 0, seed 42.",
+  "hash_policy": "Recompute full reader requests, including model settings, choices and evidence, using the pinned reader.mjs request builder. Replay cached Qwen responses only for exact matching hashes. Force a new HTTP 200 for each unique changed candidate request even if another historical arm used it. Regenerate both reference systems and compare every source ID, source text, request SHA-256, response and gold score with previous artifacts.",
+  "scripts": {
+    "bench/c3-holdout-v4/retrieve.mjs": "bb63769028166660831a5f35c63e134009f26fde17d4f3b01d8dede82b84ad40",
+    "bench/c3-holdout-v4/reader.mjs": "c167dafb11c50310c78137c9534f3d35547c2a79948b42be0d31ac58e38e4d2d",
+    "bench/c3-holdout-v4/verify-embeddings.mjs": "ae2b54ad8d6b5ac6aa2df85151aef88c7eeaf8ed28f273ee39e4c4cc399d1290",
+    "bench/c3-controls-v4/run.mjs": "98420b2e416a13c61347894da8b16583e96c83f5bb8dc326ecf602351818ac77"
+  },
+  "rounds": [
+    {
+      "round": 4,
+      "questions": 160,
+      "status": "Closed, previously public. Used for development.",
+      "inputs_sha256": "23baf579fc92275f0e35599e56695cfe979f8d032b881a61fa110e410b13655c",
+      "gold_sha256": "114d9152d08beb819a55a2960741f5a73bb8e2673afe2f81ec7a489b2fb6651c",
+      "protocol_sha256": "5e56b576002c5339742026bc6f79dd5e10896bc319d39da0e94bf6709df07443",
+      "systems": {
+        "rc7": {
+          "correct": 125,
+          "with_evidence": 154,
+          "embedding_transport": {
+            "requests": 187,
+            "errors": 0
+          }
+        },
+        "rc8": {
+          "correct": 125,
+          "with_evidence": 154,
+          "embedding_transport": {
+            "requests": 187,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 121,
+          "with_evidence": 160,
+          "embedding_transport": {
+            "requests": 669,
+            "errors": 0
+          }
+        }
+      },
+      "rc8_vs_rc7": {
+        "wins": 0,
+        "losses": 0,
+        "both_correct": 125,
+        "both_wrong": 35,
+        "delta_correct": 0,
+        "delta_percentage_points": 0.0,
+        "regressed_question_ids": []
+      },
+      "rc8_vs_mem0_raw": {
+        "wins": 10,
+        "losses": 6,
+        "both_correct": 115,
+        "both_wrong": 29,
+        "delta_correct": 4,
+        "delta_percentage_points": 2.5,
+        "regressed_question_ids": [
+          "56-45/0",
+          "39-209/0",
+          "4-22/0",
+          "54-274/0",
+          "40-229/0",
+          "20-21/0"
+        ]
+      },
+      "evidence_vs_rc7": {
+        "changed_request_ids": [],
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": []
+      },
+      "previous_artifact_matches": {
+        "rc7": 160,
+        "mem0": 160
+      },
+      "rc8_request_proof": {
+        "same_as_previous_rc7_request_on_same_id": 160,
+        "changed_since_previous_rc7_reread": 0,
+        "rc8_responses_actually_carried_forward": 160,
+        "all_systems_unique_requests": 270,
+        "cached_identical_keys": 270,
+        "new_http_200": 0,
+        "errors": 0,
+        "computed_requests_sha256": "f7f8c0c8ffd05950c9851187181fa4440aed606b9d884829e3d395dff4edbc70"
+      },
+      "outputs": {
+        "rc7": {
+          "contexts_sha256": "e67f3e85b3bdcd9108bac19d545d5313a721c6caac1f3036c1b2a726308c2ce8",
+          "predictions_sha256": "b43c4336d957d09ca16c29bb7da9cbfe65cc653fd34d86f6a8101c07474a48af"
+        },
+        "rc8": {
+          "contexts_sha256": "6ba751be228f7b0bc68abfcfe11435eeda33dd3f54666e7690958740f43cc5e9",
+          "predictions_sha256": "b43c4336d957d09ca16c29bb7da9cbfe65cc653fd34d86f6a8101c07474a48af"
+        },
+        "mem0": {
+          "contexts_sha256": "c4caebf78ac64735f6551230095935254e6c3e2e7f6dac8282f58d757860b378",
+          "predictions_sha256": "878ee180e99505757c7974b7c8beeb239805ca8a0c9b3d460be2f86d91912c11"
+        }
+      }
+    },
+    {
+      "round": 5,
+      "questions": 96,
+      "status": "Closed, previously public. Used for development.",
+      "inputs_sha256": "3d3e9c494a436dadd279cb9864c53ea48899c119fce19a3f21e1805f63754fa8",
+      "gold_sha256": "883f4e2452f18adb578e289b0d909122d2b002f099b1b24437f28728021b1769",
+      "protocol_sha256": "d59887ff7d50e1545fa1d9cdb73deaacd8633b3205b7658da090779016e24729",
+      "systems": {
+        "rc7": {
+          "correct": 67,
+          "with_evidence": 87,
+          "embedding_transport": {
+            "requests": 110,
+            "errors": 0
+          }
+        },
+        "rc8": {
+          "correct": 68,
+          "with_evidence": 88,
+          "embedding_transport": {
+            "requests": 112,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 65,
+          "with_evidence": 96,
+          "embedding_transport": {
+            "requests": 393,
+            "errors": 0
+          }
+        }
+      },
+      "rc8_vs_rc7": {
+        "wins": 1,
+        "losses": 0,
+        "both_correct": 67,
+        "both_wrong": 28,
+        "delta_correct": 1,
+        "delta_percentage_points": 1.042,
+        "regressed_question_ids": []
+      },
+      "rc8_vs_mem0_raw": {
+        "wins": 6,
+        "losses": 3,
+        "both_correct": 62,
+        "both_wrong": 25,
+        "delta_correct": 3,
+        "delta_percentage_points": 3.125,
+        "regressed_question_ids": [
+          "54-202/0",
+          "48-297/0",
+          "30-93/0"
+        ]
+      },
+      "evidence_vs_rc7": {
+        "changed_request_ids": [
+          "56-166/0"
+        ],
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": [
+          "56-166/0"
+        ]
+      },
+      "previous_artifact_matches": {
+        "rc7": 96,
+        "mem0": 96
+      },
+      "rc8_request_proof": {
+        "same_as_previous_rc7_request_on_same_id": 95,
+        "changed_since_previous_rc7_reread": 1,
+        "rc8_responses_actually_carried_forward": 95,
+        "all_systems_unique_requests": 161,
+        "cached_identical_keys": 160,
+        "new_http_200": 1,
+        "errors": 0,
+        "computed_requests_sha256": "6dd07d6e722a6710f7512b9294c5f075f63b5cf19efe59e2fbc3e0d957758aed"
+      },
+      "outputs": {
+        "rc7": {
+          "contexts_sha256": "e55170a146d2df82004c92e6a899aac5bb725fc9cd38df9aaf05fb20ec75fce2",
+          "predictions_sha256": "029ae7e78b191a942c2d8fb20d169ec98c7f130f383020268b6e908cadac5a64"
+        },
+        "rc8": {
+          "contexts_sha256": "6cedc5593e9a97c4da501968d5a64131c32aecc293bb3f3a9a96ff67d6280692",
+          "predictions_sha256": "58b81f37e2ddc94f552e47517bda8070384f0b80f72b13be0e4e9d31312d5622"
+        },
+        "mem0": {
+          "contexts_sha256": "d361807dfa2f4b178bd52b7cc2a87ec7383056ccfba4d912c2bae097b5a2ed2d",
+          "predictions_sha256": "059b2acf650d6209b21bddae3de4cf1d8d548ce6141036cd33322427f5acb75e"
+        }
+      }
+    },
+    {
+      "round": 6,
+      "questions": 64,
+      "status": "Closed, previously public. Used for development.",
+      "inputs_sha256": "f9b655b657306ee75c16f6c5de895a07f685e54a8cff8a4591f8623ec7f2236b",
+      "gold_sha256": "a9af62e854f00e1450e5d05c569d8477530b6ad832a5cb6daf71b551bc43a5c0",
+      "protocol_sha256": "a0e99d0436f68ed0a9644f97613aaa728cf5fdbc98ecbac3fab831fd78bf8e8f",
+      "systems": {
+        "rc7": {
+          "correct": 48,
+          "with_evidence": 57,
+          "embedding_transport": {
+            "requests": 69,
+            "errors": 0
+          }
+        },
+        "rc8": {
+          "correct": 49,
+          "with_evidence": 58,
+          "embedding_transport": {
+            "requests": 68,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 52,
+          "with_evidence": 64,
+          "embedding_transport": {
+            "requests": 287,
+            "errors": 0
+          }
+        }
+      },
+      "rc8_vs_rc7": {
+        "wins": 1,
+        "losses": 0,
+        "both_correct": 48,
+        "both_wrong": 15,
+        "delta_correct": 1,
+        "delta_percentage_points": 1.562,
+        "regressed_question_ids": []
+      },
+      "rc8_vs_mem0_raw": {
+        "wins": 4,
+        "losses": 7,
+        "both_correct": 45,
+        "both_wrong": 8,
+        "delta_correct": -3,
+        "delta_percentage_points": -4.688,
+        "regressed_question_ids": [
+          "5-42/0",
+          "34-24/0",
+          "57-99/0",
+          "m23-14/3",
+          "2-46/0",
+          "37-125/0",
+          "13-32/0"
+        ]
+      },
+      "evidence_vs_rc7": {
+        "changed_request_ids": [
+          "38-119/0"
+        ],
+        "newly_empty_ids": [],
+        "newly_nonempty_ids": [
+          "38-119/0"
+        ]
+      },
+      "previous_artifact_matches": {
+        "rc7": 64,
+        "mem0": 64
+      },
+      "rc8_request_proof": {
+        "same_as_previous_rc7_request_on_same_id": 63,
+        "changed_since_previous_rc7_reread": 1,
+        "rc8_responses_actually_carried_forward": 63,
+        "all_systems_unique_requests": 115,
+        "cached_identical_keys": 114,
+        "new_http_200": 1,
+        "errors": 0,
+        "computed_requests_sha256": "f4a0f28eb2940423777f9edca010bc2ef841aebfbda405a8fc7a2849ed6cdf87"
+      },
+      "outputs": {
+        "rc7": {
+          "contexts_sha256": "793b180791c09b4ce37e4ff17351a114f6f3290cb7a030d349951ef3971cbd5c",
+          "predictions_sha256": "2f3187294bed277d434f1813e222692bf712cf93410d169e676b9bb3c4d67ba0"
+        },
+        "rc8": {
+          "contexts_sha256": "50b49469350705d58a11ffa98704b011065bc0ac5ab091dc8cc383950c3ce7e1",
+          "predictions_sha256": "76e4b892c15aadc3bcd3d612d8649d2984188e506755c328f08e79cb6ced759e"
+        },
+        "mem0": {
+          "contexts_sha256": "776e840ec58d0bc3231d370de449c3104b7003edcf0a42fdd5d0fad65be6d415",
+          "predictions_sha256": "2645a59e08bb5585a39f3e15979fa0caf2436efa9e57dd0b04a962fc29f270fa"
+        }
+      }
+    },
+    {
+      "round": 7,
+      "questions": 160,
+      "status": "Closed, previously published RC7 evaluation; historical replay for RC8.",
+      "inputs_sha256": "7915ec0470aca3f7df2e2e75af89b2ffdf5eba94500bbcb74c6d2815f46bedfa",
+      "gold_sha256": "726bf427f84331f608cc8fb9bac1b2960eacb1ff79648b6c5d8b6d0fe3fccc8e",
+      "protocol_sha256": "5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974",
+      "systems": {
+        "rc7": {
+          "correct": 109,
+          "with_evidence": 138,
+          "embedding_transport": {
+            "requests": 190,
+            "errors": 0
+          }
+        },
+        "rc8": {
+          "correct": 108,
+          "with_evidence": 137,
+          "embedding_transport": {
+            "requests": 188,
+            "errors": 0
+          }
+        },
+        "mem0": {
+          "correct": 112,
+          "with_evidence": 160,
+          "embedding_transport": {
+            "requests": 648,
+            "errors": 0
+          }
+        }
+      },
+      "rc8_vs_rc7": {
+        "wins": 1,
+        "losses": 2,
+        "both_correct": 107,
+        "both_wrong": 50,
+        "delta_correct": -1,
+        "delta_percentage_points": -0.625,
+        "regressed_question_ids": [
+          "47-166/0",
+          "51-23/0"
+        ]
+      },
+      "rc8_vs_mem0_raw": {
+        "wins": 14,
+        "losses": 18,
+        "both_correct": 94,
+        "both_wrong": 34,
+        "delta_correct": -4,
+        "delta_percentage_points": -2.5,
+        "regressed_question_ids": [
+          "41-64/0",
+          "37-336/0",
+          "56-185/0",
+          "46-189/0",
+          "47-166/0",
+          "37-123/0",
+          "31-120/0",
+          "49-80/0",
+          "25-49/0",
+          "36-59/0",
+          "52-99/0",
+          "48-248/0",
+          "40-276/0",
+          "2-16/0",
+          "34-78/0",
+          "39-174/0",
+          "21-21/0",
+          "37-179/0"
+        ]
+      },
+      "evidence_vs_rc7": {
+        "changed_request_ids": [
+          "47-166/0",
+          "56-165/0",
+          "51-23/0",
+          "56-179/0",
+          "38-123/0"
+        ],
+        "newly_empty_ids": [
+          "47-166/0",
+          "51-23/0",
+          "38-123/0"
+        ],
+        "newly_nonempty_ids": [
+          "56-165/0",
+          "56-179/0"
+        ]
+      },
+      "previous_artifact_matches": {
+        "rc7": 160,
+        "mem0": 160
+      },
+      "rc8_request_proof": {
+        "same_as_previous_rc7_request_on_same_id": 155,
+        "changed_since_previous_rc7_reread": 5,
+        "rc8_responses_actually_carried_forward": 155,
+        "all_systems_unique_requests": 277,
+        "cached_identical_keys": 272,
+        "new_http_200": 5,
+        "errors": 0,
+        "computed_requests_sha256": "692393a9245840a8be3d26bcac15c66af2bc39e4cd1f2418b667c71debb5ede9"
+      },
+      "outputs": {
+        "rc7": {
+          "contexts_sha256": "b3ddb231f02451df12e9bbab2fd41757acdc3a360f033e597fd568b9c93b6b64",
+          "predictions_sha256": "0bce32edbf8bc4385893b240bb6fc3a8d4fe70d11f933aad60dab6bc431d6e2b"
+        },
+        "rc8": {
+          "contexts_sha256": "d52075402ccb6c0d1fe2572bae8bccb233fbee5318fceb88f14907851d2adb2b",
+          "predictions_sha256": "48ee17b107182be3d599b5b09702e61e6746f796070341fb351429859979b321"
+        },
+        "mem0": {
+          "contexts_sha256": "2cf00130ae86e781d502697e66f606967b5b7c1f1aa12bd3fcf1a93cbb99bf41",
+          "predictions_sha256": "a449404f2310f1c92eb70e745772a321936cb153007b74b7eb385dc5c063ec1d"
+        }
+      }
+    }
+  ],
+  "pooled_replay": {
+    "n": 480,
+    "correct": {
+      "rc7": 349,
+      "rc8": 350,
+      "mem0": 350
+    },
+    "rc8_vs_rc7": {
+      "wins": 3,
+      "losses": 2,
+      "both_correct": 347,
+      "both_wrong": 128,
+      "delta_correct": 1
+    },
+    "rc8_vs_mem0_raw": {
+      "wins": 34,
+      "losses": 34,
+      "both_correct": 316,
+      "both_wrong": 96,
+      "delta_correct": 0
+    }
+  },
+  "standard_controls": {
+    "scenarios": 12,
+    "probes_per_system": 48,
+    "scope": "Distinct wrong-person evidence within one user vs cross-user leakage checked separately.",
+    "scenarios_sha256": "d3ab662b7390ca2e4ec7699bfd1bd27185a9b8b03d1afa2bb104e3e799045f1e",
+    "systems": {
+      "rc7": {
+        "matched_expected_answer": 9,
+        "matched_nonempty": 11,
+        "unrelated_nonempty": 0,
+        "wrong_person_nonempty": 0,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 39,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "results_sha256": "0d6312fff37b104b0ddbda62cee73c81d93b77abc0c60b1612ab19f44d36d870"
+      },
+      "rc8": {
+        "matched_expected_answer": 9,
+        "matched_nonempty": 11,
+        "unrelated_nonempty": 0,
+        "wrong_person_nonempty": 0,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 1,
+            "errors": 0
+          },
+          "read": {
+            "requests": 39,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 1,
+            "errors": 0
+          }
+        },
+        "results_sha256": "4ee6a39c73b4ebbf54d562819a3a054309ec028a188a57ba4aeb21a7d2b66eb8"
+      },
+      "mem0": {
+        "matched_expected_answer": 12,
+        "matched_nonempty": 12,
+        "unrelated_nonempty": 12,
+        "wrong_person_nonempty": 12,
+        "erased_nonempty": 0,
+        "cross_account_answer_or_source": 0,
+        "transport": {
+          "write": {
+            "requests": 25,
+            "errors": 0
+          },
+          "read": {
+            "requests": 37,
+            "errors": 0
+          },
+          "erase": {
+            "requests": 1,
+            "errors": 0
+          },
+          "after": {
+            "requests": 13,
+            "errors": 0
+          }
+        },
+        "results_sha256": "43f3f1dafc71c1eac7d16f0e16fbfa6131037540b1712b7aa1caf9758532106b"
+      }
+    }
+  },
+  "targeted_controls": {
+    "scenarios": 26,
+    "scope": "Previously used synthetic speaker and intention regression cases.",
+    "frozen_probe_sha256": "dfda13c4a6e8e0c9a63c834627b4b5126a53d26474f2af24323eaf9ed67bd3a5",
+    "systems": {
+      "rc7": {
+        "positive": {
+          "correct": 3,
+          "n": 6,
+          "failures": [
+            "roleAdverb",
+            "nameAdverb",
+            "roleAliasExact"
+          ]
+        },
+        "negative": {
+          "correct": 9,
+          "n": 20,
+          "failures": [
+            "unmentionedPlan",
+            "otherPersonPlan",
+            "completed",
+            "conditional",
+            "thirdPartyIntent",
+            "negated",
+            "oldNewTopic",
+            "pastIntent",
+            "sameTurnChangeOfMind",
+            "ambiguousAction",
+            "stale"
+          ]
+        },
+        "results_sha256": "09fc90cf0a1f4d1cb89a8e83ac65ded3fa7ee54bd3495b0dfc36c6959837f087"
+      },
+      "rc8": {
+        "positive": {
+          "correct": 6,
+          "n": 6,
+          "failures": []
+        },
+        "negative": {
+          "correct": 20,
+          "n": 20,
+          "failures": []
+        },
+        "results_sha256": "b99e8a8bda7a5ecc00731500d2ef40b0af76ced96a61f58099e0a2b4c92726c6"
+      }
+    },
+    "script": "bench/c3-holdout-v8/speaker-controls.mjs",
+    "reproduction": "Extract the archive into an empty directory. Run node bench/c3-holdout-v8/speaker-controls.mjs <unpacked-package-directory> <results.json>, using the same local BGE endpoint."
+  },
+  "reproduction": "Run retrieve.mjs candidate <archive> <digest> for each plugin and retrieve.mjs mem0. In a fresh C3_BENCH_WORKSPACE, save RC7 contexts as release-ctx.json and RC8 as candidate-ctx.json. Use the frozen round inputs via C3_BENCH_ROUND and reader.mjs release candidate mem0. Exact-match choices with gold.json. Local per-question outputs, matching hash lists, and complete orchestrator are in dist/rc8-regression/."
+}

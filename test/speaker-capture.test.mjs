@@ -10,6 +10,28 @@ import { factsForWrite } from '../lib/retrieval/selection.js';
 
 const owner = { role: 'private', subject: 'user', speaker: 'user', audience: ['user'] };
 
+test('first person inside reported speech cannot replace the account owner’s field', t => {
+  const db = new MemoryEngine(':memory:');
+  t.after(() => db.close());
+  const field = { key: 'editor', value: 'Kate' };
+  db.write({ ...owner, id: 'own', at: 1, text: '我的编辑器是 Vim。' });
+  const reports = [
+    '组长对我说，我的编辑器是 Kate。',
+    '潘老师说，“我的编辑器是 Kate。”',
+    '小陈说，我的编辑器是 Kate。',
+  ];
+  for (const [index, text] of reports.entries()) {
+    const turn = { ...owner, id: 'reported-' + index, at: index + 2, text };
+    assert.deepEqual(factsForWrite(db, turn, { facts: [field] }), []);
+    db.write({ ...turn, facts: [field], captureEpisodes: 'conversation' });
+  }
+  const editor = at => db.recall({ ...owner, at, text: '我的编辑器是什么？' }).value;
+  assert.equal(editor(6), 'Vim');
+  assert.equal(db.listObservations({ ...owner, at: 6 }).length, reports.length);
+  db.write({ ...owner, id: 'actually-mine', at: 7, text: '顺便说，我的编辑器是 Helix。' });
+  assert.equal(editor(8), 'Helix');
+});
+
 test('speaker-labelled exchanges are stored with provenance only after private opt-in', (t) => {
   const db = new MemoryEngine(':memory:');
   t.after(() => db.close());

@@ -3,7 +3,7 @@ import type { Observation } from '../memory/types.js';
 import type { SemanticConfig, TurnRead } from './types.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import { contentWords } from '../language/chinese.js';
-import { speechReference } from '../language/dialogue.js';
+import { speechReference, utteranceSummary } from '../language/dialogue.js';
 import { rankStates } from './semantic.js';
 import { rankEnglishSources } from './english-recall.js';
 import { rankChinesePassages } from './chinese-passage-rank.js';
@@ -98,6 +98,7 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
   )
     return false;
   if (dialogueQuestion && /[?？]$/u.test(text)) return true;
+  if (dialogueQuestion && utteranceSummary(text)) return true;
   if (speechReference(text)) return true;
   if (
     dialogueQuestion &&

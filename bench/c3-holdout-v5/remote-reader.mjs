@@ -11,7 +11,16 @@ import { fileURLToPath } from 'node:url';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const suite = new URL('./', import.meta.url);
+const round = process.env.C3_BENCH_ROUND ?? '5';
+assert(['5','7','8','9','10'].includes(round));
+const suite = new URL('../c3-holdout-v'+round+'/', import.meta.url);
+const mem0ContextSha = {
+  '5': 'd361807dfa2f4b178bd52b7cc2a87ec7383056ccfba4d912c2bae097b5a2ed2d',
+  '7': '2cf00130ae86e781d502697e66f606967b5b7c1f1aa12bd3fcf1a93cbb99bf41',
+  '8': 'ad5c2d1d9b52659b604b337b5635b7c5d9a0b884f8c20c0f06a5a62bb12ec632',
+  '9': '09db671720331c1c2993e5b315d41fe1df3ac14bd22fcb6c3bdd2559c9626f48',
+  '10': 'fe3397e4f15526b7a9b6e70641b277541fe59a421bc176af6f7bf7c6024ac165',
+};
 function frozen(file, digest) {
   const bytes = readFileSync(new URL(file, suite));
   assert.equal(sha(bytes), digest);
@@ -59,7 +68,7 @@ function contextMap(data) {
   assert.equal(data.transport.errors, 0);
   assert(data.transport.requests > 0);
   const rows = new Map(data.rows.map(row => [row.id, row.context]));
-  assert.equal(rows.size, 96);
+  assert.equal(rows.size, round === '7' ? 160 : 96);
   assert.equal(data.rows.length, rows.size);
   return rows;
 }
@@ -101,18 +110,23 @@ async function predict(url, key, body, alphabet) {
 
 async function run() {
   const [mode, input, digest] = process.argv.slice(2);
-  assert(['--self-test','--probe','--run','--strict-score'].includes(mode));
+  assert(['--self-test','--probe','--run','--strict-score','--request-hashes'].includes(mode));
   const strict=mode==='--strict-score';
   const local = mode === '--self-test';
-  const model = local ? 'loopback-fixture' : process.env.BENCH_READER_MODEL;
+  const hashesOnly = mode === '--request-hashes';
+  const model = local ? 'loopback-fixture' : hashesOnly ? 'sodu-prd-medium' : process.env.BENCH_READER_MODEL;
   const token = local ? 'loopback-only' : process.env.BENCH_READER_KEY;
-  assert(token && model && model.length < 200);
-  const test = frozen('blind.json','3d3e9c494a436dadd279cb9864c53ea48899c119fce19a3f21e1805f63754fa8');
-  const gold = frozen('gold.json','883f4e2452f18adb578e289b0d909122d2b002f099b1b24437f28728021b1769');
-  const manifest = frozen('../c3-mem0-infer-v5/manifest.json','40745b7c0d12e34d5116022ddea5b4875307944259fdfb8ee436ddfbadcdc9d1');
-  assert.equal(new Set(manifest.ids).size, 24);
-  const ids = mode === '--run' || strict ? manifest.ids : manifest.ids.slice(0, 1);
-  const mem0 = frozen('mem0-ctx.json','d361807dfa2f4b178bd52b7cc2a87ec7383056ccfba4d912c2bae097b5a2ed2d');
+  assert((token || hashesOnly) && model && model.length < 200);
+  if (round !== '5' && !local) assert((strict || hashesOnly) && model==='sodu-prd-medium');
+  const pins = JSON.parse(readFileSync(new URL('../c3-holdout-v4/protocol-hashes.json',suite)));
+  const protocol = frozen('protocol.json',pins[round]);
+  const test = frozen('blind.json',protocol.inputs_sha256);
+  const gold = frozen('gold.json',protocol.gold_sha256);
+  const manifest = round !== '5' ? frozen('manifest.json',protocol.subset_sha256) :
+    frozen('../c3-mem0-infer-v5/manifest.json','40745b7c0d12e34d5116022ddea5b4875307944259fdfb8ee436ddfbadcdc9d1');
+  assert.equal(new Set(manifest.ids).size, round === '8' ? 32 : 24);
+  const ids = mode === '--run' || strict || hashesOnly ? manifest.ids : manifest.ids.slice(0, 1);
+  const mem0 = frozen('mem0-ctx.json',mem0ContextSha[round]);
   const candidate = JSON.parse(readFileSync(input ?? new URL('candidate-ctx.json',suite)));
   assert.equal(candidate.arm, 'candidate');
   assert.match(candidate.digest,/^[a-f0-9]{64}$/);
@@ -129,6 +143,10 @@ async function run() {
     }
   }
 
+  if (hashesOnly) {
+    console.log(JSON.stringify(work.map(({id,arm,hash}) => ({id,arm,hash}))));
+    return;
+  }
   let fixture;
   try {
     let url;
@@ -147,11 +165,15 @@ async function run() {
     } else {
       url=endpoint(process.env.BENCH_READER_URL);
     }
-    const runId = sha(JSON.stringify([url.href,model,candidate.digest,'c3-v5-remote-1']));
-    const dir = join(root,'dist','c3-remote-reader',local ? 'self-test' : runId);
+    const runId = sha(JSON.stringify([url.href,model,candidate.digest,'c3-v'+round+'-remote-1']));
+    const dir = join(root,'dist','c3-remote-reader',local ? (round === '5' ? 'self-test' : 'self-test-v'+round) : runId);
     mkdirSync(dir,{recursive:true});
     const report = {mode, model, candidateSha256:candidate.digest, sample:ids.length,
       attempts:0, cacheHits:0, errors:{}, valid:0, complete:false, rows:[]};
+    if (round !== '5') {
+      report.protocolSha256 = sha(readFileSync(new URL('protocol.json',suite)));
+      report.manifestSha256 = protocol.subset_sha256;
+    }
     const letters = new Map();
     // Hash order interleaves the arms. Identical prompts reuse one response across arms.
     const ordered=[...new Map([...work].sort((a,b)=>a.hash.localeCompare(b.hash)).map(job=>[job.hash,job])).values()];

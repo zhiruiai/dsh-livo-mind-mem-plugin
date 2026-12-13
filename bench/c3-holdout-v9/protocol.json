@@ -1,0 +1,28 @@
+{
+  "seed": "dsh-c3-independent-v9/",
+  "questions": 96,
+  "excluded_prior_scenes": 864,
+  "corpus_sha256": "e9920491b31f9d00ecf31e51727b495dd6b0d05f4a96f273a343e81b6775a8f0",
+  "release_version": "0.13.0-rc.9",
+  "release_sha256": "53d199086930966d049c0f7969552892113999e0956f9e41ee3b13f2a94fad59",
+  "inputs_sha256": "3fda556d2902e2aacb02db494a440686a951d353f0c4a88548b9ff94a4cd48ad",
+  "gold_sha256": "ef7570649596e5f66fbd53657237005729561754fd751cd01728432335918ace",
+  "subset_seed": "dsh-c3-v9-remote-24/",
+  "subset_sha256": "9700cb0e291c75ac28af8fbaed8aa12a48c3e5f40395879c25d0aa44558aaf80",
+  "infer_seed": "dsh-c3-v9-mem0-infer-audit-16/",
+  "infer_sha256": "3426f21fe445ccfa80b7603b7f1b30023f7b723b71fabe3b0b37d6a06d590140",
+  "selection": "Official C3-D test. Exclude prior eight rounds by both scene ID and normalized transcript. Select one original question per scene by fixed hash order; keep all 96.",
+  "primary": "Correct official option, candidate minus Mem0 OSS 3.3.1 raw, all 96. Two-sided exact McNemar and 10000 paired scene bootstrap draws, seed 20261209.",
+  "arms": [
+    "closed",
+    "recent",
+    "release",
+    "mem0",
+    "candidate"
+  ],
+  "reader": "v4 fixed Qwen2.5-1.5B-Instruct Q5_K_M single-slot CPU seed=42 temperature=0. Equivalent requests share the answer.",
+  "retrieval": "Question only, no choices, 2 sources x 160 codepoints. BGE-small-zh-v1.5. One isolated subject per scene.",
+  "remote_subset": "First 24 by SHA256(subset_seed+questionID). Strict sodu-prd-medium, same prompt and evidence budget, all items; invalid normal answers count wrong. No scores with incomplete transport. Compare candidate vs raw Mem0.",
+  "inference_subset": "First 16 by SHA256(infer_seed+questionID), native SDK add(infer:true) once per isolated scene. Default SDK extraction instructions; same local Qwen weights, 16384 context, 2048 maximum generation. Read and compare all 16 against the shared primary arms.",
+  "host_subset": "For a supplemental true Harness comparison use the first 8 IDs in the infer manifest in that order, separate from the local reader. No replacements."
+}

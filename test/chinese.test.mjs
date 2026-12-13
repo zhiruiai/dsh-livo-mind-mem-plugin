@@ -39,6 +39,21 @@ test('one utterance can describe the past and current value without making the o
   assert.equal(say('late','我的排练室以前是北厢。',1).stored,0);
 });
 
+test('a correction after a change of speaker or subject cannot overwrite the earlier personal field', t => {
+  const {say, ask} = fixture(t);
+  for (const [index, statement] of [
+    '我的座位是东排。她的座位不是南排，而是北排。',
+    '我的座位是东排。会议室原来在南楼，现在改到北楼。',
+    '我的座位是东排，同事的座位原先是西排，现在改成靠门。',
+  ].entries()) {
+    assert.deepEqual(say('record-' + index, statement, index + 1).keys, ['座位']);
+    assert.equal(ask('我的座位是哪儿？').value, '东排');
+  }
+  say('own-correction', '我的座位不是东排，而是北排。', 4);
+  assert.equal(ask('我的座位是哪儿？').value, '北排');
+  assert.equal(ask('我的座位改之前是哪儿？').value, '东排');
+});
+
 test('named contexts, distinct objects, visibility, and future calendar boundaries stay separate',t=>{
   const {say,ask}=fixture(t);
   say('common','我的标记色是褐色。',1);

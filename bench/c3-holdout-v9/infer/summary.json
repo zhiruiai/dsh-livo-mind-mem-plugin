@@ -1,0 +1,92 @@
+{
+  "n": 16,
+  "correct": {
+    "infer": 10,
+    "candidate": 11,
+    "mem0": 10,
+    "recent": 10,
+    "closed": 6,
+    "release": 11
+  },
+  "paired": {
+    "infer": {
+      "candidate_only": 3,
+      "baseline_only": 2,
+      "both_correct": 8,
+      "neither_correct": 3,
+      "p_exact_two_sided": 1,
+      "delta_pp": 6.25,
+      "ci95_pp": [
+        -18.75,
+        31.25
+      ]
+    },
+    "mem0": {
+      "candidate_only": 3,
+      "baseline_only": 2,
+      "both_correct": 8,
+      "neither_correct": 3,
+      "p_exact_two_sided": 1,
+      "delta_pp": 6.25,
+      "ci95_pp": [
+        -18.75,
+        31.25
+      ]
+    },
+    "recent": {
+      "candidate_only": 3,
+      "baseline_only": 2,
+      "both_correct": 8,
+      "neither_correct": 3,
+      "p_exact_two_sided": 1,
+      "delta_pp": 6.25,
+      "ci95_pp": [
+        -18.75,
+        31.25
+      ]
+    },
+    "closed": {
+      "candidate_only": 6,
+      "baseline_only": 1,
+      "both_correct": 5,
+      "neither_correct": 4,
+      "p_exact_two_sided": 0.125,
+      "delta_pp": 31.25,
+      "ci95_pp": [
+        0.0,
+        62.5
+      ]
+    },
+    "release": {
+      "candidate_only": 0,
+      "baseline_only": 0,
+      "both_correct": 11,
+      "neither_correct": 5,
+      "p_exact_two_sided": 1,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "extraction": {
+    "stored_total": 37,
+    "scenes_empty_after_add": 0,
+    "scenes_with_context": 16,
+    "embedding_requests": 54,
+    "provider_errors": 0,
+    "sdk_error_scenes": 0,
+    "completion_finish": {
+      "stop": 16
+    },
+    "completion_shape": {
+      "sdk-schema": 16
+    },
+    "calls": 16,
+    "output_tokens": 1480
+  },
+  "protocol_sha256": "51894e05549cd089ecbc7b7d7db56b593ad86006a39855ba2b5c595490cc965b",
+  "subset_sha256": "3426f21fe445ccfa80b7603b7f1b30023f7b723b71fabe3b0b37d6a06d590140",
+  "candidate_sha256": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057"
+}

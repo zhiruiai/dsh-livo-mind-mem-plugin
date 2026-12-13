@@ -4,8 +4,15 @@ import { dirname, join, resolve } from 'node:path';
 import type { Context } from '@deepseek-ai/cordis';
 import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands';
 import { installAnswerCheck } from '../answer/answer-check.js';
+import {
+  closedMemoryLookup,
+  missingProfileSubject,
+  missingRecordedSpeaker,
+} from '../answer/answerability.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
+import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
+import { dialogueFollowup, recordedDialogueAnswer } from '../answer/recorded-dialogue.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
 import { speakerLine } from '../language/speaker-line.js';
 import {
@@ -331,6 +338,43 @@ export function apply(ctx: Context, config: Config = {}): void {
         if (forgotAll) continue;
         context = responseContext(result, plan, suppressedKeys, states, command ? '' : text);
         if (
+          (!context || (context.action === 'missing' && !contextMessage(context, text, false))) &&
+          !result.evidence.length &&
+          !command &&
+          !sensitive &&
+          privateSession &&
+          singleHuman &&
+          message.content.length === 1 &&
+          message.content[0].type === 'text' &&
+          closedMemoryLookup(text)
+        ) {
+          const missing = () => {
+            if (engine.clearedForLookup(read, closedMemoryLookup)) return true;
+            const visible = engine.completeLookupSources({ ...read, at: Date.now() });
+            return (
+              missingRecordedSpeaker(text, visible) ||
+              (result.action === 'skip' &&
+                result.reason === 'no_usable_evidence' &&
+                missingProfileSubject(text, visible))
+            );
+          };
+          if (missing()) {
+            const sameScope = (user: typeof message) => {
+              const now = identity(profile, config, session, user);
+              return (
+                isPrivateSession(profile, config, user) &&
+                now?.role === scope.role &&
+                now.subject === scope.subject
+              );
+            };
+            // Store the pending check separately from the model messages. A
+            // general-purpose reader must receive its normal, unmodified input.
+            track(session, message, message, {}, missing, sameScope);
+            context = undefined;
+            continue;
+          }
+        }
+        if (
           (result.spokenAgreement ||
             result.reason === 'speaker_quote' ||
             (conversational && !facts?.length)) &&
@@ -353,6 +397,48 @@ export function apply(ctx: Context, config: Config = {}): void {
               return current.value === item.value && current.evidence?.some((e) => e.id === id);
             };
           else if (context.action === 'missing') stillVisible = () => true;
+        }
+        const freshQuestion =
+          !command &&
+          !sensitive &&
+          privateSession &&
+          singleHuman &&
+          message.content.length === 1 &&
+          message.content[0].type === 'text' &&
+          context?.selectedSources &&
+          context.tentative &&
+          (weekdayTripQuestion(text) ?? dialogueFollowup(text));
+        if (freshQuestion && context) {
+          const verify = () => {
+            const current = identity(profile, config, session, message);
+            if (
+              !isPrivateSession(profile, config, message) ||
+              current?.role !== scope.role ||
+              current.subject !== scope.subject
+            )
+              return null;
+            const at = Date.now();
+            const sources =
+              'kind' in freshQuestion && freshQuestion.kind === 'speaker'
+                ? engine.completeLookupSources({ ...read, at })
+                : engine.listObservations({ ...read, at });
+            if (!sources) return null;
+            const records = sources.filter((row) => row.id !== message.id);
+            return 'day' in freshQuestion
+              ? recordedWeekdayAnswer(freshQuestion, result.evidence, records, at)
+              : recordedDialogueAnswer(freshQuestion, result.evidence, records, at);
+          };
+          const answer = verify();
+          if (answer) {
+            if ('day' in freshQuestion) context.verifiedSchedule = { question: text, answer };
+            else
+              context.verifiedDialogue = {
+                question: text,
+                answer,
+                ...(freshQuestion.kind === 'speaker' && { namedSpeaker: true }),
+              };
+            stillVisible = () => verify() === answer;
+          }
         }
         if (command && !context)
           context = {

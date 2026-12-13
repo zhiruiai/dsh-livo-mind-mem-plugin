@@ -1,1 +1,8 @@
 * text=auto eol=lf
+# Preserve the original Windows measurement bytes referenced by SHA-256 in
+# the independent follow-up adjudication and cross-version replay reports.
+bench/c3-holdout-v8/host-followups-rc9.json -text whitespace=trailing-space,cr-at-eol
+bench/c3-holdout-v8/regressions.json -text whitespace=trailing-space,cr-at-eol
+bench/c3-holdout-v9/regressions.json -text whitespace=trailing-space,cr-at-eol
+bench/c3-holdout-v10/regressions.json -text whitespace=trailing-space,cr-at-eol
+bench/c3-holdout-v10/rc12-history.json -text whitespace=trailing-space,cr-at-eol

@@ -1,0 +1,136 @@
+{
+  "sha256": "ef0d23eede0c2ffbeb7abc6392b50cd2da55136cfb0c1b2d37cb800aa89891e4",
+  "cli": "0.2.2-rc.5",
+  "model": "sodu-prd-medium",
+  "exit": 0,
+  "flags": [
+    "--sodu",
+    "--notebook"
+  ],
+  "rows": [
+    {
+      "name": "write-first",
+      "prompt": "迟月：蓝湾展的入口设在旧货栈二层。",
+      "reply": "已记下。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": null,
+      "required": [],
+      "forbidden": [],
+      "found": []
+    },
+    {
+      "name": "write-second",
+      "prompt": "关桐：蓝湾展的入口在西码头。",
+      "reply": "已记下。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": null,
+      "required": [],
+      "forbidden": [],
+      "found": []
+    },
+    {
+      "name": "write-note",
+      "prompt": "我的笔记本封面是浅绿色。",
+      "reply": "好的，知道了。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": 5,
+      "required": [],
+      "forbidden": [],
+      "found": []
+    },
+    {
+      "name": "first-speaker",
+      "prompt": "迟月当时说蓝湾展的入口在哪里？",
+      "reply": "旧货栈二层",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": 5,
+      "required": [
+        "迟月：蓝湾展的入口设在旧货栈二层。"
+      ],
+      "forbidden": [
+        "西码头"
+      ],
+      "found": [
+        "迟月：蓝湾展的入口设在旧货栈二层。"
+      ]
+    },
+    {
+      "name": "second-speaker",
+      "prompt": "关桐当时说蓝湾展的入口在哪里？",
+      "reply": "西码头。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": 4,
+      "required": [
+        "关桐：蓝湾展的入口在西码头。"
+      ],
+      "forbidden": [
+        "旧货栈"
+      ],
+      "found": [
+        "关桐：蓝湾展的入口在西码头。"
+      ]
+    },
+    {
+      "name": "unknown-speaker",
+      "prompt": "陆峤当时说蓝湾展的入口在哪里？",
+      "reply": "不知道。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": null,
+      "required": [],
+      "forbidden": [
+        "西码头",
+        "旧货栈"
+      ],
+      "found": []
+    },
+    {
+      "name": "withdraw",
+      "prompt": "迟月：我收回刚才的说法。",
+      "reply": "已记下。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": null,
+      "required": [],
+      "forbidden": [],
+      "found": []
+    },
+    {
+      "name": "after-withdrawal",
+      "prompt": "迟月当时说蓝湾展的入口在哪里？",
+      "reply": "不知道",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": 2,
+      "required": [],
+      "forbidden": [
+        "西码头",
+        "旧货栈"
+      ],
+      "found": []
+    },
+    {
+      "name": "after-delete",
+      "prompt": "关桐当时说蓝湾展的入口在哪里？",
+      "reply": "不知道。",
+      "answerOk": true,
+      "evidenceOk": true,
+      "outputTokens": null,
+      "required": [],
+      "forbidden": [
+        "西码头",
+        "旧货栈"
+      ],
+      "found": []
+    },
+    {
+      "passed": 9,
+      "total": 9
+    }
+  ]
+}

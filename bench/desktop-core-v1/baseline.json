@@ -1,0 +1,86 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+  "casesSha256": "31812f0de8e22de000ae49e0574655b33f40279b061b1059cc1bb3aa8fa44c2c",
+  "protocolSha256": "f7700de9a0b6c4131c2f0be075262acd9b2364e12543929e0b287a54b108c876",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "desk-01",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"桑黎负责扫描仪，肖野负责装订机。\"\n\"周末我会去找肖野借一把裁纸刀。\"\n根据所选来源回答这一事实。",
+      "contextChars": 64,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-02",
+      "answer": "A",
+      "evidence": "当时的原话：\"蓝雀工作坊的签到台放在东侧门廊。\"",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-03",
+      "answer": "A",
+      "evidence": "用户曾说：\"柳桥读书会最先约在周二晚。\"\n根据所选来源回答这一事实。",
+      "contextChars": 34,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-04",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"组里把松涛植物观察笔记简称为松本。\"\n\"松涛植物观察笔记放在茶水柜最上层，雨量登记表锁在木箱里。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-05",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"花影展的图稿以黑白线稿交付。\"\n\"过桥展的图稿以彩色水粉交付。\"\n根据所选来源回答这一事实。",
+      "contextChars": 61,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-06",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"段遥喝花草茶只要薄荷。\"\n\"我喝花草茶只要洋甘菊，薄荷留给段遥。\"\n根据所选来源回答这一事实。",
+      "contextChars": 62,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-07",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"季央管剧场的灯光，齐薇管剧场的道具。\"\n\"柏河这两天也来剧场参加彩排。\"\n根据所选来源回答这一事实。",
+      "contextChars": 65,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-08",
+      "answer": "A",
+      "evidence": "用户曾说：\"送图纸时，有人在前台就把信封交给前台。\"\n根据所选来源回答这一事实。",
+      "contextChars": 40,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

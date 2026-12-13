@@ -1,0 +1,59 @@
+{
+  "measure": "Exact native lookup in a new DSH process after each natural-language statement.",
+  "readerProfile": "Local Qwen, with unused tool plugins disabled as in the Chinese host matrix.",
+  "initialSetup": "Separate initial full-tool-profile setup trials failed before scoring: RC13 first write timed out at 180 seconds, RC14 first write exited 1. No lookup or scored answer from those attempts was discarded.",
+  "baseline": {
+    "cli": "0.2.2-rc.5",
+    "reader": "qwen-1.5b",
+    "packageSha256": "79c380340d1ae65c265c7882a264888530d648e9cc74fb96e561fc6f0adbcabc",
+    "rows": [
+      {
+        "statement": "我的座位是东排。她的座位不是南排，而是北排。",
+        "writeExitCode": 0,
+        "command": "/mindmem get 座位",
+        "expected": "东排",
+        "actual": "北排",
+        "passed": false,
+        "acknowledgementChars": 30,
+        "acknowledgementSha256": "03fb03732358318377371b3d11ea8396332a259e053f60422d5dc272595f097f"
+      },
+      {
+        "statement": "我的座位不是东排，而是北排。",
+        "writeExitCode": 0,
+        "command": "/mindmem get 座位",
+        "expected": "北排",
+        "actual": "北排",
+        "passed": true,
+        "acknowledgementChars": 339,
+        "acknowledgementSha256": "7be351b7e86b6ed2b17f89f60248f75a3b4b852d5342f1cd4e09f500c807715c"
+      }
+    ]
+  },
+  "candidate": {
+    "cli": "0.2.2-rc.5",
+    "reader": "qwen-1.5b",
+    "packageSha256": "e468b28700f3d0628b67cf16ae9d5aff3c9b5ec45a4d8866f3d214a1952cc02f",
+    "rows": [
+      {
+        "statement": "我的座位是东排。她的座位不是南排，而是北排。",
+        "writeExitCode": 0,
+        "command": "/mindmem get 座位",
+        "expected": "东排",
+        "actual": "东排",
+        "passed": true,
+        "acknowledgementChars": 9,
+        "acknowledgementSha256": "ffa9337578c425bd54f1115dd7281a8cc4b2f9a157ff1a26e4f4ed461a78c56f"
+      },
+      {
+        "statement": "我的座位不是东排，而是北排。",
+        "writeExitCode": 0,
+        "command": "/mindmem get 座位",
+        "expected": "北排",
+        "actual": "北排",
+        "passed": true,
+        "acknowledgementChars": 31,
+        "acknowledgementSha256": "6cf72b81e76b40089d3f731b4573beb3efd08dc718af03a69049b1505d86aa76"
+      }
+    ]
+  }
+}

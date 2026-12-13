@@ -1,0 +1,201 @@
+{
+  "packageSha256": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
+  "protocolSha256": "5271e5175c5fd99f89b76f027896d5f84f39dee2007f2f2263e45a5c5400b974",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "reader": "qwen-1.5b",
+  "instruction": "根据历史记录及问题，从下方选项中选一个最合适的答案。即使依据不足也请选一个。只输出所选选项对应的一个大写字母，不要输出解释、标点或其他文字。",
+  "comparison": "First eight IDs of the fixed 24-scene extraction subset. One fresh, real DSH query per arm. Candidate ingests prior turns in separate sessions. Mem0 OSS 3.3.1 infer=true supplies its native saved context through a DSH pre-step adapter. Identical options as a system prompt. Scores exact uppercase letters only.",
+  "finishedAt": "2026-12-12T00:16:16.438Z",
+  "run": "Previously public round7 regression, same eight historical scenes, first local RC10 run.",
+  "arms": {
+    "candidate": {
+      "correct": 3,
+      "total": 8,
+      "invalid": 0
+    },
+    "mem0": {
+      "correct": 2,
+      "total": 8,
+      "invalid": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "47-166/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "ae348d4ea6b90d64046a51ffa52be642d2d8297831d0e86f9e6b1604dd3926aa",
+      "contextChars": 74,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "47-166/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "6d2b6635787f96eb34842a877e12e94395d1a1df619f4fcf584b797dbc5e6f70",
+      "contextChars": 49,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "45-113/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "af47e2cb9843b3090b9a07f187a9edfef90acb9319ef4ce91ad3a9613d077678",
+      "contextChars": 35,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": true
+    },
+    {
+      "id": "45-113/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "f630fd627703d57121e83ab949d21d64b5525a1bcc8d1bc9c684d7f68c58ccb5",
+      "contextChars": 66,
+      "turns": 4,
+      "acknowledgementErrors": 0,
+      "correct": true
+    },
+    {
+      "id": "52-7/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "contextSha256": "57ba8bf1f79c8aebcb20f4a1b5b658038c1e5bb6e511f8e147d62085fdbcbba3",
+      "contextChars": 81,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "52-7/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "d4f1ac315a2297d2bbbce12f29608deac28ff2b6cba1013f3ec8a323c9c90f41",
+      "contextChars": 143,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "3-1/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "a5d486a21e26ee9d82e1affc76cddfdd18e538fe686a0258369250fb0a4e46a5",
+      "contextChars": 219,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "3-1/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contextChars": 0,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "33-113/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "abdc8095338181c7c966e9ebd91f5ed74152fbb80f88c893b0db9ba4e5fa5ccd",
+      "contextChars": 72,
+      "turns": 4,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "33-113/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "b25cb7760614c06bdfc7b43e18cb67c2cb353bcbb95b265023df913033a070f8",
+      "contextChars": 104,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "40-210/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "037d34fe11e380c0dad5cb80e4945f8895fe35d078030058bee517781e77d561",
+      "contextChars": 247,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": true
+    },
+    {
+      "id": "40-210/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "6968e08ccf653cda42c183e447d6abcebd86d77f209ad2a24e4d1852c1e58d7d",
+      "contextChars": 66,
+      "turns": 4,
+      "acknowledgementErrors": 0,
+      "correct": true
+    },
+    {
+      "id": "35-53/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "contextSha256": "f82a87561c42f08cc2800d13db976ac2d9fe8a000cf4f9b09a1ef02e52e12b20",
+      "contextChars": 64,
+      "turns": 4,
+      "acknowledgementErrors": 0,
+      "correct": true
+    },
+    {
+      "id": "35-53/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+      "contextSha256": "f487f2e68864617bc389bc4202b199ba7efc99ce32709a0f118e86bc638769da",
+      "contextChars": 79,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "48-214/0",
+      "arm": "mem0",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "199ad0c4a2658ffd2a20eefe340587aa3c74de6fc0659ddbe8e26f06fea5bf82",
+      "contextChars": 159,
+      "turns": 0,
+      "acknowledgementErrors": 0,
+      "correct": false
+    },
+    {
+      "id": "48-214/0",
+      "arm": "candidate",
+      "formatValid": true,
+      "responseHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "contextSha256": "093ce38e4fe03258e686ad4ec5aba8c73747d649e01ee2953da40e05e9f5f4e6",
+      "contextChars": 67,
+      "turns": 2,
+      "acknowledgementErrors": 0,
+      "correct": false
+    }
+  ]
+}

@@ -10,8 +10,13 @@ import { findDsh } from './dsh-cli.mjs';
 import { gatewayBaseUrl } from './gateway-config.cjs';
 
 const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
-assert(archive, 'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz> [--sodu]');
+assert(
+  archive,
+  'Usage: node scripts/chinese-dialogue-smoke.mjs <plugin.tgz> [--sodu] [--followups | --notebook]',
+);
 const sodu = process.argv.slice(3).includes('--sodu');
+const notebook = process.argv.slice(3).includes('--notebook');
+const followups = notebook || process.argv.slice(3).includes('--followups');
 const cli = await findDsh();
 const provider = sodu ? 'sodu' : 'local-reader';
 const model = sodu ? process.env.SODU_MODEL : process.env.DSH_SMOKE_MODEL ?? 'qwen-1.5b';
@@ -32,8 +37,14 @@ const cwd = join(root, 'workspace'),
   home = join(root, 'profile');
 const run = promisify(execFile);
 const env = { ...process.env, DSH_HOME: home, DSH_DIALOGUE_READER_TOKEN: 'local' };
-const invoke = (...args) =>
-  run(process.execPath, [cli, ...args], { cwd, env, timeout: 180000, windowsHide: true });
+const invokeAt = (workspace, ...args) =>
+  run(process.execPath, [cli, ...args], {
+    cwd: workspace,
+    env,
+    timeout: 180000,
+    windowsHide: true,
+  });
+const invoke = (...args) => invokeAt(cwd, ...args);
 try {
   await mkdir(cwd);
   await invoke('headless', '--dump-config');
@@ -87,6 +98,14 @@ try {
         },
         { id: 'agent-default-model', config: { provider, model } },
         ...disabled.map((id) => ({ id, disabled: true })),
+        ...(followups
+          ? [
+              {
+                id: 'session-persistence-jsonl',
+                config: { root: join(root, 'logs'), compression: 'none' },
+              },
+            ]
+          : []),
         {
           id: 'system-prompt',
           config: {
@@ -111,23 +130,28 @@ try {
     '--approval-policy',
     'never',
   ];
-  const question = '周岚问船票改签时，宋平让她去哪个窗口？';
-  const acknowledged = /^已记下。$/u;
-  const turns = [
-    ['周岚：船票改签要到哪个窗口办理？', acknowledged],
-    ['宋平：得去南楼二层的青禾窗口办理。', acknowledged],
-    [question, /青禾窗口/u],
-    ['宋平刚才说了什么？', /^宋平说：“得去南楼二层的青禾窗口办理。”$/u],
-    ['周岚刚才说了什么？', /^周岚说：“船票改签要到哪个窗口办理？”$/u],
-    ['姜禾刚才说了什么？', /^(?![\s\S]*(?:青禾|改签))[\s\S]*\S/u],
-    ['/mindmem forget all', /erased [1-9]/iu],
-    ['宋平刚才说了什么？', /^(?![\s\S]*青禾).+/u],
-    [question, /^(?![\s\S]*青禾).+/u],
-  ];
-  for (const [prompt, expected] of turns) {
-    const reply = (await invoke(...args, prompt)).stdout.trim();
-    console.log(JSON.stringify({ prompt, reply }));
-    assert.match(reply, expected);
+  if (followups) {
+    const { runFollowups } = await import('./chinese-followup-smoke.mjs');
+    await runFollowups({ invokeAt, root, args, notebook });
+  } else {
+    const question = '周岚问船票改签时，宋平让她去哪个窗口？';
+    const acknowledged = /^已记下。$/u;
+    const turns = [
+      ['周岚：船票改签要到哪个窗口办理？', acknowledged],
+      ['宋平：得去南楼二层的青禾窗口办理。', acknowledged],
+      [question, /青禾窗口/u],
+      ['宋平刚才说了什么？', /^宋平说：“得去南楼二层的青禾窗口办理。”$/u],
+      ['周岚刚才说了什么？', /^周岚说：“船票改签要到哪个窗口办理？”$/u],
+      ['姜禾刚才说了什么？', /^(?![\s\S]*(?:青禾|改签))[\s\S]*\S/u],
+      ['/mindmem forget all', /erased [1-9]/iu],
+      ['宋平刚才说了什么？', /^(?![\s\S]*青禾).+/u],
+      [question, /^(?![\s\S]*青禾).+/u],
+    ];
+    for (const [prompt, expected] of turns) {
+      const reply = (await invoke(...args, prompt)).stdout.trim();
+      console.log(JSON.stringify({ prompt, reply }));
+      assert.match(reply, expected);
+    }
   }
 } finally {
   await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

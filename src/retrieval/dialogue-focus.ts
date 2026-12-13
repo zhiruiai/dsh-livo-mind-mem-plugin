@@ -8,6 +8,22 @@ const unknownDimension =
   /(?:什么|怎样的|哪种)(?:样的)?(?:身份|职业|态度|口气|语气|意思|关系|心情|意图|环境|时间|时刻|地点|地方)|(?:在哪儿|在哪里)(?:工作|说话|交谈)/gu;
 const references = /对话|谈话|聊天|交谈|刚才|那次|当时|说话人|[他她]们?|双方|两(?:个)?人/u;
 
+/** Score each adjacent pair by the conversation vocabulary it covers.
+ * Count a word once per turn, so repeating it within a long utterance
+ * cannot give that pair extra weight. */
+export function overviewCoverage(bodies: string[]): number[] {
+  const terms = bodies.map((body) => new Set(contentWords(body)));
+  const frequency = new Map<string, number>();
+  for (const turn of terms)
+    for (const word of turn) frequency.set(word, (frequency.get(word) ?? 0) + 1);
+  return terms.slice(1).map((right, index) => {
+    const covered = new Set([...terms[index], ...right]);
+    let score = 0;
+    for (const word of covered) score += frequency.get(word)!;
+    return score;
+  });
+}
+
 export function dialogueFocus(
   query: string,
   speakers: string[],

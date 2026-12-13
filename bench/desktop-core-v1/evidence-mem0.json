@@ -1,0 +1,111 @@
+{
+  "arm": "mem0",
+  "budgetProtocolSha256": "81ab4404028b7439bae343aa0738d51d3ac3c92894240bab7e3d9eb77573fcc0",
+  "casesSha256": "31812f0de8e22de000ae49e0574655b33f40279b061b1059cc1bb3aa8fa44c2c",
+  "rows": [
+    {
+      "id": "desk-01",
+      "context": "桑黎负责扫描仪，肖野负责装订机\n用户周末会去肖野那里借一把裁纸刀",
+      "partLengths": [
+        15,
+        16
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-02",
+      "context": "用户提到蓝雀工作坊的签到台放在东侧门廊\n蓝雀的工作坊签到台最初放在东侧门廊，后来搬到了南侧书架旁，东侧门廊摆雨伞。",
+      "partLengths": [
+        19,
+        37
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-03",
+      "context": "User plans to read 'The Catcher in the Rye' next week\nUser was first scheduled to attend the Book Club on Tuesday evening",
+      "partLengths": [
+        53,
+        67
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-04",
+      "context": "user: 组里把松涛植物观察笔记简称为松本。\nuser: 放在茶水柜最上层，雨量登记表锁在木箱里。",
+      "partLengths": [
+        23,
+        26
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-05",
+      "context": "用户提到过桥展的图稿是彩色水粉交付\n过桥展的图稿以彩色水粉交付",
+      "partLengths": [
+        17,
+        13
+      ],
+      "writes": [
+        2,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-06",
+      "context": "段遥喝花草茶只要薄荷\n段遥喝花草茶只要洋甘菊，薄荷留给段遥",
+      "partLengths": [
+        10,
+        18
+      ],
+      "writes": [
+        2,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-07",
+      "context": "User mentioned that they are interested in stage lighting and props for the '季央管剧场' and '齐薇管剧场'. They also mentioned that '柏河' has been coming to the theatre fo\nUser mentioned that '柏河' has been attending rehearsals at the theatre this week.",
+      "partLengths": [
+        160,
+        80
+      ],
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-08",
+      "context": "信封应先交给值班室，然后再由值班室转交给前台\n前台没人时，信封应交给值班室，不能塞进门缝",
+      "partLengths": [
+        22,
+        21
+      ],
+      "writes": [
+        6,
+        3
+      ],
+      "writeFailed": false
+    }
+  ]
+}

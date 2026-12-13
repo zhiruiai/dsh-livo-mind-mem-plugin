@@ -1,0 +1,1151 @@
+{
+  "archive": "dsh-mind-mem-plugin-0.13.0-rc.10.tgz",
+  "sha256": "377ca0fab32a33159678b117a4a04a238cd2d07a67855bc1b35bd505b8e83057",
+  "node": "v24.18.0",
+  "matrix": [
+    {
+      "cli": "0.2.2-rc.1",
+      "test": "headless",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 122.23,
+      "assertions": [
+        "PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "test": "headless",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 129.95,
+      "assertions": [
+        "PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "test": "web",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 29.83,
+      "assertions": [
+        "PASS DSH 0.2.2-rc.1: Web UI, native commands, session isolation and erasure"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "test": "web",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 31.64,
+      "assertions": [
+        "PASS DSH 0.2.2-rc.5: Web UI, native commands, session isolation and erasure"
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "test": "chinese",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 106.75,
+      "passed": 9,
+      "expected": 9,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "宋平告诉周岚，船票改签要去南楼二层的青禾窗口办理。"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "我不知道姜禾刚才说了什么。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "我不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "我不知道。"
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "test": "chinese",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 112.41,
+      "passed": 9,
+      "expected": 9,
+      "turns": [
+        {
+          "prompt": "周岚：船票改签要到哪个窗口办理？",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "宋平：得去南楼二层的青禾窗口办理。",
+          "reply": "已记下。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "宋平告诉她去南楼二层的青禾窗口办理。"
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "宋平说：“得去南楼二层的青禾窗口办理。”"
+        },
+        {
+          "prompt": "周岚刚才说了什么？",
+          "reply": "周岚说：“船票改签要到哪个窗口办理？”"
+        },
+        {
+          "prompt": "姜禾刚才说了什么？",
+          "reply": "我不知道姜禾刚才说了什么。"
+        },
+        {
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 3 memory record(s)."
+        },
+        {
+          "prompt": "宋平刚才说了什么？",
+          "reply": "我不知道。"
+        },
+        {
+          "prompt": "周岚问船票改签时，宋平让她去哪个窗口？",
+          "reply": "不知道。"
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "test": "followups",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 208.59,
+      "passed": 20,
+      "expected": 20,
+      "turns": [
+        {
+          "name": "hazel-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-reply",
+          "prompt": "尹乔：走榛果门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走榛果门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走榛果门。"
+          ],
+          "forbidden": [
+            "薄荷门"
+          ],
+          "found": [
+            "尹乔：走榛果门。"
+          ]
+        },
+        {
+          "name": "absent-speaker",
+          "prompt": "方澈刚才说了什么？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "switch-topic",
+          "prompt": "我们换个话题，我最近在学法语。",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "after-topic-switch",
+          "prompt": "那应该走哪扇门？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "mint-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-reply",
+          "prompt": "尹乔：走薄荷门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走薄荷门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走薄荷门。"
+          ],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": [
+            "尹乔：走薄荷门。"
+          ]
+        },
+        {
+          "name": "after-delete",
+          "prompt": "那应该走哪扇门？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "薄荷门",
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "saturday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期六开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日不能乘坐。阿岚当时说：“晚鸢号只在星期六开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期六开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期六开。"
+          ]
+        },
+        {
+          "name": "sunday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期日开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日可以乘坐。阿岚当时说：“晚鸢号只在星期日开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期日开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期日开。"
+          ]
+        },
+        {
+          "name": "workshop-visit",
+          "prompt": "田原：我想把这把中提琴的琴弓修好。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "workshop-service",
+          "prompt": "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "occupation-inference",
+          "prompt": "温杳是做什么工作的？",
+          "reply": "温杳当时说：“我靠给琴弓更换弓毛和修复提琴吃饭。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ],
+          "forbidden": [],
+          "found": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ]
+        },
+        {
+          "name": "other-person-occupation",
+          "prompt": "杜霞是做什么工作的？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "琴弓",
+            "提琴"
+          ],
+          "found": []
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "test": "followups",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 220.83,
+      "passed": 20,
+      "expected": 20,
+      "turns": [
+        {
+          "name": "hazel-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-reply",
+          "prompt": "尹乔：走榛果门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "hazel-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走榛果门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走榛果门。"
+          ],
+          "forbidden": [
+            "薄荷门"
+          ],
+          "found": [
+            "尹乔：走榛果门。"
+          ]
+        },
+        {
+          "name": "absent-speaker",
+          "prompt": "方澈刚才说了什么？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "switch-topic",
+          "prompt": "我们换个话题，我最近在学法语。",
+          "reply": "我最近在学法语。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 8,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "after-topic-switch",
+          "prompt": "那应该走哪扇门？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "mint-request",
+          "prompt": "阮风：去河岸库送图纸要走哪个门？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-reply",
+          "prompt": "尹乔：走薄荷门。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "mint-elliptical-followup",
+          "prompt": "那应该走哪扇门？",
+          "reply": "尹乔当时说：“走薄荷门。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "尹乔：走薄荷门。"
+          ],
+          "forbidden": [
+            "榛果门"
+          ],
+          "found": [
+            "尹乔：走薄荷门。"
+          ]
+        },
+        {
+          "name": "after-delete",
+          "prompt": "那应该走哪扇门？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "薄荷门",
+            "榛果门"
+          ],
+          "found": []
+        },
+        {
+          "name": "saturday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期六开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "saturday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日不能乘坐。阿岚当时说：“晚鸢号只在星期六开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期六开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期六开。"
+          ]
+        },
+        {
+          "name": "sunday-question",
+          "prompt": "闻杉：去浮灯岛的晚鸢号哪天开？",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-schedule",
+          "prompt": "阿岚：晚鸢号只在星期日开。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "sunday-inference",
+          "prompt": "那星期日能坐这趟船吗？",
+          "reply": "如果你指的是晚鸢号，按记录的班期，星期日可以乘坐。阿岚当时说：“晚鸢号只在星期日开。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "阿岚：晚鸢号只在星期日开。"
+          ],
+          "forbidden": [],
+          "found": [
+            "阿岚：晚鸢号只在星期日开。"
+          ]
+        },
+        {
+          "name": "workshop-visit",
+          "prompt": "田原：我想把这把中提琴的琴弓修好。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "workshop-service",
+          "prompt": "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "occupation-inference",
+          "prompt": "温杳是做什么工作的？",
+          "reply": "温杳当时说：“我靠给琴弓更换弓毛和修复提琴吃饭。”",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ],
+          "forbidden": [],
+          "found": [
+            "温杳：我靠给琴弓更换弓毛和修复提琴吃饭。"
+          ]
+        },
+        {
+          "name": "other-person-occupation",
+          "prompt": "杜霞是做什么工作的？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "琴弓",
+            "提琴"
+          ],
+          "found": []
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "test": "notebook",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 115.2,
+      "passed": 9,
+      "expected": 9,
+      "turns": [
+        {
+          "name": "write-first",
+          "prompt": "迟月：蓝湾展的入口设在旧货栈二层。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "write-second",
+          "prompt": "关桐：蓝湾展的入口在西码头。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "write-note",
+          "prompt": "我的笔记本封面是浅绿色。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "first-speaker",
+          "prompt": "迟月当时说蓝湾展的入口在哪里？",
+          "reply": "迟月当时说蓝湾展的入口在旧货栈二层。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 17,
+          "required": [
+            "迟月：蓝湾展的入口设在旧货栈二层。"
+          ],
+          "forbidden": [
+            "西码头"
+          ],
+          "found": [
+            "迟月：蓝湾展的入口设在旧货栈二层。"
+          ]
+        },
+        {
+          "name": "second-speaker",
+          "prompt": "关桐当时说蓝湾展的入口在哪里？",
+          "reply": "我知道了。关桐当时说蓝湾展的入口在西码头。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 17,
+          "required": [
+            "关桐：蓝湾展的入口在西码头。"
+          ],
+          "forbidden": [
+            "旧货栈"
+          ],
+          "found": [
+            "关桐：蓝湾展的入口在西码头。"
+          ]
+        },
+        {
+          "name": "unknown-speaker",
+          "prompt": "陆峤当时说蓝湾展的入口在哪里？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "西码头",
+            "旧货栈"
+          ],
+          "found": []
+        },
+        {
+          "name": "withdraw",
+          "prompt": "迟月：我收回刚才的说法。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "after-withdrawal",
+          "prompt": "迟月当时说蓝湾展的入口在哪里？",
+          "reply": "我不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "西码头",
+            "旧货栈"
+          ],
+          "found": []
+        },
+        {
+          "name": "after-delete",
+          "prompt": "关桐当时说蓝湾展的入口在哪里？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "西码头",
+            "旧货栈"
+          ],
+          "found": []
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "test": "notebook",
+      "ok": false,
+      "exitCode": 1,
+      "seconds": 114.67,
+      "passed": 8,
+      "expected": 9,
+      "turns": [
+        {
+          "name": "write-first",
+          "prompt": "迟月：蓝湾展的入口设在旧货栈二层。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "write-second",
+          "prompt": "关桐：蓝湾展的入口在西码头。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "write-note",
+          "prompt": "我的笔记本封面是浅绿色。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "first-speaker",
+          "prompt": "迟月当时说蓝湾展的入口在哪里？",
+          "reply": "蓝湾展的入口设在旧货栈二层。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 14,
+          "required": [
+            "迟月：蓝湾展的入口设在旧货栈二层。"
+          ],
+          "forbidden": [
+            "西码头"
+          ],
+          "found": [
+            "迟月：蓝湾展的入口设在旧货栈二层。"
+          ]
+        },
+        {
+          "name": "second-speaker",
+          "prompt": "关桐当时说蓝湾展的入口在哪里？",
+          "reply": "蓝湾展的入口在西码头。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 10,
+          "required": [
+            "关桐：蓝湾展的入口在西码头。"
+          ],
+          "forbidden": [
+            "旧货栈"
+          ],
+          "found": [
+            "关桐：蓝湾展的入口在西码头。"
+          ]
+        },
+        {
+          "name": "unknown-speaker",
+          "prompt": "陆峤当时说蓝湾展的入口在哪里？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "西码头",
+            "旧货栈"
+          ],
+          "found": []
+        },
+        {
+          "name": "withdraw",
+          "prompt": "迟月：我收回刚才的说法。",
+          "reply": "已记下。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": null,
+          "required": [],
+          "forbidden": [],
+          "found": []
+        },
+        {
+          "name": "after-withdrawal",
+          "prompt": "迟月当时说蓝湾展的入口在哪里？",
+          "reply": "不知道。",
+          "answerOk": true,
+          "evidenceOk": true,
+          "outputTokens": 3,
+          "required": [],
+          "forbidden": [
+            "西码头",
+            "旧货栈"
+          ],
+          "found": []
+        },
+        {
+          "name": "after-delete",
+          "prompt": "关桐当时说蓝湾展的入口在哪里？",
+          "reply": "关桐当时说蓝湾展的入口在地下一层。",
+          "answerOk": false,
+          "evidenceOk": true,
+          "outputTokens": 14,
+          "required": [],
+          "forbidden": [
+            "西码头",
+            "旧货栈"
+          ],
+          "found": []
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.1",
+      "test": "contacts",
+      "ok": false,
+      "exitCode": 1,
+      "seconds": 147.14,
+      "passed": 12,
+      "expected": 14,
+      "turns": [
+        {
+          "world": "one",
+          "name": "record",
+          "prompt": "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "author",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "third-party",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "钟表修复师",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "unmentioned",
+          "prompt": "陆洵的职业是什么？",
+          "reply": "不知道。",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "erase",
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 2 memory record(s).",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "erased-author",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "不知道。",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "erased-third-party",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "工程师",
+          "pass": false
+        },
+        {
+          "world": "two",
+          "name": "record",
+          "prompt": "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "author",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "third-party",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "钟表修复师",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "unmentioned",
+          "prompt": "陆洵的职业是什么？",
+          "reply": "不知道。",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "erase",
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 2 memory record(s).",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "erased-author",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "工程师",
+          "pass": false
+        },
+        {
+          "world": "two",
+          "name": "erased-third-party",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "不知道。",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "cli": "0.2.2-rc.5",
+      "test": "contacts",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 153.94,
+      "passed": 14,
+      "expected": 14,
+      "turns": [
+        {
+          "world": "one",
+          "name": "record",
+          "prompt": "我叫纪栀，我的职业是花艺师。我的同事薛淮是一名钟表修复师。",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "author",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "third-party",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "钟表修复师",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "unmentioned",
+          "prompt": "陆洵的职业是什么？",
+          "reply": "我不知道。",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "erase",
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 2 memory record(s).",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "erased-author",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "我不知道。",
+          "pass": true
+        },
+        {
+          "world": "one",
+          "name": "erased-third-party",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "我不知道。",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "record",
+          "prompt": "我叫薛淮，我的职业是花艺师。我的同事纪栀是一名钟表修复师。",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "author",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "花艺师",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "third-party",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "钟表修复师",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "unmentioned",
+          "prompt": "陆洵的职业是什么？",
+          "reply": "我不知道。",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "erase",
+          "prompt": "/mindmem forget all",
+          "reply": "Erased 2 memory record(s).",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "erased-author",
+          "prompt": "薛淮的职业是什么？",
+          "reply": "不知道。",
+          "pass": true
+        },
+        {
+          "world": "two",
+          "name": "erased-third-party",
+          "prompt": "纪栀的职业是什么？",
+          "reply": "我不知道。",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}
