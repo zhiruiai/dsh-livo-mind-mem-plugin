@@ -10,7 +10,8 @@ function situation(clause: string) {
     .replace(/已经|正在/gu, '')
     .replace(/了$/u, '')
     .replace(/^有人在([\p{Script=Han}]{2,12})$/u, '$1有人')
-    .replace(/(?:空无一人|空着|没有人|没人|无人)(?:在场|在岗|值班|值守)?$/u, '无人');
+    .replace(/(?:空无一人|空着|没有人|没人|无人)(?:在场|在岗|值班|值守)?$/u, '无人')
+    .replace(/有人(?:在场|在岗|值班|值守)$/u, '有人');
 }
 
 interface Lookup {
@@ -87,8 +88,14 @@ export function matchingProcedure(lookup: Lookup, rows: Observation[]) {
       // a withdrawal, but an earlier one must never displace it.
       cutoff = rows.find(
         (other) =>
-          other.value.includes(rule.subject) &&
-          /撤回|撤销|作废|取消|不再|失效|更正/u.test(other.value),
+          !conditionalRecord(other.value) &&
+          (other.value.includes(rule.subject) ||
+            (!!rule.event &&
+              other.value.includes(rule.event) &&
+              /安排|约定|流程|规定/u.test(other.value))) &&
+          /撤回|撤销|作废|取消|不再|失效|更正|改交|改为|改成|改由|换成|改放|改送|(?:现在|以后|改)(?:要|该)?(?:交给|送到|放在)/u.test(
+            other.value,
+          ),
       )?.at;
     }
     if (cutoff != null && row.at <= cutoff) return match ?? 'conflict';

@@ -270,20 +270,31 @@ export class MemoryEngine {
     return true;
   }
 
-  /** A missing speaker can only be verified against a complete, visible set
-   * of original source records. Truncated, expired and hidden sources veto. */
-  completeLookupSources(input: MemoryRead): Observation[] | null {
+  /** Missing speakers require the whole archive. For an explicit handoff,
+   * only the named item and event can identify a competing instruction.
+   * Truncated, expired and hidden sources in the checked set still veto. */
+  completeLookupSources(
+    input: MemoryRead,
+    handoff?: { subject: string; event?: string },
+  ): Observation[] | null {
     const { role, subject, speaker, audience: members } = input;
     if (members.length !== 1 || members[0] !== subject || speaker !== subject) return null;
     const revision = this.revision();
+    const terms = handoff ? [handoff.subject, ...(handoff.event ? [handoff.event] : [])] : [];
+    if (terms.some((term) => !term || term.length > 20)) return null;
+    const filter = terms.length
+      ? ' AND (' + terms.map(() => 'instr(quote, ?) > 0').join(' OR ') + ')'
+      : '';
     const sources = this.#db
       .prepare(
-        `SELECT id,quote FROM mem_states WHERE role=? AND subject=?
-          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=? LIMIT 65`,
+        `SELECT id,quote FROM mem_states WHERE role=? AND subject=?${filter}
+          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=?${filter} LIMIT 65`,
       )
-      .all(role, subject, role, subject);
+      .all(role, subject, ...terms, role, subject, ...terms);
     if (sources.length > 64) return null;
-    const visible = this.listObservations(input);
+    const visible = this.listObservations(input).filter(
+      (row) => !terms.length || terms.some((term) => row.value.includes(term)),
+    );
     const quotes = new Map(visible.map((row) => [row.id, row.value]));
     return this.revision() === revision &&
       sources.every((row) => typeof row.id === 'string' && quotes.get(row.id) === row.quote)

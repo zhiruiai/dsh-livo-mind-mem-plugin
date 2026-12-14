@@ -22,11 +22,11 @@ test('a scoped duty and a named event roster stay together without an online sel
       id: 'r' + at,
       captureEpisodes: 'conversation',
     });
-  const ask = async (changes = {}) => {
+  const ask = async (changes = {}, mind = true) => {
     const { result, plan } = await selectMemory({
       engine,
       read: { ...scope, at: 12, text: question, ...changes },
-      mind: true,
+      mind,
       reasoner: false,
       provider: 'local',
       model: 'local',
@@ -55,8 +55,72 @@ test('a scoped duty and a named event roster stay together without an online sel
   add(5, '春游那天的领队换人了。');
   assert.equal((await ask()).result.action, 'clarify');
   assert.equal((await ask({ asOf: 4 })).answer, '江舟');
+  add(6, '春游当天的领队是何慧。');
+  add(7, '春游当日的领队改由林乔担任。');
+  const reassigned = await ask();
+  assert.equal(reassigned.answer, '林乔');
+  assert.deepEqual(
+    reassigned.result.evidence.map(({ id, text }) => [id, text]),
+    [
+      ['r1', policy],
+      ['r7', '春游当日的领队改由林乔担任。'],
+    ],
+  );
+  assert.equal((await ask({ asOf: 4 })).answer, '江舟');
+  assert.equal((await ask({ asOf: 5 })).result.action, 'clarify');
+  assert.equal((await ask({ asOf: 6 })).answer, '何慧');
+  assert.notEqual((await ask({}, false)).answer, '林乔');
+  assert.notEqual((await ask({ audience: ['a', 'b'] })).answer, '林乔');
+  add(8, '春游当天的领队安排已撤销。');
+  assert.equal((await ask()).result.action, 'clarify');
   engine.forget({ ...scope, at: 9, id: 'purge', key: '*' });
   assert.deepEqual((await ask()).result.evidence, []);
+});
+
+test('roster changes respect exact event, item and role identities and observation time', () => {
+  const q = '画展结束后，画笔应该交给谁？';
+  const rule = '画笔由当天的指导老师接收。';
+  const old = '画展当天的指导老师是何明。';
+  const change = '画展当天的指导老师改为李雯。';
+  const vacancy = '画展当天的指导老师不再是何明了。';
+  const appointment = '画展那天的指导老师是江瑜。';
+  function resolve(...sources) {
+    const rows = [[0, rule], [1, old], ...sources].map(([at, value], i) => ({
+      value,
+      at,
+      id: String(i),
+    }));
+    const forward = attributedEvidence(q, rows);
+    const reverse = attributedEvidence(q, rows.reverse());
+    assert.equal(forward[0]?.answer, reverse[0]?.answer);
+    return forward[0]?.answer;
+  }
+  assert.equal(
+    resolve(
+      [2, '儿童画展当天的指导老师改为沈钰。'],
+      [3, '画展当天的副指导老师换人了。'],
+      [4, '油画笔归还安排已取消。'],
+    ),
+    '何明',
+  );
+  assert.equal(resolve([2, vacancy]), undefined);
+  assert.equal(resolve([2, vacancy], [3, appointment]), '江瑜');
+  assert.equal(resolve([2, '撤回画展当天的指导老师任命。']), undefined);
+  assert.equal(resolve([2, '撤回画展当天的指导老师任命。'], [3, appointment]), '江瑜');
+  assert.equal(resolve([2, '画展当天的指导老师由何明改为柳青。']), '柳青');
+  assert.equal(resolve([2, '更正：画展当天的指导老师是周宁。']), '周宁');
+  assert.equal(resolve([3, change], [2, appointment]), '李雯');
+  assert.equal(resolve([2, change], [3, appointment]), undefined);
+  assert.equal(resolve([2, change], [2, appointment]), undefined);
+  assert.equal(resolve([2, vacancy], [2, appointment]), undefined);
+  assert.equal(resolve([undefined, change]), undefined);
+  for (const restriction of [
+    '画笔归还安排已撤销。',
+    '取消画笔的归还计划。',
+    '画笔不能再交给指导老师。',
+    '画笔不再由当天的指导老师接收。',
+  ])
+    assert.equal(resolve([2, restriction], [3, change]), undefined, restriction);
 });
 
 test('never join competing, quoted, conditional or unrelated assignments', () => {
@@ -86,6 +150,12 @@ test('never join competing, quoted, conditional or unrelated assignments', () =>
     '春游那天的领队是江舟吗？',
     '春游那天的领队是她。',
     '春游那天的领队是江舟或谢宁。',
+    '春游那天的领队改为待定。',
+    '春游那天的领队改由对方担任。',
+    '春游那天的领队改成江舟了吗？',
+    '如果春游那天的领队改为江舟。',
+    '他说：“春游那天的领队改为江舟。”',
+    '春游那天的领队改由江舟担任，但不要告诉别人。',
   ])
     assert.equal(answer(question, policy, line), undefined);
   for (const q of [

@@ -167,6 +167,27 @@ test('an exclusive weekday calculation is bound to its source, audience and exac
 });
 
 const start = {type:'block-start',index:2,blockType:'text'};
+test('handoff checks revalidate the pending reply before its first text chunk', async () => {
+  for (const race of ['none','withdrawn','revised','amended','attachment','history']) {
+    const h=harness(), question='大厅无人。按约定把签收单交给谁？', answer='值班员';
+    h.user.content[0].text=question;
+    let visible=true;
+    h.register({tentative:true,selectedSources:true,verifiedHandoff:{question,answer}},()=>visible);
+    if (race==='history') {
+      const raw=transcript('还得先看前面说了什么。');
+      assert.deepEqual(await h.run(raw,{...h.request,messages:[{role:'assistant',content:[]},...h.request.messages]}),raw);
+      continue;
+    }
+    const stream=h.open()[Symbol.asyncIterator]();
+    assert.equal((await stream.next()).value.type,'block-start');
+    if(race==='withdrawn')visible=false;
+    if(race==='revised')h.revise();
+    if(race==='amended')h.user.content[0].text='请立即替我转交。';
+    if(race==='attachment')h.user.content.push({type:'image',url:'fixture'});
+    assert.equal((await stream.next()).value.text,race==='none'?answer:'无法核对这项交接安排。',race);
+    await stream.return();
+  }
+});
 test('a grounded conversational follow-up rechecks the selected quotation before delivery',async()=>{
   for(const change of ['none','withdraw','different-source']) {
     const h=harness(),question='那该走哪扇门？',answer='叶汀当时说：“走云杉门。”';

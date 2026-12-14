@@ -65,6 +65,39 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a verified handoff uses the applicable whole record in a fresh private session', async t => {
+  const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
+  const staffed='退票时，有人在服务台就把登记表交给检票员。';
+  const empty='如果服务台没人，登记表得交给接待处，不能放进抽屉。';
+  const query='退票时，现在服务台有人。按约定该把登记表交给谁？';
+  const ask=async (text, extra={})=>{
+    const current=session(randomUUID());
+    const admitted=await run.step(current,[human(text)]);
+    return run.reply(current,admitted.messages,extra);
+  };
+  await run(session('one'),[human(staffed)]);
+  await run(session('two'),[human(empty)]);
+  assert.equal(await ask(query),'检票员');
+  assert.equal(await ask('现在服务台空着。按约定登记表该交到哪里？'),'接待处');
+  assert.equal(await ask(query,{system:'只输出 JSON 格式的结果。'}),'reader passthrough');
+  for(const text of [
+    '退票时，现在服务台有人。登记表是什么颜色？',
+    '现在服务台有人。按约定该把登记表交给谁？',
+    '退票时，现在服务台有人。按约定该把登记表交给谁签字？',
+    '退票时，现在服务台有人。按约定该把登记表交给谁还是自己保管？',
+    '服务台空着，但服务台已经有人了。登记表交给谁？',
+    '我还不确定，服务台空着。按约定登记表该交到哪里？',
+    '如果服务台空着。按约定登记表该交到哪里？',
+    '服务台空着。按约定登记表不该交给谁？',
+    '服务台空着。按约定登记表放在哪里？',
+  ]) assert.ok(!['检票员','接待处'].includes(await ask(text)),text);
+  const current=session('before-change');
+  const pending=await run.step(current,[human(query)]);
+  await run(session('three'),[human('退票时，登记表改交服务中心。')]);
+  assert.notEqual(await run.reply(current,pending.messages),'检票员');
+  assert.notEqual(await ask(query),'检票员');
+});
+
 test('a dedicated profile reader abstains on an unmentioned person only after an unsupported selection', async t => {
   const run = host(t,{reasoner:true,captureEpisodes:'conversation'});
   const q = '远杭的职业是什么？';

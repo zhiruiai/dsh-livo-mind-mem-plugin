@@ -33,6 +33,10 @@ export interface AnswerContext {
         question: string;
         answer: string;
     };
+    verifiedHandoff?: {
+        question: string;
+        answer: string;
+    };
     verifiedDialogue?: {
         question: string;
         answer: string;
@@ -46,7 +50,7 @@ export interface AnswerContext {
     };
 }
 export interface GroundedCandidate {
-    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact' | 'weekday_schedule';
+    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact' | 'handoff' | 'weekday_schedule';
     certainty: 'direct';
     answer: string;
     value: string;

@@ -129,9 +129,13 @@ function resolveContext(
   if (result.reason === 'confirm_external_action')
     return { action: 'clarify', reason: result.reason };
   if (
-    ['mind_evidence', 'passage_recall', 'attributed_recall', 'speaker_quote'].includes(
-      result.reason,
-    ) &&
+    [
+      'mind_evidence',
+      'passage_recall',
+      'attributed_recall',
+      'procedure_recall',
+      'speaker_quote',
+    ].includes(result.reason) &&
     !suppressed &&
     result.evidence?.length
   ) {

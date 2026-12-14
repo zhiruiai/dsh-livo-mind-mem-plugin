@@ -13,7 +13,9 @@ import { isChineseTurn } from '../answer/presentation.js';
 import type { AnswerContext } from '../answer/types.js';
 import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
 import { dialogueFollowup, recordedDialogueAnswer } from '../answer/recorded-dialogue.js';
+import { recordedHandoffAnswer } from '../answer/recorded-handoff.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
+import { conditionalRecord } from '../language/conditional-record.js';
 import { speakerLine } from '../language/speaker-line.js';
 import {
   parseBoundaries,
@@ -407,7 +409,9 @@ export function apply(ctx: Context, config: Config = {}): void {
           message.content[0].type === 'text' &&
           context?.selectedSources &&
           context.tentative &&
-          (weekdayTripQuestion(text) ?? dialogueFollowup(text));
+          (result.reason === 'procedure_recall'
+            ? { kind: 'handoff' as const }
+            : (weekdayTripQuestion(text) ?? dialogueFollowup(text)));
         if (freshQuestion && context) {
           const verify = () => {
             const current = identity(profile, config, session, message);
@@ -418,6 +422,17 @@ export function apply(ctx: Context, config: Config = {}): void {
             )
               return null;
             const at = Date.now();
+            if ('kind' in freshQuestion && freshQuestion.kind === 'handoff') {
+              const rule = conditionalRecord(result.evidence[0].text);
+              if (!rule) return null;
+              const archive = engine.completeLookupSources({ ...read, at }, rule);
+              if (!archive) return null;
+              return recordedHandoffAnswer(
+                text,
+                result.evidence,
+                archive.filter((row) => row.id !== message.id),
+              );
+            }
             const sources =
               'kind' in freshQuestion && freshQuestion.kind === 'speaker'
                 ? engine.completeLookupSources({ ...read, at })
@@ -431,6 +446,8 @@ export function apply(ctx: Context, config: Config = {}): void {
           const answer = verify();
           if (answer) {
             if ('day' in freshQuestion) context.verifiedSchedule = { question: text, answer };
+            else if (freshQuestion.kind === 'handoff')
+              context.verifiedHandoff = { question: text, answer };
             else
               context.verifiedDialogue = {
                 question: text,

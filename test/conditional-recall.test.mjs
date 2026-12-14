@@ -3,6 +3,7 @@ import test from 'node:test';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
 import { responseContext } from '../lib/harness/recall-context.js';
 import { conditionalRecord } from '../lib/language/conditional-record.js';
+import { recordedHandoffAnswer } from '../lib/answer/recorded-handoff.js';
 import { MemoryEngine, isConversationSource } from '../lib/memory/engine.js';
 import { factsForWrite, selectMemory } from '../lib/retrieval/selection.js';
 
@@ -180,4 +181,63 @@ test('a conditional does not admit an example, command, permission, revocation o
     '如果冷库停电，样品得放在仓库，不能发送给客户。',
   ])
     assert.equal(isConversationSource(source), false, source);
+});
+
+test('only a complete, current citation with an unambiguous target supports a handoff answer', () => {
+  const text = '收件处没人。按约定该把包裹交给谁？';
+  const quote = '如果收件处没人，包裹得交给管理员，不能留在门口。';
+  const row = { id: 'kept', value: quote, at: 2 };
+  const citation = { id: row.id, text: quote, at: row.at };
+  const check = (source, rest = [], evidence = {}) =>
+    recordedHandoffAnswer(
+      text,
+      [{ ...citation, text: source, ...evidence }],
+      [...rest, { ...row, value: source }],
+    );
+  assert.equal(check(quote), '管理员');
+  for (const edit of [{ id: 'other' }, { at: 3 }, { sourceForm: 'excerpt' }, { excerpt: '管理员' }])
+    assert.equal(check(quote, [], edit), null);
+  for (const other of [
+    '包裹现在交给门卫。',
+    '包裹已改交门卫。',
+    '上次包裹安排作废。',
+    '如果收件处没人，包裹交给门卫。',
+  ])
+    assert.equal(check(quote, [{ id: 'other', at: 4, value: other }]), null);
+  for (const target of [
+    '管理员或者门卫',
+    '管理员并登记',
+    '管理员，不能交给管理员',
+    '管理员再交给门卫',
+    '管理员签字',
+  ])
+    assert.equal(check('如果收件处没人，包裹得交给' + target + '。'), null, target);
+  assert.equal(recordedHandoffAnswer(text, [citation], []), null);
+  assert.equal(recordedHandoffAnswer(text, [citation, citation], [row]), null);
+});
+
+test('unrelated history does not exhaust the completeness check for a named handoff', (t) => {
+  const { engine, store } = fixture(t);
+  const record = '退票时，有人在服务台就把登记表交给检票员。';
+  const scope = conditionalRecord(record);
+  store(1, record);
+  for (let n = 2; n <= 80; n++) store(n, '南区的读书笔记写到了第' + n + '页。');
+  const read = { ...owner, at: 100 };
+  assert.equal(engine.completeLookupSources(read), null);
+  assert.deepEqual(
+    engine.completeLookupSources(read, scope).map((row) => row.value),
+    [record],
+  );
+  assert.equal(
+    engine.completeLookupSources({ ...read, audience: ['owner', 'guest'] }, scope),
+    null,
+  );
+  store(81, '之前退票时的安排取消了。');
+  const visible = engine.completeLookupSources(read, scope);
+  const evidence = [{ id: 'write-1', text: record, at: 1 }];
+  assert.equal(
+    recordedHandoffAnswer('退票时，服务台有人。登记表交给谁？', evidence, visible),
+    null,
+  );
+  assert.equal(engine.completeLookupSources({ ...read, asOf: 80 }, scope), null);
 });

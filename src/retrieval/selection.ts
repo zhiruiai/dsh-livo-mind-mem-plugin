@@ -169,7 +169,8 @@ export async function selectMemory({
         const matched = matchingProcedure(lookup, engine.listObservations(query));
         if (matched === 'conflict')
           return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
-        if (matched && revision === engine.revision()) return early(dialogueDecision([matched]));
+        if (matched && revision === engine.revision())
+          return early({ ...dialogueDecision([matched]), reason: 'procedure_recall' });
       }
     }
   }

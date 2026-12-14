@@ -196,12 +196,16 @@ function recoverBareAnswer(answer: string, text: string, data: AnswerContext | n
 }
 
 function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | null {
-  const verified = data?.verifiedSchedule ?? data?.verifiedDialogue;
+  const verified = data?.verifiedSchedule ?? data?.verifiedDialogue ?? data?.verifiedHandoff;
   if (verified?.question === text && data?.selectedSources && data.tentative) {
     const answer = verified.answer;
     return {
       candidate: {
-        kind: data.verifiedSchedule ? 'weekday_schedule' : 'verbatim',
+        kind: data.verifiedSchedule
+          ? 'weekday_schedule'
+          : data.verifiedHandoff
+            ? 'handoff'
+            : 'verbatim',
         certainty: 'direct',
         answer,
         value: answer,
@@ -532,10 +536,13 @@ export function installAnswerCheck(
     if (entry.verifiedQuestion && entry.check.candidate) {
       const question = entry.verifiedQuestion,
         answer = entry.check.candidate.answer;
+      const handoff = entry.check.candidate.kind === 'handoff';
       const missing =
         entry.check.candidate.kind === 'weekday_schedule'
           ? '无法核对这趟班次。'
-          : '没有可核对的原话。';
+          : handoff
+            ? '无法核对这项交接安排。'
+            : '没有可核对的原话。';
       const sameQuestion = () =>
         request.messages === messages &&
         messages[at]?.id === entry.humanId &&
@@ -543,6 +550,10 @@ export function installAnswerCheck(
         messages[at].content.length === 1 &&
         messages[at].content[0].type === 'text' &&
         messages[at].content[0].text.trim() === question &&
+        (!handoff ||
+          !/(?:只|仅|必须|请|严格).{0,14}(?:选项|字母|代码|表格|JSON|XML)|(?:respond|return|output).{0,20}(?:JSON|XML|letter)/iu.test(
+            systemText(),
+          )) &&
         (!entry.namedSpeaker ||
           (Boolean(memoryOnlyMissingReply(systemText())) &&
             messages
@@ -620,7 +631,8 @@ export function installAnswerCheck(
       speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
       namedSpeaker: data.verifiedDialogue?.namedSpeaker,
       verifiedQuestion:
-        (data.verifiedSchedule || data.verifiedDialogue)?.question === text && check.direct
+        (data.verifiedSchedule ?? data.verifiedDialogue ?? data.verifiedHandoff)?.question ===
+          text && check.direct
           ? text
           : undefined,
       revision: engine.revision(),
