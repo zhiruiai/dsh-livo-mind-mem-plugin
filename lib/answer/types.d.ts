@@ -32,6 +32,7 @@ export interface AnswerContext {
     verifiedSchedule?: {
         question: string;
         answer: string;
+        period?: boolean;
     };
     verifiedHandoff?: {
         question: string;
@@ -50,7 +51,7 @@ export interface AnswerContext {
     };
 }
 export interface GroundedCandidate {
-    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact' | 'handoff' | 'weekday_schedule';
+    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact' | 'handoff' | 'schedule_period' | 'weekday_schedule';
     certainty: 'direct';
     answer: string;
     value: string;

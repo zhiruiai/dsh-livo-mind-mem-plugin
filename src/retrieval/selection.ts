@@ -230,13 +230,15 @@ export async function selectMemory({
         read.audience?.length === 1 &&
         read.audience[0] === read.subject &&
         (local.action === 'skip' ||
+          local.reason === 'ambiguous_topic' ||
           local.kind === 'episode' ||
           (local.reason === 'supported_memory' && local.grounding !== 'direct'))
       ) {
         const schedule = schedulePeriod(read.text, observations);
         if (schedule === 'conflict')
           return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
-        if (schedule && revision === engine.revision()) return early(dialogueDecision([schedule]));
+        if (schedule && revision === engine.revision())
+          return early({ ...dialogueDecision([schedule]), reason: 'schedule_recall' });
       }
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn)

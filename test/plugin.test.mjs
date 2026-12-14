@@ -87,6 +87,31 @@ test('earlier questions do not cancel the duty roster when a later session asks 
   assert.notEqual(await query(), '谢远');
 });
 
+test('a verified schedule quotes the requested period only and rechecks cancellation at reply time',async t=>{
+  const run=host(t,{reasoner:true,captureEpisodes:'conversation'});
+  const write=text=>run(session(randomUUID()),[human(text)]);
+  const ask=async(text,extra={})=>{
+    const current=session(randomUUID());
+    const step=await run.step(current,[human(text)]);
+    return run.reply(current,step.messages,extra);
+  };
+  const question='现在读书分享会是几点？';
+  await write('读书分享会原先排在周日下午四点。');
+  await write('读书分享会已推迟到周二上午八点半，周日留给彩排。');
+  assert.equal(await ask(question),'周二上午八点半');
+  assert.equal(await ask('读书分享会改期前在什么时候？'),'周日下午四点');
+  assert.equal(await ask(question,{system:'请只输出选项字母。'}),'reader passthrough');
+  await write('我以前每周三中午去公园散步。');
+  await write('自从公园换了入口，我就改成每周四傍晚去散步。');
+  assert.equal(await ask('公园换入口前，我每周什么时间散步？'),'每周三中午');
+  assert.equal(await ask('公园换入口后，我每周什么时间散步？'),'每周四傍晚');
+  const current=session(randomUUID());
+  const pending=await run.step(current,[human(question)]);
+  await write('读书分享会安排取消了。');
+  assert.notEqual(await run.reply(current,pending.messages),'周二上午八点半');
+  assert.notEqual(await ask(question),'周二上午八点半');
+});
+
 test('a verified handoff uses the applicable whole record in a fresh private session', async t => {
   const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
   const staffed='退票时，有人在服务台就把登记表交给检票员。';

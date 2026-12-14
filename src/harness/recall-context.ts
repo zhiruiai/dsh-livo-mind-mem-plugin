@@ -134,6 +134,7 @@ function resolveContext(
       'passage_recall',
       'attributed_recall',
       'procedure_recall',
+      'schedule_recall',
       'speaker_quote',
     ].includes(result.reason) &&
     !suppressed &&

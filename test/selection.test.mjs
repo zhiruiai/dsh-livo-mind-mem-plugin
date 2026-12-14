@@ -59,7 +59,7 @@ test('Chinese question can consult a matching episode below the threshold for be
     })}));
   });
   await new Promise(done => server.listen(0,'127.0.0.1',done));
-  t.after(() => new Promise(done => server.close(done)));
+  t.after(() => new Promise(done => { server.close(done); server.closeAllConnections(); }));
   const semantic = {url:'http://127.0.0.1:'+server.address().port+'/v1', model:'fixture'};
   const ask = async text => (await selectMemory({engine,read:{...scope,at:9,text},reasoner:false,semantic})).result;
   const remembered = await ask('陶艺那天的篮子放在哪儿了？');
@@ -79,7 +79,7 @@ test('an explicit history request can see a tentative fact; quiet adaptations st
     res.end(JSON.stringify({data:input.map((_,index) => ({index,embedding:index ? [0.6,0.8] : [1,0]}))}));
   });
   await new Promise(done => server.listen(0,'127.0.0.1',done));
-  t.after(() => new Promise(done => server.close(done)));
+  t.after(() => new Promise(done => { server.close(done); server.closeAllConnections(); }));
   const semantic = {url:'http://127.0.0.1:' + server.address().port + '/v1',model:'fixture',recallOnRequest:true};
   const scope = {role:'reader',subject:'person',speaker:'person',audience:['person']};
   const ask = async (role, text, extra={}) => (await selectMemory({engine:db,

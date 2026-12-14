@@ -1,6 +1,6 @@
 {
   "name": "dsh-mind-mem-plugin",
-  "version": "0.13.0-rc.19",
+  "version": "0.13.0-rc.20",
   "description": "Evidence-linked conversational memory for DeepSeek Harness.",
   "license": "MIT",
   "repository": {
@@ -75,7 +75,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "npm run build",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test --test-concurrency=3 test/*.test.mjs",
     "format": "prettier --write src",
     "format:check": "prettier --check src"
   },

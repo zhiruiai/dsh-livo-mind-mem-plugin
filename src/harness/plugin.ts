@@ -14,6 +14,7 @@ import type { AnswerContext } from '../answer/types.js';
 import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
 import { dialogueFollowup, recordedDialogueAnswer } from '../answer/recorded-dialogue.js';
 import { recordedHandoffAnswer } from '../answer/recorded-handoff.js';
+import { recordedPeriodAnswer } from '../answer/recorded-period.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { speakerLine } from '../language/speaker-line.js';
@@ -411,7 +412,9 @@ export function apply(ctx: Context, config: Config = {}): void {
           context.tentative &&
           (result.reason === 'procedure_recall'
             ? { kind: 'handoff' as const }
-            : (weekdayTripQuestion(text) ?? dialogueFollowup(text)));
+            : result.reason === 'schedule_recall'
+              ? { kind: 'period' as const }
+              : (weekdayTripQuestion(text) ?? dialogueFollowup(text)));
         if (freshQuestion && context) {
           const verify = () => {
             const current = identity(profile, config, session, message);
@@ -422,6 +425,16 @@ export function apply(ctx: Context, config: Config = {}): void {
             )
               return null;
             const at = Date.now();
+            if ('kind' in freshQuestion && freshQuestion.kind === 'period') {
+              const archive = engine.completeLookupSources({ ...read, at });
+              return archive
+                ? recordedPeriodAnswer(
+                    text,
+                    result.evidence,
+                    archive.filter((row) => row.id !== message.id),
+                  )
+                : null;
+            }
             if ('kind' in freshQuestion && freshQuestion.kind === 'handoff') {
               const rule = conditionalRecord(result.evidence[0].text);
               if (!rule) return null;
@@ -446,6 +459,8 @@ export function apply(ctx: Context, config: Config = {}): void {
           const answer = verify();
           if (answer) {
             if ('day' in freshQuestion) context.verifiedSchedule = { question: text, answer };
+            else if (freshQuestion.kind === 'period')
+              context.verifiedSchedule = { question: text, answer, period: true };
             else if (freshQuestion.kind === 'handoff')
               context.verifiedHandoff = { question: text, answer };
             else
