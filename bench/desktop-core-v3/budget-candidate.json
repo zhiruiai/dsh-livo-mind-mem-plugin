@@ -1,0 +1,87 @@
+{
+  "arm": "candidate",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "b0782905ea2c89390182020146c9fa7eafecd4759fff4222ff7c170a2f5dbdbe",
+  "casesSha256": "bf89986b60ea67ef8355273dfefe0cec93d78f5b6e7aa8b97c5c7b70d06f3cad",
+  "protocolSha256": "8d3ea9c22fe94766608b71e1dad12ca6dcbb658a9fe602c084c936ce42e1414d",
+  "budgetProtocolSha256": "4b8f6953d79186fe1c1545d0be0a7b6a46e41905a6a9a45ddb8296f20d84ca9e",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "work-01",
+      "answer": "B",
+      "evidence": "相关历史记录：\n远帆工作室的校样平常由我送到文印间。",
+      "contextChars": 26,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-02",
+      "answer": "B",
+      "evidence": "相关历史记录：\n我外出写生时通常把折叠画架放在车后厢。",
+      "contextChars": 27,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-03",
+      "answer": "B",
+      "evidence": "相关历史记录：\n山岚播客的片头音乐由当期剪辑师选定。",
+      "contextChars": 26,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-04",
+      "answer": "B",
+      "evidence": "相关历史记录：\n在临江社区的义卖会上，方晴管摊位登记，梁远管捐赠品登记。",
+      "contextChars": 36,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-05",
+      "answer": "D",
+      "evidence": "相关历史记录：\n新员工参观原来排在周三上午九点。",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-06",
+      "answer": "A",
+      "evidence": "相关历史记录：\n自从陶艺馆换了老师，我就改成每周一中午去上课。",
+      "contextChars": 31,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-07",
+      "answer": "C",
+      "evidence": "相关历史记录：\n我的保温杯是墨绿色的",
+      "contextChars": 18,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\n陈舟养的是绣球花，周澄借了我一把小铲子。",
+      "contextChars": 28,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

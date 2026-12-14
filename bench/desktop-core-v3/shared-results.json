@@ -1,0 +1,240 @@
+{
+  "budgetProtocolSha256": "4b8f6953d79186fe1c1545d0be0a7b6a46e41905a6a9a45ddb8296f20d84ca9e",
+  "candidateSha256": "b0782905ea2c89390182020146c9fa7eafecd4759fff4222ff7c170a2f5dbdbe",
+  "totalPerArm": 8,
+  "uniqueRequests": 16,
+  "sharedResponses": 8,
+  "correct": {
+    "mem0": 3,
+    "baseline": 4,
+    "candidate": 4
+  },
+  "candidateVsMem0": {
+    "candidateOnly": 1,
+    "referenceOnly": 0,
+    "exactTwoSidedP": 1
+  },
+  "candidateVsBaseline": {
+    "candidateOnly": 0,
+    "referenceOnly": 0,
+    "exactTwoSidedP": 1
+  },
+  "rows": [
+    {
+      "id": "work-01",
+      "arm": "mem0",
+      "requestSha256": "a3c304c25f924a8964f3a35422e5dda91e58b46ffb5f8deea1ab5e10e5d5ecb2",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-01",
+      "arm": "baseline",
+      "requestSha256": "feddf06a1f64716df19feda06591a34555a8c0fb2908c0d968bc5f2f22ab65c5",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-01",
+      "arm": "candidate",
+      "requestSha256": "feddf06a1f64716df19feda06591a34555a8c0fb2908c0d968bc5f2f22ab65c5",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-02",
+      "arm": "mem0",
+      "requestSha256": "6881bae48c607e59b3da495aa20ea09528f8010a1eba796ffd6d62dd5f203860",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-02",
+      "arm": "baseline",
+      "requestSha256": "ae89423b48acb622ba8fb32b85fcc1239565ecbb298859e975e23eca4b11b368",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-02",
+      "arm": "candidate",
+      "requestSha256": "ae89423b48acb622ba8fb32b85fcc1239565ecbb298859e975e23eca4b11b368",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-03",
+      "arm": "mem0",
+      "requestSha256": "3aa62e59e8d7fd46d5241e62cfc5e3416f2ec5b730e7de2b6ee7761f6bd4dc05",
+      "answer": "D",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-03",
+      "arm": "baseline",
+      "requestSha256": "e0591353cdfe1b55239f0a91dfd4df355f81070fa26921370efd16ffd9397714",
+      "answer": "D",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-03",
+      "arm": "candidate",
+      "requestSha256": "e0591353cdfe1b55239f0a91dfd4df355f81070fa26921370efd16ffd9397714",
+      "answer": "D",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-04",
+      "arm": "mem0",
+      "requestSha256": "4c1e5b99c16170e7293dd993b86d278e8136a81b6e1ea9196967f212d7ed0f6a",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-04",
+      "arm": "baseline",
+      "requestSha256": "b8e4ccdfc003dd3ce858fcee9d06adccaf974bf898900a1d562aa52decd70659",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-04",
+      "arm": "candidate",
+      "requestSha256": "b8e4ccdfc003dd3ce858fcee9d06adccaf974bf898900a1d562aa52decd70659",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-05",
+      "arm": "mem0",
+      "requestSha256": "d09bfdb93d57d1d504c906ea23ce57f43854552bbedbf9b8cbe5ffde25990b15",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-05",
+      "arm": "baseline",
+      "requestSha256": "c948bc6e25e83ba0aa40c26aa142f23bcc3151177581017f582543155f9ac4e2",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-05",
+      "arm": "candidate",
+      "requestSha256": "c948bc6e25e83ba0aa40c26aa142f23bcc3151177581017f582543155f9ac4e2",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-06",
+      "arm": "mem0",
+      "requestSha256": "a61dece761cb1db5d11246059e6d5095b3ca0e4b9eca848fdae34c31560099ee",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-06",
+      "arm": "baseline",
+      "requestSha256": "c18a4ac527eae9dd7b9d809ae044eb0022d899746e0265fba5717cb7eaedd09c",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-06",
+      "arm": "candidate",
+      "requestSha256": "c18a4ac527eae9dd7b9d809ae044eb0022d899746e0265fba5717cb7eaedd09c",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-07",
+      "arm": "mem0",
+      "requestSha256": "53477b5584fa2b926bfd79285f38bc302426a63ac28667571fd1f6c42286d200",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-07",
+      "arm": "baseline",
+      "requestSha256": "a95faed4be1bb4863fb31e10296ef0b2462f9cd1c7079f523c0ec2328332825c",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-07",
+      "arm": "candidate",
+      "requestSha256": "a95faed4be1bb4863fb31e10296ef0b2462f9cd1c7079f523c0ec2328332825c",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-08",
+      "arm": "mem0",
+      "requestSha256": "7c89eb157e1c2667fe03386bc05e12f3cab09c62714952a904c4480d2a5193e9",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-08",
+      "arm": "baseline",
+      "requestSha256": "c82fb6759b55783e7924fb8bf14711d620281677be5eb02fef900829800d717b",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "work-08",
+      "arm": "candidate",
+      "requestSha256": "c82fb6759b55783e7924fb8bf14711d620281677be5eb02fef900829800d717b",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

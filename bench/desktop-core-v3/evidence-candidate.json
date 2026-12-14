@@ -1,0 +1,112 @@
+{
+  "arm": "candidate",
+  "packageSha256": "b0782905ea2c89390182020146c9fa7eafecd4759fff4222ff7c170a2f5dbdbe",
+  "budgetProtocolSha256": "4b8f6953d79186fe1c1545d0be0a7b6a46e41905a6a9a45ddb8296f20d84ca9e",
+  "casesSha256": "bf89986b60ea67ef8355273dfefe0cec93d78f5b6e7aa8b97c5c7b70d06f3cad",
+  "rows": [
+    {
+      "id": "work-01",
+      "context": "远帆工作室的校样平常由我送到文印间。",
+      "partLengths": [
+        18
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-02",
+      "context": "我外出写生时通常把折叠画架放在车后厢。",
+      "partLengths": [
+        19
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-03",
+      "context": "山岚播客的片头音乐由当期剪辑师选定。",
+      "partLengths": [
+        18
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-04",
+      "context": "在临江社区的义卖会上，方晴管摊位登记，梁远管捐赠品登记。",
+      "partLengths": [
+        28
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-05",
+      "context": "新员工参观原来排在周三上午九点。",
+      "partLengths": [
+        16
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-06",
+      "context": "自从陶艺馆换了老师，我就改成每周一中午去上课。",
+      "partLengths": [
+        23
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-07",
+      "context": "我的保温杯是墨绿色的",
+      "partLengths": [
+        10
+      ],
+      "reason": "supported_memory",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-08",
+      "context": "陈舟养的是绣球花，周澄借了我一把小铲子。",
+      "partLengths": [
+        20
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    }
+  ]
+}

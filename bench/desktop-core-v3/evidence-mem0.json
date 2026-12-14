@@ -1,0 +1,111 @@
+{
+  "arm": "mem0",
+  "budgetProtocolSha256": "4b8f6953d79186fe1c1545d0be0a7b6a46e41905a6a9a45ddb8296f20d84ca9e",
+  "casesSha256": "bf89986b60ea67ef8355273dfefe0cec93d78f5b6e7aa8b97c5c7b70d06f3cad",
+  "rows": [
+    {
+      "id": "work-01",
+      "context": "User sends the far帆工作室's proof to the documents room\nUser usually sends the far帆工作室's proof to the printing room",
+      "partLengths": [
+        52,
+        59
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-02",
+      "context": "user外出写生时通常把折叠画架放在车后厢\nuser要带的是新买的木画架，就得单独装进长布袋",
+      "partLengths": [
+        21,
+        24
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-03",
+      "context": "The music for the opening in '山岚播客' was selected by the current editor.\nThe music for the episode's opening in '山岚播客' was selected by the current editor.",
+      "partLengths": [
+        71,
+        81
+      ],
+      "writes": [
+        2,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-04",
+      "context": "梁远在义卖会上负责捐赠品登记\n方晴和梁远分别在义卖会上负责摊位登记和捐赠品登记",
+      "partLengths": [
+        14,
+        24
+      ],
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-05",
+      "context": "User has a new employee and a previous employee who visited on Wednesday morning at nine.\nUser's new employee visited the old one on Wednesday morning at nine.",
+      "partLengths": [
+        89,
+        69
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-06",
+      "context": "User used to attend pottery classes on Thursdays around 4pm and plans to continue taking them on Mondays instead\nUser changed their pottery class schedule from Thursdays to Mondays",
+      "partLengths": [
+        112,
+        67
+      ],
+      "writes": [
+        3,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-07",
+      "context": "许茵的保温杯是米黄色的,她把两个杯子一起带去了排练厅\nUser shared the color of their保温杯",
+      "partLengths": [
+        26,
+        33
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "work-08",
+      "context": "User and Zhou Chong both participated in the flower club.\nZhou Chong borrowed a small shovel from User.",
+      "partLengths": [
+        57,
+        45
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    }
+  ]
+}

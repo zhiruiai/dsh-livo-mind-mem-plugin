@@ -1,0 +1,230 @@
+{
+  "casesSha256": "bf89986b60ea67ef8355273dfefe0cec93d78f5b6e7aa8b97c5c7b70d06f3cad",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "work-01",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User sends the far帆工作室's proof to the documents room",
+        "User usually sends the far帆工作室's proof to the printing room"
+      ],
+      "context": "User sends the far帆工作室's proof to the documents room\nUser usually sends the far帆工作室's proof to the printing room",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f3981dcae97f462c93adc92c1975c346a5b2df53fd9ef096c7a30a3e861d2bb1",
+          "responseSha256": "3a6dd8a2251ff40a3edbf2132b9211b67f7b6ac6fb6e9a1309804b6c120ea556"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a9e8e0eb8b527b5f591f5da9748e8ad281b0b51a78b8de16f8a271220046f7a1",
+          "responseSha256": "2aa681c54f0ac35af1f21e23ea97ce811461ca3eefea68ab9ef04b9be41ba2a5"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-02",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user外出写生时通常把折叠画架放在车后厢",
+        "user要带的是新买的木画架，就得单独装进长布袋"
+      ],
+      "context": "user外出写生时通常把折叠画架放在车后厢\nuser要带的是新买的木画架，就得单独装进长布袋",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "adceaeebcfb2eee94b3aa3cfe7a6b013ca8c5e9f47df410835d05351251a11e1",
+          "responseSha256": "67b4fea44f71e19657fd3cae878716e45baed907599f0a531fca577fd3f6c4e4"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a17088f90464d049e85fee4a0341acd1800f4418a6346dba74b96d094d12647c",
+          "responseSha256": "8f4810402fd1c47d86b6c60eed460fb7e7c997167cdf2cd57b5d2bf567455849"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-03",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "The music for the opening in '山岚播客' was selected by the current editor.",
+        "The music for the episode's opening in '山岚播客' was selected by the current editor."
+      ],
+      "context": "The music for the opening in '山岚播客' was selected by the current editor.\nThe music for the episode's opening in '山岚播客' was selected by the current editor.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6ad390a70119ddf03a2f2026f1cd65c5f5b7c2b8a828282ff56f7b1e33f1555d",
+          "responseSha256": "e81501807e7938b3b50d53afe82963ebd38396b0ea452304d54288f1d3a837ad"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9f9fb4e8073e655e5289a9639948f91208f0cdb8705f0309e861059548306ae8",
+          "responseSha256": "d20559158bea357d02eb6cc199ebdae8d990271eb4b8b51d822a8c5d8435780d"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-04",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "梁远在义卖会上负责捐赠品登记",
+        "方晴和梁远分别在义卖会上负责摊位登记和捐赠品登记"
+      ],
+      "context": "梁远在义卖会上负责捐赠品登记\n方晴和梁远分别在义卖会上负责摊位登记和捐赠品登记",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0314362baa0e9efd6171b4d39a75a4f6a772af1aea58d83236a602f429e2d610",
+          "responseSha256": "00dc52f932b3559fdef0c73be25e62dcd1fd7c9874c7539515622ffbba7c803a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9ecc37af9316fe39a9355a9edeb1816ca35160d633c5830076b912658b4f7d31",
+          "responseSha256": "44ea86de5b430a4ee5f8e7b0da47b6c52dec00df2ea826fde8feaa73d3687d9b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-05",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User has a new employee and a previous employee who visited on Wednesday morning at nine.",
+        "User's new employee visited the old one on Wednesday morning at nine."
+      ],
+      "context": "User has a new employee and a previous employee who visited on Wednesday morning at nine.\nUser's new employee visited the old one on Wednesday morning at nine.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5677ee87033ebae1687a2ada16eb64fe96f0e371b5eb7163f00772102c7aa46a",
+          "responseSha256": "16975e1d60cff9bfd721d56369b60956295869b3d168b65b3df84f926883d62d"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "120e688a436471fdfdf091432c1def7ad76551011648b1b8ce7dede69a739d1e",
+          "responseSha256": "82333a27288881dbec2a5aada6d0519af68017295b189da7bcdcb8fb5cb3a91b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-06",
+      "writes": [
+        3,
+        2
+      ],
+      "results": [
+        "User used to attend pottery classes on Thursdays around 4pm and plans to continue taking them on Mondays instead",
+        "User changed their pottery class schedule from Thursdays to Mondays"
+      ],
+      "context": "User used to attend pottery classes on Thursdays around 4pm and plans to continue taking them on Mondays instead\nUser changed their pottery class schedule from Thursdays to Mondays",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "bd2457f39e716cd1705ca965b7e9293f715d0e3b29ef31f6156f99f156f5dab1",
+          "responseSha256": "01dab2b47468f6b4039d31d496638254794a49b92b87fc6628766dba3f90eb4b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b4774d7ddcaf5261f96cd9dee83b53ded95603660e83efaa2bd55052e040de1a",
+          "responseSha256": "0843bbc2fd5e02bfac864578fc5317dc43a333982e27dfadf3ab54b62f9d0959"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-07",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "许茵的保温杯是米黄色的,她把两个杯子一起带去了排练厅",
+        "User shared the color of their保温杯"
+      ],
+      "context": "许茵的保温杯是米黄色的,她把两个杯子一起带去了排练厅\nUser shared the color of their保温杯",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "afb41f8acd6d4f5835588b7dc1c3091a19c71a78c5793fbaf7105a50e958d174",
+          "responseSha256": "26a74d4ac2672fbd33f6e3e68ab875fc6b71cfd383e8c4fe208ff97f5533fd35"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "28a77ea8155931adaccc5a69a3a0552beabe4c1ccc0ff4d0b3f689ce4947d63f",
+          "responseSha256": "57cf04a3c2fae5bf49fd8ea1e49587cd3d26e91fed14ecf029e4b8abbdde1488"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "work-08",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User and Zhou Chong both participated in the flower club.",
+        "Zhou Chong borrowed a small shovel from User."
+      ],
+      "context": "User and Zhou Chong both participated in the flower club.\nZhou Chong borrowed a small shovel from User.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8b35f9101fd293a776c56b4d28887cee82aac21fbf33915074bf236fecfc64e6",
+          "responseSha256": "9325c91aaf5a03bc4338dd84e8518bcf083d409906ea0a568cd20148ef930df7"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b98201d365e4842c3cd4ed328bd337fba383dc52e53634a9147e75452abe9323",
+          "responseSha256": "751de5201554580399ccd3d45be38c86b0bea251005dbbff41051ef9b349c9d7"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

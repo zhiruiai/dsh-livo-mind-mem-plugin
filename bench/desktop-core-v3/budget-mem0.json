@@ -1,0 +1,86 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "bf89986b60ea67ef8355273dfefe0cec93d78f5b6e7aa8b97c5c7b70d06f3cad",
+  "protocolSha256": "8d3ea9c22fe94766608b71e1dad12ca6dcbb658a9fe602c084c936ce42e1414d",
+  "budgetProtocolSha256": "4b8f6953d79186fe1c1545d0be0a7b6a46e41905a6a9a45ddb8296f20d84ca9e",
+  "reader": "qwen-1.5b",
+  "correct": 0,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "work-01",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser sends the far帆工作室's proof to the documents room\nUser usually sends the far帆工作室's proof to the printing room",
+      "contextChars": 120,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\nuser外出写生时通常把折叠画架放在车后厢\nuser要带的是新买的木画架，就得单独装进长布袋",
+      "contextChars": 54,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-03",
+      "answer": "D",
+      "evidence": "相关历史记录：\nThe music for the opening in '山岚播客' was selected by the current editor.\nThe music for the episode's opening in '山岚播客' was selected by the current editor.",
+      "contextChars": 161,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-04",
+      "answer": "B",
+      "evidence": "相关历史记录：\n梁远在义卖会上负责捐赠品登记\n方晴和梁远分别在义卖会上负责摊位登记和捐赠品登记",
+      "contextChars": 47,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-05",
+      "answer": "D",
+      "evidence": "相关历史记录：\nUser has a new employee and a previous employee who visited on Wednesday morning at nine.\nUser's new employee visited the old one on Wednesday morning at nine.",
+      "contextChars": 167,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-06",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser used to attend pottery classes on Thursdays around 4pm and plans to continue taking them on Mondays instead\nUser changed their pottery class schedule from Thursdays to Mondays",
+      "contextChars": 188,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-07",
+      "answer": "A",
+      "evidence": "相关历史记录：\n许茵的保温杯是米黄色的,她把两个杯子一起带去了排练厅\nUser shared the color of their保温杯",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "work-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser and Zhou Chong both participated in the flower club.\nZhou Chong borrowed a small shovel from User.",
+      "contextChars": 111,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
