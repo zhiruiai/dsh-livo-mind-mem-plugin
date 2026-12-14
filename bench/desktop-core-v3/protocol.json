@@ -1,0 +1,17 @@
+{
+  "suite": "desktop-core-v3",
+  "casesSha256": "bf89986b60ea67ef8355273dfefe0cec93d78f5b6e7aa8b97c5c7b70d06f3cad",
+  "goldSha256": "48ebba78f4e08c71cf3e3f9c6cca8bdc312754f3f9bf5773e712ef724c68fc68",
+  "baselineSha256": "7d45b7b2354a2a61184b3672c3fcd8ac018e56958e19b402cd89249ad0edd3eb",
+  "cases": 8,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": ["mem0", "baseline", "candidate"],
+  "enrollment": "Eight new synthetic Chinese dialogues. Each has two sequential user messages, a question in a new session and four choices. Balance the answer key at two per letter. Freeze cases, gold and both protocols before running. Lock the sole new package separately before its first case. The implementation team receives no questions or responses before that lock.",
+  "writes": "Real DeepSeek Harness in fresh profiles for the two plugin archives. Per case, a separate workspace and two independent headless input sessions. Mem0 OSS 3.3.1 uses one distinct userId per case, two sequential Memory.add calls with infer:true, OpenAI-compatible native JSON extraction with Qwen (16384 context, 2048 output limit) and local BGE. Memory.search receives the question alone, topK=2.",
+  "answers": "Use the same real DSH CLI, final question, system instruction, choices and local Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, 64 output limit). The plugins use the shipped Chinese preset. The Mem0 adapter injects at most two native ranked results truncated at 160 Unicode code points each. Log each arm's actual injected text and length. The primary test allows the plugin to control its own evidence and formatting.",
+  "scoring": "Use the first final answer to each question, ignoring surrounding whitespace. Exactly one matching uppercase letter is correct. Invalid format and SDK write errors count as wrong. Keep successful empty searches in the denominator. Disclose interrupted calls and only resume where an answer was never generated. Retain every completed output.",
+  "analysis": "Report all eight paired cases, first-answer counts and exact two-sided McNemar tests against RC16 and native Mem0. Score the same cases separately with equal evidence limits and the shared constrained reader specified in budget-protocol.json. No pooling across conditions, retries based on scores or post-hoc exclusions."
+}

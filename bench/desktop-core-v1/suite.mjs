@@ -3,7 +3,10 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const name = process.env.DESK_CORE_SUITE ?? 'desktop-core-v1';
-assert.ok(['desktop-core-v1', 'desktop-core-v2'].includes(name), 'Unknown desktop suite');
+assert.ok(
+  ['desktop-core-v1', 'desktop-core-v2', 'desktop-core-v3'].includes(name),
+  'Unknown desktop suite',
+);
 export const suiteFile = (file) => new URL('../' + name + '/' + file, import.meta.url);
 
 // A new candidate joins an already frozen evaluation. Bind its archive
