@@ -4,6 +4,39 @@ interface SourceRow {
   at?: number;
 }
 
+// A name in an adjoining clause does not establish ownership. Only reject
+// a bare match when the question explicitly restricts itself to prior reports
+// and every occurrence of the requested action belongs to another subject.
+const reportedQuestion =
+  /^(?:只看|仅看|根据|仅根据)我(?:之前|先前|以前|上次)?(?:说的|说过的|提供的记录)[，,](?:能否|可以|能)?(?:确定|知道|看出)([\p{Script=Han}]{2,4}?)(收藏|种植|饲养|借阅|购买|使用|负责|养|种|买|读|选|用)的(?:是)?(?:什么|哪种|哪本|哪一)[\p{Script=Han}]{0,8}吗[？?]?$/u;
+
+export function differentOwner(text: string, rows: SourceRow[]) {
+  const q = reportedQuestion.exec(text.trim());
+  if (!q || /[我你他她它谁和与]|别人|有人|同事|朋友/u.test(q[1])) return false;
+  const [, name, action] = q;
+  let other = false;
+  for (const { value } of rows) {
+    if (!value.includes(action) || reportedQuestion.test(value.trim())) continue;
+    if (unsafe.test(value) || /[?？]|同样|一样|相同|也|一起|都|别名|又叫/u.test(value))
+      return false;
+    for (const clause of value.split(/[，,。；;]/u)) {
+      if (!clause.includes(action)) continue;
+      const [owner, predicate, extra] = clause.split(action);
+      if (
+        extra != null ||
+        !/^[\p{Script=Han}]{2,4}$/u.test(owner) ||
+        owner.includes(name) ||
+        name.includes(owner) ||
+        /[我你他她它们和与]/u.test(owner) ||
+        !/^的是[\p{Script=Han}]{1,16}$/u.test(predicate)
+      )
+        return false;
+      if (value.includes(name)) other = true;
+    }
+  }
+  return other;
+}
+
 interface Claim<Row> {
   owner: string;
   self: boolean;

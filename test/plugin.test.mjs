@@ -65,6 +65,51 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('an exception keeps both sources in the host and is checked again before delivery', async t => {
+  const run=host(t,{reasoner:true,captureEpisodes:'conversation'});
+  const write=text=>run(session(randomUUID()),[human(text)]);
+  const standard='北岸工作室的图册一般由我送到阅览室。';
+  const change='如果阅览室闭馆，图册就改送前厅的书柜。';
+  const question='阅览室今天闭馆，我带着北岸的图册该送到哪里？';
+  await write(standard);
+  await write(change);
+  for(const system of ['', '请仅返回 JSON 对象。']) {
+    const current=session(randomUUID());
+    const {messages}=await run.step(current,[human(question)]);
+    const note=messages.find(m=>m.source?.kind===name)?.content[0].text;
+    assert.ok(note?.includes(standard) && note.includes(change),note);
+    assert.equal(await run.reply(current,messages,{system}),system?'reader passthrough':'前厅的书柜');
+  }
+  const current=session(randomUUID());
+  const pending=await run.step(current,[human(question)]);
+  await write('图册的临时送件安排取消了。');
+  assert.notEqual(await run.reply(current,pending.messages),'前厅的书柜');
+  const next=session(randomUUID());
+  const after=await run.step(next,[human(question)]);
+  assert.notEqual(await run.reply(next,after.messages),'前厅的书柜');
+});
+
+test('a role lookup follows a separate roster and separates similar neighboring assignments',async t=>{
+  const run=host(t,{reasoner:true,captureEpisodes:'conversation'});
+  const write=text=>run(session(randomUUID()),[human(text)]);
+  const ask=async(text,extra={})=>{
+    const current=session(randomUUID());
+    const step=await run.step(current,[human(text)]);
+    return run.reply(current,step.messages,extra);
+  };
+  const q='本期北辰杂志的封面照片由谁选？';
+  await write('北辰杂志的封面照片由当期摄影师选定。');
+  await write('本期由余安主持，江澜摄影，舒雨校对。');
+  assert.equal(await ask(q),'江澜');
+  assert.equal(await ask(q,{system:'请只输出所选选项字母。'}),'reader passthrough');
+  await write('本期摄影师的任命已撤销。');
+  assert.notEqual(await ask(q),'江澜');
+  await write('在春季运动会上，夏菲管选手登记，周航管观众登记。');
+  await write('夏菲还帮周航搬过椅子。');
+  assert.equal(await ask('在春季运动会上，谁负责观众登记？'),'周航');
+  assert.equal(await ask('在春季运动会上，谁负责选手登记？'),'夏菲');
+});
+
 test('earlier questions do not cancel the duty roster when a later session asks again', async t => {
   const run=host(t, {reasoner:true, captureEpisodes:'conversation'});
   const write=text=>run(session(randomUUID()),[human(text)]);

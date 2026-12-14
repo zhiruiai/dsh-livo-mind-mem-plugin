@@ -270,18 +270,27 @@ export class MemoryEngine {
     return true;
   }
 
-  /** Missing speakers require the whole archive. For an explicit handoff,
-   * only the named item and event can identify a competing instruction.
+  /** Missing speakers require the whole archive. For a scoped lookup,
+   * check every occurrence of either anchor, including hidden competitors.
    * Truncated, expired and hidden sources in the checked set still veto. */
   completeLookupSources(
     input: MemoryRead,
-    handoff?: { subject: string; event?: string },
+    scope?: { subject: string; event?: string } | { anchors: string[] },
   ): Observation[] | null {
     const { role, subject, speaker, audience: members } = input;
     if (members.length !== 1 || members[0] !== subject || speaker !== subject) return null;
     const revision = this.revision();
-    const terms = handoff ? [handoff.subject, ...(handoff.event ? [handoff.event] : [])] : [];
-    if (terms.some((term) => !term || term.length > 20)) return null;
+    const terms = !scope
+      ? []
+      : 'anchors' in scope
+        ? scope.anchors
+        : [scope.subject, ...(scope.event ? [scope.event] : [])];
+    if (
+      (scope && !terms.length) ||
+      terms.length > 2 ||
+      terms.some((term) => !term || term.length > 20)
+    )
+      return null;
     const filter = terms.length
       ? ' AND (' + terms.map(() => 'instr(quote, ?) > 0').join(' OR ') + ')'
       : '';

@@ -15,6 +15,7 @@ import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-sc
 import { dialogueFollowup, recordedDialogueAnswer } from '../answer/recorded-dialogue.js';
 import { recordedHandoffAnswer } from '../answer/recorded-handoff.js';
 import { recordedPeriodAnswer } from '../answer/recorded-period.js';
+import { verifyLinkedAnswer } from '../retrieval/linked-recall.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { speakerLine } from '../language/speaker-line.js';
@@ -410,11 +411,13 @@ export function apply(ctx: Context, config: Config = {}): void {
           message.content[0].type === 'text' &&
           context?.selectedSources &&
           context.tentative &&
-          (result.reason === 'procedure_recall'
-            ? { kind: 'handoff' as const }
-            : result.reason === 'schedule_recall'
-              ? { kind: 'period' as const }
-              : (weekdayTripQuestion(text) ?? dialogueFollowup(text)));
+          (result.reason === 'linked_recall'
+            ? { kind: 'linked' as const }
+            : result.reason === 'procedure_recall'
+              ? { kind: 'handoff' as const }
+              : result.reason === 'schedule_recall'
+                ? { kind: 'period' as const }
+                : (weekdayTripQuestion(text) ?? dialogueFollowup(text)));
         if (freshQuestion && context) {
           const verify = () => {
             const current = identity(profile, config, session, message);
@@ -425,6 +428,8 @@ export function apply(ctx: Context, config: Config = {}): void {
             )
               return null;
             const at = Date.now();
+            if ('kind' in freshQuestion && freshQuestion.kind === 'linked')
+              return verifyLinkedAnswer(engine, { ...read, at }, result.evidence, message.id);
             if ('kind' in freshQuestion && freshQuestion.kind === 'period') {
               const archive = engine.completeLookupSources({ ...read, at });
               return archive
@@ -459,6 +464,8 @@ export function apply(ctx: Context, config: Config = {}): void {
           const answer = verify();
           if (answer) {
             if ('day' in freshQuestion) context.verifiedSchedule = { question: text, answer };
+            else if (freshQuestion.kind === 'linked')
+              context.verifiedLink = { question: text, answer };
             else if (freshQuestion.kind === 'period')
               context.verifiedSchedule = { question: text, answer, period: true };
             else if (freshQuestion.kind === 'handoff')

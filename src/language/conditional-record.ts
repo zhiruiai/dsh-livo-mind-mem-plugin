@@ -9,11 +9,23 @@ const unsafe =
 // event separately so a location match alone can never activate the rule.
 const handoff =
   /^([\p{Script=Han}]{2,16}?)(?:的时候|时)[，,]\s*(有人在[\p{Script=Han}]{2,12}|[\p{Script=Han}]{2,12}有人)就把([\p{Script=Han}]{2,20}?)(交给|交到|递给|转交给|交由|送到|放在|放到|放进)([\p{Script=Han}]{2,16})[。.]?$/u;
+// Match the whole change verb first. Otherwise “物品就改送到…” can be
+// parsed as a standing rule for an item called “物品就改”.
+const redirect =
+  /^(?:如果|若是?|要是|一旦)([\p{Script=Han}]{2,24})[，,]\s*([\p{Script=Han}]{2,20}?)(?:则|就|应当|应该|必须|需要|需|得|要)?(改送[往至去到]?|改放[在到入进]?|改寄[至往到]?|改交[给到])([\p{Script=Han}]{2,20})[。.]?$/u;
 
 export function conditionalRecord(source: string) {
   const text = source.trim();
   if (unsafe.test(text)) return;
-  const match = procedure.exec(text);
+  const change = redirect.exec(text);
+  if (
+    change &&
+    /说|引用|转达|举个|不|没|并|然后|再|或|失效|禁用|过期|验证码|私钥|门禁码|开门码|记住|忘记|翻译|运行|修改|清除|打开|助手|立即|哪|为何/u.test(
+      text,
+    )
+  )
+    return;
+  const match = change ?? procedure.exec(text);
   if (match) return { condition: match[1], subject: match[2], verb: match[3], target: match[4] };
   const routine = handoff.exec(text);
   // Relative dates would need the calendar date of the source turn. Do

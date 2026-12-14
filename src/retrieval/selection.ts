@@ -26,7 +26,11 @@ import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.
 import { factualQuestion, rankPassages } from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
-import { attributedEvidence, foreignProfileQuestion } from '../language/attributed-claims.js';
+import {
+  attributedEvidence,
+  differentOwner,
+  foreignProfileQuestion,
+} from '../language/attributed-claims.js';
 import {
   chineseDialogueRecall,
   recentSpeechEvidence,
@@ -35,6 +39,7 @@ import {
 import { quotedDialogueSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
+import { linkedRecall } from './linked-recall.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
 import { historicalSpeakerPassage, retrospectiveSpeaker } from './history-passage.js';
@@ -160,12 +165,32 @@ export async function selectMemory({
     !externalAction(read.text)
   ) {
     const lookup = conditionalLookup(read.text);
-    if (lookup) {
+    const linkQuestion =
+      /(?:送|放|寄|交)[到往至去在进入](?:哪|何处)|[期场轮次届].+谁|(?:上|中|现场).*(?:谁|哪位)/u.test(
+        read.text,
+      ) && factualQuestion(read.text, Boolean(semantic));
+    if (lookup || linkQuestion) {
       const query = live ? { ...read, at: Date.now() } : read;
       const local = engine.recall(query);
       if (
-        (local.action === 'skip' && local.reason === 'no_usable_evidence') ||
-        local.kind === 'episode'
+        linkQuestion &&
+        (local.reason === 'no_usable_evidence' ||
+          local.kind === 'episode' ||
+          local.reason === 'ambiguous_topic' ||
+          (local.reason === 'supported_memory' &&
+            local.grounding !== 'direct' &&
+            local.action === 'explicit'))
+      ) {
+        const linked = linkedRecall(engine, query);
+        if (linked === 'unavailable' || revision !== engine.revision()) return early(skipped);
+        if (linked === 'conflict')
+          return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
+        if (linked) return early({ ...dialogueDecision(linked.evidence), reason: 'linked_recall' });
+      }
+      if (
+        lookup &&
+        ((local.action === 'skip' && local.reason === 'no_usable_evidence') ||
+          local.kind === 'episode')
       ) {
         const matched = matchingProcedure(lookup, engine.listObservations(query));
         if (matched === 'conflict')
@@ -197,6 +222,14 @@ export async function selectMemory({
       local.action !== 'adapt'
     ) {
       const observations = engine.listObservations(query);
+      if (
+        read.speaker === read.subject &&
+        read.audience.length === 1 &&
+        read.audience[0] === read.subject &&
+        local.grounding !== 'direct' &&
+        differentOwner(read.text, observations)
+      )
+        return early({ ...skipped, reason: 'different_owner' });
       const speech = speechReference(read.text);
       const utterance =
         speech &&

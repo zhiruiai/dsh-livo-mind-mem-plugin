@@ -38,6 +38,10 @@ export interface AnswerContext {
         question: string;
         answer: string;
     };
+    verifiedLink?: {
+        question: string;
+        answer: string;
+    };
     verifiedDialogue?: {
         question: string;
         answer: string;
@@ -51,7 +55,7 @@ export interface AnswerContext {
     };
 }
 export interface GroundedCandidate {
-    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact' | 'handoff' | 'schedule_period' | 'weekday_schedule';
+    kind: 'behavior' | 'verbatim' | 'fact' | 'boundary' | 'permission_clarification' | 'document_field' | 'attributed_fact' | 'handoff' | 'linked_fact' | 'schedule_period' | 'weekday_schedule';
     certainty: 'direct';
     answer: string;
     value: string;

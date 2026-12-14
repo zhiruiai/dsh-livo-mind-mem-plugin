@@ -128,6 +128,7 @@ function resolveContext(
   }
   if (result.reason === 'confirm_external_action')
     return { action: 'clarify', reason: result.reason };
+  if (result.reason === 'different_owner') return { action: 'missing', reason: result.reason };
   if (
     [
       'mind_evidence',
@@ -135,6 +136,7 @@ function resolveContext(
       'attributed_recall',
       'procedure_recall',
       'schedule_recall',
+      'linked_recall',
       'speaker_quote',
     ].includes(result.reason) &&
     !suppressed &&
@@ -144,7 +146,9 @@ function resolveContext(
       action: 'consider historical evidence',
       tentative: true,
       selectedSources: true,
-      ...(result.reason === 'speaker_quote' && { reason: result.reason }),
+      ...((result.reason === 'speaker_quote' || result.reason === 'linked_recall') && {
+        reason: result.reason,
+      }),
       tentativeIntent: result.intent,
       ...(result.reason !== 'mind_evidence' && { sourceOrder: 'relevance' }),
       ...(result.reason === 'attributed_recall' && { attributed: true }),

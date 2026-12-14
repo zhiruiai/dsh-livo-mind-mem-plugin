@@ -3,6 +3,7 @@ interface SourceRow {
     value: string;
     at?: number;
 }
+export declare function differentOwner(text: string, rows: SourceRow[]): boolean;
 interface Claim<Row> {
     owner: string;
     self: boolean;

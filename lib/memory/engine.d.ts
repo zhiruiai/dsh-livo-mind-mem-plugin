@@ -24,12 +24,14 @@ export declare class MemoryEngine {
     revision(): string;
     /** A bulk erasure leaves a scoped cutoff, with no names or past values. */
     clearedForLookup(input: MemoryRead, readOnlyQuestion: (text: string) => boolean): boolean;
-    /** Missing speakers require the whole archive. For an explicit handoff,
-     * only the named item and event can identify a competing instruction.
+    /** Missing speakers require the whole archive. For a scoped lookup,
+     * check every occurrence of either anchor, including hidden competitors.
      * Truncated, expired and hidden sources in the checked set still veto. */
-    completeLookupSources(input: MemoryRead, handoff?: {
+    completeLookupSources(input: MemoryRead, scope?: {
         subject: string;
         event?: string;
+    } | {
+        anchors: string[];
     }): Observation[] | null;
     extractFacts(input: MemoryRead & {
         text: string;

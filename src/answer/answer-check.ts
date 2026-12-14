@@ -195,8 +195,14 @@ function recoverBareAnswer(answer: string, text: string, data: AnswerContext | n
   return reply || answer;
 }
 
+function verifiedLookup(data: AnswerContext | null) {
+  return (
+    data?.verifiedSchedule ?? data?.verifiedDialogue ?? data?.verifiedHandoff ?? data?.verifiedLink
+  );
+}
+
 function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | null {
-  const verified = data?.verifiedSchedule ?? data?.verifiedDialogue ?? data?.verifiedHandoff;
+  const verified = verifiedLookup(data);
   if (verified?.question === text && data?.selectedSources && data.tentative) {
     const answer = verified.answer;
     return {
@@ -207,7 +213,9 @@ function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | nu
             : 'weekday_schedule'
           : data.verifiedHandoff
             ? 'handoff'
-            : 'verbatim',
+            : data.verifiedLink
+              ? 'linked_fact'
+              : 'verbatim',
         certainty: 'direct',
         answer,
         value: answer,
@@ -540,6 +548,7 @@ export function installAnswerCheck(
         answer = entry.check.candidate.answer;
       const handoff = entry.check.candidate.kind === 'handoff';
       const period = entry.check.candidate.kind === 'schedule_period';
+      const linked = entry.check.candidate.kind === 'linked_fact';
       const missing =
         entry.check.candidate.kind === 'weekday_schedule'
           ? '无法核对这趟班次。'
@@ -555,7 +564,7 @@ export function installAnswerCheck(
         messages[at].content.length === 1 &&
         messages[at].content[0].type === 'text' &&
         messages[at].content[0].text.trim() === question &&
-        (!(handoff || period) ||
+        (!(handoff || period || linked) ||
           !/(?:只|仅|必须|请|严格).{0,14}(?:选项|字母|代码|表格|JSON|XML)|(?:respond|return|output).{0,20}(?:JSON|XML|letter)/iu.test(
             systemText(),
           )) &&
@@ -635,11 +644,7 @@ export function installAnswerCheck(
       spoken,
       speakerQuote: data.reason === 'speaker_quote' && check.candidate?.kind === 'verbatim',
       namedSpeaker: data.verifiedDialogue?.namedSpeaker,
-      verifiedQuestion:
-        (data.verifiedSchedule ?? data.verifiedDialogue ?? data.verifiedHandoff)?.question ===
-          text && check.direct
-          ? text
-          : undefined,
+      verifiedQuestion: verifiedLookup(data)?.question === text && check.direct ? text : undefined,
       revision: engine.revision(),
       expires: Date.now() + 120_000,
     });
