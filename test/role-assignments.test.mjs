@@ -7,6 +7,31 @@ const question = '按原来的分工，这一期青舟周刊的封面照片谁�
 const rule = '青舟周刊的封面照片由当期摄影师选定。';
 const lineup = '这一期由岑雨采访，苏晴摄影，陈羽整理目录。';
 
+test('a dated handover needs one prior project, the exact item and an unambiguous recipient', () => {
+  const before = '天文社观测时，黎森保管望远镜，唐旭管登记簿。';
+  const transfer = '从本周起，望远镜交给了李安，登记簿仍由唐旭保管。';
+  const q = '望远镜现在找谁拿？';
+  const rows = observed(before, transfer, q);
+  check(q, rows, '李安', [rows[1], rows[0]]);
+  const explicit = observed(before, '从今天起望远镜由张晓保管。');
+  check('望远镜目前在谁手里？', explicit, '张晓', [explicit[1], explicit[0]]);
+  for (const sources of [
+    [transfer],
+    [transfer, before],
+    [before, '从今起望远镜由黄佳处理。'],
+    [before, '从本周起望远镜交给了李安，周末送回来。'],
+    [before, '从今天起望远镜交给了李安，望远镜还归黎森管。'],
+    [before, '从今天起望远镜交给了李安临时代管。'],
+    [before, transfer, '观鸟社活动时，冯培保管望远镜。'],
+    [before, transfer, '望远镜的交接撤销了。'],
+    [before, transfer, '从现在起望远镜交给了赵乐。'],
+  ])
+    assert.equal(roleAssignment(q, observed(...sources))?.answer, undefined, sources.join(' '));
+  assert.equal(roleAssignment('我今天要去观鸟社，' + q, rows)?.answer, undefined);
+  rows[1].at = rows[0].at;
+  assert.equal(roleAssignment(q, rows), 'conflict');
+});
+
 function check(q, rows, answer, evidence) {
   for (const order of [rows, [...rows].reverse()]) {
     const result = roleAssignment(q, order);

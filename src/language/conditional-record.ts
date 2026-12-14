@@ -14,8 +14,37 @@ const handoff =
 const redirect =
   /^(?:如果|若是?|要是|一旦)([\p{Script=Han}]{2,24})[，,]\s*([\p{Script=Han}]{2,20}?)(?:则|就|应当|应该|必须|需要|需|得|要)?(改送[往至去到]?|改放[在到入进]?|改寄[至往到]?|改交[给到])([\p{Script=Han}]{2,20})[。.]?$/u;
 
-export function conditionalRecord(source: string) {
+export function exclusiveMeeting(text: string) {
+  if (unsafe.test(text)) return;
+  // “才” limits a change of venue to the stated condition. It is not part
+  // of the activity's name or an unconditional field to update.
+  const exclusive =
+    /^只有([\p{Script=Han}]{2,24}?)(?:的时候|时)?[，,]\s*([\p{Script=Han}]{2,16})才(?:会)?(改[在到去])([\p{Script=Han}]{2,16})(?:集合|会合|碰头)[。.]?$/u.exec(
+      text,
+    );
+  if (
+    exclusive &&
+    !/说|转达|不|没|无|并|再|临时|过期|失效|记住|翻译|修改|清除|打开|立即/u.test(text)
+  )
+    return {
+      condition: exclusive[1],
+      subject: exclusive[2],
+      verb: exclusive[3],
+      target: exclusive[4],
+    };
+}
+
+type Procedure = {
+  event?: string;
+  condition: string;
+  subject: string;
+  verb: string;
+  target: string;
+};
+
+export function conditionalRecord(source: string): Procedure | undefined {
   const text = source.trim();
+  if (text.startsWith('只有')) return exclusiveMeeting(text);
   if (unsafe.test(text)) return;
   const change = redirect.exec(text);
   if (

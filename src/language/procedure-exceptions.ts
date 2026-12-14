@@ -1,5 +1,5 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
-import { conditionalRecord } from './conditional-record.js';
+import { conditionalRecord, exclusiveMeeting } from './conditional-record.js';
 
 // A conditional mentioning only an item cannot establish who it belongs to.
 // Join it to a routine on the exact item, operation and usual destination.
@@ -47,11 +47,124 @@ function status(clause: string, place: string, current: boolean) {
   )?.[1];
 }
 
+const meetRequest =
+  /^([\p{Script=Han}]{2,24})[，,。]\s*([\p{Script=Han}]{2,24})[，,。]\s*(?:我们|我)?(?:去上|去参加|参加|去)?([\p{Script=Han}]{2,16}?)(?:应该|应当|该|要|得)?在(?:哪儿|哪里|哪|何处)(?:碰头|集合|会合)[？?]?$/u;
+const meetRule =
+  /^(?:我们|我)?(?:去上|去参加|参加|去)?([\p{Script=Han}]{2,16}?)(?:的时候|时)?[，,]\s*([\p{Script=Han}、]{2,32}?)(?:的时候|时)?(都)?在([\p{Script=Han}]{2,16})(?:碰头|集合|会合)[。.]?$/u;
+
+// Keep polarity alongside the exact weather or facility predicate. In
+// particular, "not raining" says nothing about sunshine or cloud cover.
+function circumstance(clause: string, current = false) {
+  const s = current ? clause.replace(/^(?:今天|现在|目前|眼下)/u, '') : clause;
+  const weather =
+    /^(?:外面|室外|天气)?(没(?:有)?|不(?:是)?|是)?([阴晴](?:着)?天|多云|下雨|下雪|起雾|刮风|打雷)了?$/u.exec(
+      s,
+    );
+  if (weather)
+    return {
+      venue: '',
+      negative: !!weather[1] && weather[1] !== '是',
+      state: weather[2].replace('着', ''),
+    };
+  const site =
+    /^([\p{Script=Han}]{2,16}?)(没(?:有)?|不|未)?(开放|开馆|开门|营业|闭馆|关闭|关门|停电|停水|检修|装修|封闭|施工)了?$/u.exec(
+      s,
+    );
+  if (
+    site &&
+    !doubtful.test(site[1]) &&
+    !/今天|现在|目前|眼下|只有|若|要是|应该|正在|已经/u.test(site[1])
+  )
+    return { venue: site[1], negative: !!site[2], state: site[3] };
+}
+
+type ProcedureMatch<Row> =
+  | { answer: string; evidence: Row[]; anchors: string[] }
+  | 'conflict'
+  | undefined;
+
+function usualMeeting<Row extends { value: string }>(
+  q: RegExpExecArray,
+  rows: Row[],
+): ProcedureMatch<Row> {
+  const [, first, second, event] = q;
+  const observed = [circumstance(first, true), circumstance(second, true)];
+  const yes = observed.find((s) => s && !s.negative);
+  const no = observed.find((s) => s?.negative);
+  if (
+    !yes ||
+    !no ||
+    yes.venue !== no.venue ||
+    yes.state === no.state ||
+    doubtful.test(event) ||
+    /只有|要是|若|今天|现在|[我它]/u.test(event)
+  )
+    return;
+  let plan: { row: Row; place: string } | undefined;
+  let exception: { row: Row; place: string } | undefined;
+  for (const row of rows) {
+    const value = row.value.trim();
+    if (!value.includes(event)) continue;
+    const prior = meetRequest.exec(value);
+    if (
+      prior &&
+      !changed.test(value) &&
+      prior[3] === event &&
+      circumstance(prior[1], true) &&
+      circumstance(prior[2], true)
+    )
+      continue;
+    const main = meetRule.exec(value);
+    const only = exclusiveMeeting(value);
+    if (main?.[1] !== event && only?.subject !== event) {
+      if (changed.test(value) || /碰头|集合|会合|改在|调整|换了/u.test(value)) return 'conflict';
+      continue;
+    }
+    if (sensitiveBoundaryInput(value) || parseBoundaries(value).length) return 'conflict';
+    if (only) {
+      const state = circumstance(only.condition);
+      if (
+        !state ||
+        state.negative ||
+        state.venue !== no.venue ||
+        state.state !== no.state ||
+        exception
+      )
+        return 'conflict';
+      exception = { row, place: only.target };
+    } else if (main) {
+      const states = main[2].split(/[和与、]/u).map((s) => circumstance(s));
+      if (
+        plan ||
+        (states.length > 1 && !main[3]) ||
+        states.some((s) => !s || s.negative || s.venue !== yes.venue || s.state === no.state) ||
+        !states.some((s) => s?.state === yes.state)
+      )
+        return 'conflict';
+      plan = { row, place: main[4] };
+    }
+  }
+  if (!plan || !exception) return;
+  if (
+    plan.place === exception.place ||
+    [plan.place, exception.place].some(
+      (place) =>
+        doubtful.test(place) ||
+        unsafeTarget.test(place) ||
+        /我|若|可能|还是|或者|今天|现在|正在|集合|碰头|会合/u.test(place),
+    )
+  )
+    return 'conflict';
+  return { answer: plan.place, evidence: [plan.row, exception.row], anchors: [event] };
+}
+
 export function procedureException<Row extends { value: string; at: number }>(
   text: string,
   rows: Row[],
-): { answer: string; evidence: Row[]; anchors: string[] } | 'conflict' | undefined {
+): ProcedureMatch<Row> {
   if (text.length > 150 || sensitiveBoundaryInput(text)) return;
+  const meeting = meetRequest.exec(text.trim());
+  if (meeting) return usualMeeting(meeting, rows);
   const q = request.exec(text.trim());
   if (!q || doubtful.test(q[1] + q[2])) return;
   const asked = itemName(q[2]);

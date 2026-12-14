@@ -4,6 +4,7 @@ import type { RecallDecision, TurnRead } from './types.js';
 import { requestsVerbatim } from '../language/chinese.js';
 import { procedureException } from '../language/procedure-exceptions.js';
 import { roleAssignment } from '../language/role-assignments.js';
+import { labelRoute } from '../language/label-routing.js';
 
 // Consider all visible rows for ambiguous projects and competing assignments.
 // A second, scoped database check vetoes a match if a required source was
@@ -21,7 +22,8 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     return;
   const revision = engine.revision();
   const visible = engine.listObservations(read).filter((row) => row.id !== omitId);
-  const link = procedureException(text, visible) ?? roleAssignment(text, visible);
+  const link =
+    procedureException(text, visible) ?? roleAssignment(text, visible) ?? labelRoute(text, visible);
   if (!link || link === 'conflict') return link;
   const archive = engine.completeLookupSources(read, { anchors: link.anchors });
   if (

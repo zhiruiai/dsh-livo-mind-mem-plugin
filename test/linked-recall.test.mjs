@@ -75,6 +75,50 @@ test('linked evidence must be jointly visible, uncut and unchanged through deliv
   assert.deepEqual((await ask()).evidence, []);
 });
 
+test('meeting, custody and filing answers require both original observations on recheck', async (t) => {
+  const { engine, read, add, ask } = setup(t);
+  let at = 0;
+  for (const [a, b, text, expected] of [
+    [
+      '合唱队，剧场开放时在西厅碰头。',
+      '只有剧场停电时，合唱队才改在南门碰头。',
+      '今天剧场开放，剧场没停电，合唱队在哪里集合？',
+      '西厅',
+    ],
+    [
+      '阅读社活动时，顾泠保管印章，张雨管相册。',
+      '从本月起印章交给了余枫，相册还归张雨管。',
+      '我今天要去阅读社，印章现在找谁领？',
+      '余枫',
+    ],
+    [
+      '展厅的工具按标签归位，绿标放在木箱，蓝标收进铁柜。',
+      '我给画笔贴了绿标，给钢笔贴了蓝标。',
+      '按展厅的规则，画笔放哪？',
+      '木箱',
+    ],
+  ]) {
+    add(++at, a);
+    add(++at, b);
+    const result = await ask({ text });
+    assert.equal(result.reason, 'linked_recall', text);
+    assert.equal(result.evidence.length, 2);
+    assert.equal(verifyLinkedAnswer(engine, { ...read, text }, result.evidence, 'q'), expected);
+    assert.equal(
+      verifyLinkedAnswer(engine, { ...read, text }, result.evidence.slice(1), 'q'),
+      null,
+    );
+    if (expected === '木箱') {
+      add(++at, '我给画笔改贴了蓝标。');
+      assert.equal(verifyLinkedAnswer(engine, { ...read, text }, result.evidence, 'q'), null);
+      assert.equal(
+        verifyLinkedAnswer(engine, { ...read, text }, (await ask({ text })).evidence, 'q'),
+        '铁柜',
+      );
+    }
+  }
+});
+
 test('an action in another person’s clause cannot fill a gap for a named subject', async (t) => {
   const { add, ask } = setup(t);
   add(1, '陆然收藏的是邮票，周青借给我一本画册。');

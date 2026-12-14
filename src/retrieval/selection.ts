@@ -166,9 +166,9 @@ export async function selectMemory({
   ) {
     const lookup = conditionalLookup(read.text);
     const linkQuestion =
-      /(?:送|放|寄|交)[到往至去在进入](?:哪|何处)|[期场轮次届].+谁|(?:上|中|现场).*(?:谁|哪位)/u.test(
+      /(?:送|寄|交)[到往至去](?:哪|何处)|[放收存归摆].{0,4}(?:哪|何处)|在(?:哪[里儿]?|何处)(?:碰头|集合|会合)|[期场轮次届].+谁|(?:现在|目前|如今).{0,5}谁|(?:上|中|现场).*(?:谁|哪位)/u.test(
         read.text,
-      ) && factualQuestion(read.text, Boolean(semantic));
+      ) && factualQuestion(read.text, true);
     if (lookup || linkQuestion) {
       const query = live ? { ...read, at: Date.now() } : read;
       const local = engine.recall(query);
