@@ -4,8 +4,8 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { suiteFile as file } from './suite.mjs';
 
-const file = (name) => new URL(name, import.meta.url);
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const protocol = JSON.parse(await readFile(file('protocol.json')));
 const input = await readFile(file('cases.json'));
@@ -79,7 +79,7 @@ try {
   for (const scene of JSON.parse(input)) {
     audit = [];
     const writes = [];
-    const userId = 'desktop-core-v1-' + scene.id;
+    const userId = protocol.suite + '-' + scene.id;
     const sdkErrors = [];
     const oldError = console.error;
     console.error = (...args) => sdkErrors.push(String(args[0]).slice(0, 220));

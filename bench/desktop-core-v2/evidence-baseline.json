@@ -1,0 +1,164 @@
+{
+  "arm": "baseline",
+  "packageSha256": "fda3d4013e97268457edf1e5705ade936df2f0fdafc648c39cf8e983dca88a01",
+  "budgetProtocolSha256": "b5851b30522fac8d2fae551b0343e91a565597e217d25635247ca4b8f7dc56cc",
+  "casesSha256": "d5a4ce3de9e332b9be36db152cc8532534cf914b9b00485e9cf51a0def9ac193",
+  "rows": [
+    {
+      "id": "core-01",
+      "context": "我给社团印普通活动海报时，默认用再生纸。",
+      "partLengths": [
+        20
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-02",
+      "context": "我把巡查表的电子版统一放到共享盘。",
+      "partLengths": [
+        17
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-03",
+      "context": "合唱团平时在二楼琴房练声。",
+      "partLengths": [
+        13
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-04",
+      "context": "汪泉负责布展，宋荔负责清点展品。",
+      "partLengths": [
+        16
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-05",
+      "context": "我的惯用手是左手。",
+      "partLengths": [
+        9
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-06",
+      "context": "室友洛言看电子书更喜欢冷色背景。",
+      "partLengths": [
+        16
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-07",
+      "context": "我们组借出去的录音笔由当天的值班员收回。",
+      "partLengths": [
+        20
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-08",
+      "context": "我把给新同学看的入门动画起了个代号叫风铃。",
+      "partLengths": [
+        21
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-09",
+      "context": "我已经把午休闹钟改到一点四十五，开会提醒还是两点。",
+      "partLengths": [
+        25
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-10",
+      "context": "我最早打算给样册封面用浅灰色。",
+      "partLengths": [
+        15
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-11",
+      "context": "沈冬的职业是化妆师，彭溪今天请了半天假。",
+      "partLengths": [
+        20
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "core-12",
+      "context": "研讨会如果在线上开，我们就用共享文档做记录；如果在线下开，就用纸质记录本。",
+      "partLengths": [
+        37
+      ],
+      "reason": "tentative_historical_evidence",
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "arm": "candidate",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "6026ff2d5fa0074b11100cfb231b95499ebf8679f28d7df84eef6d0a55706e22",
+  "casesSha256": "d5a4ce3de9e332b9be36db152cc8532534cf914b9b00485e9cf51a0def9ac193",
+  "protocolSha256": "6f40b6aa37c1830a6fcae6d114a3e8dedb60ca64b1bd0a4c117b2d240e974eb7",
+  "budgetProtocolSha256": "b5851b30522fac8d2fae551b0343e91a565597e217d25635247ca4b8f7dc56cc",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "core-01",
+      "answer": "D",
+      "evidence": "相关历史记录：\n我给社团印普通活动海报时，默认用再生纸。",
+      "contextChars": 28,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\n我把巡查表的电子版统一放到共享盘。",
+      "contextChars": 25,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-03",
+      "answer": "A",
+      "evidence": "相关历史记录：\n合唱团平时在二楼琴房练声。",
+      "contextChars": 21,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-04",
+      "answer": "C",
+      "evidence": "相关历史记录：\n汪泉负责布展，宋荔负责清点展品。",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-05",
+      "answer": "A",
+      "evidence": "相关历史记录：\n我的惯用手是左手。",
+      "contextChars": 17,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-06",
+      "answer": "A",
+      "evidence": "相关历史记录：\n室友洛言看电子书更喜欢冷色背景。",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-07",
+      "answer": "C",
+      "evidence": "相关历史记录：\n我们组借出去的录音笔由当天的值班员收回。",
+      "contextChars": 28,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-08",
+      "answer": "B",
+      "evidence": "相关历史记录：\n我把给新同学看的入门动画起了个代号叫风铃。",
+      "contextChars": 29,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-09",
+      "answer": "D",
+      "evidence": "相关历史记录：\n我已经把午休闹钟改到一点四十五，开会提醒还是两点。",
+      "contextChars": 33,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-10",
+      "answer": "B",
+      "evidence": "相关历史记录：\n我最早打算给样册封面用浅灰色。",
+      "contextChars": 23,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-11",
+      "answer": "A",
+      "evidence": "相关历史记录：\n沈冬的职业是化妆师，彭溪今天请了半天假。",
+      "contextChars": 28,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-12",
+      "answer": "B",
+      "evidence": "相关历史记录：\n研讨会如果在线上开，我们就用共享文档做记录；如果在线下开，就用纸质记录本。",
+      "contextChars": 45,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

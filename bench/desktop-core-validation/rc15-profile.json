@@ -1,0 +1,84 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "6026ff2d5fa0074b11100cfb231b95499ebf8679f28d7df84eef6d0a55706e22",
+  "rows": [
+    {
+      "input": "我的职业是编辑。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57"
+    },
+    {
+      "input": "我的导师是许宁。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57"
+    },
+    {
+      "input": "许宁是一名建筑师。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74"
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "建筑师[。.]?",
+      "actual": "建筑师"
+    },
+    {
+      "input": "许宁已经不是我的导师了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "4b4d6b7994f867c64cc18a4a86830cf1cd887960b58ac9f001f7a4902f93dc98"
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "不知道[。.]?",
+      "actual": "我不知道。"
+    },
+    {
+      "input": "我的导师是林芮。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57"
+    },
+    {
+      "input": "林芮的职业是译员。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "4b4d6b7994f867c64cc18a4a86830cf1cd887960b58ac9f001f7a4902f93dc98"
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "译员[。.]?",
+      "actual": "译员"
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 6 memory record(s)."
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "不知道[。.]?",
+      "actual": "不知道。"
+    }
+  ]
+}

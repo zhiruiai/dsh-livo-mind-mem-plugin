@@ -1,0 +1,122 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "fda3d4013e97268457edf1e5705ade936df2f0fdafc648c39cf8e983dca88a01",
+  "casesSha256": "d5a4ce3de9e332b9be36db152cc8532534cf914b9b00485e9cf51a0def9ac193",
+  "protocolSha256": "6f40b6aa37c1830a6fcae6d114a3e8dedb60ca64b1bd0a4c117b2d240e974eb7",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "core-01",
+      "answer": "B",
+      "evidence": "用户曾说：\"我给社团印普通活动海报时，默认用再生纸。\"\n根据所选来源回答这一事实。",
+      "contextChars": 41,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-02",
+      "answer": "A",
+      "evidence": "已核对的记录中，\"巡查表的电子版统一的位置\"是\"共享盘\"。",
+      "contextChars": 29,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-03",
+      "answer": "D",
+      "evidence": "用户曾说：\"周六上午二楼琴房给孩子们上课，合唱团那段时间挪到一楼礼堂。\"\n根据所选来源回答这一事实。",
+      "contextChars": 50,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-04",
+      "answer": "C",
+      "evidence": "用户曾说：\"汪泉负责布展，宋荔负责清点展品。\"\n根据所选来源回答这一事实。",
+      "contextChars": 37,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-05",
+      "answer": "A",
+      "evidence": "已核对的记录中，\"惯用手\"是\"左手\"。",
+      "contextChars": 19,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-06",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"我看电子书时喜欢暖色背景。\"\n\"室友洛言看电子书更喜欢冷色背景。\"\n根据所选来源回答这一事实。",
+      "contextChars": 62,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-07",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"我们组借出去的录音笔由当天的值班员收回。\"\n\"做采访那天的值班员是吴原，摄影师是姚河。\"\n根据所选来源回答这一事实。",
+      "contextChars": 73,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-08",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"我把给新同学看的入门动画起了个代号叫风铃。\"\n\"入门动画的配音由林陌录制，片尾曲由阮辰演唱。\"\n根据所选来源回答这一事实。",
+      "contextChars": 76,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-09",
+      "answer": "D",
+      "evidence": "已核对的记录中，\"我已经把午休闹钟\"是\"一点四十五\"。用户原话为\"我已经把午休闹钟改到一点四十五\"。",
+      "contextChars": 50,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-10",
+      "answer": "C",
+      "evidence": "用户曾说：\"我最早打算给样册封面用浅灰色。\"\n根据所选来源回答这一事实。",
+      "contextChars": 36,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-11",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"彭溪和沈冬在同一家剧团工作。\"\n\"沈冬的职业是化妆师，彭溪今天请了半天假。\"\n根据所选来源回答这一事实。",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-12",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"研讨会如果在线上开，我们就用共享文档做记录；如果在线下开，就用纸质记录本。\"\n\"上周的研讨会在线下开，这周的形式还没定。\"\n根据所选来源回答这一事实。",
+      "contextChars": 90,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

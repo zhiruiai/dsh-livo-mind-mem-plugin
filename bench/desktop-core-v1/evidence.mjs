@@ -4,9 +4,9 @@ import { glob, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import { suiteFile as local, verifyCandidate } from './suite.mjs';
 
 const [arm, sourcePath, output] = process.argv.slice(2);
-const local = (name) => new URL(name, import.meta.url);
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const budgetBytes = await readFile(local('budget-protocol.json'));
 const budget = JSON.parse(budgetBytes);
@@ -38,7 +38,8 @@ if (arm === 'mem0') {
   }
 } else {
   // sourcePath is the original native run marker. Read only input events for scope and time.
-  assert.equal(source.sha256, budget.packages[arm]);
+  if (arm === 'candidate' && budget.candidateLock) await verifyCandidate(source.sha256);
+  else assert.equal(source.sha256, budget.packages[arm]);
   assert.equal(source.protocol, sha(proto));
   const profile = join(source.root, 'profiles', 'headless');
   const lib = join(profile, 'node_modules', 'dsh-mind-mem-plugin', 'lib');
@@ -78,7 +79,8 @@ if (arm === 'mem0') {
           user.data.content.map((b) => b.text),
           [text],
         );
-        writes.push(user.data.id);
+        // Only the position within this synthetic case belongs in a public report.
+        writes.push(i + 1);
         const ids = selectScope.all(user.data.id, user.data.id, user.data.id);
         assert.ok(ids.length <= 1);
         if (ids.length) {
@@ -136,7 +138,7 @@ await writeFile(
   JSON.stringify(
     {
       arm,
-      packageSha256: budget.packages[arm],
+      packageSha256: arm === 'mem0' ? undefined : source.sha256,
       budgetProtocolSha256: sha(budgetBytes),
       casesSha256: sha(inputs),
       rows,

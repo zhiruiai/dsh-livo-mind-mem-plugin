@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { findDsh } from '../../scripts/dsh-cli.mjs';
+import { suiteFile as local, verifyCandidate } from './suite.mjs';
 
 const run = promisify(execFile);
-const local = (name) => new URL(name, import.meta.url);
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 const [arm, archiveArg, sha256, output, budgetSource] = process.argv.slice(2);
 const protocolBytes = await readFile(local('protocol.json'));
@@ -21,6 +21,7 @@ const plugin = arm !== 'mem0' && !budgetSource;
 const archive = resolve(archiveArg);
 assert.equal(sha(await readFile(archive)), sha256);
 if (arm !== 'candidate') assert.equal(sha256, protocol.baselineSha256);
+else await verifyCandidate(sha256);
 const data = await readFile(local('cases.json'));
 assert.equal(sha(data), protocol.casesSha256);
 const cases = JSON.parse(data);
@@ -70,7 +71,7 @@ if (plugin) {
     join(path, 'package.json'),
     JSON.stringify({ name: adapter, main: 'index.mjs', type: 'module' }),
   );
-  await writeFile(join(path, 'index.mjs'), await readFile(local('adapter.mjs')));
+  await writeFile(join(path, 'index.mjs'), await readFile(new URL('adapter.mjs', import.meta.url)));
 }
 const disabled = [
   'session-title-llm',

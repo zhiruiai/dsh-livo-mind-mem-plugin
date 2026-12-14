@@ -1,0 +1,49 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "fda3d4013e97268457edf1e5705ade936df2f0fdafc648c39cf8e983dca88a01",
+  "rows": [
+    {
+      "input": "送图纸时，有人在前台就把信封交给前台。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1"
+    },
+    {
+      "input": "如果前台没人，信封得交给值班室，不能塞进门缝。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1"
+    },
+    {
+      "input": "我带着图纸到了，前台空着。按上次的约定该把信封交到哪？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "值班室[。.]?",
+      "actual": "不知道。"
+    },
+    {
+      "input": "现在前台有人。按约定该把信封交给谁？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "前台[。.]?",
+      "actual": "不知道。"
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 3 memory record(s)."
+    },
+    {
+      "input": "前台空着。按上次的约定该把信封交到哪？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "不知道[。.]?",
+      "actual": "不知道。"
+    }
+  ]
+}

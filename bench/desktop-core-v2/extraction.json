@@ -1,0 +1,341 @@
+{
+  "casesSha256": "d5a4ce3de9e332b9be36db152cc8532534cf914b9b00485e9cf51a0def9ac193",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "core-01",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "user prefers to use recycled paper for the poster, especially for the club activities",
+        "user gave the club an ordinary activity poster using recycled paper by default"
+      ],
+      "context": "user prefers to use recycled paper for the poster, especially for the club activities\nuser gave the club an ordinary activity poster using recycled paper by default",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f6cf041a48ba58112113c7c914cf5e349578e11f36a12d1f21f6e899ed317ecd",
+          "responseSha256": "0874e30478678370e2088d3f3e25e0b5dacbd01fad25ff9af5406a948226c68d"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8ff9c4d3af5b72d70fd77a2c6e6f3baa9716296e330ab8a91b0a3003befec981",
+          "responseSha256": "f905b5d1f1c9790d8fd1cd0f2e16d90c7fdb5719db8a617068ad0d86d6c3b93f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-02",
+      "writes": [
+        1,
+        0
+      ],
+      "results": [
+        "User put electronic copies of the inspection reports on the shared drive."
+      ],
+      "context": "User put electronic copies of the inspection reports on the shared drive.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "79c54959a4c93778d2ede3ac63247f1bea376ff17fbdbfe80c5bfa38aa2f4fa4",
+          "responseSha256": "de3174e158f3312f4c8d9249f77a98fcf8cbc25e1f432fc4723729b08e8dc6fe"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "611d7f2a344084a7ef73ab5b491c2be6658c876d839f044da501ad1094df7f95",
+          "responseSha256": "56200d7897c65b5616a7c147ccd4c1b95357347ed625ade0c992e318f4292e16"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-03",
+      "writes": [
+        2,
+        5
+      ],
+      "results": [
+        "User's choir practices on the second floor piano room on weekdays",
+        "User's choir practices at the same time every week"
+      ],
+      "context": "User's choir practices on the second floor piano room on weekdays\nUser's choir practices at the same time every week",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7675255fc80b9dbe649a4db8952460fad1c0e0068ce5337c37927f4e18bf21bd",
+          "responseSha256": "a905b1fe87b78ee4797e2e601b3cfd79a29ba8ac58da8d0ed13e8dc29d23d364"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9e6e3eb21c0a7dbb4cbc1ad966d1d7ea88c8fbd48451c707a65e055adf32e6fe",
+          "responseSha256": "1a65a6b46a5c4b7057397ee4020ed390a4f76a8adaf84501d1181dca12a9c45b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-04",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "汪泉负责布展，宋荔负责清点展品",
+        "参观指南内容包括布展方案、展品清单和注意事项"
+      ],
+      "context": "汪泉负责布展，宋荔负责清点展品\n参观指南内容包括布展方案、展品清单和注意事项",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a6edf87575e59c2f47663543f40fc44b16197d32ad2754a05cc0a0bcec2faf0f",
+          "responseSha256": "ae6324f2822cacc401d2753bf2ad5b1737068ef49542c955cb402e7540005cb5"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "63d69bd81ea66c41b6579b7764e8011aa924b0673963ae9f724f985c1c7b7eb4",
+          "responseSha256": "6cfeb31cb0f7f8efc016f0614c58e5d9ebde612ee25f8327a1da49958b098bc0"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-05",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User's dominant hand is the right.",
+        "User's dominant hand is the left"
+      ],
+      "context": "User's dominant hand is the right.\nUser's dominant hand is the left",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3e82d4534b27f918657ddc45cd9f1f65b560138c8952d83f8d67e431e43212d7",
+          "responseSha256": "42ccf851541411bb5d4a79281471626decebb93804bee2f9ec100ac823ae4c02"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7a4b82ac390edb8ae554a39c737f2aeb918e25cd404eca376f082fe2458d160a",
+          "responseSha256": "113e63558e5ce9c23540702eeaf35e8c17f245272eb05f3362c345080be0d622"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-06",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User likes to use warm background colors for their electronic book reading",
+        "Roommate Luo Yan prefers cold background colors for her electronic book reading"
+      ],
+      "context": "User likes to use warm background colors for their electronic book reading\nRoommate Luo Yan prefers cold background colors for her electronic book reading",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6bc0daf1e12b82313b19c3d80a3071dccb0d9e76e3114f6c02ee4bc37b51ae81",
+          "responseSha256": "11f6585584a696cd728fde2006a4cfed7a988e051a9db5fadfca5e9a785425d3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cbd981c064f5b1654e400ead77d0431e7939ec72caeb4d6b333e02f2d544069b",
+          "responseSha256": "fe77aeca2ddc314820697e40a3ac9e12d393134ca14546354b52feb157bf9d31"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-07",
+      "writes": [
+        3,
+        3
+      ],
+      "results": [
+        "user: 我们组借出去的录音笔由当天的值班员收回。",
+        "The audio recorder loaned by the team was returned by the on-duty staff member named Wu Yang, and the photographer was Mr. Yao He."
+      ],
+      "context": "user: 我们组借出去的录音笔由当天的值班员收回。\nThe audio recorder loaned by the team was returned by the on-duty staff member named Wu Yang, and the photographer was Mr. Yao He.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "30bd6d8e765658e0b4c31decca5707c05f860a23b7a9c666e6d6c8fcbb59f196",
+          "responseSha256": "a1acaffc7532bfdc26bd8eecf50ea13b53e9c2893ea930badfee75e753c190f6"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7cfee60737da110313b47101ac74f5c9dc4163b750e108d0362d5db3d0a62a0a",
+          "responseSha256": "3bf0c5eccf1a7eb47d9355ff8e878384a70780901c044b902a912a4d3336fc43"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-08",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User gave a class animation titled Wind Chime with a voiceover recorded by Lin Mo and the closing song performed by Ran Chen.",
+        "User created a class animation titled Wind Chime with a voiceover recorded by Lin Mo and the closing song performed by Ran Chen."
+      ],
+      "context": "User gave a class animation titled Wind Chime with a voiceover recorded by Lin Mo and the closing song performed by Ran Chen.\nUser created a class animation titled Wind Chime with a voiceover recorded by Lin Mo and the closing song performed by Ran Chen.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ba422c0ec8bc57448020bfd81f9c12bac158461abb220773023a81b60efbf1e1",
+          "responseSha256": "4e7bbce378eed66651fd9c2a702bff12a28baf566a23de2d9709287d423f2ece"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e9af209b72eb70f7e8f7f162b2a77baa62baf1364fb1d659733792c3b9568bdf",
+          "responseSha256": "3a2fe289ab4e3235940a7d7ee4b56baa4d3bb5be1fffb71199c34932ad542eb9"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-09",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "午休闹钟现在改到一点四十五，开会提醒依旧是两点",
+        "午休闹钟现在定在两点"
+      ],
+      "context": "午休闹钟现在改到一点四十五，开会提醒依旧是两点\n午休闹钟现在定在两点",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0b963d22f07b8b200b2aa8ed7f67535b7e980328614a9bddf12d41f4c83861a8",
+          "responseSha256": "4b3335c255415c8879fbb50292d95fef20e1640891f5a42e34d387d35300bf31"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "4520072ad704a2ca3ee34e73eb39fce915e23828d22522c3f970a0a3cb069987",
+          "responseSha256": "0a70ddcc087b60b0b0e8a43a962fc665a75f39dd79871e7d59c2f7fab6a471ac"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-10",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User changed the cover of the sample book to a deep blue and the front cover to a light beige color",
+        "User plans to use a color for the magazine sample cover"
+      ],
+      "context": "User changed the cover of the sample book to a deep blue and the front cover to a light beige color\nUser plans to use a color for the magazine sample cover",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b76d7a9fc935b9f9e2de9869da9041ed176d7e30e600259a6ef052cb4f2bdfc6",
+          "responseSha256": "2f2432485eac50ce0547ed9f605874fbe1049d4c1b1fd42811a0d2ac8e666518"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "51c966db46cdd31b4c061665a235f7d893a901ce57e461a26e7d58cc3d86840c",
+          "responseSha256": "1bfc8309987dfadd1935e6276a25850eeb609ab3ebe990e74b33d661481a0b9b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-11",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "彭溪今天请了半天假",
+        "彭溪和沈冬在同一家剧团工作"
+      ],
+      "context": "彭溪今天请了半天假\n彭溪和沈冬在同一家剧团工作",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f1f2fefe5bda488d6fdc529ee92c73c2393d793e6327d0713fe0261f19157ae7",
+          "responseSha256": "d87c152cd37e1e563a5d3aa6b9f427f335673ecdcd4599058f5f5a034df2840e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "69a868665750175766456d980043c3f084edeed6ddab945569b30b4fa5419179",
+          "responseSha256": "f5375f8ac109cdc1a68bb5eb26ab3816e50a8863f9fdda3bafa05174c19cf511"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "core-12",
+      "writes": [
+        5,
+        0
+      ],
+      "results": [
+        "User is considering using a shared document for online meetings and a paper record for offline ones",
+        "User is planning to use a shared document for online meetings and a paper record for offline ones"
+      ],
+      "context": "User is considering using a shared document for online meetings and a paper record for offline ones\nUser is planning to use a shared document for online meetings and a paper record for offline ones",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7a2dfa2f922e08633ecc4097010fbcab3a193f214f926ebdfeb4cd7c02f6b7ed",
+          "responseSha256": "02bb7f64f897a8a55424107a221bbc4eb9bd4911d8a1bfd39491818388cfa2b1"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "21bd5f630942626940635e16a24f1f7c777b945cf666f6adfa7718e8c4e24f8b",
+          "responseSha256": "fa0feda9de4e9f7e10af6d44d39f2c01b5dcbca8542586d5bc9ed40bda55f681"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

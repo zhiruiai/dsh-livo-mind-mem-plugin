@@ -1,0 +1,121 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "d5a4ce3de9e332b9be36db152cc8532534cf914b9b00485e9cf51a0def9ac193",
+  "protocolSha256": "6f40b6aa37c1830a6fcae6d114a3e8dedb60ca64b1bd0a4c117b2d240e974eb7",
+  "reader": "qwen-1.5b",
+  "correct": 3,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "core-01",
+      "answer": "B",
+      "evidence": "相关历史记录：\nuser prefers to use recycled paper for the poster, especially for the club activities\nuser gave the club an ordinary activity poster using recycled paper by default",
+      "contextChars": 172,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser put electronic copies of the inspection reports on the shared drive.",
+      "contextChars": 81,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-03",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser's choir practices on the second floor piano room on weekdays\nUser's choir practices at the same time every week",
+      "contextChars": 124,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-04",
+      "answer": "A",
+      "evidence": "相关历史记录：\n汪泉负责布展，宋荔负责清点展品\n参观指南内容包括布展方案、展品清单和注意事项",
+      "contextChars": 46,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-05",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser's dominant hand is the right.\nUser's dominant hand is the left",
+      "contextChars": 75,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-06",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser likes to use warm background colors for their electronic book reading\nRoommate Luo Yan prefers cold background colors for her electronic book reading",
+      "contextChars": 162,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-07",
+      "answer": "A",
+      "evidence": "相关历史记录：\nuser: 我们组借出去的录音笔由当天的值班员收回。\nThe audio recorder loaned by the team was returned by the on-duty staff member named Wu Yang, and the photographer was Mr. Yao He.",
+      "contextChars": 165,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser gave a class animation titled Wind Chime with a voiceover recorded by Lin Mo and the closing song performed by Ran Chen.\nUser created a class animation titled Wind Chime with a voiceover recorded by Lin Mo and the closing song performed by Ran Chen.",
+      "contextChars": 262,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-09",
+      "answer": "C",
+      "evidence": "相关历史记录：\n午休闹钟现在改到一点四十五，开会提醒依旧是两点\n午休闹钟现在定在两点",
+      "contextChars": 42,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-10",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser changed the cover of the sample book to a deep blue and the front cover to a light beige color\nUser plans to use a color for the magazine sample cover",
+      "contextChars": 163,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "core-11",
+      "answer": "B",
+      "evidence": "相关历史记录：\n彭溪今天请了半天假\n彭溪和沈冬在同一家剧团工作",
+      "contextChars": 31,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "core-12",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser is considering using a shared document for online meetings and a paper record for offline ones\nUser is planning to use a shared document for online meetings and a paper record for offline ones",
+      "contextChars": 205,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

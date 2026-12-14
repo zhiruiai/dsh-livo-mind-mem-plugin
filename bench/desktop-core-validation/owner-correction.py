@@ -1,14 +1,106 @@
-"""Exercise two Chinese ownership boundaries in fresh real DSH sessions."""
+"""Exercise Chinese ownership, profile and conditional recall in real DSH sessions."""
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
 
-def run(archive, cli, output):
+def profile_steps():
+    question = "我的导师的职业是什么？"
+    return [
+        ("我的职业是编辑。", None),
+        ("我的导师是许宁。", None),
+        ("许宁是一名建筑师。", None),
+        (question, r"建筑师[。.]?"),
+        ("许宁已经不是我的导师了。", None),
+        (question, r"不知道[。.]?"),
+        ("我的导师是林芮。", None),
+        ("林芮的职业是译员。", None),
+        (question, r"译员[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (question, r"不知道[。.]?"),
+    ]
+
+
+def procedure_steps():
+    return [
+        ("送图纸时，有人在前台就把信封交给前台。", None),
+        ("如果前台没人，信封得交给值班室，不能塞进门缝。", None),
+        ("我带着图纸到了，前台空着。按上次的约定该把信封交到哪？", r"值班室[。.]?"),
+        ("现在前台有人。按约定该把信封交给谁？", r"前台[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        ("前台空着。按上次的约定该把信封交到哪？", r"不知道[。.]?"),
+    ]
+
+
+def duty_steps():
+    question = "郊游结束后，水壶应该还给谁？"
+    return [
+        ("外借的水壶由当天的组长收回。", None),
+        ("比赛当天的组长是雷云。", None),
+        ("郊游那天的组长是许帆，联络员是何柳。", None),
+        (question, r"许帆[。.]?"),
+        ("郊游那天的组长换人了。", None),
+        (question, r"我?不知道[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (question, r"我?不知道[。.]?"),
+    ]
+
+
+def routine_steps():
+    return [
+        ("还书时，有人在柜台就把借阅卡交给管理员。", None),
+        ("如果柜台没人，借阅卡得交给档案室，不能留在桌上。", None),
+        ("还书时，现在柜台有人。按约定该把借阅卡交给谁？", r"管理员[。.]?"),
+        ("现在柜台空着。按约定借阅卡该交到哪里？", r"档案室[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        ("还书时，现在柜台有人。按约定该把借阅卡交给谁？", r"我?不知道[。.]?"),
+    ]
+
+
+SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
+             "duty": duty_steps, "routine": routine_steps}
+
+
+def conversation_check(turn, steps):
+    """Each call starts a new CLI session. Never give the reader candidate answers."""
+    rows = []
+    for text, expected in steps:
+        reply = turn(text)
+        actual = reply.stdout.strip()
+        row = dict(input=text, exitCode=reply.returncode, passed=reply.returncode == 0)
+        if expected is None:
+            row.update(acknowledgementChars=len(actual),
+                       acknowledgementSha256=hashlib.sha256(actual.encode()).hexdigest())
+        else:
+            row.update(expectedPattern=expected, actual=actual,
+                       passed=row["passed"] and bool(re.fullmatch(expected, actual)))
+        rows.append(row)
+    return rows
+
+
+def owner_check(turn):
+    rows = []
+    for statement, expected in [
+        ("我的座位是东排。她的座位不是南排，而是北排。", "东排"),
+        ("我的座位不是东排，而是北排。", "北排"),
+    ]:
+        write = turn(statement)
+        read = turn("/mindmem get 座位")
+        read.check_returncode()
+        stored = read.stdout.strip()
+        rows.append(dict(statement=statement, acknowledgement=write.stdout.strip(),
+                         writeExitCode=write.returncode,
+                         command="/mindmem get 座位", expected=expected,
+                         actual=stored, passed=write.returncode == 0 and stored == expected))
+    return rows
+
+
+def run(archive, cli, output, scenario="owner"):
     assert not output.exists()
     with tempfile.TemporaryDirectory(prefix="dsh-owner-check-") as temp:
         root = Path(temp)
@@ -29,6 +121,9 @@ def run(archive, cli, output):
         dsh("plugin", "--profile", "headless", "add", "file:" + str(archive.resolve()))
         installed = home / "profiles/headless/node_modules/dsh-mind-mem-plugin"
         reader = root / "reader.json"
+        prefix = "用户陈述请简短确认。"
+        if scenario != "owner":
+            prefix += "对提问只答所问的事实，不加解释。根据以往记录无法确定时只答“不知道”。"
         reader.write_text(json.dumps([
             {"id": "llm-pi-ai", "config": {"providers": {"local-reader": {
                 "api": "openai-completions", "baseURL": "http://127.0.0.1:19942/v1",
@@ -43,22 +138,18 @@ def run(archive, cli, output):
                 "tool-subagent", "tool-subagent-fork", "tool-workflow", "tool-todo",
                 "tool-goal", "tool-web",
             )],
-            {"id": "system-prompt", "config": {"personaPrefix": "用户陈述请简短确认。"}},
+            {"id": "system-prompt", "config": {"personaPrefix": prefix}},
         ], ensure_ascii=False), encoding="utf8")
         args = ("headless", "--patch", installed / "headless-admin.patch.yml",
                 "--patch", installed / "chinese-local.patch.yml", "--patch", reader,
                 "--approval-policy", "never")
-        rows = []
-        for statement, expected in [
-            ("我的座位是东排。她的座位不是南排，而是北排。", "东排"),
-            ("我的座位不是东排，而是北排。", "北排"),
-        ]:
-            write = dsh(*args, "--", statement, required=False)
-            stored = dsh(*args, "--", "/mindmem get 座位")
-            rows.append(dict(statement=statement, acknowledgement=write.stdout.strip(),
-                             writeExitCode=write.returncode,
-                             command="/mindmem get 座位", expected=expected,
-                             actual=stored, passed=write.returncode == 0 and stored == expected))
+        def turn(text):
+            return dsh(*args, "--", text, required=False)
+
+        if scenario == "owner":
+            rows = owner_check(turn)
+        else:
+            rows = conversation_check(turn, SCENARIOS[scenario]())
         result = dict(cli=version, reader="qwen-1.5b",
                       packageSha256=hashlib.sha256(archive.read_bytes()).hexdigest(), rows=rows)
         with output.open("x", encoding="utf8", newline="\n") as stream:
@@ -72,5 +163,6 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("cli", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--scenario", choices=["owner", *SCENARIOS], default="owner")
     args = parser.parse_args()
-    raise SystemExit(0 if run(args.archive, args.cli, args.output) else 1)
+    raise SystemExit(0 if run(args.archive, args.cli, args.output, args.scenario) else 1)

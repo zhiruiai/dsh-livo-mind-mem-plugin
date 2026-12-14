@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
+import { suiteFile as local, verifyCandidate } from './suite.mjs';
 
 const [mem0Path, baselinePath, candidatePath, output] = process.argv.slice(2);
 assert.ok(
@@ -8,7 +9,6 @@ assert.ok(
   'node compare.mjs <mem0.json> <baseline.json> <candidate.json> <new summary.json>',
 );
 const sha = (b) => createHash('sha256').update(b).digest('hex');
-const local = (name) => new URL(name, import.meta.url);
 const protocolBytes = await readFile(local('protocol.json'));
 const protocol = JSON.parse(protocolBytes);
 const data = await readFile(local('cases.json'));
@@ -21,6 +21,8 @@ const reports = await Promise.all(
 );
 for (const [index, report] of reports.entries()) {
   assert.equal(report.arm, protocol.arms[index]);
+  if (report.arm === 'candidate') await verifyCandidate(report.packageSha256);
+  if (report.arm === 'baseline') assert.equal(report.packageSha256, protocol.baselineSha256);
   assert.equal(report.cli, protocol.cli);
   assert.equal(report.reader, protocol.model);
   assert.equal(report.casesSha256, protocol.casesSha256);

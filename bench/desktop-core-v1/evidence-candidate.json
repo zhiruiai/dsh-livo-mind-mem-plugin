@@ -12,8 +12,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "a5bcee88-5128-47b9-af4c-6f6ec8fa31f6",
-        "972f9927-1e0d-4481-80ed-55e7a5fce78b"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -25,8 +25,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "98d0bc5d-354e-4cff-9031-f37b22f2656e",
-        "2bcf13d2-bad1-48a3-b1d3-cc3ecfc3107d"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -38,8 +38,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "f6bb588b-7f99-45d6-ac92-c39d5226ffc6",
-        "866fac3a-8131-437f-a52c-70a033042f13"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -51,8 +51,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "a379e1b4-6b40-45cd-9115-e68ed7c87acc",
-        "600bde36-55f4-4981-900e-f53c0947f6c7"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -64,8 +64,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "2c12ad9c-ebb2-43a2-a463-c6066bfac8da",
-        "d814da4b-12be-4f66-a7b5-9b1193966d68"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -77,8 +77,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "af6f413b-9174-44a4-9b11-efbac06d109b",
-        "722be304-6be7-4e4a-aac3-bf60a4e2ea2e"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -90,8 +90,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "10b4a12a-f6f2-401c-8c54-3e36a49058ff",
-        "66fe9c78-0f36-4043-bb6b-169fce220c30"
+        1,
+        2
       ],
       "writeFailed": false
     },
@@ -103,8 +103,8 @@
       ],
       "reason": "tentative_historical_evidence",
       "writes": [
-        "8ef64484-8820-4fe8-a2bb-9ef25b8835e8",
-        "41a8a06f-bf1e-4422-bbe8-5e8eeb1d87d5"
+        1,
+        2
       ],
       "writeFailed": false
     }
