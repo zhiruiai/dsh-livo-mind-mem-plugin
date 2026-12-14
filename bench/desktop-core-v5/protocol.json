@@ -1,0 +1,21 @@
+{
+  "suite": "desktop-core-v5",
+  "casesSha256": "3bb0d3811650e71bf817bee01e3b04c22a430e15ae318c660f4b376cad60cb6f",
+  "goldSha256": "2f58c6c7e336ed87f6a0b3506b33b755670822ccdad1a9e3b57c2108b512342b",
+  "baselineSha256": "354af28698ad58b28b309ddaf20dfe35e98aa4da57109bd19e7949f8757a053e",
+  "cases": 8,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "enrollment": "RC22 was packaged before the questions were commissioned. An independent author without implementation access contributed eight new synthetic Chinese dialogues with balanced answer letters. Two per category: multi-person tasks, conditional exceptions, two linked facts and changed arrangements. Freeze all questions, answers, protocols and the single candidate hash together before the first run. Use two input sessions and one four-choice question session per dialogue.",
+  "writes": "Real DeepSeek Harness in fresh profiles for the two plugin archives. Per case, a separate workspace and two independent headless input sessions. Mem0 OSS 3.3.1 uses one distinct userId per case, two sequential Memory.add calls with infer:true, OpenAI-compatible native JSON extraction with Qwen (16384 context, 2048 output limit) and local BGE. Memory.search receives the question alone, topK=2.",
+  "answers": "Use the same real DSH CLI, final question, system instruction, choices and local Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, 64 output limit). The plugins use the shipped Chinese preset. The Mem0 adapter injects at most two native ranked results truncated at 160 Unicode code points each. Log each arm's actual injected text and length. The primary test allows the plugin to control its own evidence and formatting.",
+  "scoring": "Use the first final answer to each question, ignoring surrounding whitespace. Exactly one matching uppercase letter is correct. Invalid format and SDK write errors count as wrong. Keep successful empty searches in the denominator. Disclose interrupted calls and only resume where an answer was never generated. Retain every completed output.",
+  "analysis": "Report all eight paired cases, first-answer counts and exact two-sided McNemar tests against RC21 and native Mem0. Score the same cases separately with equal evidence limits and the shared constrained reader specified in budget-protocol.json. No pooling across conditions, retries based on scores or post-hoc exclusions."
+}

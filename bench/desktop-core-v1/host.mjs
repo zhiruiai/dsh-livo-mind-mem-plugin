@@ -13,15 +13,18 @@ const sha = (data) => createHash('sha256').update(data).digest('hex');
 const [arm, archiveArg, sha256, output, budgetSource] = process.argv.slice(2);
 const protocolBytes = await readFile(local('protocol.json'));
 const protocol = JSON.parse(protocolBytes);
+// Known cases may also be replayed for development. Keep their arm distinct
+// so compare.mjs cannot accept them in place of a locked blind candidate.
+const replay = arm === 'development' && !budgetSource;
 assert.ok(
-  protocol.arms.includes(arm) && output,
-  'node host.mjs <mem0|baseline|candidate> <tgz> <sha256> <new output.json>',
+  (replay || protocol.arms.includes(arm)) && output,
+  'node host.mjs <mem0|baseline|candidate|development> <tgz> <sha256> <new output.json>',
 );
 const plugin = arm !== 'mem0' && !budgetSource;
 const archive = resolve(archiveArg);
 assert.equal(sha(await readFile(archive)), sha256);
-if (arm !== 'candidate') assert.equal(sha256, protocol.baselineSha256);
-else await verifyCandidate(sha256);
+if (arm === 'candidate') await verifyCandidate(sha256);
+else if (!replay) assert.equal(sha256, protocol.baselineSha256);
 const data = await readFile(local('cases.json'));
 assert.equal(sha(data), protocol.casesSha256);
 const cases = JSON.parse(data);

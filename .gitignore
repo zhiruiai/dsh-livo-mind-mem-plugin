@@ -272,6 +272,11 @@ __pycache__/
 !/bench/desktop-core-v4/*.json
 !/bench/desktop-core-v4/README.md
 !/bench/desktop-core-v4/*.mjs
+!/bench/desktop-core-v5/
+/bench/desktop-core-v5/*
+!/bench/desktop-core-v5/*.json
+!/bench/desktop-core-v5/README.md
+!/bench/desktop-core-v5/*.mjs
 !/bench/desktop-core-validation/
 /bench/desktop-core-validation/*
 !/bench/desktop-core-validation/*.py
@@ -280,4 +285,5 @@ __pycache__/
 !/bench/desktop-core-validation/HOST.md
 !/bench/desktop-core-validation/RC16.md
 !/bench/desktop-core-validation/RC20.md
+!/bench/desktop-core-validation/RC22.md
 /bench/desktop-core-validation/*-owner-limited.json
