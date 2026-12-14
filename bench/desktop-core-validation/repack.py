@@ -1,4 +1,4 @@
-"""Recreate the measured RC14–20 archives from an existing full Git clone.
+"""Recreate the measured RC14–22 archives from an existing full Git clone.
 
 Use Python 3.12+ and npm 11.16.0. No checkout, dependency install or lifecycle
 scripts. The committed lib/ is what ships to DSH users installing from Git.
@@ -28,6 +28,10 @@ PACKAGES = {
            "94de55f2abb38685f1b4abbfdeca1d3b3bae14ea7c2798e7c9d2fd5a8704fb56"),
     "20": ("0a317c4cbf0dd4bd34ebcf1771d8b026a40cb4f6",
            "aca9826e888cfab2922127ee120029ba6dabea5b14b15a8243a7413ab512e9ee"),
+    "21": ("21596dc1f2e77f29aeb6e64248735123a48a79e3",
+           "354af28698ad58b28b309ddaf20dfe35e98aa4da57109bd19e7949f8757a053e"),
+    "22": ("a5a4a885a82378270caacfe4e5fb646ecb69ed58",
+           "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d"),
 }
 # These eleven pre-existing files were still CRLF on the measurement machine
 # after the repository adopted LF. Restore bytes only in a temporary export.

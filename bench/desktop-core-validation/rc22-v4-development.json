@@ -1,0 +1,68 @@
+{
+  "arm": "development",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "casesSha256": "155d893c46046c9ef79bd2d4006227df624e12c1fb84b80ac8cc5d7b129b6516",
+  "protocolSha256": "6fc6ee5abde255c3e9f21107aef8596b3b5863461b8f313752dc8127a3d272ec",
+  "reader": "qwen-1.5b",
+  "correct": 3,
+  "total": 6,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "desk-01",
+      "answer": "C",
+      "evidence": "用户曾说：\"这回办画展，宋然联系场地，贺之核对展签，许原拍现场照片。\"\n根据所选来源回答这一事实。",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-02",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"我给读书会发讲义，平时把文件放在共享盘里。\"\n\"遇上共享盘维护，我会把讲义作为附件发到群邮箱。\"\n根据所选来源回答这一事实。",
+      "contextChars": 77,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-03",
+      "answer": "D",
+      "evidence": "相关原话：\"我去上摄影课，晴天和阴天都在钟楼旁集合。\"\n\"只有下雨时，摄影课才改到图书馆门厅集合。\"\n按当前问题核对的结果：\"钟楼旁\"",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-04",
+      "answer": "A",
+      "evidence": "相关原话：\"工作室的器材按标签颜色归位，橙标放在高柜，蓝标收进矮柜。\"\n\"我刚给录音笔贴了蓝标，给补光灯贴了橙标。\"\n按当前问题核对的结果：\"矮柜\"",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-05",
+      "answer": "D",
+      "evidence": "相关原话：\"从本月起钥匙交给了陆弦，签到表还归莫棋管。\"\n\"戏剧社排练时，叶清保管钥匙，莫棋管签到表。\"\n按当前问题核对的结果：\"陆弦\"",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-06",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"我和许禾各订了一本旅行手账。我的封面选了浅灰色。\"\n\"许禾说她那本手账已经到店，让我帮忙带回来。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

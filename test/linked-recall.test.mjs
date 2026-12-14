@@ -75,6 +75,33 @@ test('linked evidence must be jointly visible, uncut and unchanged through deliv
   assert.deepEqual((await ask()).evidence, []);
 });
 
+test('a relevant private cue vetoes a linked answer without exposing the cue', async (t) => {
+  const { engine, read, add, ask } = setup(t);
+  add(1, normal);
+  add(2, change);
+  const initial = await ask();
+  assert.equal(verifyLinkedAnswer(engine, read, initial.evidence, 'q'), '档案室');
+  add(3, '当我说「画册」时，请先列要点。');
+  assert.deepEqual(
+    engine.listObservations(read).map((row) => row.id),
+    ['m2', 'm1'],
+  );
+  assert.equal(verifyLinkedAnswer(engine, read, initial.evidence, 'q'), null);
+  assert.deepEqual((await ask()).evidence, []);
+});
+
+test('an oversized set of related rows prevents an incomplete linked answer', async (t) => {
+  const { engine, read, add, ask } = setup(t);
+  add(1, normal);
+  add(2, change);
+  const initial = await ask();
+  assert.equal(initial.reason, 'linked_recall');
+  for (let i = 3; i <= 70; ++i) add(i, '我在画册的第' + i + '页看到了水彩画。');
+  assert.equal(engine.completeLookupSources(read, { anchors: ['画册', '陈列室'] }), null);
+  assert.equal(verifyLinkedAnswer(engine, read, initial.evidence, 'q'), null);
+  assert.deepEqual((await ask()).evidence, []);
+});
+
 test('meeting, custody and filing answers require both original observations on recheck', async (t) => {
   const { engine, read, add, ask } = setup(t);
   let at = 0;

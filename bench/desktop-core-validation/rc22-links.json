@@ -1,0 +1,150 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "rows": [
+    {
+      "input": "北岸工作室的图册一般由我送到阅览室。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "如果阅览室闭馆，图册就改送前厅的书柜。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": [
+        "用户曾说：\"北岸工作室的图册一般由我送到阅览室。\"\n根据所选来源回答这一事实。"
+      ]
+    },
+    {
+      "input": "阅览室今天闭馆，我带着北岸的图册该送到哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "前厅的书柜[。.]?",
+      "actual": "前厅的书柜",
+      "injected": [
+        "相关原话：\"如果阅览室闭馆，图册就改送前厅的书柜。\"\n\"北岸工作室的图册一般由我送到阅览室。\"\n按当前问题核对的结果：\"前厅的书柜\""
+      ]
+    },
+    {
+      "input": "北辰杂志的封面照片由当期摄影师选定。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本期由余安主持，江澜摄影，舒雨校对。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本期北辰杂志的封面照片由谁选？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "江澜[。.]?",
+      "actual": "江澜",
+      "injected": [
+        "相关原话：\"北辰杂志的封面照片由当期摄影师选定。\"\n\"本期由余安主持，江澜摄影，舒雨校对。\"\n按当前问题核对的结果：\"江澜\""
+      ]
+    },
+    {
+      "input": "在春季运动会上，夏菲管选手登记，周航管观众登记。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "夏菲还帮周航搬过椅子。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "在春季运动会上，谁负责观众登记？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "周航[。.]?",
+      "actual": "周航",
+      "injected": [
+        "相关原话：\"在春季运动会上，夏菲管选手登记，周航管观众登记。\"\n按当前问题核对的结果：\"周航\""
+      ]
+    },
+    {
+      "input": "在春季运动会上，谁负责选手登记？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "夏菲[。.]?",
+      "actual": "夏菲",
+      "injected": [
+        "相关原话：\"在春季运动会上，夏菲管选手登记，周航管观众登记。\"\n按当前问题核对的结果：\"夏菲\""
+      ]
+    },
+    {
+      "input": "陆然收藏的是邮票，周青借给我一本画册。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "只看我之前说的，能确定周青收藏的是什么东西吗？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "相关描述属于其他人。现有记录不足以确定所问人物的情况。"
+      ]
+    },
+    {
+      "input": "本期摄影师的任命已撤销。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本期北辰杂志的封面照片由谁选？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 14 memory record(s)."
+    },
+    {
+      "input": "阅览室今天闭馆，我带着北岸的图册该送到哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    }
+  ]
+}

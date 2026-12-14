@@ -1,0 +1,150 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "aca9826e888cfab2922127ee120029ba6dabea5b14b15a8243a7413ab512e9ee",
+  "rows": [
+    {
+      "input": "北岸工作室的图册一般由我送到阅览室。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "如果阅览室闭馆，图册就改送前厅的书柜。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": [
+        "用户曾说：\"北岸工作室的图册一般由我送到阅览室。\"\n根据所选来源回答这一事实。"
+      ]
+    },
+    {
+      "input": "阅览室今天闭馆，我带着北岸的图册该送到哪里？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "前厅的书柜[。.]?",
+      "actual": "我不知道。",
+      "injected": [
+        "用户曾说：\"北岸工作室的图册一般由我送到阅览室。\"\n根据所选来源回答这一事实。"
+      ]
+    },
+    {
+      "input": "北辰杂志的封面照片由当期摄影师选定。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本期由余安主持，江澜摄影，舒雨校对。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本期北辰杂志的封面照片由谁选？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "江澜[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"北辰杂志的封面照片由当期摄影师选定。\""
+      ]
+    },
+    {
+      "input": "在春季运动会上，夏菲管选手登记，周航管观众登记。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "夏菲还帮周航搬过椅子。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "在春季运动会上，谁负责观众登记？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "周航[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"在春季运动会上，夏菲管选手登记，周航管观众登记。\""
+      ]
+    },
+    {
+      "input": "在春季运动会上，谁负责选手登记？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "夏菲[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"在春季运动会上，谁负责观众登记？\""
+      ]
+    },
+    {
+      "input": "陆然收藏的是邮票，周青借给我一本画册。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "只看我之前说的，能确定周青收藏的是什么东西吗？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"陆然收藏的是邮票，周青借给我一本画册。\""
+      ]
+    },
+    {
+      "input": "本期摄影师的任命已撤销。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本期北辰杂志的封面照片由谁选？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "相关原话：\"北辰杂志的封面照片由当期摄影师选定。\"\n\"本期由余安主持，江澜摄影，舒雨校对。\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 13 memory record(s)."
+    },
+    {
+      "input": "阅览室今天闭馆，我带着北岸的图册该送到哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "rows": [
+    {
+      "input": "展厅的工具按标签颜色归位，紫标放在木箱，绿标收进铁柜。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我刚给水彩笔贴了绿标，给油画笔贴了紫标。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "按展厅的规定，水彩笔应该放在哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "铁柜[。.]?",
+      "actual": "铁柜",
+      "injected": [
+        "相关原话：\"展厅的工具按标签颜色归位，紫标放在木箱，绿标收进铁柜。\"\n\"我刚给水彩笔贴了绿标，给油画笔贴了紫标。\"\n按当前问题核对的结果：\"铁柜\""
+      ]
+    },
+    {
+      "input": "我给水彩笔改贴了紫标。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "按展厅的规定，水彩笔应该放在哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "木箱[。.]?",
+      "actual": "木箱",
+      "injected": [
+        "相关原话：\"展厅的工具按标签颜色归位，紫标放在木箱，绿标收进铁柜。\"\n\"我给水彩笔改贴了紫标。\"\n按当前问题核对的结果：\"木箱\""
+      ]
+    },
+    {
+      "input": "摄影社活动时，章雨保管三脚架，唐旭管登记簿。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "从今天起三脚架交给了郭青，登记簿仍由唐旭保管。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我今天要去摄影社，三脚架现在找谁拿？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "郭青[。.]?",
+      "actual": "郭青",
+      "injected": [
+        "相关原话：\"从今天起三脚架交给了郭青，登记簿仍由唐旭保管。\"\n\"摄影社活动时，章雨保管三脚架，唐旭管登记簿。\"\n按当前问题核对的结果：\"郭青\""
+      ]
+    },
+    {
+      "input": "我去上写生课，晴天和阴天都在老桥旁集合。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "只有下雨时，写生课才改到美术馆门口集合。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "今天阴天，没有下雨，去上写生课应该在哪里集合？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "老桥旁[。.]?",
+      "actual": "老桥旁",
+      "injected": [
+        "相关原话：\"我去上写生课，晴天和阴天都在老桥旁集合。\"\n\"只有下雨时，写生课才改到美术馆门口集合。\"\n按当前问题核对的结果：\"老桥旁\""
+      ]
+    },
+    {
+      "input": "三脚架的交接已经撤回。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我今天要去摄影社，三脚架现在找谁拿？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 13 memory record(s)."
+    },
+    {
+      "input": "按展厅的规定，水彩笔应该放在哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

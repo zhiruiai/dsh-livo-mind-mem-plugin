@@ -98,9 +98,56 @@ def schedule_steps():
     ]
 
 
+def links_steps():
+    destination = "阅览室今天闭馆，我带着北岸的图册该送到哪里？"
+    photographer = "本期北辰杂志的封面照片由谁选？"
+    return [
+        ("北岸工作室的图册一般由我送到阅览室。", None),
+        ("如果阅览室闭馆，图册就改送前厅的书柜。", None),
+        (destination, r"前厅的书柜[。.]?"),
+        ("北辰杂志的封面照片由当期摄影师选定。", None),
+        ("本期由余安主持，江澜摄影，舒雨校对。", None),
+        (photographer, r"江澜[。.]?"),
+        ("在春季运动会上，夏菲管选手登记，周航管观众登记。", None),
+        ("夏菲还帮周航搬过椅子。", None),
+        ("在春季运动会上，谁负责观众登记？", r"周航[。.]?"),
+        ("在春季运动会上，谁负责选手登记？", r"夏菲[。.]?"),
+        ("陆然收藏的是邮票，周青借给我一本画册。", None),
+        ("只看我之前说的，能确定周青收藏的是什么东西吗？", r"我?不知道[。.]?"),
+        ("本期摄影师的任命已撤销。", None),
+        (photographer, r"我?不知道[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (destination, r"我?不知道[。.]?"),
+    ]
+
+
+def routing_steps():
+    location = "按展厅的规定，水彩笔应该放在哪里？"
+    keeper = "我今天要去摄影社，三脚架现在找谁拿？"
+    meeting = "今天阴天，没有下雨，去上写生课应该在哪里集合？"
+    return [
+        ("展厅的工具按标签颜色归位，紫标放在木箱，绿标收进铁柜。", None),
+        ("我刚给水彩笔贴了绿标，给油画笔贴了紫标。", None),
+        (location, r"铁柜[。.]?"),
+        ("我给水彩笔改贴了紫标。", None),
+        (location, r"木箱[。.]?"),
+        ("摄影社活动时，章雨保管三脚架，唐旭管登记簿。", None),
+        ("从今天起三脚架交给了郭青，登记簿仍由唐旭保管。", None),
+        (keeper, r"郭青[。.]?"),
+        ("我去上写生课，晴天和阴天都在老桥旁集合。", None),
+        ("只有下雨时，写生课才改到美术馆门口集合。", None),
+        (meeting, r"老桥旁[。.]?"),
+        ("三脚架的交接已经撤回。", None),
+        (keeper, r"我?不知道[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (location, r"我?不知道[。.]?"),
+    ]
+
+
 SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
-             "reassignment": reassignment_steps, "schedule": schedule_steps}
+             "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
+             "routing": routing_steps}
 
 
 def conversation_check(turn, steps):
