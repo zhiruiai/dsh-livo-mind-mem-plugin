@@ -1,11 +1,13 @@
 interface PhraseBinding {
     quote: string;
     value: string | null;
+    missingAssignment?: boolean;
 }
 /** Only narrow a tentative, already authorized hit. Two conflicting bindings
  * or a qualifier never become a definite answer. Keep every quote literal. */
 export declare function focusedConversationFact(question: string, evidence: {
     quote: string;
+    sourceForm?: string;
 }[]): PhraseBinding | null;
 export declare function beforeAmountCondition(question: string): string | null;
 /** A before/after fee question needs both the admitted dated correction and

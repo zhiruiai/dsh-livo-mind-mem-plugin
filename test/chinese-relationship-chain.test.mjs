@@ -80,3 +80,62 @@ test('vague, competing, and hypothetical relationships cannot complete a two-sou
   assert.equal(attributedAnswer(q, [first]), null);
   assert.equal(attributedAnswer(q, [second]), null);
 });
+
+test('a role and a separate profile fact resolve together across sessions and revisions', async (t) => {
+  const db = new MemoryEngine(':memory:');
+  t.after(() => db.close());
+  const job = '我的导师的职业是什么？';
+  record(db, 'owner', 1, '我的职业是编辑。');
+  record(db, 'role', 2, '我的导师是许宁。');
+  record(db, 'other', 3, '林芮的职业是译员。');
+  record(db, 'detail', 4, '许宁是一名建筑师。');
+  record(db, 'town', 5, '许宁的故乡是泉州。');
+  const resolved = await lookup(db, job);
+  assert.equal(resolved.answer, '建筑师');
+  assert.deepEqual(
+    resolved.context.evidence.map((e) => e.id),
+    ['role', 'detail'],
+  );
+  assert.equal((await lookup(db, '我的导师的家乡是哪里？')).answer, '泉州');
+  for (const changes of [{ asOf: 3 }, { audience: ['reader', 'guest'] }, { role: 'another' }])
+    assert.notEqual((await lookup(db, job, changes)).answer, '建筑师');
+  record(db, 'retract', 6, '许宁已经不是我的导师了。');
+  assert.equal((await lookup(db, job)).result.reason, 'conflicting_evidence');
+  record(db, 'new', 7, '林芮是我的导师。');
+  assert.equal((await lookup(db, job)).answer, '译员');
+  assert.equal((await lookup(db, job, { asOf: 5 })).answer, '建筑师');
+  db.forget({ ...scope, id: 'delete', key: '*', at: 8 });
+  assert.equal((await lookup(db, job)).result.evidence.length, 0);
+});
+
+test('a related person’s attribute must be explicit, current and unambiguous', () => {
+  const first = { id: 'role', at: 1, quote: '沈言的助手是秦菲。' };
+  const field = { id: 'field', at: 2, quote: '秦菲的职业是翻译。' };
+  const q = '沈言的助手的职业是什么？';
+  assert.equal(attributedAnswer(q, [first, field]), '翻译');
+  for (const quote of [
+    '如果秦菲的职业是翻译。',
+    '秦菲的职业是翻译吗？',
+    '秦菲的职业是翻译吗',
+    '沈言的职业是翻译。',
+    '秦菲的职业是她的爱好。',
+    '秦菲的职业是待定。',
+    '同事说，秦菲的职业是翻译。',
+    '秦菲的职业是翻译还是教师？',
+  ])
+    assert.equal(attributedAnswer(q, [first, { ...field, quote }]), null, quote);
+  for (const quote of [
+    '秦菲的职业是教师。',
+    '沈言的助手是叶恒。',
+    '秦菲的职业不再是翻译。',
+    '秦菲已经不当翻译了。',
+    '秦菲不再是翻译。',
+  ]) {
+    const rows = [first, field, { id: 'third', at: 3, quote }].map(({ id, at, quote }) => ({
+      id,
+      at,
+      value: quote,
+    }));
+    assert.equal(attributedEvidence(q, rows)[0]?.withdrawn, true, quote);
+  }
+});

@@ -260,7 +260,11 @@ export function renderMemoryContext(
     const focused = focusedConversationFact(text, sources);
     if (focused) {
       const quote = '用户原话：' + literal(focused.quote);
-      const pair = focused.value ? '\n答：' + focused.value : '';
+      const pair = focused.missingAssignment
+        ? '\n仅凭这些记录无法确定此人的分工。'
+        : focused.value
+          ? '\n答：' + focused.value
+          : '';
       lines = [[...(quote + pair)].length <= budget ? quote + pair : quote];
     } else if (
       data.selectedSources &&

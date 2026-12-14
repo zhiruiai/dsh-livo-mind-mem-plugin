@@ -32,6 +32,8 @@ import {
   speechReference,
 } from '../language/dialogue.js';
 import { quotedDialogueSource } from '../memory/extraction.js';
+import { conditionalRecord } from '../language/conditional-record.js';
+import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
 import { historicalSpeakerPassage, retrospectiveSpeaker } from './history-passage.js';
@@ -64,7 +66,7 @@ export function factsForTurn(
   // An attributed calendar or diary entry may describe what someone else
   // said or did. Its export heading is never a mutable personal attribute.
   // Keep the original in the caller's opted-in, scoped observation store.
-  if (personalRecord(text) || quotedDialogueSource(text)) return [];
+  if (personalRecord(text) || quotedDialogueSource(text) || conditionalRecord(text)) return [];
   return direct.length ? direct : plan?.facts;
 }
 
@@ -142,6 +144,33 @@ export async function selectMemory({
       // In-process recent strings have no source timestamps. The persisted
       // post-change rows supply the context in this branch, including on restart.
       recent = [];
+    }
+  }
+  // A question about an earlier arrangement can look like a request to
+  // perform it. Only quote a procedure whose subject and condition are both
+  // present in this turn, after checking the owner's active rules.
+  if (
+    chinese &&
+    (mind || semantic) &&
+    semantic?.observationSearch !== false &&
+    !suppressHistory &&
+    !excludedKeys.size &&
+    read.subject === read.speaker &&
+    !externalAction(read.text)
+  ) {
+    const lookup = conditionalLookup(read.text);
+    if (lookup) {
+      const query = live ? { ...read, at: Date.now() } : read;
+      const local = engine.recall(query);
+      if (
+        (local.action === 'skip' && local.reason === 'no_usable_evidence') ||
+        local.kind === 'episode'
+      ) {
+        const matched = matchingProcedure(lookup, engine.listObservations(query));
+        if (matched === 'conflict')
+          return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
+        if (matched && revision === engine.revision()) return early(dialogueDecision([matched]));
+      }
     }
   }
   // Exact entity and predicate matches are resolved on the same authorized

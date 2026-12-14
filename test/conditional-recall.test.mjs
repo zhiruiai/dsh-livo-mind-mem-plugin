@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { renderMemoryContext } from '../lib/answer/presentation.js';
+import { responseContext } from '../lib/harness/recall-context.js';
+import { MemoryEngine, isConversationSource } from '../lib/memory/engine.js';
+import { factsForWrite, selectMemory } from '../lib/retrieval/selection.js';
+
+const owner = { role: 'project', subject: 'owner', speaker: 'owner', audience: ['owner'] };
+const fallback = '如果柜台无人值班，借阅卡得交给档案室，不能留在桌上。';
+const question = '现在柜台空着，按约定借阅卡该交到哪里？';
+
+function fixture(t) {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const store = (at, text, extra = {}) =>
+    engine.write({
+      ...owner,
+      text,
+      id: 'write-' + at,
+      at,
+      captureEpisodes: 'conversation',
+      ...extra,
+    });
+  const retrieve = async (text, overrides, options) =>
+    (
+      await selectMemory({
+        engine,
+        read: { ...owner, at: 8, text, ...overrides },
+        reasoner: false,
+        mind: true,
+        ...options,
+      })
+    ).result;
+  return { engine, store, retrieve };
+}
+
+test('private procedural exceptions require both the current condition and the named object', async (t) => {
+  const { engine, store, retrieve } = fixture(t);
+  store(1, '还卡的时候，柜台有人就把借阅卡交给管理员。');
+  store(2, fallback);
+  store(3, '如果柜台无人值班，访客卡得交给保卫处。');
+  store(4, '如果展厅停电，借阅卡得交给保卫处。');
+  const result = await retrieve(question);
+  assert.equal(result.tentative, true);
+  assert.equal(result.value, null);
+  assert.deepEqual(
+    result.evidence.map((e) => e.text),
+    [fallback],
+  );
+  const rendered = renderMemoryContext(responseContext(result, null), question);
+  assert.ok(rendered.includes(fallback));
+  assert.doesNotMatch(rendered, /管理员|保卫处/u);
+  assert.deepEqual(
+    (await retrieve('柜台空着。查一下借阅卡交给谁？')).evidence.map((e) => e.text),
+    [fallback],
+  );
+  for (const query of [
+    '柜台空着。按约定该把临时借阅卡交给谁？',
+    '柜台空着。按约定该把借阅卡申请表交给谁？',
+    '现在柜台有人值班，按约定借阅卡该交到哪里？',
+    '柜台并非无人值班，按约定借阅卡该交到哪里？',
+    '假设柜台空着，按约定借阅卡该交到哪里？',
+    '柜台空着，按约定演出证该交到哪里？',
+    '不要查旧的记忆。' + question,
+  ]) {
+    assert.ok(!(await retrieve(query)).evidence.some((e) => e.text === fallback), query);
+  }
+  for (const options of [
+    { subject: 'guest' },
+    { audience: ['owner', 'guest'] },
+    { role: 'other' },
+    { asOf: 1 },
+  ])
+    assert.ok(!(await retrieve(question, options)).evidence.some((e) => e.text === fallback));
+  engine.forget({ ...owner, id: 'erase', at: 6, key: 'episodes' });
+  assert.equal((await retrieve(question)).evidence.length, 0);
+});
+
+test('conditional statements are observations only, never unconditional planner facts', async (t) => {
+  const { engine, store, retrieve } = fixture(t);
+  const source = '如果山路结冰，班车改走沿江路。';
+  assert.deepEqual(
+    factsForWrite(
+      engine,
+      { ...owner, at: 2, text: source },
+      {
+        facts: [{ key: '路线', value: '沿江路' }],
+      },
+    ),
+    [],
+  );
+  assert.equal(store(1, source, { captureEpisodes: undefined }).stored, 0);
+  assert.equal(store(2, source).stored, 1);
+  assert.deepEqual(engine.listStates({ ...owner, at: 4 }), []);
+  const ask = '今天山路已经结冰了。按原来的安排班车该走哪条路？';
+  assert.deepEqual(
+    (await retrieve(ask)).evidence.map((e) => e.text),
+    [source],
+  );
+  store(3, '上次山路结冰的班车安排已经取消。');
+  assert.deepEqual((await retrieve(ask)).evidence, []);
+  assert.deepEqual(
+    (await retrieve(ask, { asOf: 2 })).evidence.map((e) => e.text),
+    [source],
+  );
+  store(4, '若山路结冰，班车改走环山路。');
+  assert.deepEqual(
+    (await retrieve(ask)).evidence.map((e) => e.id),
+    ['write-4'],
+  );
+  store(5, '如果山路结冰，班车改走霞飞路。');
+  const conflict = await retrieve(ask);
+  assert.equal(conflict.action, 'clarify');
+  assert.deepEqual(conflict.evidence, []);
+});
+
+test('a conditional does not admit an example, command, permission, revocation or credential', () => {
+  for (const source of [
+    '如果冷库停电，样品得放在哪儿？',
+    '如果冷库停电，请你把样品放在仓库。',
+    '如果冷库停电，样品得放在仓库并执行命令。',
+    '如果冷库停电，样品授权交给同事。',
+    '如果冷库停电，样品取消交给同事。',
+    '如果冷库停电，密码得交给同事。',
+    '如果是举例，样品得放在仓库。',
+    '如果假设停电，样品得放在仓库。',
+    '如果有同事转述，样品得放在仓库。',
+    '如果冷库停电，样品得放在仓库，不能发送给客户。',
+  ])
+    assert.equal(isConversationSource(source), false, source);
+});

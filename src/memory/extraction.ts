@@ -1,4 +1,5 @@
 import { extractChinese } from '../language/chinese.js';
+import { conditionalRecord } from '../language/conditional-record.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import { personalRecord } from '../language/personal-record.js';
 import { chineseSpeakerTurn } from '../language/dialogue.js';
@@ -106,7 +107,7 @@ export function isConversationSource(text: unknown): boolean {
       return false;
     if (/\p{Script=Han}/u.test(body) && chineseSpeakerTurn(text)) return true;
   }
-  if (isConversationStatement(text)) return true;
+  if (conditionalRecord(text) || isConversationStatement(text)) return true;
   // An assertion before a follow-up request can supply useful history. Never
   // treat the request itself as a declaration or authorize a side effect.
   const clauses = text
@@ -143,6 +144,8 @@ export function isConversationSource(text: unknown): boolean {
 // requests, imported material and secrets before admitting a raw excerpt.
 export function isConversationStatement(text: unknown): boolean {
   if (typeof text !== 'string' || text.length > 480 || /[\r\n?？`{}<>]/u.test(text)) return false;
+  // The full conditional may be quoted, but is not an event that occurred.
+  if (conditionalRecord(text)) return false;
   const s = normal(text);
   if (
     !s ||
@@ -248,7 +251,7 @@ export function extractFacts(text: string): MemoryFact[] {
   const boundaries = parseBoundaries(statement);
   if (boundaries.length) return boundaries;
   if (sensitiveBoundaryInput(statement)) return [];
-  if (personalRecord(statement)) return [];
+  if (personalRecord(statement) || conditionalRecord(statement)) return [];
   if (!statement || statement.length > 2000 || /[\r\n]/u.test(statement)) return [];
   // Preserve a self-contained declaration before a separate follow-up
   // question. Its original sentence remains the structured claim's citation.
