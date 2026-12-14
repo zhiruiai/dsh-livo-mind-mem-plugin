@@ -62,8 +62,45 @@ def routine_steps():
     ]
 
 
+def reassignment_steps():
+    question = "研修结束后，画板应该还给谁？"
+    return [
+        ("外借的画板由当天的领队收回。", None),
+        ("研修当天的领队是柏林。", None),
+        (question, r"柏林[。.]?"),
+        ("研修当天的领队改为姜黎。", None),
+        ("春游当天的领队是乔云。", None),
+        (question, r"姜黎[。.]?"),
+        ("研修当天的领队换人了。", None),
+        (question, r"我?不知道[。.]?"),
+        ("研修当天的领队是赵欣。", None),
+        (question, r"赵欣[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (question, r"我?不知道[。.]?"),
+    ]
+
+
+def schedule_steps():
+    current = "现在迎新晚会是几点？"
+    return [
+        ("迎新晚会原定在周一下午四点。", None),
+        ("迎新晚会已经调到了周六下午五点，周一留给联排。", None),
+        ("毕业晚会改到了周三中午。", None),
+        (current, r"(?:周六)?下午五点[。.]?"),
+        ("迎新晚会改期前在什么时候？", r"周一下午四点[。.]?"),
+        ("我原来每周六早上去体育馆训练。", None),
+        ("我以前每周五早上去体育馆看球。", None),
+        ("自从体育馆更换了教练，我改为每周日晚上去训练。", None),
+        ("体育馆更换教练之前，我每周什么时候训练？", r"每?周六早上[。.]?"),
+        ("体育馆更换教练后，我每周什么时间训练？", r"每?周日晚上[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (current, r"我?不知道[。.]?"),
+    ]
+
+
 SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
-             "duty": duty_steps, "routine": routine_steps}
+             "duty": duty_steps, "routine": routine_steps,
+             "reassignment": reassignment_steps, "schedule": schedule_steps}
 
 
 def conversation_check(turn, steps):
@@ -100,7 +137,7 @@ def owner_check(turn):
     return rows
 
 
-def run(archive, cli, output, scenario="owner"):
+def run(archive, cli, output, scenario="owner", record_evidence=False):
     assert not output.exists()
     with tempfile.TemporaryDirectory(prefix="dsh-owner-check-") as temp:
         root = Path(temp)
@@ -124,6 +161,9 @@ def run(archive, cli, output, scenario="owner"):
         prefix = "用户陈述请简短确认。"
         if scenario != "owner":
             prefix += "对提问只答所问的事实，不加解释。根据以往记录无法确定时只答“不知道”。"
+        logs = root / "logs"
+        audit = [{"id": "session-persistence-jsonl",
+                  "config": {"root": str(logs), "compression": "none"}}] if record_evidence else []
         reader.write_text(json.dumps([
             {"id": "llm-pi-ai", "config": {"providers": {"local-reader": {
                 "api": "openai-completions", "baseURL": "http://127.0.0.1:19942/v1",
@@ -139,17 +179,40 @@ def run(archive, cli, output, scenario="owner"):
                 "tool-goal", "tool-web",
             )],
             {"id": "system-prompt", "config": {"personaPrefix": prefix}},
+            *audit,
         ], ensure_ascii=False), encoding="utf8")
         args = ("headless", "--patch", installed / "headless-admin.patch.yml",
                 "--patch", installed / "chinese-local.patch.yml", "--patch", reader,
                 "--approval-policy", "never")
+        receipts = []
         def turn(text):
-            return dsh(*args, "--", text, required=False)
+            result = dsh(*args, "--", text, required=False)
+            if record_evidence and scenario != "owner":
+                if text.startswith("/mindmem "):
+                    receipts.append(None)
+                else:
+                    fresh = set(logs.rglob("session*.jsonl")) - consumed
+                    assert len(fresh) == 1, "Expected one new DSH session log"
+                    consumed.update(fresh)
+                    events = [json.loads(line) for line in fresh.pop().read_bytes().splitlines() if line]
+                    def messages(kind):
+                        return [block["text"] for entry in events if entry["type"] == "user/message"
+                                and entry["data"].get("source", {}).get("kind") == kind
+                                for block in entry["data"]["content"] if block["type"] == "text"]
+                    assert messages("user") == [text]
+                    receipts.append(messages("dsh-mind-mem-plugin"))
+                consumed.update(logs.rglob("session*.jsonl"))
+            return result
 
         if scenario == "owner":
             rows = owner_check(turn)
         else:
+            consumed = set(logs.rglob("session*.jsonl"))
             rows = conversation_check(turn, SCENARIOS[scenario]())
+            if record_evidence:
+                for row, evidence in zip(rows, receipts, strict=True):
+                    if evidence is not None:
+                        row["injected"] = evidence
         result = dict(cli=version, reader="qwen-1.5b",
                       packageSha256=hashlib.sha256(archive.read_bytes()).hexdigest(), rows=rows)
         with output.open("x", encoding="utf8", newline="\n") as stream:
@@ -164,5 +227,7 @@ if __name__ == "__main__":
     parser.add_argument("cli", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--scenario", choices=["owner", *SCENARIOS], default="owner")
+    parser.add_argument("--record-evidence", action="store_true",
+                        help="Record only memory injections from new synthetic conversation sessions")
     args = parser.parse_args()
-    raise SystemExit(0 if run(args.archive, args.cli, args.output, args.scenario) else 1)
+    raise SystemExit(0 if run(args.archive, args.cli, args.output, args.scenario, args.record_evidence) else 1)
