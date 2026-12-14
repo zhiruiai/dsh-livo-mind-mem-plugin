@@ -3,7 +3,7 @@ import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
 // An event roster can identify the person in an item-return rule. Require
 // complete fields on both sides. A participant or a similar event isn't enough.
 const question =
-  /^([\p{Script=Han}]{2,12}?)(?:那天|当天)?(?:结束后|结束时|结束以后|后|那天|当天)[，,]?([\p{Script=Han}]{2,12}?)(?:应当|应|该|要)?(?:归还给|还给|交给|交还给)谁$/u;
+  /^([\p{Script=Han}]{2,12}?)(?:那天|当天)?(?:结束后|结束时|结束以后|后|那天|当天)[，,]?([\p{Script=Han}]{2,12}?)(?:应该|需要|应当|应|该|要)?(?:归还给|还给|交给|交还给)谁$/u;
 const assignment =
   /^(?:(?:我们组|我们|本组)?(?:借出(?:去)?|外借|发放)的)?([\p{Script=Han}]{2,12})由(?:当天|当日|那天)的([\p{Script=Han}]{2,8}?)(?:负责)?(?:收回|回收|收取|接收)[。.]?$/u;
 const returnPlan =
@@ -19,6 +19,21 @@ const uncertain =
   /[我你他她它们谁吗或与和及说问]|待定|不详|未知|未定|另有|可能|自己|别人|对方|临时|暂时|不确定|待确认|另选|空缺|尚未|还没|未确认|也许|好像/u;
 
 type Entry<Row> = { row: Row; person?: string; reset: boolean };
+
+// The host can retain a user's earlier question as an observation. Its verb
+// ("还给" or "交给") is not an update. Never discard an entire utterance
+// merely because it ends in a question: its first sentence may revoke a rule.
+function isDutyLookup(source: string) {
+  if (changed.test(source) || /不|别|停用|作罢|禁止|除外|取代|改交/u.test(source)) return false;
+  const q = source
+    .trim()
+    .replace(/[?？。]$/u, '')
+    .replace(/^(?:请问|还记得|你还记得)[，,]?\s*/u, '');
+  return (
+    question.test(q) ||
+    /^[\p{Script=Han}]{2,12}(?:那天|当天|当日)的[\p{Script=Han}]{2,8}是(?:谁|哪位)$/u.test(q)
+  );
+}
 
 // A plain roster entry cannot override a different holder. Only an explicit
 // change starts a new period, and a vacancy needs a strictly later appointment.
@@ -56,6 +71,7 @@ export function eventDuty<Row extends { value: string; at?: number }>(q: string,
   const entries: Entry<Row>[] = [];
   for (const row of rows) {
     const source = row.value;
+    if (isDutyLookup(source)) continue;
     if (source.includes(item)) {
       const plan = returnPlan.exec(source);
       if (

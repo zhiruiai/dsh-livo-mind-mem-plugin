@@ -65,6 +65,28 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('earlier questions do not cancel the duty roster when a later session asks again', async t => {
+  const run=host(t, {reasoner:true, captureEpisodes:'conversation'});
+  const write=text=>run(session(randomUUID()),[human(text)]);
+  const query=async (text='展览结束后，器材应该还给谁？')=>{
+    const current=session(randomUUID());
+    const step=await run.step(current,[human(text)]);
+    return run.reply(current,step.messages);
+  };
+  await write('外借的器材由当天的组长收回。');
+  await write('展览当天的组长是岳宁。');
+  assert.equal(await query(), '岳宁');
+  assert.equal(await query('展览结束后，器材交给谁？'), '岳宁');
+  await write('展览当天的组长改为于梅。');
+  assert.equal(await query(), '于梅');
+  await write('展览当天的组长换人了。');
+  assert.notEqual(await query(), '于梅');
+  await write('展览当天的组长是谢远。');
+  assert.equal(await query(), '谢远');
+  await write('器材归还安排已取消。接下来谁负责？');
+  assert.notEqual(await query(), '谢远');
+});
+
 test('a verified handoff uses the applicable whole record in a fresh private session', async t => {
   const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
   const staffed='退票时，有人在服务台就把登记表交给检票员。';
