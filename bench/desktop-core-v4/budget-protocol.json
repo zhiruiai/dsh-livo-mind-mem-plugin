@@ -1,0 +1,12 @@
+{
+  "suite": "desktop-core-v4-budget",
+  "primaryProtocolSha256": "6fc6ee5abde255c3e9f21107aef8596b3b5863461b8f313752dc8127a3d272ec",
+  "packages": {
+    "baseline": "aca9826e888cfab2922127ee120029ba6dabea5b14b15a8243a7413ab512e9ee"
+  },
+  "candidateLock": "candidate-lock.json",
+  "selection": "Reuse all primary admissions and the same six cases. Each plugin's selectMemory and responseContext receive the original subject and workspace at one millisecond after the second input. Use the question only, reasoner:false, mind:true, local BGE, and no additional LLM. Mem0 reuses the native ranked results from the first run.",
+  "evidence": "Take the original evidence quotes or the cited explicit/adapt items' quotes, using key plus fullwidth equals plus value for a cited structured item with no quote. Omit unsupported, skipped, missing and clarification items. Keep the first two nonempty strings in returned order, each truncated to 160 Unicode code points. No reranking, manual rewriting or use of answers as evidence.",
+  "answers": "Once each arm's six evidence records are saved, use a fresh DSH profile with the same adapter, instruction, options, reader and settings as the primary Mem0 arm. Send no extra message for an empty context. Keep each first final response, with the same scoring as the primary protocol.",
+  "sharedReader": "After all evidence is captured, independently score those same budget contexts with the exact prompt, options formatting and decoding parameters of bench/c3-holdout-v10/score-default.py reader_hash. Local Qwen at 127.0.0.1:19942, grammar root ::= [ABCD], temperature 0, seed 42, max_tokens 8, no streaming or prompt cache. Iterate in case order then mem0, baseline, candidate. Hash each serialized UTF-8 request with SHA-256. Send each distinct request once and share its first response across every identical request. Log digests and first outputs. Count all six answers under the primary scoring rule and compare paired outcomes. This is a separate diagnostic of retrieval and a controlled reader, without DSH prompt variation."
+}
