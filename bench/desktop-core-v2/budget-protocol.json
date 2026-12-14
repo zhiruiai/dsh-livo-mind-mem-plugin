@@ -1,0 +1,9 @@
+{
+  "suite": "desktop-core-v2-budget",
+  "primaryProtocolSha256": "6f40b6aa37c1830a6fcae6d114a3e8dedb60ca64b1bd0a4c117b2d240e974eb7",
+  "packages": {"baseline": "fda3d4013e97268457edf1e5705ade936df2f0fdafc648c39cf8e983dca88a01"},
+  "candidateLock": "candidate-lock.json",
+  "selection": "Use the same 12 scenes, initial admissions and gold key as the primary test. Reuse Mem0's first ranked results. For each plugin call the installed selectMemory and responseContext against the original writes and scope, as of one millisecond after the second input. Supply the original question, reasoner:false, mind:true and the local BGE endpoint. Do not use an auxiliary LLM or pass choices to retrieval.",
+  "evidence": "Take the original ordered evidence quotes, or the cited explicit/adapt items' quotes. For a cited item with no quote, render key, fullwidth equals sign and value. Omit unsupported, missing, skipped or clarification items. All arms retain at most two nonempty returned strings in order and truncate each to 160 Unicode code points. No manual rewriting, reordering or use of generated answers as evidence.",
+  "answers": "Only after all 12 evidence records for that arm exist, pass them via the same adapter, same DSH CLI in a fresh reader profile, same hint, choices and Qwen final reader parameters as the primary Mem0 path. An empty result receives no evidence message. Obtain one fresh answer per arm per case. Use the same predeclared scoring and paired comparisons."
+}

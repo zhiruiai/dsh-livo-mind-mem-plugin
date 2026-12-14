@@ -258,6 +258,10 @@ __pycache__/
 !/bench/desktop-core-v1/*.mjs
 !/bench/desktop-core-v1/*.json
 !/bench/desktop-core-v1/README.md
+!/bench/desktop-core-v2/
+/bench/desktop-core-v2/*
+!/bench/desktop-core-v2/*.json
+!/bench/desktop-core-v2/README.md
 !/bench/desktop-core-validation/
 /bench/desktop-core-validation/*
 !/bench/desktop-core-validation/*.py

@@ -1,0 +1,17 @@
+{
+  "suite": "desktop-core-v2",
+  "casesSha256": "d5a4ce3de9e332b9be36db152cc8532534cf914b9b00485e9cf51a0def9ac193",
+  "goldSha256": "8b06e402d413ee7492381c8bb4a17afeef5df559155f685087ee4384335ed8b8",
+  "baselineSha256": "fda3d4013e97268457edf1e5705ade936df2f0fdafc648c39cf8e983dca88a01",
+  "cases": 12,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": ["mem0", "baseline", "candidate"],
+  "enrollment": "Synthetic Chinese dialogues, two statements, one new-session question and four choices each. Three cases per letter. Freeze the cases, answer key, this protocol and the secondary protocol before model calls. Record the single new package hash separately in candidate-lock.json before running the candidate and before disclosing any predictions.",
+  "writes": "Use two separate real DSH sessions in one fresh workspace for each plugin scenario. Install each plugin in its own isolated profile. Use Mem0 OSS 3.3.1 with a distinct userId per case, two sequential Memory.add calls with infer:true, native JSON extraction via Qwen (16384 token context, up to 2048 tokens output) and 512-dimension local BGE. Query using only the question and topK=2.",
+  "answers": "All arms use the same real DSH CLI, final question, system hint and choices with local Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, up to 64 tokens output). Original DSH plugin control and recall for both installed plugins. The Mem0 adapter passes up to two native ranked strings with up to 160 Unicode code points per string. Record the injected text and actual length. The primary measure allows differences in memory formatting and budget.",
+  "scoring": "Score the first complete final output per arm per case after trimming whitespace. Exactly one uppercase option letter must match. Invalid responses and SDK write errors count as wrong. A successful empty search remains in the denominator. Report infrastructure interruptions with the stage and resume without regenerating any completed answers.",
+  "analysis": "Compare the candidate against each reference using paired counts and two-sided exact McNemar p values on all 12 scenes. Also report the secondary equal-budget result, using the same cases. No general ranking or post-hoc subset selection. The implementation team does not inspect the cases or results before candidate freeze."
+}
