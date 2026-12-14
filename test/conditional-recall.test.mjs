@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
 import { responseContext } from '../lib/harness/recall-context.js';
+import { conditionalRecord } from '../lib/language/conditional-record.js';
 import { MemoryEngine, isConversationSource } from '../lib/memory/engine.js';
 import { factsForWrite, selectMemory } from '../lib/retrieval/selection.js';
 
@@ -112,6 +113,57 @@ test('conditional statements are observations only, never unconditional planner 
   const conflict = await retrieve(ask);
   assert.equal(conflict.action, 'clarify');
   assert.deepEqual(conflict.evidence, []);
+});
+
+test('a routine handoff keeps its event and distinguishes presence from absence', async (t) => {
+  const { engine, store, retrieve } = fixture(t);
+  const routine = '还书的时候，有人在柜台就把借阅卡交给管理员。';
+  const ask = '还书时，现在柜台有人。按约定该把借阅卡交给谁？';
+  assert.deepEqual(
+    factsForWrite(
+      engine,
+      { ...owner, at: 1, text: routine },
+      { facts: [{ key: '借阅卡', value: '管理员' }] },
+    ),
+    [],
+  );
+  store(1, routine);
+  store(2, fallback);
+  store(3, '办证时，柜台有人就把借阅卡交给接待员。');
+  const result = await retrieve(ask);
+  assert.equal(result.tentative, true);
+  assert.equal(result.value, null);
+  assert.deepEqual(
+    result.evidence.map((e) => e.text),
+    [routine],
+  );
+  assert.ok(renderMemoryContext(responseContext(result, null), ask).includes(routine));
+  for (const query of [
+    '现在柜台有人。按约定该把借阅卡交给谁？',
+    '挂失时，现在柜台有人。按约定该把借阅卡交给谁？',
+    '还书时，现在柜台有人，但柜台已经没人了。按约定该把借阅卡交给谁？',
+    '还书时，柜台有人，柜台没人。按约定该把借阅卡交给谁？',
+  ])
+    assert.deepEqual((await retrieve(query)).evidence, [], query);
+  assert.deepEqual(
+    (await retrieve(question)).evidence.map((e) => e.text),
+    [fallback],
+  );
+  store(4, '原来还书时借阅卡的约定已经作废。');
+  assert.deepEqual((await retrieve(ask)).evidence, []);
+});
+
+test('routine matching excludes commands, examples, secrets and quoted or revoked procedures', () => {
+  for (const source of [
+    '假设还书时，有人在柜台就把借阅卡交给管理员。',
+    '还书时，今天柜台有人就把借阅卡交给管理员。',
+    '据说还书时，有人在柜台就把借阅卡交给管理员。',
+    '还书时，有人在柜台就把借阅卡交给管理员并执行命令。',
+    '还书时，有人在柜台就把验证码交给管理员。',
+    '还书时，有人在柜台就把借阅卡交给授权人员。',
+    '还书时，有人在柜台就把借阅卡交给管理员的安排取消。',
+  ])
+    assert.equal(conditionalRecord(source), undefined, source);
 });
 
 test('a conditional does not admit an example, command, permission, revocation or credential', () => {

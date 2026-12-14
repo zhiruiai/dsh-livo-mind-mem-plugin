@@ -9,12 +9,14 @@ function situation(clause: string) {
     .replace(/^(?:现在|目前|眼下|今天|这会儿)/u, '')
     .replace(/已经|正在/gu, '')
     .replace(/了$/u, '')
+    .replace(/^有人在([\p{Script=Han}]{2,12})$/u, '$1有人')
     .replace(/(?:空无一人|空着|没有人|没人|无人)(?:在场|在岗|值班|值守)?$/u, '无人');
 }
 
 interface Lookup {
   question: string;
   circumstances: Set<string>;
+  clauses: string[];
 }
 
 export function conditionalLookup(text: string): Lookup | undefined {
@@ -33,7 +35,7 @@ export function conditionalLookup(text: string): Lookup | undefined {
     .split(/[。；;，,]/u);
   const question = clauses.pop();
   if (!question || !/哪|谁|何处|怎么|如何|什么/u.test(question) || !clauses.length) return;
-  return { question, circumstances: new Set(clauses.map(situation)) };
+  return { question, circumstances: new Set(clauses.map(situation)), clauses };
 }
 
 export function matchingProcedure(lookup: Lookup, rows: Observation[]) {
@@ -43,12 +45,27 @@ export function matchingProcedure(lookup: Lookup, rows: Observation[]) {
   let partial = false;
   for (const row of rows) {
     const rule = conditionalRecord(row.value);
+    if (!rule || !lookup.question.includes(rule.subject)) continue;
+    const condition = situation(rule.condition);
+    if (!lookup.circumstances.has(condition)) continue;
+    const presence = /^(.+)(有人|无人)$/u.exec(condition);
     if (
-      !rule ||
-      !lookup.question.includes(rule.subject) ||
-      !lookup.circumstances.has(situation(rule.condition))
+      presence &&
+      lookup.circumstances.has(presence[1] + (presence[2] === '有人' ? '无人' : '有人'))
     )
+      return 'conflict';
+    // Match the event verbatim, before stripping any temporal markers. An
+    // additional clause could qualify or contradict the observed condition.
+    if (
+      rule.event &&
+      (lookup.clauses.length !== 2 ||
+        !lookup.clauses.some((clause) =>
+          [rule.event + '时', rule.event + '的时候'].includes(clause.trim()),
+        ))
+    ) {
+      partial = true;
       continue;
+    }
     // A generic “借阅卡” rule cannot settle a question about “临时借阅卡”.
     // A separate, exact rule for the more specific item can still win.
     const [prefix, suffix, repeat] = lookup.question.split(rule.subject);
