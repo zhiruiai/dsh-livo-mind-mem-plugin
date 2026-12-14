@@ -1,0 +1,230 @@
+{
+  "casesSha256": "3bb0d3811650e71bf817bee01e3b04c22a430e15ae318c660f4b376cad60cb6f",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "fresh-01",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "From this week on, User's Monday meeting reminder is changed to 15 minutes before the meeting.",
+        "User prefers to receive reminder notifications 15 minutes before their weekly meeting on Monday and 10 minutes before their Friday recap meeting."
+      ],
+      "context": "From this week on, User's Monday meeting reminder is changed to 15 minutes before the meeting.\nUser prefers to receive reminder notifications 15 minutes before their weekly meeting on Monday and 10 minutes before their Friday recap meeting.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f54186740eae0691795c4b7afe793b3802ca69161a78997ef3b0dfb254fb62c3",
+          "responseSha256": "81d6a2a49871e47e87e12f211d05755564cf6f3bfb74c5db5df9727ee35ba52b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b49d9213a3d8b48d30027b3bc69e6a0280bc52218b03a2823414186506af10ac",
+          "responseSha256": "8dd579efca05763731838e4082b98143e3342837daebad95cf541479cf5fe989"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-02",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User plans to travel to Linqwan next month. They have a round-trip flight booked on the Qinghe Train, departing on the 14th and returning on the 17th.",
+        "User has a round-trip flight booked on the Qinghe Train from Linqwan next month, departing on the 14th and returning on the 17th."
+      ],
+      "context": "User plans to travel to Linqwan next month. They have a round-trip flight booked on the Qinghe Train, departing on the 14th and returning on the 17th.\nUser has a round-trip flight booked on the Qinghe Train from Linqwan next month, departing on the 14th and returning on the 17th.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "83a0e2c0155c38791a56990891e7a655618f821a8372b13ffd6683b0a611496c",
+          "responseSha256": "3f66dda9da8c6c5b0617d5b1f7c9545ce4db17f6ea98d3439696d745f1668a73"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "92f3629ca51a5f4b48272454144a9a82a6b61ceea98f643fa3f88a75c5fd5142",
+          "responseSha256": "869b2ad247539197c84b4b51d5192366fc7202bc222cefa2cae33db320e3ae3f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-03",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User currently sends design drafts to clients via PDF export",
+        "User prefers sending PDFs for client design communications"
+      ],
+      "context": "User currently sends design drafts to clients via PDF export\nUser prefers sending PDFs for client design communications",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5ecb0798a556c0d94ab4aaab9dbcd546476740c5a13ba370bf496f4f67a680e8",
+          "responseSha256": "935b9f0b9f86030126795066cd7f2541449313bcd7d89f175b1e5d3d2203a648"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0191c2cbe2651fae8054c72ad71174502e98c331db86c9f4c3fd20e03aded79f",
+          "responseSha256": "3d9665e1bdb4a95b4991189562e2fc680634c10003e23a7dd998ca567825a0bd"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-04",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user: 我们筹备社区跳蚤市场，阿齐安排摊位，阿岚收摊位费，小卓管失物招领。",
+        "小卓在群里转发缴费通知，阿齐在入口贴收款码"
+      ],
+      "context": "user: 我们筹备社区跳蚤市场，阿齐安排摊位，阿岚收摊位费，小卓管失物招领。\n小卓在群里转发缴费通知，阿齐在入口贴收款码",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ce5fc10b17f99dbdcdb09b9504ddbe40e90d283933e37aa7008ff25064e699bb",
+          "responseSha256": "9ad0cd515ce164f675619e16893f8bc9e2ae3132cbccf049af1b2c17e09abdd1"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ac95ec57cd53b17e70d6fbe8e5f48afebc0bfeaa98e191e14938a37da2fc5b8d",
+          "responseSha256": "c7dfe04162207776342c897cc0fbe5264fee8d2981c8d6a511626eb53105a8f0"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-05",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user: 本季播客我写提纲，阿禾剪音频，阿滔挑片头音乐，阿黎负责上传。",
+        "user昨晚阿滔听完样片，和阿黎一起列了张清单，标出了几段可以剪掉的闲聊。"
+      ],
+      "context": "user: 本季播客我写提纲，阿禾剪音频，阿滔挑片头音乐，阿黎负责上传。\nuser昨晚阿滔听完样片，和阿黎一起列了张清单，标出了几段可以剪掉的闲聊。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "dce59275352d91b9daeddc613d6d95056e945650ff12de67c0621ba2bbdce004",
+          "responseSha256": "b349e7d451deb9d0a586709a83626ff4d806dff778f76502539b537c294b3c04"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ac3c96847b442f4108e1a27f216173da0cb1e5e4510a047be6a750273c0a51e2",
+          "responseSha256": "80ac4603cb967f7296e7254fec6363d0c31351f1524024262cc5698015f41dd3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-06",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "为了腾空间，项目文件夹超过5GB的话，我就在结项当天归档",
+        "User prefers to leave completed projects on the computer until the end of the month for easy archiving"
+      ],
+      "context": "为了腾空间，项目文件夹超过5GB的话，我就在结项当天归档\nUser prefers to leave completed projects on the computer until the end of the month for easy archiving",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a3765f8c19a2958490384a57cccf8a3737edb7881c8c0a1c25c705dabb1d37f2",
+          "responseSha256": "1c97f9868bee5dd868922d4acdc669519a7701af2785f2e96c8a97c447a19233"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e381ef4be98b9bd21e82d18dd6337a66d04e71ff5742b781fca968b6617e636f",
+          "responseSha256": "d89a64c001f32f75e0b23da6ef6ecf2cdc6554cde978057764af27fd2d40d6e1"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-07",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User has added a '养猫' category to their budget and plans to record purchases of cat food and litter here, as well as toys as entertainment expenses",
+        "User's cat-related expenses are categorized as both daily necessities and entertainment"
+      ],
+      "context": "User has added a '养猫' category to their budget and plans to record purchases of cat food and litter here, as well as toys as entertainment expenses\nUser's cat-related expenses are categorized as both daily necessities and entertainment",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a9bae59cfe776cb20e3c4070b4cf35196862c3ada2fa89fefc58ead4d62df6df",
+          "responseSha256": "372685cfdd10f521364451a1eae64543ecfd5daef175e39a59f724616e68a4cb"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ff862b3d7eb03d596adb525f4f3a0c8dd476df0515e01c27b1274fad58102cc5",
+          "responseSha256": "d326aa047a112bb3d0b1d3b11da4a7d44dad2c91c7ecb9cb49307d42ec6cb8cf"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-08",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User checked the balance of the sailboat card, which was still 17 yuan, and the dolphin card, which was still 23 yuan.",
+        "User bought two commemorative bus cards with dolphin patterns and kept the sailboat one for themselves, while giving the dolphin card to their sister."
+      ],
+      "context": "User checked the balance of the sailboat card, which was still 17 yuan, and the dolphin card, which was still 23 yuan.\nUser bought two commemorative bus cards with dolphin patterns and kept the sailboat one for themselves, while giving the dolphin card to their sister.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "78465bc8f398583978eeecd0d3a265d31c5df35e287a794a333139da6932c258",
+          "responseSha256": "2dc6b78e86fa03648003da1005e12cfd82908f431db682b89ea2cd0cfc7c0f3f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d97fc4c5bd1c06703337430ed867ebe662e28c0dce87adb778155c721da21e3a",
+          "responseSha256": "c72a169436b3ace23431656e133c558cbb57f52194829f2b499a3e5acd36533f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "arm": "mem0",
+  "budgetProtocolSha256": "c5d84907df34ddc6900461f76d1a689cd966b8e24937f7aa1dc51991537034d9",
+  "casesSha256": "3bb0d3811650e71bf817bee01e3b04c22a430e15ae318c660f4b376cad60cb6f",
+  "rows": [
+    {
+      "id": "fresh-01",
+      "context": "From this week on, User's Monday meeting reminder is changed to 15 minutes before the meeting.\nUser prefers to receive reminder notifications 15 minutes before their weekly meeting on Monday and 10 minutes before their Friday recap meeting.",
+      "partLengths": [
+        94,
+        145
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-02",
+      "context": "User plans to travel to Linqwan next month. They have a round-trip flight booked on the Qinghe Train, departing on the 14th and returning on the 17th.\nUser has a round-trip flight booked on the Qinghe Train from Linqwan next month, departing on the 14th and returning on the 17th.",
+      "partLengths": [
+        150,
+        129
+      ],
+      "writes": [
+        2,
+        3
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-03",
+      "context": "User currently sends design drafts to clients via PDF export\nUser prefers sending PDFs for client design communications",
+      "partLengths": [
+        60,
+        58
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-04",
+      "context": "user: 我们筹备社区跳蚤市场，阿齐安排摊位，阿岚收摊位费，小卓管失物招领。\n小卓在群里转发缴费通知，阿齐在入口贴收款码",
+      "partLengths": [
+        39,
+        21
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-05",
+      "context": "user: 本季播客我写提纲，阿禾剪音频，阿滔挑片头音乐，阿黎负责上传。\nuser昨晚阿滔听完样片，和阿黎一起列了张清单，标出了几段可以剪掉的闲聊。",
+      "partLengths": [
+        36,
+        37
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-06",
+      "context": "为了腾空间，项目文件夹超过5GB的话，我就在结项当天归档\nUser prefers to leave completed projects on the computer until the end of the month for easy archiving",
+      "partLengths": [
+        28,
+        102
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-07",
+      "context": "User has added a '养猫' category to their budget and plans to record purchases of cat food and litter here, as well as toys as entertainment expenses\nUser's cat-related expenses are categorized as both daily necessities and entertainment",
+      "partLengths": [
+        147,
+        87
+      ],
+      "writes": [
+        2,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-08",
+      "context": "User checked the balance of the sailboat card, which was still 17 yuan, and the dolphin card, which was still 23 yuan.\nUser bought two commemorative bus cards with dolphin patterns and kept the sailboat one for themselves, while giving the dolphin card to their sister.",
+      "partLengths": [
+        118,
+        150
+      ],
+      "writes": [
+        2,
+        2
+      ],
+      "writeFailed": false
+    }
+  ]
+}

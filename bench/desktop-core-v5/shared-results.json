@@ -1,0 +1,240 @@
+{
+  "budgetProtocolSha256": "c5d84907df34ddc6900461f76d1a689cd966b8e24937f7aa1dc51991537034d9",
+  "candidateSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "totalPerArm": 8,
+  "uniqueRequests": 16,
+  "sharedResponses": 8,
+  "correct": {
+    "mem0": 3,
+    "baseline": 5,
+    "candidate": 5
+  },
+  "candidateVsMem0": {
+    "candidateOnly": 4,
+    "referenceOnly": 2,
+    "exactTwoSidedP": 0.6875
+  },
+  "candidateVsBaseline": {
+    "candidateOnly": 0,
+    "referenceOnly": 0,
+    "exactTwoSidedP": 1
+  },
+  "rows": [
+    {
+      "id": "fresh-01",
+      "arm": "mem0",
+      "requestSha256": "f0f33ecb939b6c6bc226aec10bae65c55b45bdb4a69a4be76c6218becd0e813d",
+      "answer": "D",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-01",
+      "arm": "baseline",
+      "requestSha256": "5275011ab47364ea682c81a4ae8a79267f0979a017e7d23920083e0ee926e016",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-01",
+      "arm": "candidate",
+      "requestSha256": "5275011ab47364ea682c81a4ae8a79267f0979a017e7d23920083e0ee926e016",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "arm": "mem0",
+      "requestSha256": "9d4d8e76378cda50661445096e17bfceecd69197254059db7b9e1aec7b539ae1",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-02",
+      "arm": "baseline",
+      "requestSha256": "78956d1037b3739b84f4c6c7675711f4b79dc60e66042cf311ceac2f51491331",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-02",
+      "arm": "candidate",
+      "requestSha256": "78956d1037b3739b84f4c6c7675711f4b79dc60e66042cf311ceac2f51491331",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-03",
+      "arm": "mem0",
+      "requestSha256": "d1e874f1109abea12555a6e9a852da0282e0ab56595a1d66972475a0eb6d7c7d",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "arm": "baseline",
+      "requestSha256": "0c30b959fa723d698b52a3f76211e3d8145e03431142171c4816f01aeddc65c5",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-03",
+      "arm": "candidate",
+      "requestSha256": "0c30b959fa723d698b52a3f76211e3d8145e03431142171c4816f01aeddc65c5",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "arm": "mem0",
+      "requestSha256": "19b398516840c815ece532fe8cc9ab7ffa97c38108701b4e08ffc2517624d74c",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-04",
+      "arm": "baseline",
+      "requestSha256": "68479492dafb2c38cb4c7729d061fbc484e9de01ff076609ee640284884bcc68",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "arm": "candidate",
+      "requestSha256": "68479492dafb2c38cb4c7729d061fbc484e9de01ff076609ee640284884bcc68",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "arm": "mem0",
+      "requestSha256": "17cc6c02e69f3858bd946029109a7eefaab0c0cffbba3cf2509d5ce0a7171ab0",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-05",
+      "arm": "baseline",
+      "requestSha256": "0716aef1e9d5e5324aebecdaa7912b569abb6ede864b948736476fb783543fb5",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "arm": "candidate",
+      "requestSha256": "0716aef1e9d5e5324aebecdaa7912b569abb6ede864b948736476fb783543fb5",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-06",
+      "arm": "mem0",
+      "requestSha256": "fdb5224697db87fcd37b56097f7a0f2b17685eb6de62af9a8f767141742a94bd",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "arm": "baseline",
+      "requestSha256": "b1340fdb3f47e18c4007911471d6b1c845e548345529f0322f2d7a67e8d7dea5",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "arm": "candidate",
+      "requestSha256": "b1340fdb3f47e18c4007911471d6b1c845e548345529f0322f2d7a67e8d7dea5",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "arm": "mem0",
+      "requestSha256": "d4f6de420320bd51997fdc15690a3ea77d2298c3b0c47cfad73e0fbc64554894",
+      "answer": "D",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-07",
+      "arm": "baseline",
+      "requestSha256": "a6be5e35e9c4ee87ce9dc7633ba1b0bf709adb897ffd41fdb69c9fcc94f30e12",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "arm": "candidate",
+      "requestSha256": "a6be5e35e9c4ee87ce9dc7633ba1b0bf709adb897ffd41fdb69c9fcc94f30e12",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "arm": "mem0",
+      "requestSha256": "5b50b1357628d6daef8a4da36aaa416f115ee48e7b7d00888530b05b97ee4cc7",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "arm": "baseline",
+      "requestSha256": "6fe354c9be3e7e5c9ed9db7a8971fa95161a8add60423d11bfbc6bd395a12346",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-08",
+      "arm": "candidate",
+      "requestSha256": "6fe354c9be3e7e5c9ed9db7a8971fa95161a8add60423d11bfbc6bd395a12346",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

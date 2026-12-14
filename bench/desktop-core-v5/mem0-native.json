@@ -1,0 +1,85 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "3bb0d3811650e71bf817bee01e3b04c22a430e15ae318c660f4b376cad60cb6f",
+  "protocolSha256": "0fea77b6fdb30b33388e84339906aca2004fb69699b96831a742af0a7f3d83e1",
+  "reader": "qwen-1.5b",
+  "correct": 4,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "D",
+      "evidence": "相关历史记录：\nFrom this week on, User's Monday meeting reminder is changed to 15 minutes before the meeting.\nUser prefers to receive reminder notifications 15 minutes before their weekly meeting on Monday and 10 minutes before their Friday recap meeting.",
+      "contextChars": 248,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser plans to travel to Linqwan next month. They have a round-trip flight booked on the Qinghe Train, departing on the 14th and returning on the 17th.\nUser has a round-trip flight booked on the Qinghe Train from Linqwan next month, departing on the 14th and returning on the 17th.",
+      "contextChars": 288,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser currently sends design drafts to clients via PDF export\nUser prefers sending PDFs for client design communications",
+      "contextChars": 127,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-04",
+      "answer": "A",
+      "evidence": "相关历史记录：\nuser: 我们筹备社区跳蚤市场，阿齐安排摊位，阿岚收摊位费，小卓管失物招领。\n小卓在群里转发缴费通知，阿齐在入口贴收款码",
+      "contextChars": 69,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "answer": "C",
+      "evidence": "相关历史记录：\nuser: 本季播客我写提纲，阿禾剪音频，阿滔挑片头音乐，阿黎负责上传。\nuser昨晚阿滔听完样片，和阿黎一起列了张清单，标出了几段可以剪掉的闲聊。",
+      "contextChars": 82,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "answer": "A",
+      "evidence": "相关历史记录：\n为了腾空间，项目文件夹超过5GB的话，我就在结项当天归档\nUser prefers to leave completed projects on the computer until the end of the month for easy archiving",
+      "contextChars": 139,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-07",
+      "answer": "D",
+      "evidence": "相关历史记录：\nUser has added a '养猫' category to their budget and plans to record purchases of cat food and litter here, as well as toys as entertainment expenses\nUser's cat-related expenses are categorized as both daily necessities and entertainment",
+      "contextChars": 243,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser checked the balance of the sailboat card, which was still 17 yuan, and the dolphin card, which was still 23 yuan.\nUser bought two commemorative bus cards with dolphin patterns and kept the sailboat one for themselves, while giving the dolphin card to their sister.",
+      "contextChars": 277,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

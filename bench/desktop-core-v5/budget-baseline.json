@@ -1,0 +1,87 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "354af28698ad58b28b309ddaf20dfe35e98aa4da57109bd19e7949f8757a053e",
+  "casesSha256": "3bb0d3811650e71bf817bee01e3b04c22a430e15ae318c660f4b376cad60cb6f",
+  "protocolSha256": "0fea77b6fdb30b33388e84339906aca2004fb69699b96831a742af0a7f3d83e1",
+  "budgetProtocolSha256": "c5d84907df34ddc6900461f76d1a689cd966b8e24937f7aa1dc51991537034d9",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "B",
+      "evidence": "相关历史记录：\n从这周起，周一例会的提醒改到会前一刻钟，周五的照旧。",
+      "contextChars": 34,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\n下个月去临湾，我订的去程是青禾号，回程是松风号。",
+      "contextChars": 32,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "C",
+      "evidence": "相关历史记录：\n要是客户想自己改稿子上的文字，我就直接发可编辑的源文件。",
+      "contextChars": 36,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "answer": "A",
+      "evidence": "相关历史记录：\n我们筹备社区跳蚤市场，阿齐安排摊位，阿岚收摊位费，小卓管失物招领。",
+      "contextChars": 41,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "answer": "B",
+      "evidence": "相关历史记录：\n这季播客我写提纲，阿禾剪音频，阿滔挑片头音乐，阿黎负责上传。",
+      "contextChars": 38,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-06",
+      "answer": "A",
+      "evidence": "相关历史记录：\n为了腾空间，项目文件夹超过 5 GB 的话，我就破例在结项当天归档。",
+      "contextChars": 42,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-07",
+      "answer": "D",
+      "evidence": "相关历史记录：\n我刚建了个“养猫”分类，往后买猫粮和猫砂都记到这里，猫玩具还按以前的记法。",
+      "contextChars": 45,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\n我刚查了两张卡的余额，帆船那张还剩十七元，海豚那张还剩二十三元。",
+      "contextChars": 40,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
