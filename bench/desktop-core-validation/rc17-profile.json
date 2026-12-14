@@ -1,0 +1,106 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "b0782905ea2c89390182020146c9fa7eafecd4759fff4222ff7c170a2f5dbdbe",
+  "rows": [
+    {
+      "input": "我的职业是编辑。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 2,
+      "acknowledgementSha256": "051836569928a9f91145a70e00b212b62a06c21a97d2d828cb75acd3fbe851b9",
+      "injected": []
+    },
+    {
+      "input": "我的导师是许宁。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "许宁是一名建筑师。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "建筑师[。.]?",
+      "actual": "建筑师",
+      "injected": [
+        "问：我的导师的职业是什么？\n答：建筑师"
+      ]
+    },
+    {
+      "input": "许宁已经不是我的导师了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "4b4d6b7994f867c64cc18a4a86830cf1cd887960b58ac9f001f7a4902f93dc98",
+      "injected": [
+        "已核对的记录中，\"导师\"是\"许宁\"。"
+      ]
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "不知道[。.]?",
+      "actual": "我不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "我的导师是林芮。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "林芮的职业是译员。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "4b4d6b7994f867c64cc18a4a86830cf1cd887960b58ac9f001f7a4902f93dc98",
+      "injected": [
+        "已核对的记录中，\"职业\"是\"编辑\"。"
+      ]
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "译员[。.]?",
+      "actual": "译员",
+      "injected": [
+        "问：我的导师的职业是什么？\n答：译员"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 6 memory record(s)."
+    },
+    {
+      "input": "我的导师的职业是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    }
+  ]
+}

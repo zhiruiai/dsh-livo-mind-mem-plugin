@@ -1,0 +1,76 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "d6c5f0ebe5e5992efaf80c8f47d0dadcd4964f7b995caaa920bf055f9bfe9cc5",
+  "rows": [
+    {
+      "input": "外借的水壶由当天的组长收回。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "比赛当天的组长是雷云。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "郊游那天的组长是许帆，联络员是何柳。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "郊游结束后，水壶应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "许帆[。.]?",
+      "actual": "许帆",
+      "injected": [
+        "问：郊游结束后，水壶应该还给谁？\n答：许帆"
+      ]
+    },
+    {
+      "input": "郊游那天的组长换人了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": [
+        "用户当时说过\"郊游那天的组长是许帆，联络员是何柳。\"。"
+      ]
+    },
+    {
+      "input": "郊游结束后，水壶应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 6 memory record(s)."
+    },
+    {
+      "input": "郊游结束后，水壶应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

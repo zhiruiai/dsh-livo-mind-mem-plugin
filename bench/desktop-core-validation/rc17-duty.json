@@ -1,0 +1,78 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "b0782905ea2c89390182020146c9fa7eafecd4759fff4222ff7c170a2f5dbdbe",
+  "rows": [
+    {
+      "input": "外借的水壶由当天的组长收回。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "比赛当天的组长是雷云。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": [
+        "用户当时说过\"外借的水壶由当天的组长收回。\"。"
+      ]
+    },
+    {
+      "input": "郊游那天的组长是许帆，联络员是何柳。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "郊游结束后，水壶应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "许帆[。.]?",
+      "actual": "许帆",
+      "injected": [
+        "问：郊游结束后，水壶应该还给谁？\n答：许帆"
+      ]
+    },
+    {
+      "input": "郊游那天的组长换人了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": [
+        "用户当时说过\"郊游那天的组长是许帆，联络员是何柳。\"。"
+      ]
+    },
+    {
+      "input": "郊游结束后，水壶应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 6 memory record(s)."
+    },
+    {
+      "input": "郊游结束后，水壶应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

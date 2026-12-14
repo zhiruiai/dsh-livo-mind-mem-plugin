@@ -1,0 +1,118 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "b0782905ea2c89390182020146c9fa7eafecd4759fff4222ff7c170a2f5dbdbe",
+  "rows": [
+    {
+      "input": "外借的画板由当天的领队收回。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "研修当天的领队是柏林。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "研修结束后，画板应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "柏林[。.]?",
+      "actual": "柏林",
+      "injected": [
+        "问：研修结束后，画板应该还给谁？\n答：柏林"
+      ]
+    },
+    {
+      "input": "研修当天的领队改为姜黎。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": [
+        "用户当时说过\"研修当天的领队是柏林。\"。"
+      ]
+    },
+    {
+      "input": "春游当天的领队是乔云。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": [
+        "已核对的记录中，\"研修当天的领队\"是\"姜黎\"。用户原话为\"研修当天的领队改为姜黎\"。"
+      ]
+    },
+    {
+      "input": "研修结束后，画板应该还给谁？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "姜黎[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "研修当天的领队换人了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 3,
+      "acknowledgementSha256": "4a93ee38c1987583ce7b3d682c5053691f66dac69cb1d8eb6051b91742d99e3b",
+      "injected": [
+        "已核对的记录中，\"研修当天的领队\"是\"姜黎\"。用户原话为\"研修当天的领队改为姜黎\"。"
+      ]
+    },
+    {
+      "input": "研修结束后，画板应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "研修当天的领队是赵欣。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": [
+        "已核对的记录中，\"研修当天的领队\"是\"姜黎\"。用户原话为\"研修当天的领队改为姜黎\"。"
+      ]
+    },
+    {
+      "input": "研修结束后，画板应该还给谁？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "赵欣[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "同一事项有互相冲突的记录，请向用户确认。"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 10 memory record(s)."
+    },
+    {
+      "input": "研修结束后，画板应该还给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

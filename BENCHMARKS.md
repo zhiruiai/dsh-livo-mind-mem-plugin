@@ -1,5 +1,21 @@
 # 记忆质量与宿主验证
 
+## RC17 至 RC20 的实际回答与检索证据
+
+RC20 的 282 项自动化测试通过。Windows 下实际安装到 DSH 0.2.2-rc.1 与 0.2.2-rc.5，12/12 组固定检查通过，其中中文行为为 104/104 步。[双版本逐步记录](bench/desktop-core-validation/rc20-matrix.json)
+
+RC20 在 Windows、本地 Qwen2.5-1.5B、DSH 0.2.2-rc.5 的三组固定回归中，13 个问答全部符合预期。计入输入、删除共 30/30 步。改期前后四个时间问题中，RC19、RC20 注入的引文逐字相同，最终回答从 0/4 改善到 4/4。RC20 先验证私聊中可见的完整原话、记录时间和所问时段，再返回唯一的星期和时段。三次清空后重复提问都回答不知道。[改期](bench/desktop-core-validation/rc20-schedule.json) · [人员变更](bench/desktop-core-validation/rc20-reassignment.json) · [交接条件](bench/desktop-core-validation/rc20-routine.json) · [版本、失败项和复现命令](bench/desktop-core-validation/RC20.md)
+
+| 第三轮预先封存的中文桌面题 | RC17 | RC16 | Mem0 OSS 3.3.1 自动抽取 | RC17 对 Mem0 双侧精确 p 值 |
+|---|---:|---:|---:|---:|
+| 真实 DSH 原生首答 | 3/8 | 3/8 | 1/8 | 0.5 |
+| 同一适配器和证据预算 | 2/8 | 3/8 | 0/8 | 0.5 |
+| 相同请求共用一次本地读者回答 | 4/8 | 4/8 | 3/8 | 1 |
+
+三行都使用同一批 8 道新编题，不能累加。原生首答中 RC17 有一道时间题只引用了旧安排，却选对了新时间。统一引文预算下两版插件的输入逐题一致，仍有一道题的输出不同。样本小，尚无证据证明稳定领先。RC18 至 RC20 未参加该轮盲测。[比较协议、提取日志和逐题回答](bench/desktop-core-v3/README.md)
+
+重新写入并检索 96 道历史 C³-D 短对话题，[RC20 的读者请求](bench/desktop-core-validation/rc20-c3-inputs.json)和 RC16 逐题相同，87 道题带回证据。这里只比对请求，未生成新的问答分数。
+
 ## RC16 中文分工、活动归属和有条件的交接
 
 RC16 自动化测试 271/271。Windows 上 DSH 0.2.2-rc.1 和 0.2.2-rc.5 共通过 12/12 组固定集成检查，包含 104/104 个中文行为步骤。[两版宿主逐步记录](bench/desktop-core-validation/rc16-matrix.json)

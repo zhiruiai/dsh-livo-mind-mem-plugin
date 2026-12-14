@@ -1,0 +1,112 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "94de55f2abb38685f1b4abbfdeca1d3b3bae14ea7c2798e7c9d2fd5a8704fb56",
+  "rows": [
+    {
+      "input": "迎新晚会原定在周一下午四点。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "迎新晚会已经调到了周六下午五点，周一留给联排。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "毕业晚会改到了周三中午。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "现在迎新晚会是几点？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "(?:周六)?下午五点[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "用户曾说：\"迎新晚会已经调到了周六下午五点，周一留给联排。\""
+      ]
+    },
+    {
+      "input": "迎新晚会改期前在什么时候？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "周一下午四点[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "用户曾说：\"迎新晚会原定在周一下午四点。\""
+      ]
+    },
+    {
+      "input": "我原来每周六早上去体育馆训练。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "我以前每周五早上去体育馆看球。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": [
+        "用户当时说过\"我原来每周六早上去体育馆训练。\"。"
+      ]
+    },
+    {
+      "input": "自从体育馆更换了教练，我改为每周日晚上去训练。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "体育馆更换教练之前，我每周什么时候训练？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "每?周六早上[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "用户曾说：\"我原来每周六早上去体育馆训练。\""
+      ]
+    },
+    {
+      "input": "体育馆更换教练后，我每周什么时间训练？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "每?周日晚上[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "用户曾说：\"自从体育馆更换了教练，我改为每周日晚上去训练。\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 9 memory record(s)."
+    },
+    {
+      "input": "现在迎新晚会是几点？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}
