@@ -96,3 +96,50 @@ test('never join competing, quoted, conditional or unrelated assignments', () =>
   ])
     assert.equal(answer(q, policy, roster), undefined);
 });
+
+test('event identity survives changes to the order of the rule, roster and distractor', async () => {
+  const examples = [
+    ['对讲机', '负责人', '岳宁'],
+    ['工具箱', '保管员', '宋雪梅'],
+    ['记分牌', '组长', '陈尧'],
+    ['画板', '领队', '张华'],
+  ];
+  for (const event of ['研修', '校运会', '彩排', '志愿服务']) {
+    for (const [item, role, owner] of examples) {
+      const statements = [
+        item + '由当天的' + role + '回收。',
+        event + '当天的' + role + '是' + owner + '。',
+        '迎新那天的' + role + '是郑勇。',
+      ];
+      const text = event + '结束后，' + item + '该交给谁？';
+      for (const order of [
+        [0, 1, 2],
+        [2, 1, 0],
+        [1, 0, 2],
+        [2, 0, 1],
+      ]) {
+        const engine = new MemoryEngine(':memory:');
+        try {
+          const write = (id, at, text) =>
+            engine.write({ ...scope, id, at, text, captureEpisodes: 'conversation' });
+          const query = async () => {
+            const { result, plan, states } = await selectMemory({
+              engine,
+              read: { ...scope, text, at: 20 },
+              reasoner: false,
+              mind: true,
+            });
+            const context = responseContext(result, plan, new Set(), states, text);
+            return context && directMemoryAnswer(text, context);
+          };
+          order.forEach((i, at) => write('e' + i, at + 1, statements[i]));
+          assert.equal(await query(), owner, text);
+          write('change', 5, event + '当天的' + role + '换人了。');
+          assert.notEqual(await query(), owner, text);
+        } finally {
+          engine.close();
+        }
+      }
+    }
+  }
+});

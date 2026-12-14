@@ -15,6 +15,8 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 for arg in ('archive', 'sha', 'dsh_rc1', 'dsh_rc5', 'report'):
     parser.add_argument(arg)
+parser.add_argument('--workers', type=int, choices=range(1, 5), default=4,
+                    help='Maximum simultaneous host checks sharing a local reader')
 parser.add_argument('--sodu', action='store_true', help='Run Chinese behavior checks with the designated sodu-prd-medium gateway')
 args = parser.parse_args()
 if args.sodu:
@@ -81,7 +83,7 @@ def run(task):
 
 
 tasks = [(v, kind) for kind in scripts for v in hosts]
-with ThreadPoolExecutor(max_workers=4) as pool:
+with ThreadPoolExecutor(max_workers=args.workers) as pool:
     result = list(pool.map(run, tasks))
 with out.open('x', encoding='utf-8', newline='\n') as f:
     json.dump({'archive': archive.name, 'sha256': args.sha,

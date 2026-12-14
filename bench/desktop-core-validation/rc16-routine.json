@@ -1,0 +1,49 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "7d45b7b2354a2a61184b3672c3fcd8ac018e56958e19b402cd89249ad0edd3eb",
+  "rows": [
+    {
+      "input": "还书时，有人在柜台就把借阅卡交给管理员。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1"
+    },
+    {
+      "input": "如果柜台没人，借阅卡得交给档案室，不能留在桌上。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1"
+    },
+    {
+      "input": "还书时，现在柜台有人。按约定该把借阅卡交给谁？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "管理员[。.]?",
+      "actual": "不知道。"
+    },
+    {
+      "input": "现在柜台空着。按约定借阅卡该交到哪里？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "档案室[。.]?",
+      "actual": "档案室。"
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 4 memory record(s)."
+    },
+    {
+      "input": "还书时，现在柜台有人。按约定该把借阅卡交给谁？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。"
+    }
+  ]
+}

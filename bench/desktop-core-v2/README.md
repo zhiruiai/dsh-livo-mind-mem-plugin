@@ -23,6 +23,8 @@
 
 ## 复跑
 
+本轮冻结的是 RC14 和 RC15。若从完整 Git 历史复建两个安装包，可按[评测包复现说明](../desktop-core-validation/RC16.md)分别运行 `repack.py 14` 和 `repack.py 15`。RC16 的改动参考过本轮错误，不参与本轮盲测。
+
 使用 Node.js 24、DSH CLI 0.2.2-rc.5 和 `bench` 下的锁定依赖。按[模型服务设置](../c3-holdout-v7/README.md)在 19872 启动 BGE、在 19942 和 19945 启动相同权重的 Qwen2.5-1.5B-Instruct Q5_K_M。后两个端点分别用于最终读者及 Mem0 原生抽取。将 `DSH_CLI_JS` 指向 CLI 的 `lib/bin.js`，将 `$baseline` 与 `$candidate` 分别指向与协议和锁文件匹配的归档。从仓库根目录执行，输出使用新的临时目录。
 
 ```powershell
