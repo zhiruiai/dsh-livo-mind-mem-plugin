@@ -1,0 +1,174 @@
+{
+  "casesSha256": "155d893c46046c9ef79bd2d4006227df624e12c1fb84b80ac8cc5d7b129b6516",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "desk-01",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "宋然和贺之确认场地和展签，许原拍摄现场照片",
+        "宋然联系场地，贺之核对展签，许原拍现场照片"
+      ],
+      "context": "宋然和贺之确认场地和展签，许原拍摄现场照片\n宋然联系场地，贺之核对展签，许原拍现场照片",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7e2dc7f1f85c16afc8330815fedcfb55211761b47be16c12c82e549a9b51a081",
+          "responseSha256": "b83f00f8f608b4bd031ee9f97ba702acd26b6b9576ec7318a3415bc70337c216"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9ec89255a232b84fc41111f3838dd810fecc4be9eb78f4562638de6461a8f94b",
+          "responseSha256": "54589ed5793989ce0a81a7167303948bdc6a43f060f9f9f45380ce0b1deb8448"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-02",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User shares a habit of keeping files in the shared drive and will email the lecture notes as attachments when sharing on the shared drive",
+        "User gave a lecture to the reading club and keeps files on the shared drive"
+      ],
+      "context": "User shares a habit of keeping files in the shared drive and will email the lecture notes as attachments when sharing on the shared drive\nUser gave a lecture to the reading club and keeps files on the shared drive",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "dfff90cee6b354c9123af119a5592ba91259191da0cd19f45b6fbc1e5ba5a0d7",
+          "responseSha256": "854550b62da1b6e363dd995110650b42e07d73c90eab44f3c83258c03660596e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "beb1b075049750b985f48848862f86eb98cf267eddb6a0de2b3f03e152397123",
+          "responseSha256": "d3efc54eb3755eca50443397ad75c862a47072a60375ac875edad97a888fa3cf"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-03",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User plans to take photography classes on rainy days at the Library Foyer.",
+        "User plans to take photography classes on rainy days at the Clock Tower."
+      ],
+      "context": "User plans to take photography classes on rainy days at the Library Foyer.\nUser plans to take photography classes on rainy days at the Clock Tower.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ab5e057ca1685746325c63a216e4f9a0082eab83a1469071d610600a97901975",
+          "responseSha256": "bae4162b3c052286f98ec90e135c315efcb793e236888b555efec84e24f7e37e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "941ae73c7d28679257cc276434fa769efe7b7a88d0a2709eb241c2ace41040e1",
+          "responseSha256": "f79d223d776d5dc697d4a06e1fcce6e7c195dbceba75c85edf71ee84749c38c9"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-04",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "用户刚给录音笔贴了蓝标，给补光灯贴了橙标",
+        "橙标器材按标签颜色归位，橙标放在高柜，蓝标收进矮柜"
+      ],
+      "context": "用户刚给录音笔贴了蓝标，给补光灯贴了橙标\n橙标器材按标签颜色归位，橙标放在高柜，蓝标收进矮柜",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3baee39070bd458082b0ae0fb4a4b24e676334d1785c5a1e14fb14f0ee2a89fe",
+          "responseSha256": "efa17a02089c4dabeae2d20c6d65362da39d4f45e460944e92a41f97fb69a975"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b781f1d72f10fd13582a3cde7163979a8d0d2a736260360899beb6dc6938a3e7",
+          "responseSha256": "4ce057c8ec0169a5dcf4af1b4f39cb2f3ec0e7798b8c2041034578d85eeacb14"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-05",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "叶清和莫棋在戏剧社排练时，叶清保管钥匙，莫棋管签到表",
+        "本月起，叶清把钥匙交给陆弦，签到表还归莫棋管"
+      ],
+      "context": "叶清和莫棋在戏剧社排练时，叶清保管钥匙，莫棋管签到表\n本月起，叶清把钥匙交给陆弦，签到表还归莫棋管",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5b1318282d1d5cdfb6bead40915d621fdfa93516c6220a6efbe140a7c7afa03c",
+          "responseSha256": "3509932a74f2942f7eed2d0183b895d7d0c5afa2a4fd2ff634a3c4df1a1612ca"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5fef7570d9c74250b152b6625f6a614b72e659869dd7ba49b085dca314049e2e",
+          "responseSha256": "2701eeeb74855fd890108ec34b55520386d6b68539a50e65b29d24bff5b39558"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-06",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User and Xiaohuo bought a travel notebook with a cover of light gray",
+        "Xiaohuo's travel notebook has arrived at the store and User needs to bring it back for her"
+      ],
+      "context": "User and Xiaohuo bought a travel notebook with a cover of light gray\nXiaohuo's travel notebook has arrived at the store and User needs to bring it back for her",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "46778653a557d5d430ae6b4902892039c7d90bd615f59d7d11acabbfa34fa3d1",
+          "responseSha256": "75c6dd31ba8604228fd9aff33decd796b46f687fffd56d8c705c2fc9f117bda0"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d729f0449dd936412f8de162d92c8d3800d6d06868efc8eda1ae3d859b3f46a2",
+          "responseSha256": "14584411a236d60d2ca46770d5f8c2bf4203c5b548c3f71d0b1ef89b5510c51b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

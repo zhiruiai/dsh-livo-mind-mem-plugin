@@ -1,0 +1,85 @@
+{
+  "arm": "mem0",
+  "budgetProtocolSha256": "228baec5e890800416251e9f039e6182ab51dd210af6a73222c04b8c89a0e0fc",
+  "casesSha256": "155d893c46046c9ef79bd2d4006227df624e12c1fb84b80ac8cc5d7b129b6516",
+  "rows": [
+    {
+      "id": "desk-01",
+      "context": "宋然和贺之确认场地和展签，许原拍摄现场照片\n宋然联系场地，贺之核对展签，许原拍现场照片",
+      "partLengths": [
+        21,
+        21
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-02",
+      "context": "User shares a habit of keeping files in the shared drive and will email the lecture notes as attachments when sharing on the shared drive\nUser gave a lecture to the reading club and keeps files on the shared drive",
+      "partLengths": [
+        137,
+        75
+      ],
+      "writes": [
+        2,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-03",
+      "context": "User plans to take photography classes on rainy days at the Library Foyer.\nUser plans to take photography classes on rainy days at the Clock Tower.",
+      "partLengths": [
+        74,
+        72
+      ],
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-04",
+      "context": "用户刚给录音笔贴了蓝标，给补光灯贴了橙标\n橙标器材按标签颜色归位，橙标放在高柜，蓝标收进矮柜",
+      "partLengths": [
+        20,
+        25
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-05",
+      "context": "叶清和莫棋在戏剧社排练时，叶清保管钥匙，莫棋管签到表\n本月起，叶清把钥匙交给陆弦，签到表还归莫棋管",
+      "partLengths": [
+        26,
+        22
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "writeFailed": false
+    },
+    {
+      "id": "desk-06",
+      "context": "User and Xiaohuo bought a travel notebook with a cover of light gray\nXiaohuo's travel notebook has arrived at the store and User needs to bring it back for her",
+      "partLengths": [
+        68,
+        90
+      ],
+      "writes": [
+        1,
+        2
+      ],
+      "writeFailed": false
+    }
+  ]
+}

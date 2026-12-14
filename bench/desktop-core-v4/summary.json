@@ -1,0 +1,65 @@
+{
+  "suite": "desktop-core-v4",
+  "protocolSha256": "6fc6ee5abde255c3e9f21107aef8596b3b5863461b8f313752dc8127a3d272ec",
+  "counts": [
+    {
+      "arm": "mem0",
+      "correct": 1,
+      "total": 6,
+      "invalid": 0,
+      "nativeWriteFailed": 0,
+      "evidenceChars": [
+        51,
+        221,
+        155,
+        54,
+        57,
+        167
+      ]
+    },
+    {
+      "arm": "baseline",
+      "correct": 2,
+      "total": 6,
+      "invalid": 0,
+      "nativeWriteFailed": 0,
+      "evidenceChars": [
+        49,
+        77,
+        60,
+        49,
+        75,
+        78
+      ]
+    },
+    {
+      "arm": "candidate",
+      "correct": 1,
+      "total": 6,
+      "invalid": 0,
+      "nativeWriteFailed": 0,
+      "evidenceChars": [
+        49,
+        77,
+        60,
+        49,
+        75,
+        78
+      ]
+    }
+  ],
+  "candidateVsMem0": {
+    "bothCorrect": 0,
+    "bothWrong": 4,
+    "candidateOnly": 1,
+    "referenceOnly": 1,
+    "exactTwoSidedP": 1
+  },
+  "candidateVsBaseline": {
+    "bothCorrect": 1,
+    "bothWrong": 4,
+    "candidateOnly": 0,
+    "referenceOnly": 1,
+    "exactTwoSidedP": 1
+  }
+}

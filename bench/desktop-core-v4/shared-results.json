@@ -1,0 +1,186 @@
+{
+  "budgetProtocolSha256": "228baec5e890800416251e9f039e6182ab51dd210af6a73222c04b8c89a0e0fc",
+  "candidateSha256": "354af28698ad58b28b309ddaf20dfe35e98aa4da57109bd19e7949f8757a053e",
+  "totalPerArm": 6,
+  "uniqueRequests": 12,
+  "sharedResponses": 6,
+  "correct": {
+    "mem0": 4,
+    "baseline": 3,
+    "candidate": 3
+  },
+  "candidateVsMem0": {
+    "candidateOnly": 0,
+    "referenceOnly": 1,
+    "exactTwoSidedP": 1
+  },
+  "candidateVsBaseline": {
+    "candidateOnly": 0,
+    "referenceOnly": 0,
+    "exactTwoSidedP": 1
+  },
+  "rows": [
+    {
+      "id": "desk-01",
+      "arm": "mem0",
+      "requestSha256": "b9912529b387be28cef30325526ddbfb20c658a44980780c09a123f09fdf8690",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-01",
+      "arm": "baseline",
+      "requestSha256": "d0952383dff9b8edcbb24e09df05d4c95b81b0bf0e107b4013b78108626e153e",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-01",
+      "arm": "candidate",
+      "requestSha256": "d0952383dff9b8edcbb24e09df05d4c95b81b0bf0e107b4013b78108626e153e",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-02",
+      "arm": "mem0",
+      "requestSha256": "22728dedfb4ae4445297a03c301b35523c17dbd919cba346f4c378a3a3669308",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-02",
+      "arm": "baseline",
+      "requestSha256": "3150a00b74b443a9aa859de9bd01dca3cd284c2ea10264c4efae853cbf300a0f",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-02",
+      "arm": "candidate",
+      "requestSha256": "3150a00b74b443a9aa859de9bd01dca3cd284c2ea10264c4efae853cbf300a0f",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-03",
+      "arm": "mem0",
+      "requestSha256": "d6f4adee13c7783f911d3e75965ae71ba8e645386b9969c0e33e15da21e3c1e8",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-03",
+      "arm": "baseline",
+      "requestSha256": "7fcac14d6d9136c2dfe5c0168162a30d2bc2bd1a75a118498242652aee0ce24c",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-03",
+      "arm": "candidate",
+      "requestSha256": "7fcac14d6d9136c2dfe5c0168162a30d2bc2bd1a75a118498242652aee0ce24c",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-04",
+      "arm": "mem0",
+      "requestSha256": "d776cfb6c034b4c32887fa8c12c893cb218e175931394c2cba1d9977d2d991d7",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-04",
+      "arm": "baseline",
+      "requestSha256": "70f940adef456ecb2caf6d1bfbb0e55797085f6e427acfc7fcd8ceee354e1ed5",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-04",
+      "arm": "candidate",
+      "requestSha256": "70f940adef456ecb2caf6d1bfbb0e55797085f6e427acfc7fcd8ceee354e1ed5",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-05",
+      "arm": "mem0",
+      "requestSha256": "c82716b29ad0abdae251596224bc228af3486d30319308dad87bc40877619d44",
+      "answer": "C",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-05",
+      "arm": "baseline",
+      "requestSha256": "03abaef4813dea12673ee1e52a6e72a1bfb1cc747f8b92196e99a890492b5c67",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-05",
+      "arm": "candidate",
+      "requestSha256": "03abaef4813dea12673ee1e52a6e72a1bfb1cc747f8b92196e99a890492b5c67",
+      "answer": "B",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-06",
+      "arm": "mem0",
+      "requestSha256": "e84e68ca48cf04619b2f6dd0068d21c3d182b88afb072d92beb746fef7fb510a",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-06",
+      "arm": "baseline",
+      "requestSha256": "034d54989a5479618a58f9af11f518d9b18f003a38d09b1b00f2703a8658bb39",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-06",
+      "arm": "candidate",
+      "requestSha256": "034d54989a5479618a58f9af11f518d9b18f003a38d09b1b00f2703a8658bb39",
+      "answer": "A",
+      "finish": "stop",
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

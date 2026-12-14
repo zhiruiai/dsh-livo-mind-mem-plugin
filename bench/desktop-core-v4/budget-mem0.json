@@ -1,0 +1,68 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "155d893c46046c9ef79bd2d4006227df624e12c1fb84b80ac8cc5d7b129b6516",
+  "protocolSha256": "6fc6ee5abde255c3e9f21107aef8596b3b5863461b8f313752dc8127a3d272ec",
+  "budgetProtocolSha256": "228baec5e890800416251e9f039e6182ab51dd210af6a73222c04b8c89a0e0fc",
+  "reader": "qwen-1.5b",
+  "correct": 1,
+  "total": 6,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "desk-01",
+      "answer": "A",
+      "evidence": "相关历史记录：\n宋然和贺之确认场地和展签，许原拍摄现场照片\n宋然联系场地，贺之核对展签，许原拍现场照片",
+      "contextChars": 51,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser shares a habit of keeping files in the shared drive and will email the lecture notes as attachments when sharing on the shared drive\nUser gave a lecture to the reading club and keeps files on the shared drive",
+      "contextChars": 221,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "desk-03",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser plans to take photography classes on rainy days at the Library Foyer.\nUser plans to take photography classes on rainy days at the Clock Tower.",
+      "contextChars": 155,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-04",
+      "answer": "A",
+      "evidence": "相关历史记录：\n用户刚给录音笔贴了蓝标，给补光灯贴了橙标\n橙标器材按标签颜色归位，橙标放在高柜，蓝标收进矮柜",
+      "contextChars": 54,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-05",
+      "answer": "D",
+      "evidence": "相关历史记录：\n叶清和莫棋在戏剧社排练时，叶清保管钥匙，莫棋管签到表\n本月起，叶清把钥匙交给陆弦，签到表还归莫棋管",
+      "contextChars": 57,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "desk-06",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser and Xiaohuo bought a travel notebook with a cover of light gray\nXiaohuo's travel notebook has arrived at the store and User needs to bring it back for her",
+      "contextChars": 167,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
