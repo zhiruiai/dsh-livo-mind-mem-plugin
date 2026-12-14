@@ -5,5 +5,5 @@ interface Lookup {
     clauses: string[];
 }
 export declare function conditionalLookup(text: string): Lookup | undefined;
-export declare function matchingProcedure(lookup: Lookup, rows: Observation[]): Observation | "conflict" | undefined;
+export declare function matchingProcedure(lookup: Lookup, rows: Observation[]): "conflict" | Observation | undefined;
 export {};

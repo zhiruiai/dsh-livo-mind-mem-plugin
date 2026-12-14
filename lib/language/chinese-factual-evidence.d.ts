@@ -23,4 +23,8 @@ export declare function previousConversationAmount<Row extends {
     value: string;
     key: string;
 } | null;
+export declare function schedulePeriod<Row extends {
+    value: string;
+    at: number;
+}>(question: string, rows: Row[]): Row | 'conflict' | undefined;
 export {};

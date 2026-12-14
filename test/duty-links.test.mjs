@@ -167,6 +167,40 @@ test('never join competing, quoted, conditional or unrelated assignments', () =>
     assert.equal(answer(q, policy, roster), undefined);
 });
 
+test('the latest valid appointment wins across permutations of retained questions and updates', () => {
+  const q = '合唱节结束后，谱架需要交还给谁？';
+  const rule = { id: 'rule', at: 1, value: '外借的谱架由当天的领队收回。' };
+  const updates = [
+    { id: 'first', at: 2, value: '合唱节当天的领队是林茵。' },
+    { id: 'asked', at: 3, value: q },
+    { id: 'replace', at: 4, value: '合唱节当天的领队改由程菲担任。' },
+    { id: 'empty', at: 5, value: '合唱节当天的领队换人了。' },
+    { id: 'lookup', at: 6, value: '请问，合唱节当天的领队是哪位？' },
+    { id: 'last', at: 7, value: '合唱节当天的领队是夏茗。' },
+  ];
+  // Simulate different retrieval orders without changing observation times.
+  function* orders(remaining) {
+    if (!remaining.length) yield [];
+    for (const row of remaining) {
+      for (const tail of orders(remaining.filter((r) => r !== row))) yield [row, ...tail];
+    }
+  }
+  for (const order of orders(updates)) {
+    for (const [asOf, answer, source] of [[3, '林茵', 'first'], [4, '程菲', 'replace'],
+      [6, undefined, undefined], [7, '夏茗', 'last']]) {
+      const visible = order.filter((r) => r.at <= asOf);
+      const matches = attributedEvidence(q, [rule, ...visible]);
+      if (source) {
+        assert.deepEqual(matches.map((m) => [m.row.id, m.answer]), [['rule', answer], [source, answer]]);
+      } else {
+        assert.equal(matches.length, 1);
+        assert.equal(matches[0].withdrawn, true);
+        assert.equal(matches[0].answer, undefined);
+      }
+    }
+  }
+});
+
 test('event identity survives changes to the order of the rule, roster and distractor', async () => {
   const examples = [
     ['对讲机', '负责人', '岳宁'],

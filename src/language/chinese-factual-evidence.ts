@@ -316,3 +316,124 @@ export function previousConversationAmount<
   });
   return old.length === 1 ? old[0] : null;
 }
+
+const scheduleTime =
+  /(?:每|上|下|本|这)?(?:周|星期|礼拜)[一二三四五六日天]|[零一二三四五六七八九十两\d]+(?:点|号|日)|\d{1,2}:\d{2}/u;
+const scheduleChange = /(?:改期到|改到|调到|调整到|调整为|移到|推迟到|提前到|改为|改成)了?/u;
+const previousPlan = /原定在?|原来(?:排在|定在)?|原先|原本|以前|从前/u;
+const cancelledPlan = /撤销|撤回|取消|作废|不再|暂停|停办|待定|失效/u;
+
+// Select one original sentence, never an inferred date. An earlier habitual
+// time is tied to a *named* change, not merely to a weekday or shared venue.
+export function schedulePeriod<Row extends { value: string; at: number }>(
+  question: string,
+  rows: Row[],
+): Row | 'conflict' | undefined {
+  if (
+    !/几点|何时|什么时间|什么时候|周几|星期几|哪天|几号/u.test(question) ||
+    !ordinary(question) ||
+    requestsVerbatim(question) ||
+    /[“”「」"；;\n]|分别|同时|比较|对比|假定|举例|听说|他|她|同事|朋友|家人|别人|妹妹|哥哥/u.test(
+      question,
+    )
+  )
+    return;
+  const before = /(?:改期|调期|换[\p{Script=Han}]{1,8}?)(?:之|以)?前|原定|原来|原先/u.test(
+    question,
+  );
+  if (before && /现在|目前|如今|最新/u.test(question)) return;
+  const named =
+    /^(?:在)?([\p{Script=Han}]{2,12}?)(更换|换)([\p{Script=Han}]{1,8}?)(?:之|以)?(前|后)[，,]我(?:每周|每星期)?(?:什么时间|什么时候|几点|星期几|周几)([\p{Script=Han}]{2,8})[？?]?$/u.exec(
+      question,
+    );
+  if (!named && !before && !/现在|目前|如今|最新|改期后|改期之后/u.test(question)) return;
+  const safe = (s: string) =>
+    ordinary(s) &&
+    !/[？?“”「」"：\n]|转述|据说|听说|假定|举例|说过|尚未|未曾|不|也许|没|他|她|别人|朋友|家人|同事|妹妹|哥哥/u.test(
+      s,
+    );
+  const relevant = rows.filter(
+    (row) => !/[?？]$/u.test(row.value.trim()) || cancelledPlan.test(row.value),
+  );
+  const onePeriod = (topic: Row[], old: Row[], revised: Row[]) => {
+    if (topic.some((r) => cancelledPlan.test(r.value)) || old.length > 1 || revised.length > 1)
+      return 'conflict' as const;
+    if (old.length !== 1 || revised.length !== 1) return before ? ('conflict' as const) : undefined;
+    if (
+      old[0].at >= revised[0].at ||
+      topic.some(
+        (r) =>
+          !old.includes(r) &&
+          !revised.includes(r) &&
+          (scheduleTime.test(r.value) || scheduleChange.test(r.value)),
+      )
+    )
+      return 'conflict' as const;
+    return before ? old[0] : revised[0];
+  };
+  if (named) {
+    const [, place, verb, object, , activity] = named;
+    const trigger = place + verb + object;
+    const topic = relevant.filter((r) => r.value.includes(place) && r.value.includes(activity));
+    const revised = topic.filter(({ value }) => {
+      const [cause, change, extra] = clauses(value);
+      return (
+        !extra &&
+        change &&
+        safe(value) &&
+        cause
+          .replace(/^(?:自从|自|从)/u, '')
+          .replace(/(换)了/u, '$1')
+          .replace(/(?:以后|之后|以来|后)$/u, '') === trigger &&
+        /^我(?:就|已经|已)?改(?:成|为|到)/u.test(change) &&
+        scheduleTime.test(change) &&
+        change.endsWith(activity)
+      );
+    });
+    if (!revised.length) return;
+    const old = topic.filter(
+      ({ value }) =>
+        safe(value) &&
+        clauses(value).length === 1 &&
+        /^我(?:以前|原来|原先|原本|从前)/u.test(value) &&
+        scheduleTime.test(value) &&
+        !scheduleChange.test(value) &&
+        ['去', '到', '在'].some((prep) => clauses(value)[0].endsWith(prep + place + activity)),
+    );
+    return onePeriod(topic, old, revised) ?? 'conflict';
+  }
+  // Scheduled events must have the same full name before both time markers.
+  // Remove question framing only. A substring could refer to another event.
+  const requested = question
+    .replace(/[?？]$/u, '')
+    .replace(/^(?:请问[，,]?)?(?:现在|目前|如今|最新)?/u, '')
+    .replace(/(?:改期|调期)(?:之|以)?[前后]|原定|原来|原先|现在|目前/gu, '')
+    .replace(
+      /(?:是在|在|是|安排在|定在)?(?:什么时候|什么时间|几点|何时|周几|星期几|哪天|几号)(?:集合|开始|举行)?/u,
+      '',
+    );
+  const candidates = relevant.flatMap((row) => {
+    const first = clauses(row.value)[0] ?? '';
+    const change = scheduleChange.exec(first);
+    if (!change || !safe(row.value) || !scheduleTime.test(first.slice(change.index))) return [];
+    const event = first.slice(0, change.index).replace(/(?:现已|已经|已)$/u, '');
+    if (!/^[\p{Script=Han}]{2,18}$/u.test(event)) return [];
+    if (requested !== event) return [];
+    return [{ row, event }];
+  });
+  if (!candidates.length) return;
+  if (candidates.length > 1) return 'conflict';
+  const [{ row, event }] = candidates;
+  const topic = relevant.filter((r) => r.value.includes(event));
+  const old = topic.filter(({ value }) => {
+    const first = clauses(value)[0] ?? '';
+    return (
+      safe(value) &&
+      first.startsWith(event) &&
+      previousPlan.exec(first)?.index === event.length &&
+      !scheduleChange.test(first) &&
+      scheduleTime.test(first.slice(event.length))
+    );
+  });
+  return onePeriod(topic, old, [row]);
+}

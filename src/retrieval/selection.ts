@@ -20,6 +20,7 @@ import type {
 import { planTurn } from './reasoner.js';
 import { extractFacts, isConversationStatement } from '../memory/engine.js';
 import { offScene } from '../language/chinese.js';
+import { schedulePeriod } from '../language/chinese-factual-evidence.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import { factualQuestion, rankPassages } from './passage-recall.js';
@@ -223,6 +224,19 @@ export async function selectMemory({
           if (!visible.some((row) => row.id === evidence[0].id)) return early(skipped);
         }
         return early(dialogueDecision(evidence));
+      }
+      if (
+        read.speaker === read.subject &&
+        read.audience?.length === 1 &&
+        read.audience[0] === read.subject &&
+        (local.action === 'skip' ||
+          local.kind === 'episode' ||
+          (local.reason === 'supported_memory' && local.grounding !== 'direct'))
+      ) {
+        const schedule = schedulePeriod(read.text, observations);
+        if (schedule === 'conflict')
+          return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
+        if (schedule && revision === engine.revision()) return early(dialogueDecision([schedule]));
       }
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn)

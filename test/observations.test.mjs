@@ -9,6 +9,7 @@ import test from 'node:test';
 import {MemoryEngine,isConversationSource} from '../lib/memory/engine.js';
 import {rankStates} from '../lib/retrieval/semantic.js';
 import {selectMemory} from '../lib/retrieval/selection.js';
+import {schedulePeriod} from '../lib/language/chinese-factual-evidence.js';
 
 const day=86_400_000;
 const scope={role:'curator',subject:'P',audience:['P']};
@@ -169,4 +170,65 @@ test('a newer explicit same-subject revision can supersede the nearest quote onl
   const ask=async text=>(await selectMemory({engine:e,read:read(60*day,text),reasoner:false,semantic})).result;
   assert.equal((await ask('木工讲座现在应该去哪个场馆？')).evidence[0].id,'final');
   assert.equal((await ask('以前木工讲座是订在哪里？')).evidence[0].id,'first');
+});
+
+test('an explicit reschedule selects the time for the requested period before model ranking', async t => {
+  const engine=store(t);
+  const add=(id,at,text)=>write(engine,id,at,text);
+  const ask=async(text,scope={})=>(await selectMemory({
+    engine,read:read(30,text,{speaker:'P',...scope}),reasoner:false,mind:true,
+  })).result;
+  const old='迎新晚会原定在周一下午四点。';
+  const change='迎新晚会已经调到了周六下午五点，周一留给联排。';
+  add('a',1,old);
+  add('b',2,change);
+  add('c',3,'毕业晚会改到了周三中午。');
+  const now='现在迎新晚会是几点？';
+  const evidence=async (...args)=>(await ask(...args)).evidence.map(e=>e.text);
+  assert.deepEqual(await evidence(now),[change]);
+  assert.deepEqual(await evidence('迎新晚会改期前在什么时候？'),[old]);
+  for(const scope of [{asOf:1},{audience:['P','guest']},{speaker:'guest'},{role:'other'}]){
+    assert.ok(!(await evidence(now,scope)).includes(change));
+  }
+  add('d',4,'迎新晚会取消了。');
+  assert.equal((await ask(now)).action,'clarify');
+  assert.deepEqual(await evidence(now),[]);
+});
+
+test('a weekly habit before a named change needs the same place, activity and timeline',async t=>{
+  const engine=store(t);
+  const old='我原来每周六早上去体育馆训练。';
+  const current='自从体育馆更换了教练，我改为每周日晚上去训练。';
+  const before='体育馆更换教练之前，我每周什么时候训练？';
+  const ask=async text=>(await selectMemory({
+    engine,read:read(20,text,{speaker:'P'}),reasoner:false,mind:true,
+  })).result;
+  write(engine,'old',1,old);
+  write(engine,'distractor',2,'我以前每周五早上去体育馆看球。');
+  write(engine,'change',3,current);
+  assert.ok(!engine.listStates(read(20)).some(s=>/^我(?:就)?$/u.test(s.key)));
+  assert.deepEqual((await ask(before)).evidence.map(e=>e.text),[old]);
+  assert.deepEqual((await ask('体育馆更换教练后，我每周什么时间训练？')).evidence.map(e=>e.text),[current]);
+  assert.notEqual((await ask('体育馆更换设备之前，我每周什么时候训练？')).reason,'passage_recall');
+  write(engine,'other',2,'我以前每周日早上去体育馆训练。');
+  assert.equal((await ask(before)).action,'clarify');
+  assert.deepEqual((await ask(before)).evidence,[]);
+});
+
+test('a schedule cannot be settled by an unknown original, a tied change or a similar event',()=>{
+  const query='现在创意市集几点开始？';
+  const previous='创意市集改期前几点开始？';
+  const old={value:'创意市集原定在周日上午九点。',at:1};
+  const current={value:'创意市集调整到周日下午两点。',at:2};
+  assert.equal(schedulePeriod(query,[current,old]),current);
+  assert.equal(schedulePeriod(previous,[current,old]),old);
+  assert.equal(schedulePeriod(previous,[current]),'conflict');
+  assert.equal(schedulePeriod(query,[current,{...old,at:2}]),'conflict');
+  assert.equal(schedulePeriod(query,[current,old,{value:'取消创意市集。还要出门吗？',at:3}]),'conflict');
+  assert.equal(schedulePeriod('现在少儿创意市集几点开始？',[current,old]),undefined);
+  assert.equal(schedulePeriod(query,[old,{value:'创意市集没有调整到周六下午。',at:2}]),undefined);
+  const change={value:'自从展厅换了场地，我就改成每周一上午去值班。',at:2};
+  assert.equal(schedulePeriod('展厅换场地前，我每周什么时间值班？',[
+    {value:'我以前每周五早上去北展厅值班。',at:1},change,
+  ]),'conflict');
 });

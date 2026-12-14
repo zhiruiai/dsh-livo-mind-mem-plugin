@@ -294,7 +294,9 @@ export function extractChinese(
       )
         continue;
       const pair = attribute.exec(piece);
-      if (!pair) continue;
+      // A speaker changing a habit has not named a profile field. Storing
+      // "我" or "我就" as the key would merge unrelated changes in later turns.
+      if (!pair || /^我(?:们)?(?:就|也|都|才|又)?$/u.test(pair[1])) continue;
       field = property(pair[1]);
       value = pair[2];
     }
