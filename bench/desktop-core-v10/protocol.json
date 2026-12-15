@@ -1,0 +1,22 @@
+{
+  "suite": "desktop-core-v10",
+  "casesSha256": "1b7689f508512c7b7ee8307311b5b9d5bd46f0f3aa52e6512f3c0fe0d160ed61",
+  "goldSha256": "bcefdbbe98f736476eb1b312f0fd44a42e0e95d74a436ca3e73f7eb94f8f8855",
+  "baselineSha256": "d63c34e17000347823a81715a14c83b2565116ad4cc2efe415947e25e62217f1",
+  "cases": 15,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "15 newly authored Chinese short questions, five each on updates, cross-session reasoning and stable personal facts (including one unknown). The author is isolated from project code, prior cases and results. Primary trial uses a single locked package for each plugin. Blind reference arms may start before the RC27 package is locked. Do not inspect the new cases, key or any predictions until the RC27 archive hash has been committed.",
+  "writes": "Use separate real DSH workspaces for RC26 and RC27. Two independent input sessions and a fresh question session for each case. Use the Chinese local preset and the same local Qwen and BGE models as v7. For Mem0 OSS 3.3.1 use two Memory.add calls with infer:true per isolated user, Qwen extraction at 16384 context and 2048 output limit, and one Memory.search on the question alone. Use both top results in native order without clipping.",
+  "answers": "DSH 0.2.2-rc.5 for every answer with Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, 64 generation limit). Identical shortAnswerInstruction, no choices or example answers. Allow plugin-native response paths. Store actual injected evidence and first final reply.",
+  "scoring": "Require the first final answer after trimming surrounding whitespace to match the independently authored Unicode regular expression for the whole answer. Blank replies and failed SDK writes count as wrong. Do not omit empty retrievals, relax patterns after answering, or repeat based on results. Report paired exact two-sided McNemar p. A sample win requires RC27 strictly ahead of native Mem0 on this particular open-answer task; this cannot change earlier results. Report first-answer accuracy by category. Repeated questions on separate established fixtures are only a stability check, never extra trials for the primary endpoint.",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。"
+}
