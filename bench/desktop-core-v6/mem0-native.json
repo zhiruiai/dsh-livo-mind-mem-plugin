@@ -1,0 +1,229 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "68b486e95cc245a05dbc442d12888d429bc697b3c24574418835a77278155135",
+  "protocolSha256": "17662d2474c05b8e7187a0b87b1d8d7db48a2d8387b388ad842c75d9a80612ef",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "zh-01",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser and the roommate re-measured the diameter of the dining table in the living room and recorded the measurements on a note.\nA roommate measured the diameter of the dining table in the living room and recorded the measurement.",
+      "contextChars": 236,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-02",
+      "answer": "A",
+      "evidence": "相关历史记录：\n用户对要求当天回复的邮件插红旗，不看发谁\n用户给邮件插小旗，普通来信用灰旗，客户的用蓝旗，供应商的用绿旗",
+      "contextChars": 60,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-03",
+      "answer": "A",
+      "evidence": "相关历史记录：\nThe user plans to renovate a wooden frame on the weekend. The process involves: Saturday morning sanding, Saturday afternoon priming base, and Sunday morning pr\nThe user plans to renovate a wooden frame on the weekend. The process involves: Saturday afternoon priming base, Sunday morning priming the finish, and Saturday",
+      "contextChars": 329,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-04",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser has devices named '薄荷' (平板), '丁香' (电子书阅读器), '木棉' (笔记本电脑), '银杏' (手机)\nUser gave devices the following nicknames: '薄荷' (平板), '丁香' (电子书阅读器), '木棉' (笔记本电脑), '银杏' (手机)",
+      "contextChars": 173,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-05",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser borrowed two cars for winter camp: Tuesday morning, South team using car 1, North team using car 2, and they exchanged cars on Tuesday afternoon\nUser borrowed two cars for winter camp: Tuesday morning, South team using car 1, North team using car 2, and they exchanged cars on Tuesday afternoon. Wednesday",
+      "contextChars": 318,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-06",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser recommends the白沙布样，它透光，松涛布样能遮光，棉云布样能透一点光\nUser likes the白沙布样，它透光，松涛布样能遮光，棉云布样能透一点光",
+      "contextChars": 94,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-07",
+      "answer": "A",
+      "evidence": "相关历史记录：\n谷乐编对阵表，罗宁订场地，程可登记报名信息，我准备奖品\n程可刚刚把各组的报名名单发给我，罗宁也把球场编号填进了赛程表",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-08",
+      "answer": "D",
+      "evidence": "相关历史记录：\nUser wants the sales report to be represented with line chart for sales, bar chart for returns, pie chart for regional distribution, and box plot for average tr\nUser decides to switch from line chart for sales and bar chart for returns to bar chart for sales and line chart for returns, while keeping the other two types ",
+      "contextChars": 329,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-09",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser was informed about the class schedule for their paper art class on Saturday: morning with Mei Teacher teaching paper fans and Zhuo Teacher teaching kites, \nUser received an updated class schedule for their paper art class on Saturday: morning with Zhuo Teacher teaching paper fans and Mei Teacher teaching lanterns, ",
+      "contextChars": 329,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-10",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser received a discount coupon from Liang's relocation company and Xiaoqian asked about the number of large boxes in the group.\nUser is responsible for scheduling a rental inspection with the landlord, coordinating a cleaning service, and arranging a broadband migration. Liang is schedul",
+      "contextChars": 297,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-11",
+      "answer": "D",
+      "evidence": "相关历史记录：\n用户新建了一个普通活动，默认情况下预留半小时，标注为“访谈”的预留一小时\n用户在日历中设置了普通活动默认预留半小时，标注为“访谈”的预留一小时",
+      "contextChars": 79,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-12",
+      "answer": "D",
+      "evidence": "相关历史记录：\nThe four compressed packages contain the following films: 'The Rain' and 'The Brick Lane' in the first package, 'The Lighthouse' and 'The Rain' in the second pa\nThe teacher shared four compressed packages with students, each containing specific films as mentioned in the messages.",
+      "contextChars": 288,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-13",
+      "answer": "A",
+      "evidence": "相关历史记录：\nShu Yue found the word '晾晒' pronounced too quickly, marked the segment, winter said the word should still be kept.\nUser is making a dictionary with winter to pick terms, Lao Zhang records pronunciation, Shu Yue names the audio files, and User uploads the audio files to the a",
+      "contextChars": 283,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-14",
+      "answer": "D",
+      "evidence": "相关历史记录：\nUser's fixed font preferences for electronic reading are: '仿宋' for novels, '黑体' for reference books, and '楷体' for essays\nUser prefers to use SimHei for novels and essays, and '黑体' for reference books",
+      "contextChars": 207,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-15",
+      "answer": "A",
+      "evidence": "相关历史记录：\n用户六月三日确认使用了青麦店的第2版菜单，六月六日青麦店更换为第4版，而松露店的菜单未变\n下一次换菜单是六月十日，松露店换成第5版，青麦店沿用第4版",
+      "contextChars": 82,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-16",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser's morning cleaning schedule is: a vacuum cleaner starts at 8 AM weekdays and 10 AM weekends\nUser will resume their regular morning cleaning schedule after completing the course",
+      "contextChars": 189,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-17",
+      "answer": "B",
+      "evidence": "相关历史记录：\nuser is buying stickers for a project at work, the moon style costs $6 per pack, the cloud style costs $8 per pack, and the star style costs $10 per pack.\nuser bought two packs of the moon style stickers and one pack of the cloud style stickers, with two packs of the cloud style stickers being bought by Jiang Sun.",
+      "contextChars": 323,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-18",
+      "answer": "C",
+      "evidence": "相关历史记录：\nPan Xia selected her class that starts at 7 PM on Thursday. User checked the enrollment regulations and found that all three classes start at 7 PM.\nUser is also taking a class on Thursday because another classmate, Pan Xia, also enrolled",
+      "contextChars": 245,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-19",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser is making a book of illustrations titled '贺苗定纸'. Anhao handed over the files to the printing factory, Xiao Yue signed for the proof, and the user is respon\nPrint factory has shipped the documents. The person responsible for receiving the proof will directly hand it over to the color checker.",
+      "contextChars": 305,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-20",
+      "answer": "C",
+      "evidence": "相关历史记录：\nuser: 置顶的笔记统一放最上面，彼此之间按我手动拖动的顺序排。原来的分类排序只管没置顶的。\nuser: 我的普通笔记是按修改时间排序，旅行笔记是按地点排序，课程笔记是按课次排序",
+      "contextChars": 98,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-21",
+      "answer": "D",
+      "evidence": "相关历史记录：\nUser booked a room for the Wednesday evening table game, only reserved a single room. They are setting up a calendar and received a confirmation from the Lüshui\nUser received a separate confirmation for 'Yushu Jie' on the Lüshui Xiang front desk, with notes on 'Yushu Jie', and another for '银杏间' with '银杏间' on the confirm",
+      "contextChars": 329,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-22",
+      "answer": "C",
+      "evidence": "相关历史记录：\nUser downloaded the magazine '林间' (2022) by the editor with the last name Jiao in 2024.\nUser sorted electronic magazines by publication year into folders, using the initials of the editor as the first letter of the folder names. The magazine '林间' (",
+      "contextChars": 256,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-23",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser changed the side keys on the drawing board, moving the Undo key to the third, the Eraser key to the second, the Zoom key to the bottom, and left the Hand k\nUser set four side keys on the drawing board, starting from the top: Undo, Eraser, Zoom, and Hand.",
+      "contextChars": 267,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-24",
+      "answer": "B",
+      "evidence": "相关历史记录：\n用户整理了两间屋子的用电记录，三月东屋白天用电48度，夜间用电21度；西屋白天用电36度，夜间用电16度。四月东屋白天用电36度，夜间用电16度；西屋白天用电42度，夜间用电21度。\n用户正在整理两间屋子的用电记录。三月东屋白天用电48度，夜间用电21度；西屋白天用电36度，夜间用电16度。",
+      "contextChars": 154,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

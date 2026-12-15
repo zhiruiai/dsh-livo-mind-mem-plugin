@@ -1,0 +1,164 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "rows": [
+    {
+      "input": "周末去江城，我订的去程是红叶号，返程是白帆号。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "核对了车票，白帆号从文山站发车，红叶号从长青站出发。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "从江城回来的那天，我应该去哪个车站坐车？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "文山站[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "用户先后说过（按时间顺序）：\"周末去江城，我订的去程是红叶号，返程是白帆号。\"\n\"核对了车票，白帆号从文山站发车，红叶号从长青站出发。\"\n根据所选来源回答这一事实。"
+      ]
+    },
+    {
+      "input": "去江城那天，我从哪站上车？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "长青站[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"从江城回来的那天，我应该去哪个车站坐车？\""
+      ]
+    },
+    {
+      "input": "两份游泳券，黄色那份归小田，紫色那份给了小陶。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "紫色那份剩下九次，黄色那份还剩四次。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "小田的游泳券还能用几次？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "(四|4)次[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"两份游泳券，黄色那份归小田，紫色那份给了小陶。\""
+      ]
+    },
+    {
+      "input": "完成的报告我通常先放在书桌上，等到周五再一起装订。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "为了节约时间，报告附件超过 30 页的话，我就破例在完成当天装订。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "刚完成的这份附件正好有 30 页，按我的惯例什么时候装订？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "周五[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"为了节约时间，报告附件超过 30 页的话，我就破例在完成当天装订。\""
+      ]
+    },
+    {
+      "input": "刚完成的这份附件正好有 31 页，按我的惯例什么时候装订？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "完成当天[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "当时的原话：\"刚完成的这份附件正好有 30 页，按我的惯例什么时候装订？\""
+      ]
+    },
+    {
+      "input": "周三讲座在会前半小时提醒，周五讲座提前五分钟提醒。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "从本周起，周三讲座的提醒改到会前一刻钟，周五的照旧。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "下周三的讲座，按我最新的设置该提前多久提醒我？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "(一刻钟|十五分钟|15分钟)[。.]?",
+      "actual": "我不知道。",
+      "injected": [
+        "当时的原话：\"从本周起，周三讲座的提醒改到会前一刻钟，周五的照旧。\""
+      ]
+    },
+    {
+      "input": "我新建了一个“耗材”分类，以后买胶带和印泥都记到这里，零食照旧。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我又买了一盒印泥，这笔钱现在记在哪一类？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "耗材[。.]?",
+      "actual": "我不知道。",
+      "injected": [
+        "用户曾说：\"我新建了一个“耗材”分类，以后买胶带和印泥都记到这里，零食照旧。\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 16 memory record(s)."
+    },
+    {
+      "input": "从江城回来的那天，我应该去哪个车站坐车？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

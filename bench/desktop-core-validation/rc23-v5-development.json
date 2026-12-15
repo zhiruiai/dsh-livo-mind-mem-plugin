@@ -1,0 +1,86 @@
+{
+  "arm": "development",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "0e42c3e7387edd3dedc7b53eaedb53d83a4498026d58714f6340314c2e6cc5e0",
+  "casesSha256": "3bb0d3811650e71bf817bee01e3b04c22a430e15ae318c660f4b376cad60cb6f",
+  "protocolSha256": "0fea77b6fdb30b33388e84339906aca2004fb69699b96831a742af0a7f3d83e1",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 8,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "A",
+      "evidence": "相关原话：\"从这周起，周一例会的提醒改到会前一刻钟，周五的照旧。\"\n问：\"下周一的例会，按我最新的设置该提前多久提醒我？\"\n已核对的答案：\"一刻钟\"（十五分钟）",
+      "contextChars": 80,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "D",
+      "evidence": "相关原话：\"下个月去临湾，我订的去程是青禾号，回程是松风号。\"\n\"刚核对过车票，松风号从南站发车，青禾号从东站发车。\"\n问：\"从临湾回来的那天，我该去哪个站坐车？\"\n已核对的答案：\"南站\"",
+      "contextChars": 94,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "C",
+      "evidence": "用户曾说：\"要是客户想自己改稿子上的文字，我就直接发可编辑的源文件。\"\n根据所选来源回答这一事实。",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "answer": "D",
+      "evidence": "用户曾说：\"我们筹备社区跳蚤市场，阿齐安排摊位，阿岚收摊位费，小卓管失物招领。\"\n根据所选来源回答这一事实。",
+      "contextChars": 54,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-05",
+      "answer": "B",
+      "evidence": "用户曾说：\"这季播客我写提纲，阿禾剪音频，阿滔挑片头音乐，阿黎负责上传。\"\n根据所选来源回答这一事实。",
+      "contextChars": 51,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-06",
+      "answer": "A",
+      "evidence": "相关原话：\"做完的项目我一般留在电脑上，等到月底再统一归档。\"\n\"为了腾空间，项目文件夹超过 5 GB 的话，我就破例在结项当天归档。\"\n问：\"今天是月初，刚结项的这个文件夹正好占了 5 GB，按我的规矩什么时候归档？\"\n已核对的答案：\"月底\"",
+      "contextChars": 122,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-07",
+      "answer": "D",
+      "evidence": "相关原话：\"我刚建了个“养猫”分类，往后买猫粮和猫砂都记到这里，猫玩具还按以前的记法。\"\n问：\"我又买了一袋猫砂，这笔钱现在记在哪一类？\"\n已核对的答案：\"养猫\"",
+      "contextChars": 81,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-08",
+      "answer": "C",
+      "evidence": "相关原话：\"上周买的两张纪念公交卡，海豚图案那张我留着用，帆船那张送给了妹妹。\"\n\"我刚查了两张卡的余额，帆船那张还剩十七元，海豚那张还剩二十三元。\"\n问：\"刚才查下来，妹妹的公交卡里还有多少钱？\"\n已核对的答案：\"十七元\"",
+      "contextChars": 112,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

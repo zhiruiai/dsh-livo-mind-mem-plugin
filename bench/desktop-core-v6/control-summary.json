@@ -1,0 +1,45 @@
+{
+  "controlProtocolSha256": "26408530e1a52d0af399d5a75f4b32f411df61b959041d8ffea1968383a2cfdb",
+  "candidateCorrect": 4,
+  "summary": [
+    {
+      "arm": "mem0",
+      "correct": 5,
+      "total": 24,
+      "reused": 0,
+      "candidateVsControl": {
+        "candidateOnly": 3,
+        "referenceOnly": 4,
+        "bothCorrect": 1,
+        "bothWrong": 16,
+        "exactTwoSidedP": 1
+      }
+    },
+    {
+      "arm": "mem0-full",
+      "correct": 9,
+      "total": 24,
+      "reused": 13,
+      "candidateVsControl": {
+        "candidateOnly": 2,
+        "referenceOnly": 7,
+        "bothCorrect": 2,
+        "bothWrong": 13,
+        "exactTwoSidedP": 0.1796875
+      }
+    },
+    {
+      "arm": "mem0-raw",
+      "correct": 7,
+      "total": 24,
+      "reused": 0,
+      "candidateVsControl": {
+        "candidateOnly": 2,
+        "referenceOnly": 5,
+        "bothCorrect": 2,
+        "bothWrong": 15,
+        "exactTwoSidedP": 0.453125
+      }
+    }
+  ]
+}
