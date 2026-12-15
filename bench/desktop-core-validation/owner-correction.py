@@ -144,10 +144,35 @@ def routing_steps():
     ]
 
 
+def bindings_steps():
+    back = "从江城回来的那天，我应该去哪个车站坐车？"
+    when = "刚完成的这份附件正好有 {} 页，按我的惯例什么时候装订？"
+    return [
+        ("周末去江城，我订的去程是红叶号，返程是白帆号。", None),
+        ("核对了车票，白帆号从文山站发车，红叶号从长青站出发。", None),
+        (back, r"文山站[。.]?"),
+        ("去江城那天，我从哪站上车？", r"长青站[。.]?"),
+        ("两份游泳券，黄色那份归小田，紫色那份给了小陶。", None),
+        ("紫色那份剩下九次，黄色那份还剩四次。", None),
+        ("小田的游泳券还能用几次？", r"(四|4)次[。.]?"),
+        ("完成的报告我通常先放在书桌上，等到周五再一起装订。", None),
+        ("为了节约时间，报告附件超过 30 页的话，我就破例在完成当天装订。", None),
+        (when.format(30), r"周五[。.]?"),
+        (when.format(31), r"完成当天[。.]?"),
+        ("周三讲座在会前半小时提醒，周五讲座提前五分钟提醒。", None),
+        ("从本周起，周三讲座的提醒改到会前一刻钟，周五的照旧。", None),
+        ("下周三的讲座，按我最新的设置该提前多久提醒我？", r"(一刻钟|十五分钟|15分钟)[。.]?"),
+        ("我新建了一个“耗材”分类，以后买胶带和印泥都记到这里，零食照旧。", None),
+        ("我又买了一盒印泥，这笔钱现在记在哪一类？", r"耗材[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (back, r"我?不知道[。.]?"),
+    ]
+
+
 SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
              "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
-             "routing": routing_steps}
+             "routing": routing_steps, "bindings": bindings_steps}
 
 
 def conversation_check(turn, steps):

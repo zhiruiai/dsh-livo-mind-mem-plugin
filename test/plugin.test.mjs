@@ -65,6 +65,41 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a cross-session station lookup leaves multiple choice output entirely to the host', async t => {
+  const run = host(t, { reasoner: true, captureEpisodes: 'conversation' });
+  const query = '从山城回来的那天，我应该去哪个车站坐车？';
+  for (const text of [
+    '周末去山城，我订的去程是云海号，返程是松林号。',
+    '核对了车票，松林号从清河站发车，云海号从古桥站出发。',
+  ]) await run(session(randomUUID()), [human(text)]);
+  for (const system of ['', '从下方选项中选一个最合适的答案。只输出一个大写字母。\nA．古桥站\nB．清河站']) {
+    const current = session(randomUUID());
+    const { messages } = await run.step(current, [human(query)]);
+    const evidence = messages.find(m => m.source?.kind === name)?.content[0].text;
+    assert.match(evidence, /返程是松林号/);
+    assert.match(evidence, /松林号从清河站发车/);
+    assert.doesNotMatch(evidence, /[AB]．/);
+    assert.equal(await run.reply(current, messages, { system }), system ? 'reader passthrough' : '清河站');
+  }
+});
+
+test('the host distinguishes the strict boundary from its exception and rechecks a pending answer', async t => {
+  const run = host(t, { reasoner: true, captureEpisodes: 'conversation' });
+  const write = text => run(session(randomUUID()), [human(text)]);
+  await write('完成的报告我通常先放在书桌上，等到周末再一起装订。');
+  await write('为了节约时间，报告附件超过 20 页的话，我就破例在完成当天装订。');
+  for (const [n, answer] of [[20, '周末'], [21, '完成当天'], [22, null]]) {
+    const current = session(randomUUID());
+    const question = '刚完成的这份附件正好有 ' + n + ' 页，按我的惯例什么时候装订？';
+    const { messages } = await run.step(current, [human(question)]);
+    const note = messages.find(m => m.source?.kind === name)?.content[0].text;
+    assert.match(note, /等到周末/);
+    assert.match(note, /超过 20 页/);
+    if (!answer) await write('附件的装订规定已经取消。');
+    assert.equal(await run.reply(current, messages), answer ?? '没有可核对的原话。');
+  }
+});
+
 test('an exception keeps both sources in the host and is checked again before delivery', async t => {
   const run=host(t,{reasoner:true,captureEpisodes:'conversation'});
   const write=text=>run(session(randomUUID()),[human(text)]);
