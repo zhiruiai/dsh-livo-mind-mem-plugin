@@ -1,0 +1,21 @@
+{
+  "suite": "desktop-core-v6",
+  "casesSha256": "68b486e95cc245a05dbc442d12888d429bc697b3c24574418835a77278155135",
+  "goldSha256": "f810cc2eabaf8b18d176bf16a127991217be80ace72b2be8252f45e3c972474d",
+  "baselineSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "cases": 24,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "enrollment": "24 independently authored Chinese dialogues, four per category: multiple people, conditional exceptions, combining facts, changed arrangements, entity/time attribution, and missing or conflicting evidence. Six correct keys per letter. Freeze questions, key and protocol before use. An independent runner can begin the reference runs while candidate development continues without access to these inputs or outputs. Admit one RC23 archive by hash before opening any of the sealed cases or reference results for development.",
+  "writes": "Real DeepSeek Harness in fresh profiles for the two plugin archives. Per case, a separate workspace and two independent headless input sessions. Mem0 OSS 3.3.1 uses one distinct userId per case, two sequential Memory.add calls with infer:true, OpenAI-compatible native JSON extraction with Qwen (16384 context, 2048 output limit) and local BGE. Memory.search receives the question alone, topK=2.",
+  "answers": "Use the same real DSH CLI, final question, system instruction, choices and local Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, 64 output limit). The plugins use the shipped Chinese preset. The Mem0 adapter injects at most two native ranked results truncated at 160 Unicode code points each. Log each arm's actual injected text and length. The primary test allows the plugin to control its own evidence and formatting.",
+  "scoring": "Use the first final answer to each question, ignoring surrounding whitespace. Exactly one matching uppercase letter is correct. Invalid format and SDK write errors count as wrong. Keep successful empty searches in the denominator. Disclose interrupted calls and only resume where an answer was never generated. Retain every completed output.",
+  "analysis": "Only first final answers in native DSH count. Pass the head-to-head target on this sample only if the candidate has strictly more correct answers than native Mem0. Show RC22 separately, every first answer, and the paired exact two-sided McNemar test. No reruns based on scores, no post-hoc exclusions. A higher point estimate does not establish wider superiority. Neither memory implementation receives choices or labels for retrieval. The reader retains its original choices, prompt and scoring."
+}
