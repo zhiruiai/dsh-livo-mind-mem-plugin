@@ -213,6 +213,11 @@ function selectedLines(
   }
   if ([...line].length > budget) return [];
   const intent = data.tentativeIntent;
+  if (
+    intent?.startsWith('相关分句：') &&
+    !line.includes(intent.slice('相关分句：'.length).slice(1, -1))
+  )
+    return [line];
   return typeof intent === 'string' && intent && [...(line + intent)].length < budget
     ? [line, intent]
     : [line];
@@ -239,7 +244,19 @@ export function renderMemoryContext(
     const fact = data.verifiedLink;
     if (fact?.question !== text.trim() || !sources.some((e) => e.quote?.includes(fact.answer)))
       return quotes;
-    const supported = quotes + '\n按当前问题核对的结果：' + literal(fact.answer);
+    // Bind the conclusion to this question, so the reader need not infer
+    // again which of several people, times or quantities it belongs to.
+    const duration =
+      fact.answer === '一刻钟' ? '（十五分钟）' : fact.answer === '半小时' ? '（三十分钟）' : '';
+    const pair =
+      quotes +
+      '\n问：' +
+      literal(text.trim()) +
+      '\n已核对的答案：' +
+      literal(fact.answer) +
+      duration;
+    if ([...pair].length <= budget) return pair;
+    const supported = quotes + '\n已核对的答案：' + literal(fact.answer);
     return [...supported].length <= budget ? supported : quotes;
   }
   let lines: string[] = [];

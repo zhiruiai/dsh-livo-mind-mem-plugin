@@ -15,9 +15,11 @@ interface Proposal {
     keys: string[];
     sourceIds: string[];
     intent: string;
+    focus?: string;
     veto?: 'no_factual_request';
 }
 interface OnlineRequest extends ModelRoute {
+    locateClause?: boolean;
     text?: string;
     role?: string;
     recent?: string[];
@@ -33,5 +35,5 @@ interface OnlineRequest extends ModelRoute {
  * cache, writes, generated evidence, unrestricted instructions or tool calls.
  * null denotes unavailable/invalid, whereas an intentional skip has use=skip.
  */
-export declare function selectOnlineEvidence({ llm, provider, model, sessionId, signal, text, role, recent, candidates, isCurrent, timeoutMs, maxSelected, allowFact, behaviorOnly, }?: OnlineRequest): Promise<Proposal | null>;
+export declare function selectOnlineEvidence({ llm, provider, model, sessionId, signal, text, role, recent, candidates, isCurrent, timeoutMs, maxSelected, allowFact, behaviorOnly, locateClause, }?: OnlineRequest): Promise<Proposal | null>;
 export {};

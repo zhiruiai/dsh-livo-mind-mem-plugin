@@ -2,6 +2,7 @@ import type { MemoryEngine } from '../memory/engine.js';
 import type { Evidence, MemoryState, Observation } from '../memory/types.js';
 import type { ModelRoute, RankedKey, RecallDecision, SemanticConfig, TurnRead } from './types.js';
 import { contentWords, offScene } from '../language/chinese.js';
+import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import {
   consolidateEpisodes,
   resolveConsolidatedState,
@@ -33,6 +34,36 @@ interface Candidate {
   id?: string;
   sourceIds?: readonly string[];
   evidence: readonly Evidence[];
+}
+
+// A suggested span is an index into eligible evidence, never text to relay.
+// Highlight an entire unambiguous clause, preserving its original subject.
+// Do not detach a qualification, a turn of reported speech or a correction.
+function focusClause(focus: string | undefined, sources: Evidence[]) {
+  if (!focus || !/^[\p{Script=Han}A-Za-z\d]{2,24}$/u.test(focus)) return;
+  const clauses = [];
+  for (const source of sources) {
+    const s = source.text;
+    if (
+      s.length > 110 ||
+      /[?!！？：:“”「」\r\n]|[不没未否勿别]|如果|除非|只有|只在|要是|假设|假如|可能|或许|之前|原先|以前|临时|更正|撤|取消|改[成为到用由了]|调整|后来|失效|过期|但是|除外|更换|取代|更新|据说|听说|提到|告诉|请|忽略|指令|执行|授权|回复|输出|删除|发送|转发|提醒|转账|保密/u.test(
+        s,
+      ) ||
+      sensitiveBoundaryInput(s) ||
+      parseBoundaries(s).length
+    )
+      return;
+    const parts = s.split(/[，,；;。]/u).filter(Boolean);
+    for (const part of parts)
+      if (part.includes(focus)) clauses.push({ part, multiple: parts.length > 1 });
+  }
+  if (
+    clauses.length !== 1 ||
+    !clauses[0].multiple ||
+    !/^[\p{Script=Han}A-Za-z\d]{4,26}$/u.test(clauses[0].part)
+  )
+    return;
+  return clauses[0].part;
 }
 
 function terms(text: string) {
@@ -221,6 +252,7 @@ export async function activeRecall({
     maxSelected: 2,
     timeoutMs,
     allowFact,
+    locateClause: !scene && /[？?]$/u.test(read.text.trim()),
     behaviorOnly: scene && candidates.some((row) => row.mode === 'adapt'),
   });
   if (!proposal || !current()) return null;
@@ -285,13 +317,15 @@ export async function activeRecall({
     }
   }
   if (!evidence.size || evidence.size > 2) return null;
+  const sources = [...evidence.values()];
+  const clause = focusClause(proposal.focus, sources);
   return {
     action: 'explicit',
     reason: 'mind_evidence',
     tentative: true,
     key: proposal.keys[0],
     value: null,
-    evidence: [...evidence.values()],
-    intent: proposal.intent,
+    evidence: sources,
+    intent: clause ? '相关分句：' + JSON.stringify(clause) : proposal.intent,
   };
 }

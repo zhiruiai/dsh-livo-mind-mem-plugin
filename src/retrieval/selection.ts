@@ -40,6 +40,7 @@ import { quotedDialogueSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { linkedRecall } from './linked-recall.js';
+import { reminderLookup } from '../language/current-settings.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
 import { historicalSpeakerPassage, retrospectiveSpeaker } from './history-passage.js';
@@ -166,9 +167,9 @@ export async function selectMemory({
   ) {
     const lookup = conditionalLookup(read.text);
     const linkQuestion =
-      /(?:送|寄|交)[到往至去](?:哪|何处)|[放收存归摆].{0,4}(?:哪|何处)|在(?:哪[里儿]?|何处)(?:碰头|集合|会合)|[期场轮次届].+谁|(?:现在|目前|如今).{0,5}谁|(?:上|中|现场).*(?:谁|哪位)/u.test(
-        read.text,
-      ) && factualQuestion(read.text, true);
+      Boolean(reminderLookup(read.text)) ||
+      (/谁|哪|何处|多少|几(?:次|时|元|分|块)|\d.*(?:何时|什么时候)/u.test(read.text) &&
+        factualQuestion(read.text, true));
     if (lookup || linkQuestion) {
       const query = live ? { ...read, at: Date.now() } : read;
       const local = engine.recall(query);

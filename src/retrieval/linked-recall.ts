@@ -5,6 +5,9 @@ import { requestsVerbatim } from '../language/chinese.js';
 import { procedureException } from '../language/procedure-exceptions.js';
 import { roleAssignment } from '../language/role-assignments.js';
 import { labelRoute } from '../language/label-routing.js';
+import { currentSetting } from '../language/current-settings.js';
+import { pairedBinding } from '../language/paired-bindings.js';
+import { thresholdRule } from '../language/threshold-rules.js';
 
 // Consider all visible rows for ambiguous projects and competing assignments.
 // A second, scoped database check vetoes a match if a required source was
@@ -13,7 +16,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const text = read.text.trim();
   if (
     text.length > 150 ||
-    !/谁|哪|何处/u.test(text) ||
+    !/谁|哪|何处|何时|几|什么|多少|多久/u.test(text) ||
     requestsVerbatim(text) ||
     read.speaker !== read.subject ||
     read.audience.length !== 1 ||
@@ -23,7 +26,12 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const revision = engine.revision();
   const visible = engine.listObservations(read).filter((row) => row.id !== omitId);
   const link =
-    procedureException(text, visible) ?? roleAssignment(text, visible) ?? labelRoute(text, visible);
+    currentSetting(text, visible) ??
+    thresholdRule(text, visible) ??
+    procedureException(text, visible) ??
+    roleAssignment(text, visible) ??
+    labelRoute(text, visible) ??
+    pairedBinding(text, visible);
   if (!link || link === 'conflict') return link;
   const archive = engine.completeLookupSources(read, { anchors: link.anchors });
   if (
