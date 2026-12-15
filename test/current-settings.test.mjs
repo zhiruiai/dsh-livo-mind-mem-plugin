@@ -46,7 +46,8 @@ test('a reminder lookup uses the revised lead time of the requested event, never
   const found = await ask(q);
   assert.equal(found.answer, '一刻钟');
   assert.match(found.context, /周二讲座的提醒改到会前一刻钟/);
-  assert.doesNotMatch(found.context, /半小时|五分钟/);
+  assert.match(found.context, /"一刻钟"（十五分钟）/);
+  assert.doesNotMatch(found.context, /半小时|(?<!十)五分钟/);
   assert.equal((await ask(q.replace('周二', '周四'))).answer, null);
   assert.equal((await ask('下周二讲座请提前十分钟提醒我。')).answer, null);
   assert.equal((await ask(q, { audience: ['local', 'visitor'] })).answer, null);
