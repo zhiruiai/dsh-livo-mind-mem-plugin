@@ -41,6 +41,7 @@ import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { linkedRecall } from './linked-recall.js';
 import { reminderLookup } from '../language/current-settings.js';
+import { joinedLookup } from '../language/joined-rules.js';
 import { aggregateOnly, individualCostQuestion } from '../language/aggregate-only.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
@@ -169,7 +170,8 @@ export async function selectMemory({
     const lookup = conditionalLookup(read.text);
     const linkQuestion =
       Boolean(reminderLookup(read.text)) ||
-      (/谁|哪|何处|多少|几(?:次|时|元|分|块)|\d.*(?:何时|什么时候)/u.test(read.text) &&
+      joinedLookup(read.text) ||
+      (/谁|哪|何处|多少|什么|几(?:号|次|时|元|分|块)|\d.*何时/u.test(read.text) &&
         factualQuestion(read.text, true));
     if (lookup || linkQuestion) {
       const query = live ? { ...read, at: Date.now() } : read;

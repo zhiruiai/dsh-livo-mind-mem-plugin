@@ -8,6 +8,30 @@ import { labelRoute } from '../language/label-routing.js';
 import { currentSetting } from '../language/current-settings.js';
 import { pairedBinding } from '../language/paired-bindings.js';
 import { thresholdRule } from '../language/threshold-rules.js';
+import { revisedFact } from '../language/revised-facts.js';
+import { joinedLookup, joinedRule } from '../language/joined-rules.js';
+import { explicitFact } from '../language/explicit-facts.js';
+import { usageBalance } from '../language/usage-balance.js';
+
+// Relative words in an observation expire on the local calendar, including
+// between selecting a source and delivering an answer after midnight.
+function currentPeriod(value: string, then: number, now: number) {
+  if (then > now) return false;
+  const source = new Date(then),
+    target = new Date(now);
+  if (/今天/u.test(value) && source.toDateString() !== target.toDateString()) return false;
+  if (
+    /本月/u.test(value) &&
+    (source.getFullYear() !== target.getFullYear() || source.getMonth() !== target.getMonth())
+  )
+    return false;
+  if (/本周|这周/u.test(value)) {
+    target.setHours(0, 0, 0, 0);
+    target.setDate(target.getDate() - ((target.getDay() + 6) % 7));
+    if (source < target) return false;
+  }
+  return true;
+}
 
 // Consider all visible rows for ambiguous projects and competing assignments.
 // A second, scoped database check vetoes a match if a required source was
@@ -26,14 +50,28 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const revision = engine.revision();
   const visible = engine.listObservations(read).filter((row) => row.id !== omitId);
   const link =
+    revisedFact(text, visible) ??
+    joinedRule(text, visible) ??
+    explicitFact(text, visible) ??
     currentSetting(text, visible) ??
     thresholdRule(text, visible) ??
     procedureException(text, visible) ??
     roleAssignment(text, visible) ??
     labelRoute(text, visible) ??
-    pairedBinding(text, visible);
+    pairedBinding(text, visible) ??
+    usageBalance(text, visible);
   if (!link || link === 'conflict') return link;
-  const archive = engine.completeLookupSources(read, { anchors: link.anchors });
+  if (
+    ('calculation' in link || joinedLookup(text)) &&
+    link.evidence.some((row) => !currentPeriod(row.value, row.at, read.at))
+  )
+    return 'unavailable' as const;
+  // Arithmetic needs a complete ledger. Scoping only to the quoted
+  // amounts could miss a withdrawal or a second set of rates.
+  const archive = engine.completeLookupSources(
+    read,
+    'anchors' in link ? { anchors: link.anchors } : undefined,
+  );
   if (
     !archive ||
     engine.revision() !== revision ||
@@ -42,7 +80,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
         (row) => row.id === source.id && row.at === source.at && row.value === source.value,
       ),
     ) ||
-    !link.evidence.some((row) => row.value.includes(link.answer))
+    (!('calculation' in link) && !link.evidence.some((row) => row.value.includes(link.answer)))
   )
     return 'unavailable' as const;
   return link;

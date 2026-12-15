@@ -5,5 +5,9 @@ export declare function linkedRecall(engine: MemoryEngine, read: TurnRead, omitI
     answer: string;
     evidence: Observation[];
     anchors: string[];
+} | {
+    evidence: Observation[];
+    answer: string;
+    calculation: string;
 } | undefined;
 export declare function verifyLinkedAnswer(engine: MemoryEngine, read: TurnRead, evidence: RecallDecision['evidence'], messageId: string): string | null;

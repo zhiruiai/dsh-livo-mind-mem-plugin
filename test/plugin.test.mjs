@@ -65,6 +65,30 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a corrected value is repeatable across sessions and an altered receipt cannot trigger it', async t => {
+  const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
+  const say = text => run(session(randomUUID()), [human(text)]);
+  await say('我给刚领养的小狗取名叫小白。');
+  await say('我把小狗的名字改成了云朵。');
+  const ask = async () => {
+    const current = session(randomUUID());
+    const {messages} = await run.step(current, [human('我的小狗现在叫什么名字？')]);
+    const memory = messages.find(m=>m.source?.kind===name);
+    assert.match(memory.content[0].text,/云朵/);
+    assert.doesNotMatch(memory.content[0].text,/小白/);
+    return {memory,reply:(extra={})=>run.reply(current, messages, extra)};
+  };
+  for(let i=0;i<3;i++) assert.equal(await (await ask()).reply(), '云朵');
+  const tampered = await ask();
+  tampered.memory.content[0].text = '已被其他中间件更改。';
+  assert.equal(await tampered.reply(), 'reader passthrough');
+  const structured = await ask();
+  assert.equal(await structured.reply({system:'仅返回 JSON。'}),'reader passthrough');
+  const pending = await ask();
+  await say('我把小狗的名字改成了白露。');
+  assert.equal(await pending.reply(),'没有可核对的原话。');
+});
+
 test('a combined fee cannot be divided into equal shares without evidence', async t => {
   const run = host(t, { reasoner: true, captureEpisodes: 'conversation' });
   await run(session(randomUUID()), [human('最近发了三单。寄到成都的花了十二元，寄到昆明和贵阳的两笔运费加起来是三十元。')]);

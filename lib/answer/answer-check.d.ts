@@ -27,9 +27,7 @@ export declare function textReply(answer: string | (() => string), usage?: Extra
 export declare function installAnswerCheck(ctx: Context, engine: Pick<MemoryEngine, 'revision' | 'externalRevision'>): {
     (session: {
         id: string;
-    }, human: Pick<UserMessage, "id" | "content">, injection: {
-        id: string;
-    }, data: AnswerContext, stillVisible?: () => boolean, clearedScope?: (user: UserMessage) => boolean): void;
+    }, human: Pick<UserMessage, "id" | "content">, injection: Pick<UserMessage, "id"> & Partial<Pick<UserMessage, "content">>, data: AnswerContext, stillVisible?: () => boolean, clearedScope?: (user: UserMessage) => boolean): void;
     afterWrite(session: {
         id: string;
     }, id: string, before: string, external: number): void;

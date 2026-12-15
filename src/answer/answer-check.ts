@@ -19,6 +19,7 @@ interface PendingReply {
   spoken: boolean;
   speakerQuote: boolean;
   verifiedQuestion?: string;
+  evidenceText?: string;
   namedSpeaker?: boolean;
   clearedLookup?: { text: string; scope: (user: UserMessage) => boolean };
   revision: ReturnType<MemoryEngine['revision']>;
@@ -570,8 +571,21 @@ export function installAnswerCheck(
             : handoff
               ? '无法核对这项交接安排。'
               : '没有可核对的原话。';
+      const sameEvidence = () => {
+        const memory = messages[at - 1];
+        const block = memory?.content?.[0];
+        return (
+          memory?.id === entry.evidenceId &&
+          memory.source?.kind === 'dsh-mind-mem-plugin' &&
+          (entry.evidenceText === undefined ||
+            (memory.content?.length === 1 &&
+              block?.type === 'text' &&
+              block.text === entry.evidenceText))
+        );
+      };
       const sameQuestion = () =>
         request.messages === messages &&
+        sameEvidence() &&
         messages[at]?.id === entry.humanId &&
         messages[at]?.source?.kind === 'user' &&
         messages[at].content.length === 1 &&
@@ -624,7 +638,7 @@ export function installAnswerCheck(
   const track = (
     session: { id: string },
     human: Pick<UserMessage, 'id' | 'content'>,
-    injection: { id: string },
+    injection: Pick<UserMessage, 'id'> & Partial<Pick<UserMessage, 'content'>>,
     data: AnswerContext,
     stillVisible?: () => boolean,
     clearedScope?: (user: UserMessage) => boolean,
@@ -648,6 +662,10 @@ export function installAnswerCheck(
     pending.set(session.id, {
       humanId: human.id,
       evidenceId: injection.id,
+      evidenceText:
+        data.verifiedLink && injection.content?.length === 1 && injection.content[0].type === 'text'
+          ? injection.content[0].text
+          : undefined,
       check,
       stillVisible,
       ...(clearedScope && { clearedLookup: { text, scope: clearedScope } }),

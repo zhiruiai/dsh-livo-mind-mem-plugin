@@ -97,7 +97,13 @@ function named(text: string): Slot | undefined {
     /^(?:我(?:们)?的)?([^，,。；;]{2,32}?)(?:原定(?:在|于)?|暂定(?:在|于)?|最终(?:定在|改在|用)|确定(?:在|用)|现(?:在|已)(?:定在|改到|改在|用)|后来(?:改在|改到|改用)|改到|换到|换成|改成|改用|定在|定为|定于)([^，,。；;]{1,70})$/u.exec(
       s,
     );
-  if (m && !/^(?:现在|之后|后来|以前|之前|原先|明天|下周|不是|而是)/u.test(m[1])) {
+  // In “场馆给我换到了…”, the provider is the actor, not a mutable
+  // attribute. Keep the observation intact for a typed lookup instead.
+  if (
+    m &&
+    !/(?:给我|帮我|替我|为我|把我)$/u.test(m[1]) &&
+    !/^(?:现在|之后|后来|以前|之前|原先|明天|下周|不是|而是)/u.test(m[1])
+  ) {
     return { cue: m[1], kind: 'fact', value: m[2], provisional: /原定|暂定/u.test(s) };
   }
   m =
