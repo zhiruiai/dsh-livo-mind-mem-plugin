@@ -1,0 +1,230 @@
+{
+  "arm": "development",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "e6cbfd15069b18dc36ea5c7986c51f872fb10c0b0fbfc3e1642a01918a4f629b",
+  "casesSha256": "68b486e95cc245a05dbc442d12888d429bc697b3c24574418835a77278155135",
+  "protocolSha256": "17662d2474c05b8e7187a0b87b1d8d7db48a2d8387b388ad842c75d9a80612ef",
+  "reader": "qwen-1.5b",
+  "correct": 6,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "zh-01",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"我和室友各量了一次客厅那张圆桌的直径，准备配块桌布。我记在便签上的是九十厘米。\"\n\"室友把他的记录发来了，同一张圆桌，他量的直径是九十五厘米。我们还没来得及重新量。\"\n根据所选来源回答这一事实。",
+      "contextChars": 112,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-02",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"我给邮件插小旗，普通来信用灰旗，客户的用蓝旗，供应商的用绿旗。\"\n\"有个例外，凡是要求当天回复的邮件，我一律插红旗，不看是谁发的。\"\n根据所选来源回答这一事实。",
+      "contextChars": 95,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-03",
+      "answer": "B",
+      "evidence": "用户曾说：\"周末我要翻新木架，日历上周六上午打磨，周六下午刷底漆，周日上午刷面漆。\"\n根据所选来源回答这一事实。",
+      "contextChars": 56,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-04",
+      "answer": "A",
+      "evidence": "用户曾说：\"每周的自动备份排好了，周一跑银杏，周二跑木棉，周三跑丁香，周四跑薄荷。\"\n根据所选来源回答这一事实。",
+      "contextChars": 56,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-05",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"冬令营借了两辆车。周二上午南队用一号车，北队用二号车，下午两队交换。\"\n\"周三还是这两支队伍，北队全天用一号车，南队全天用二号车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 95,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-06",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"给书房挑窗帘，我在收藏夹里留了三款布样，白沙很透光，松涛能遮光，棉云能透一点光。\"\n\"书房的窗帘我从收藏的三款里挑了一款下单，周三送到。收藏夹里的三款我都留着了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 111,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-07",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"这次羽毛球赛，谷乐编对阵表，罗宁订场地，程可登记报名信息，我准备奖品。\"\n\"程可刚把各组的报名名单发给我，罗宁也把球场编号填进了赛程表。\"\n根据所选来源回答这一事实。",
+      "contextChars": 98,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-08",
+      "answer": "D",
+      "evidence": "用户先后说过（按时间顺序）：\"我的月报里，销售额用折线图，退货量用柱状图，地区占比用饼图，客单价分布用箱线图。\"\n\"我决定从下期开始，把销售额和退货量的图表类型对调，另外两张图保持原样。\"\n根据所选来源回答这一事实。",
+      "contextChars": 108,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-09",
+      "answer": "A",
+      "evidence": "用户曾说：\"周日上午梅老师教纸伞，卓老师教风筝。下午梅老师教折扇，卓老师教花灯。\"\n根据所选来源回答这一事实。",
+      "contextChars": 55,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-10",
+      "answer": "A",
+      "evidence": "用户曾说：\"我们合租的房子快到期了，我负责跟房东约验房，陆洋约保洁，纪澄约搬家车，小麦办宽带迁移。\"\n根据所选来源回答这一事实。",
+      "contextChars": 64,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-11",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"在我的日历里，新建普通活动默认留半小时，标着“访谈”的留一小时。\"\n\"要是访谈里有现场演示，就在访谈原有的时长上再加一刻钟。普通活动带演示不加时。\"\n根据所选来源回答这一事实。",
+      "contextChars": 103,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-12",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"编剧班的试读稿都用代号。灯塔的故事叫《远光》，茶园的叫《山雨》，修表铺的叫《慢针》，老街的叫《砖巷》。\"\n\"老师发来四个压缩包，甲包里有《山雨》和《砖巷》，乙包里有《远光》和《山雨》，丙包里有《慢针》和《远光》，丁包里有《砖巷》和《慢针》。\"\n根据所选来源回答这一事实。",
+      "contextChars": 150,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-13",
+      "answer": "A",
+      "evidence": "用户曾说：\"施悦听出“晾晒”这个词念得太快，给那段录音做了标记。冬冬说这个词还是要留着。\"\n根据所选来源回答这一事实。",
+      "contextChars": 59,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-14",
+      "answer": "A",
+      "evidence": "当时的原话：\"切到夜间模式以后，除了工具书保留原来的字体，其他书都换成宋体。\"",
+      "contextChars": 39,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-15",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"六月三日，青麦店确认使用第2版菜单，松露店确认使用第3版。六月六日只有青麦店换了菜单，改成了第4版。\"\n\"六月十日\"\n根据所选来源回答这一事实。",
+      "contextChars": 87,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-16",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"上午十点\"\n\"我要在家录两周课，录课期间工作日的清扫挪到下午三点，周末不变。录课的两周一过就恢复原来的时间。\"\n根据所选来源回答这一事实。",
+      "contextChars": 84,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-17",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"我跟同事拼单买贴纸，月亮款每包六张，云朵款每包八张，星星款每包十张。\"\n\"刚分完货，我拿了两包月亮和一包云朵，江弦拿了一包星星和两包云朵。\"\n根据所选来源回答这一事实。",
+      "contextChars": 99,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-18",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"烘焙课有周二、周四、周日三个班。我选了周四班，跟我一起报名的潘夏选了另一个班。\"\n\"潘夏说她那班晚上七点开始。我翻了下招生简章，三个班都是这个点开课。\"\n根据所选来源回答这一事实。",
+      "contextChars": 105,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-19",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"我们在做一本插画集，贺苗定纸，安陶把文件交给印厂，筱月签收样书，我负责检查样书的颜色。\"\n\"印厂已经发货了。我们约好，负责签收的人收到样书后，直接交给负责验色的人。\"\n根据所选来源回答这一事实。",
+      "contextChars": 112,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-20",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"我的普通笔记按修改时间排，旅行笔记按地点排，课程笔记按课次排。\"\n\"置顶的笔记统一放最上面，彼此之间按我手动拖动的顺序排。原来的分类排序只管没置顶的。\"\n根据所选来源回答这一事实。",
+      "contextChars": 105,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-21",
+      "answer": "B",
+      "evidence": "当时的原话：\"周三晚的桌游局，我们只订了一个房间。我在建日历，兰舟馆前台发来的场地确认单上写着榆树间。\"",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-22",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"我把电子杂志按出版年份分文件夹，再用主编的姓作为文件名的第一个字。\"\n\"《林间》这期是2022年出的，主编姓焦，封面画师姓苏。我到2024年才下载。\"\n根据所选来源回答这一事实。",
+      "contextChars": 104,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-23",
+      "answer": "C",
+      "evidence": "当时的原话：\"我给绘图板的四个侧键设好了功能，从上到下依次是撤销、橡皮、放大和抓手。\"",
+      "contextChars": 43,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-24",
+      "answer": "C",
+      "evidence": "当时的原话：\"我在整理两间屋子的用电记录。三月东屋白天用了48度，夜间用了21度，西屋白天用了36度，夜间用了16度。\"",
+      "contextChars": 60,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

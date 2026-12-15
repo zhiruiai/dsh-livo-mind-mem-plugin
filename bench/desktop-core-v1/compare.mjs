@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { suiteFile as local, verifyCandidate } from './suite.mjs';
 
 const [mem0Path, baselinePath, candidatePath, output] = process.argv.slice(2);
@@ -40,6 +41,25 @@ for (const [index, report] of reports.entries()) {
   for (const row of report.rows) {
     assert.equal(row.correct, !row.writeFailed && row.answer === key[row.id]);
     assert.equal(row.contextChars, [...row.evidence].length);
+  }
+}
+// The uncapped protocol binds scoring to what the SDK actually retrieved.
+// Check every first-answer input before computing a comparison.
+if (protocol.fullNativeResults === true) {
+  const native = JSON.parse(await readFile(join(dirname(mem0Path), 'extraction.json')));
+  assert.equal(native.version, '3.3.1');
+  assert.equal(native.verbatim, undefined);
+  assert.equal(native.casesSha256, sha(data));
+  assert.equal(native.rows.length, protocol.cases);
+  for (const [index, source] of native.rows.entries()) {
+    const row = reports[0].rows[index];
+    const full = (source.results ?? []).join('\n');
+    assert.equal(row.id, source.id);
+    assert.equal(row.writeFailed, source.writeFailed);
+    assert.equal(row.writes, source.writes.length);
+    if (!source.writeFailed) assert.equal(row.writes, protocol.writesEach);
+    assert.equal(source.context, full);
+    assert.equal(row.evidence, full ? '相关历史记录：\n' + full : '');
   }
 }
 function paired(a, b) {

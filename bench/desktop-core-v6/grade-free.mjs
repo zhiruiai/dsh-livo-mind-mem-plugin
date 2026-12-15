@@ -31,6 +31,11 @@ assert.deepEqual(Object.keys(criteria).sort(), [...ids].sort());
 const extraction = await load('extraction');
 assert.equal(extraction.casesSha256, hash(questions));
 assert.equal(extraction.version, '3.3.1');
+assert.equal(extraction.verbatim, undefined);
+for (const row of extraction.rows) {
+  const clipped = (row.results ?? []).map((s) => [...s].slice(0, 160).join('')).join('\n');
+  assert.equal(row.context, clipped);
+}
 assert.deepEqual(
   extraction.rows.map((row) => row.id),
   ids,
