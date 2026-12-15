@@ -10,15 +10,24 @@ import { suiteFile as local, verifyCandidate } from './suite.mjs';
 
 const run = promisify(execFile);
 const sha = (data) => createHash('sha256').update(data).digest('hex');
-const [arm, archiveArg, sha256, output, budgetSource] = process.argv.slice(2);
+const [mode, archiveArg, sha256, output, budgetSource] = process.argv.slice(2);
+const free = mode === 'free-candidate' || mode === 'free-mem0';
+const arm = free ? mode.slice(5) : mode;
 const protocolBytes = await readFile(local('protocol.json'));
 const protocol = JSON.parse(protocolBytes);
+const freeBytes = free ? await readFile(local('free-protocol.json')) : null;
+const freeProtocol = free && JSON.parse(freeBytes);
+if (free) {
+  assert.equal(budgetSource, undefined);
+  assert.equal(freeProtocol.protocolSha256, sha(protocolBytes));
+  assert.equal(freeProtocol.rubricSha256, sha(await readFile(local('free-rubric.json'))));
+}
 // Known cases may also be replayed for development. Keep their arm distinct
 // so compare.mjs cannot accept them in place of a locked blind candidate.
 const replay = arm === 'development' && !budgetSource;
 assert.ok(
   (replay || protocol.arms.includes(arm)) && output,
-  'node host.mjs <mem0|baseline|candidate|development> <tgz> <sha256> <new output.json>',
+  'node host.mjs <mem0|baseline|candidate|development|free-mem0|free-candidate> <tgz> <sha256> <new output.json>',
 );
 const plugin = arm !== 'mem0' && !budgetSource;
 const archive = resolve(archiveArg);
@@ -43,7 +52,7 @@ if (budgetSource) {
 const cli = await findDsh();
 const version = (await run(process.execPath, [cli, '--version'])).stdout.trim();
 assert.equal(version, protocol.cli);
-const root = await mkdtemp(join(tmpdir(), 'dsh-desk-core-' + arm + '-'));
+const root = await mkdtemp(join(tmpdir(), 'dsh-desk-core-' + mode + '-'));
 await writeFile(
   output + '.started',
   JSON.stringify({ sha256, root, protocol: sha(protocolBytes) }),
@@ -191,10 +200,12 @@ for (const scene of cases) {
       writes.push(input.session);
     }
   }
-  const choices = scene.choices
-    .map((choice, i) => String.fromCharCode(65 + i) + '．' + choice)
-    .join('\n');
-  const patch = [{ id: 'system-prompt', config: { personaPrefix: instruction + '\n' + choices } }];
+  const personaPrefix = free
+    ? freeProtocol.instruction
+    : instruction +
+      '\n' +
+      scene.choices.map((choice, i) => String.fromCharCode(65 + i) + '．' + choice).join('\n');
+  const patch = [{ id: 'system-prompt', config: { personaPrefix } }];
   const sdk = extraction?.rows.find((r) => r.id === scene.id);
   if (!plugin) {
     assert.ok(sdk);
@@ -213,23 +224,40 @@ for (const scene of cases) {
   });
   console.log('Completed ' + arm + ' scene ' + rows.length + '/' + cases.length);
 }
-// Score only after every prediction in this arm has been recorded. Results are embargoed until candidate freeze.
-const keyBytes = await readFile(local('gold.json'));
-assert.equal(sha(keyBytes), protocol.goldSha256);
-const key = JSON.parse(keyBytes);
-const scored = rows.map((r) => ({ ...r, correct: !r.writeFailed && r.answer === key[r.id] }));
-const report = {
-  arm,
-  cli: version,
-  node: process.version,
-  packageSha256: arm !== 'mem0' ? sha256 : undefined,
-  casesSha256: sha(data),
-  protocolSha256: sha(protocolBytes),
-  budgetProtocolSha256: extraction?.budgetProtocolSha256,
-  reader: protocol.model,
-  correct: scored.filter((r) => r.correct).length,
-  total: scored.length,
-  invalid: scored.filter((r) => !/^[ABCD]$/u.test(r.answer)).length,
-  rows: scored,
-};
-await writeFile(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+// Free answers are graded separately, with arm and evidence hidden. Never
+// assign choice scores to these reports or admit them to the main comparison.
+if (free) {
+  const answers = {
+    arm: mode,
+    cli: version,
+    node: process.version,
+    packageSha256: plugin ? sha256 : undefined,
+    casesSha256: sha(data),
+    protocolSha256: sha(protocolBytes),
+    freeProtocolSha256: sha(freeBytes),
+    reader: protocol.model,
+    rows,
+  };
+  await writeFile(output, JSON.stringify(answers, null, 2) + '\n', { flag: 'wx' });
+} else {
+  // Score only after every prediction in this arm has been recorded. Results are embargoed until candidate freeze.
+  const keyBytes = await readFile(local('gold.json'));
+  assert.equal(sha(keyBytes), protocol.goldSha256);
+  const key = JSON.parse(keyBytes);
+  const scored = rows.map((r) => ({ ...r, correct: !r.writeFailed && r.answer === key[r.id] }));
+  const report = {
+    arm,
+    cli: version,
+    node: process.version,
+    packageSha256: arm !== 'mem0' ? sha256 : undefined,
+    casesSha256: sha(data),
+    protocolSha256: sha(protocolBytes),
+    budgetProtocolSha256: extraction?.budgetProtocolSha256,
+    reader: protocol.model,
+    correct: scored.filter((r) => r.correct).length,
+    total: scored.length,
+    invalid: scored.filter((r) => !/^[ABCD]$/u.test(r.answer)).length,
+    rows: scored,
+  };
+  await writeFile(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+}

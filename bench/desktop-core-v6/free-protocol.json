@@ -1,0 +1,7 @@
+{
+  "protocolSha256": "17662d2474c05b8e7187a0b87b1d8d7db48a2d8387b388ad842c75d9a80612ef",
+  "rubricSha256": "54ad64e622787f8f660969d258d0ca73606c07adf49b4b5aed41af577616d89b",
+  "instruction": "对提问只答所问的事实，不加解释。根据以往记录无法确定时只答“不知道”。",
+  "scope": "Secondary end-to-end measurement on all the same 24 Chinese questions without choices. It cannot replace the pre-registered primary endpoint. Use the same locked RC23 archive and the full native Mem0 extraction from the primary experiment. Ask once per arm, in a fresh real DSH session, same model and generation limit. Install the plugin and replay the two inputs for each candidate question in separate sessions. Do not provide either model with the rubric, choices or key.",
+  "grading": "Three independent AI graders only see the same question, the frozen semantic rubric and the distinct first responses in an order determined by hashing their text. No memory contents or system identifiers. Graders mark each response independently as correct or incorrect, not as a preference. Score by majority. Identical answers share votes. An SDK write failure or blank reply is wrong. Report all responses, votes, discordant pairs and two-sided exact McNemar p. No retries or exclusions. Treat grader judgments as fallible."
+}
