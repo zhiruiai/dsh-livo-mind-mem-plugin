@@ -216,9 +216,11 @@ for (const scene of cases) {
   }
   const personaPrefix = free
     ? freeProtocol.instruction
-    : instruction +
-      '\n' +
-      scene.choices.map((choice, i) => String.fromCharCode(65 + i) + '．' + choice).join('\n');
+    : protocol.shortAnswerInstruction
+      ? protocol.shortAnswerInstruction
+      : instruction +
+        '\n' +
+        scene.choices.map((choice, i) => String.fromCharCode(65 + i) + '．' + choice).join('\n');
   const patch = [{ id: 'system-prompt', config: { personaPrefix } }];
   const sdk = extraction?.rows.find((r) => r.id === scene.id);
   if (!plugin) {
@@ -273,7 +275,14 @@ if (free) {
   const keyBytes = await readFile(local('gold.json'));
   assert.equal(sha(keyBytes), protocol.goldSha256);
   const key = JSON.parse(keyBytes);
-  const scored = rows.map((r) => ({ ...r, correct: !r.writeFailed && r.answer === key[r.id] }));
+  const short = Boolean(protocol.shortAnswerInstruction);
+  const scored = rows.map((r) => {
+    const expected = key[r.id];
+    const match = short
+      ? new RegExp('^(?:' + expected.pattern + ')$', 'u').test(r.answer)
+      : r.answer === expected;
+    return { ...r, correct: !r.writeFailed && !!r.answer && match };
+  });
   const report = {
     arm: mode,
     ...(control && { controlProtocolSha256: sha(controlBytes) }),
@@ -286,7 +295,7 @@ if (free) {
     reader: protocol.model,
     correct: scored.filter((r) => r.correct).length,
     total: scored.length,
-    invalid: scored.filter((r) => !/^[ABCD]$/u.test(r.answer)).length,
+    invalid: scored.filter((r) => (short ? !r.answer : !/^[ABCD]$/u.test(r.answer))).length,
     rows: scored,
   };
   await writeFile(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });

@@ -1,0 +1,22 @@
+{
+  "suite": "desktop-core-v8",
+  "casesSha256": "8cdc738846d8db912944d73cee071c77647fa4b0dc14561f69f0fcacb6270b70",
+  "goldSha256": "bf40c3f833656ec72ffe493b18cfec29e8c307b672aa85f837182d9130b1f1aa",
+  "baselineSha256": "e6cbfd15069b18dc36ea5c7986c51f872fb10c0b0fbfc3e1642a01918a4f629b",
+  "cases": 12,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "Independent 12-case short-answer study of everyday Chinese memory. No choices, no prior cases or plugin code provided to the author. Three questions per domain: profile or preferences, corrections, people and duties, conditional rules or missing information. Not pooled with earlier choice scores or fixed regression. Commit questions, answer patterns, protocol and package lock before viewing the new cases.",
+  "writes": "Use separate real DSH workspaces for RC24 and RC25. Two independent input sessions and a fresh question session for each case. Use the Chinese local preset and the same local Qwen and BGE models as v7. For Mem0 OSS 3.3.1 use two Memory.add calls with infer:true per isolated user, Qwen extraction at 16384 context and 2048 output limit, and one Memory.search on the question alone. Use both top results in native order without clipping.",
+  "answers": "DSH 0.2.2-rc.5 for every answer with Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, 64 generation limit). Identical shortAnswerInstruction, no choices or example answers. Allow plugin-native response paths. Store actual injected evidence and first final reply.",
+  "scoring": "Require the first final answer after trimming surrounding whitespace to match the independently authored Unicode regular expression for the whole answer. Blank replies and failed SDK writes count as wrong. Do not omit empty retrievals, relax patterns after answering, or repeat based on results. Report paired exact two-sided McNemar p. A sample win requires RC25 strictly ahead of native Mem0 on this particular open-answer task; this cannot change v7 results.",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。"
+}

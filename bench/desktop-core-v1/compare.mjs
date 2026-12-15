@@ -29,7 +29,12 @@ for (const [index, report] of reports.entries()) {
   assert.equal(report.casesSha256, protocol.casesSha256);
   assert.equal(report.total, protocol.cases);
   assert.equal(report.correct, report.rows.filter((r) => r.correct).length);
-  assert.equal(report.invalid, report.rows.filter((r) => !/^[ABCD]$/u.test(r.answer)).length);
+  assert.equal(
+    report.invalid,
+    report.rows.filter((r) =>
+      protocol.shortAnswerInstruction ? !r.answer : !/^[ABCD]$/u.test(r.answer),
+    ).length,
+  );
   assert.equal(report.protocolSha256, sha(protocolBytes));
   assert.equal(report.budgetProtocolSha256, reports[0].budgetProtocolSha256);
   if (report.budgetProtocolSha256)
@@ -39,7 +44,13 @@ for (const [index, report] of reports.entries()) {
     JSON.parse(data).map((s) => s.id),
   );
   for (const row of report.rows) {
-    assert.equal(row.correct, !row.writeFailed && row.answer === key[row.id]);
+    const target = key[row.id];
+    assert.equal(row.answer, row.answer.trim());
+    if (protocol.shortAnswerInstruction) {
+      const accept = new RegExp('^(?:' + target.pattern + ')$', 'u');
+      assert.ok(accept.test(target.answer) && !accept.test(''));
+      assert.equal(row.correct, !row.writeFailed && !!row.answer && accept.test(row.answer));
+    } else assert.equal(row.correct, !row.writeFailed && row.answer === target);
     assert.equal(row.contextChars, [...row.evidence].length);
   }
 }
