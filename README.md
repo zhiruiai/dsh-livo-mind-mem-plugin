@@ -6,14 +6,27 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 ## 中文记忆的实测表现
 
+在一次会话里说“返程是白帆号”，另一次说“白帆号从文山站发车”。新会话问“从江城回来的那天，我应该去哪个车站坐车？”，RC25 在真实 DeepSeek Harness 中答“文山站”。清空后再问，回答“不知道”。[完整对话和引用](bench/desktop-core-validation/rc25-bindings.json)
+
+| 真实 DSH 首次最终回答 | 插件 | Mem0 OSS 3.3.1 |
+| --- | --- | --- |
+| [独立中文简答，未提供选项](bench/desktop-core-v8/README.md) | RC25 **4/12**，RC24 **5/12** | **2/12** |
+| [独立中文四选一](bench/desktop-core-v7/README.md) | RC24 **6/16** | **7/16** |
+| [同一批四选一开发回放](bench/desktop-core-validation/RC23.md) | RC25 **5/16** | 沿用上行 **7/16** |
+| [固定场景简答回归](bench/desktop-core-validation/RC23.md) | RC25 **8/8** | 自动抽取和直接存原话均为 **1/8** |
+
+测试使用 DSH 0.2.2-rc.5 和本地 Qwen2.5-1.5B-Instruct Q5_K_M。新简答题中，RC25 多答对住址和第一次读书会的分工，三个系统对更正后的信息均为 0/3。配对双侧 p = 0.5，样本不足以说明稳定领先。固定回归包含开发时已知的句式，不计入独立题成绩。这里也保留了 [RC23 的失利与补测](bench/desktop-core-v6/README.md)。
+
+RC25 通过 321 项自动化测试。Windows 上将打包后的插件分别安装到 DSH 0.2.2-rc.1 和 rc.5，[12 组宿主检查、104 个中文步骤](bench/desktop-core-validation/rc25-matrix.json)均通过，含提问、陈述和清空操作。
+
+<details>
+<summary>RC22 和更早版本的场景与对照结果</summary>
+
 打开私聊原话留存后，可以分几次告诉助手收纳规则和物品的标签。比如展厅规定“紫标放在木箱，绿标收进铁柜”，另一次聊天才说“给水彩笔贴了绿标”。在真实 DSH 新会话里问“按展厅的规定，水彩笔应该放在哪里？”，RC22 回答“铁柜”。改贴紫标后再问，回答变为“木箱”。[查看两次回答引用的原话](bench/desktop-core-validation/rc22-routing.json)
 
 RC22 在 DSH 0.2.2-rc.1 与 0.2.2-rc.5 上通过 **12 组集成检查、104 个中文步骤**。另在 rc.5 上完成两组固定回归，13 次提问全部答对，包括撤销交接和清空记忆后需要回答“不知道”的问题。[场景、逐次回答和复跑方法](bench/desktop-core-validation/RC22.md)
 
 另外 8 道事先封存的新题中，真实 DSH 首答为 RC22 **3/8**、Mem0 OSS 3.3.1 **4/8**。统一证据预算后分别是 **5/8、4/8**，共享读者复核分别是 **5/8、3/8**。样本小，未观察到稳定领先。当前仍会漏取常规条件，或在找到两条原话后把属性归给错误的人。[第五轮对照、失败案例与原始证据](bench/desktop-core-v5/README.md)
-
-<details>
-<summary>先前版本的场景与对照结果</summary>
 
 第四轮封存的 6 道中文题中，真实 DSH 首答为 RC21 **1/6**、RC20 **2/6**、Mem0 OSS **1/6**。这轮没有证据表明插件领先 Mem0。RC22 参考了这些失败案例，后续复测只用于检查修复。[第四轮完整结果与原始引文](bench/desktop-core-v4/README.md)
 

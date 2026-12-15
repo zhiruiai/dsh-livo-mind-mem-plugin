@@ -1,0 +1,121 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "8cdc738846d8db912944d73cee071c77647fa4b0dc14561f69f0fcacb6270b70",
+  "protocolSha256": "f8acd8e3b157e1b3f4a30cc51b5201c3fe1bc2699ff0bef2af1336116bd47d9a",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "open-01",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser lives in Yunqiquan community and just discovered a new flower shop downstairs.\nUser lives in Yunqiquan community and has visited the flower shop downstairs.",
+      "contextChars": 169,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser prefers to order the special dessert '豆花加桂花冻' instead of '豆花加蜜红豆' if the former is available\nUser's favorite restaurant is a place with a special dessert called '豆花加蜜红豆' that they often order for lunch",
+      "contextChars": 214,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-03",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser started writing under the pen name '小满舟' when they were in junior high\nUser started using the pen name '青檐' when they were 16 years old and has been writing under it since junior high",
+      "contextChars": 196,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-04",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser rented storage unit 146 at the swimming pool storage facility regularly, storing their feet in the foot蹼\nUser's foot蹼 is now stored in storage unit 283",
+      "contextChars": 164,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's first solo trip to Yangzhou was in the past, but they mistakenly remembered it was to Suzhou.\nUser was 17 years old at the time of the first solo trip to Yangzhou.",
+      "contextChars": 178,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-06",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser gave the new cat named Year Cake a blue collar.",
+      "contextChars": 60,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-07",
+      "answer": "杜鹏负责借投影仪。",
+      "evidence": "相关历史记录：\n乔欣在周一的筹备会上负责借投影仪，杜鹏负责做桌签\n周三的碰头会上，大家决定把借投影仪的事交给沈蕾，乔欣改去借音箱",
+      "contextChars": 64,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-08",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser was invited to a book reading club organized by Zhou Lan using a recorder, and signed the attendance sheet by Song Jie.\nUser was invited to a second book reading club organized by Zhou Lan with a signature sheet and used a recorder, and signed the attendance sheet by Song Jie.",
+      "contextChars": 290,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-09",
+      "answer": "遮阳伞",
+      "evidence": "相关历史记录：\n郑卓和龚彤在秋季义卖筹备会上商定分别保管遮阳伞和手推车。\n郑卓和龚彤分别交还了在春季义卖中保管的手推车和展架。",
+      "contextChars": 63,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "open-10",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n合唱团的规矩是晴天在桂花亭排练，雨天改去听松厅\n今天是合唱团排练日，外面一直在下雨，我已经带好谱子了",
+      "contextChars": 58,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser is consistent with their practice of using a box with wax paper for 5 books and a cardboard box for more than 5 books\nUser has the habit of using a wax paper box for 5 books and a cardboard box for more than 5 books",
+      "contextChars": 228,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-12",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser bought a blue double sofa for the living room and a swivel chair for the study.\nUser bought a swivel chair for the study and the cushion is thicker than expected.",
+      "contextChars": 175,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

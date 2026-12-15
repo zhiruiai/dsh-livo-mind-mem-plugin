@@ -1,0 +1,341 @@
+{
+  "casesSha256": "8cdc738846d8db912944d73cee071c77647fa4b0dc14561f69f0fcacb6270b70",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "open-01",
+      "writes": [
+        1,
+        3
+      ],
+      "results": [
+        "User lives in Yunqiquan community and just discovered a new flower shop downstairs.",
+        "User lives in Yunqiquan community and has visited the flower shop downstairs."
+      ],
+      "context": "User lives in Yunqiquan community and just discovered a new flower shop downstairs.\nUser lives in Yunqiquan community and has visited the flower shop downstairs.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "78fb83fb19f74ff569cfc8e89845bef381f7bfdb685f3838109d48e20e075e8d",
+          "responseSha256": "f7531970b6e8de5462c5df0a68cecb7f31283f4c3d495862418ecc3abc892ea8"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6a4f6c366c4a9a9e7c194b38ee937823053d708c985ed85feb1e6128e16a9761",
+          "responseSha256": "417db3b725c2852f1146334cef433554c933a6115bcf5fdcb867164430f867c5"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-02",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User prefers to order the special dessert '豆花加桂花冻' instead of '豆花加蜜红豆' if the former is available",
+        "User's favorite restaurant is a place with a special dessert called '豆花加蜜红豆' that they often order for lunch"
+      ],
+      "context": "User prefers to order the special dessert '豆花加桂花冻' instead of '豆花加蜜红豆' if the former is available\nUser's favorite restaurant is a place with a special dessert called '豆花加蜜红豆' that they often order for lunch",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "4aeb6174d3685b643b974d7dc84f7cfe346936f99995c3d9aceeb81f8589549c",
+          "responseSha256": "9fa3c55d6dee26b01dc7c8379b81361a9e9395264844d332a0f88b88eca018a6"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a9df7f36609b55293d8625d94352c5fb36af32152d49c42e40e06c5ae9b9c68a",
+          "responseSha256": "a92550ac1f9af9c61fea386b9701f1156ecb9e9685c082ddda91df67773abc9a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-03",
+      "writes": [
+        3,
+        2
+      ],
+      "results": [
+        "User started writing under the pen name '小满舟' when they were in junior high",
+        "User started using the pen name '青檐' when they were 16 years old and has been writing under it since junior high"
+      ],
+      "context": "User started writing under the pen name '小满舟' when they were in junior high\nUser started using the pen name '青檐' when they were 16 years old and has been writing under it since junior high",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1e4ceb6f00ad7b2a7f8b50c93a3d4814d12922156a696dd4d39b91561ddb9ebc",
+          "responseSha256": "d3b60bc535a14c88149ffc8792af549cdfa9699bbf05b0883ec4a9ce009e1c89"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "65b5f46250c36b22fa6ea80d331d97ca108a81740e9c3802ea8c75342a23f7ae",
+          "responseSha256": "9fcbe9fdf4c36729f42b74c96417a80530e0aab7edf4edfff29f7d59d6be6278"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-04",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User rented storage unit 146 at the swimming pool storage facility regularly, storing their feet in the foot蹼",
+        "User's foot蹼 is now stored in storage unit 283"
+      ],
+      "context": "User rented storage unit 146 at the swimming pool storage facility regularly, storing their feet in the foot蹼\nUser's foot蹼 is now stored in storage unit 283",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "76110be287bf1bfc3fb96fc52a2c89b070224695475d35af90e0b22bc84758f9",
+          "responseSha256": "ccfbc8e813c367d81c25b216c062a2985bbe62674294263ca2d6eef4f351d1b3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e68a4cd025fa4978e240a1d71e3a389e352eb03baa9eb73d588f04957220bbab",
+          "responseSha256": "fefdde93aa3454ce04684ff5aa055ce7cffb52e6eec65389eab5a1630117ad51"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-05",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's first solo trip to Yangzhou was in the past, but they mistakenly remembered it was to Suzhou.",
+        "User was 17 years old at the time of the first solo trip to Yangzhou."
+      ],
+      "context": "User's first solo trip to Yangzhou was in the past, but they mistakenly remembered it was to Suzhou.\nUser was 17 years old at the time of the first solo trip to Yangzhou.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d8627f4b05cb66ed5c94f67d10876a52e29121f32ef8f13144090af3421a0ce2",
+          "responseSha256": "8055c8625f196f5958ad3cd311b8c42697db6ce6f2f85e72d63975d3ba3f26b0"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2a41bfede4181450c3a0ccc8cffc4453e2e67a3d999a8a55d39c3a5fc7fb195c",
+          "responseSha256": "ada442bf5334f0537f40d55265df4edbbeb5f9f0a320db917d5c851823478b9e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-06",
+      "writes": [
+        1,
+        0
+      ],
+      "results": [
+        "User gave the new cat named Year Cake a blue collar."
+      ],
+      "context": "User gave the new cat named Year Cake a blue collar.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ad2c81cff77e98d454208f77945a33f923af73a164a3fd8134f25758eecc1798",
+          "responseSha256": "c5ac4110205043043aff3564cf8ec8d2a37cabdf14f0e9cd8671db28fd54fb37"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "832548ea27ffddea099214ec28db313775b8173774de942b618da01c5b3fe985",
+          "responseSha256": "074ed2a3b160ac38dc140589ac5d157c893c0c66f5f35c8153c7bdb2efbe0776"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-07",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "乔欣在周一的筹备会上负责借投影仪，杜鹏负责做桌签",
+        "周三的碰头会上，大家决定把借投影仪的事交给沈蕾，乔欣改去借音箱"
+      ],
+      "context": "乔欣在周一的筹备会上负责借投影仪，杜鹏负责做桌签\n周三的碰头会上，大家决定把借投影仪的事交给沈蕾，乔欣改去借音箱",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6263aa9aede180b8ee0c163eb6c0bc82775572d27298b3810339d2565c794759",
+          "responseSha256": "bfd8bb00b4a865620b208f2fc0229c9a3e01ff7cb531d3ee9ecc9274f8467b2c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "75a281448b09e18829ef1b2581e25abec98e69d6a0dc8ce07b5b7137f1a476c1",
+          "responseSha256": "178575188264922dcda8f44b887424b30abce5b9afbe1bd77a38da7565094cbe"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-08",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User was invited to a book reading club organized by Zhou Lan using a recorder, and signed the attendance sheet by Song Jie.",
+        "User was invited to a second book reading club organized by Zhou Lan with a signature sheet and used a recorder, and signed the attendance sheet by Song Jie."
+      ],
+      "context": "User was invited to a book reading club organized by Zhou Lan using a recorder, and signed the attendance sheet by Song Jie.\nUser was invited to a second book reading club organized by Zhou Lan with a signature sheet and used a recorder, and signed the attendance sheet by Song Jie.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "419c361c37fed4cd7076279f8eb40f775b0d2e2c9bc3684b771a4bfc2df4d04a",
+          "responseSha256": "17d34af3788778f1c27cc3c5c46dfc909af255c66ca9a5d16a54b3868f1c6c53"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6cfaa25182dc99889ea261d95cc993f25192860320dab2edb39cbd7890434232",
+          "responseSha256": "8c690afc8da0fc3516337ca5d0c43e7348f547bfc7e37d7d298502bd8b082b3a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-09",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "郑卓和龚彤在秋季义卖筹备会上商定分别保管遮阳伞和手推车。",
+        "郑卓和龚彤分别交还了在春季义卖中保管的手推车和展架。"
+      ],
+      "context": "郑卓和龚彤在秋季义卖筹备会上商定分别保管遮阳伞和手推车。\n郑卓和龚彤分别交还了在春季义卖中保管的手推车和展架。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "bd2e0e8e1b009b516b5ff6b8de4c39d66b0af096a2e102494abe8a3479119281",
+          "responseSha256": "91d110ccb7b92aab814562c1b30e25c39f2f88d7356fe70fbec932892df8d3b7"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "18bf3ae4262c02b37679b395118399a3411ae35d102c5e496d61610e7a3ac137",
+          "responseSha256": "3c8982558064b9100e6bf0fa868b1500f50f209be154fa046488629751a7a4d1"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-10",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "合唱团的规矩是晴天在桂花亭排练，雨天改去听松厅",
+        "今天是合唱团排练日，外面一直在下雨，我已经带好谱子了"
+      ],
+      "context": "合唱团的规矩是晴天在桂花亭排练，雨天改去听松厅\n今天是合唱团排练日，外面一直在下雨，我已经带好谱子了",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "662bcf3d51454b1ddb3bf09b9e3e1dc3d395c4cd2f1d7d3ae8c363e053053789",
+          "responseSha256": "4d09055109043c6ddba179f2a7521b93dc3778b68810075f171610288cdd4137"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c8029cf9dd8a97d7ea9a3a85cef29954eb8eac36183ee6a3345b97f0fadf7fd1",
+          "responseSha256": "73e4ae06550fff3b94b373c00e341373cc0b8bf4fa48e35d6859c7346542af31"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-11",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User is consistent with their practice of using a box with wax paper for 5 books and a cardboard box for more than 5 books",
+        "User has the habit of using a wax paper box for 5 books and a cardboard box for more than 5 books"
+      ],
+      "context": "User is consistent with their practice of using a box with wax paper for 5 books and a cardboard box for more than 5 books\nUser has the habit of using a wax paper box for 5 books and a cardboard box for more than 5 books",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "392a086eb0a741c5736d29a7d515ce536e3af6572af23bd3c0bb2bdf02fdebe6",
+          "responseSha256": "614270ce3b74623a56ffe0bcb2bc0b90f20f929220cf34916ceb74e497939cbb"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0951c55732a17507236bf6b0d8444d736019216ed33945dd5c9ce1901890ccfc",
+          "responseSha256": "b857ac31326f1a31327b5821b7d610347aa5fd2dee52eaf9b38bc3ca45212e48"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "open-12",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User bought a blue double sofa for the living room and a swivel chair for the study.",
+        "User bought a swivel chair for the study and the cushion is thicker than expected."
+      ],
+      "context": "User bought a blue double sofa for the living room and a swivel chair for the study.\nUser bought a swivel chair for the study and the cushion is thicker than expected.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2c87c220a2bcf18d912704b6830ad08bd27b5e53a96b92e97e7c42ef45d4e2cd",
+          "responseSha256": "013464f398883db085e6f84638f1de393844b761c095633cfbb3048848672267"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "317c2fa0ad7523e3882ea49dad02f4575e32eb7d9fff3dfa0fcd69b1679aaf9f",
+          "responseSha256": "adb22b7e397d898e229ed176416a723e82ecf63c67102042d799756746405cab"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

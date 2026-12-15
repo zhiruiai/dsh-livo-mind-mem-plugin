@@ -1,5 +1,18 @@
 # 记忆质量与宿主验证
 
+## RC23 至 RC25 的真实 DSH 首答
+
+| 测试 | 插件 | Mem0 OSS 3.3.1 | 结果如何解读 |
+| --- | --- | --- | --- |
+| [第八轮，全新中文简答](bench/desktop-core-v8/README.md) | RC25 4/12，RC24 5/12 | 2/12 | 正则事先锁定，RC25 独对 2 道，Mem0 独对 0 道，双侧 p = 0.5 |
+| [第七轮，全新四选一](bench/desktop-core-v7/README.md) | RC24 6/16，RC22 6/16 | 7/16 | 传入 Mem0 排名前二的完整记录，配对差异来自运费题 |
+| [第七轮，已知题开发回放](bench/desktop-core-validation/rc25-v7-development.json) | RC25 5/16 | 沿用上行 7/16 | 运费题改对了，胶卷和种植分工两题退步 |
+| [第六轮，全新四选一](bench/desktop-core-v6/README.md) | RC23 4/24，RC22 10/24 | 主测 5/24，完整记录 9/24，存原话 7/24 | 发现分句提示可能丢失跨会话依据，RC24 已撤掉该提示 |
+| [第六轮，去掉选项后盲评](bench/desktop-core-v6/free-summary.json) | RC23 2/24 | 3/24 | 两组都只答对了部分信息不足题 |
+| [已知句式，8 次独立问答](bench/desktop-core-validation/RC23.md) | RC25 8/8，RC24 8/8，RC23 8/8，RC22 1/8 | 自动抽取 1/8，直接存原话 1/8 | 含一次清空后的提问，按固定规则验收 |
+
+以上比较使用真实 DSH 0.2.2-rc.5 和本地 Qwen2.5-1.5B-Instruct Q5_K_M。测试样本、任务形式和证据长度不同，不能合计为一项总分。所有候选包都能从[固定提交和哈希](bench/desktop-core-validation/repack.py)重建。评分工具检查记录的首次回答，采用完整记录的测试还会把 Mem0 送入宿主的文本逐条与 SDK 检索结果比对。
+
 ## RC21 和 RC22 的实际表现
 
 Windows 下将 RC22 安装到 DeepSeek Harness 0.2.2-rc.1 和 0.2.2-rc.5，12/12 组固定检查通过，其中中文行为为 104/104 步。两组额外的开放式问答回归共 13/13，包含撤回、缺少证据和清空后的 5 次追问。物品标签、人员交接及集合地点这一组从 RC21 的 1/6 提升至 RC22 的 6/6。最终自动化测试 305/305。[逐步结果、安装包校验与复跑方式](bench/desktop-core-validation/RC22.md)

@@ -1,0 +1,158 @@
+{
+  "arm": "development",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "7b497003f2bd266187f31bcbaf53157e7d48c98302594914c9cd437500c1eaab",
+  "casesSha256": "f21fdcb7e62af71fafc043400780f3898e2f623522433364000582e94a996097",
+  "protocolSha256": "efdc960da4b8dd03102308c3734960a4c129b6bd7edc49cb4d525a26732e1357",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 16,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "zh-01",
+      "answer": "D",
+      "evidence": "用户曾说：\"冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。\"\n根据所选来源回答这一事实。",
+      "contextChars": 65,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-02",
+      "answer": "A",
+      "evidence": "用户曾说：\"跟表姐对过账了，缆车票其实是她付的，这一笔从我的垫款里划掉。她后来转给我的五十元是还上次的饭钱，别算进春游的账。\"\n根据所选来源回答这一事实。",
+      "contextChars": 77,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-03",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"咖啡馆门口落了三把伞，我在群里登记了一下。许婧和赵远丢的都是长柄伞，胡畅丢的是折叠伞。\"\n\"店员说三把伞里只有一把是格子的，就是靠墙的那把长柄伞。群里他们几个只说了伞的款式，没人提花色。\"\n根据所选来源回答这一事实。",
+      "contextChars": 123,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-04",
+      "answer": "D",
+      "evidence": "用户先后说过（按时间顺序）：\"我给晨跑歌单排了个顺序，先放《小路》，接着是《早安》和《向南》，最后是《风铃》。\"\n\"把《风铃》插到《小路》和《早安》中间去，其他三首的先后顺序别改。还是从头顺着放。\"\n根据所选来源回答这一事实。",
+      "contextChars": 113,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-05",
+      "answer": "C",
+      "evidence": "用户先后说过（按时间顺序）：\"我遛狗一般走河堤，天太热就走林荫道，赶上下雨改走有顶棚的连廊。\"\n\"连廊这周在维修。这几天要是下雨，小雨就带它去附近的骑楼下转一圈，大雨就等雨停了再出门。\"\n根据所选来源回答这一事实。",
+      "contextChars": 107,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-06",
+      "answer": "D",
+      "evidence": "用户曾说：\"排练室里那把贴了鲸鱼的吉他是高原的，贴了帆船的是我的。沈岚自己的琴送去修了，最近一直借贴鲸鱼的那把弹。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-07",
+      "answer": "C",
+      "evidence": "用户曾说：\"社区义卖那天，白露在摊位上收钱，周琪清点剩下的货，姚森负责把卖出去的件数跟实收的钱核一遍，我去存现金。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-08",
+      "answer": "A",
+      "evidence": "用户曾说：\"姜禾回家才发现，托陈超把她错拿的那只送还给原主。方芸顺路来我这儿，把我带错的那只捎走了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 65,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-09",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"婚礼请柬我原先都打算写全名，同学、同事、亲戚都是。给长辈的还会在全名后面加上家里用的称呼。\"\n\"改一下，亲戚的请柬只写家里的称呼，其他人照旧。唯独我小姨那张，她想留作纪念，就按原先那套写。\"\n根据所选来源回答这一事实。",
+      "contextChars": 124,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-10",
+      "answer": "B",
+      "evidence": "用户先后说过（按时间顺序）：\"民宿老板把接站点发我了。从东站出来到钟楼集合，南站去邮局门口，北站去书城门口，西站去喷泉旁边。\"\n\"我把去程和回程的车票放一起了。去程是南站出发、北站下车，回来从西站上车，到东站下。\"\n根据所选来源回答这一事实。",
+      "contextChars": 121,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-11",
+      "answer": "A",
+      "evidence": "用户曾说：\"聚餐的饮料我记下了，宋青想喝酸梅汤，万宁要豆浆，陈峰要柠檬茶，卢佳想喝椰汁。\"\n根据所选来源回答这一事实。",
+      "contextChars": 59,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-12",
+      "answer": "A",
+      "evidence": "",
+      "contextChars": 0,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-13",
+      "answer": "A",
+      "evidence": "当时的原话：\"今天赵澄摘了一篮番茄，顺便提醒说番茄架子松了。小郑说土也有点干。\"",
+      "contextChars": 40,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-14",
+      "answer": "B",
+      "evidence": "记录只有合计金额，无法确定单笔金额。没有依据认为各笔相等。",
+      "contextChars": 29,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-15",
+      "answer": "A",
+      "evidence": "用户先后说过（按时间顺序）：\"旅行相册里的原图，我只给爸妈和姐姐开了下载权限。表哥和舅舅都只能在线看。\"\n\"刚把姐姐和表哥的权限互换了，爸妈和舅舅的都没动。别把我另发给姐姐的几张照片算进去。\"\n根据所选来源回答这一事实。",
+      "contextChars": 110,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-16",
+      "answer": "A",
+      "evidence": "用户曾说：\"周一去之前我的卡还剩十次。这周我去了两回浅水池和一回恒温池，朋友用自己的卡去了一回深水池。\"\n根据所选来源回答这一事实。",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

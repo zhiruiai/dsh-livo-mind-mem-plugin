@@ -53,5 +53,5 @@ def check(arm):
 
 
 if __name__ == "__main__":
-    for label in ("rc22", "rc23", "rc24", "mem0-native", "mem0-raw"):
+    for label in ("rc22", "rc23", "rc24", "rc25", "mem0-native", "mem0-raw"):
         check(label)

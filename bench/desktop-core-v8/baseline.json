@@ -1,0 +1,122 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "e6cbfd15069b18dc36ea5c7986c51f872fb10c0b0fbfc3e1642a01918a4f629b",
+  "casesSha256": "8cdc738846d8db912944d73cee071c77647fa4b0dc14561f69f0fcacb6270b70",
+  "protocolSha256": "f8acd8e3b157e1b3f4a30cc51b5201c3fe1bc2699ff0bef2af1336116bd47d9a",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "open-01",
+      "answer": "云栖苑小区",
+      "evidence": "用户曾说：\"我住在云栖苑小区，楼下新开了家花店。\"\n根据所选来源回答这一事实。",
+      "contextChars": 39,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "open-02",
+      "answer": "我吃豆花最喜欢加桂花冻。",
+      "evidence": "用户先后说过（按时间顺序）：\"同事小严吃豆花最爱加蜜红豆，午休常拉我去排队。\"\n\"我吃豆花最喜欢加桂花冻，店里卖完了我就改天再来。\"\n根据所选来源回答这一事实。",
+      "contextChars": 80,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-03",
+      "answer": "小满舟",
+      "evidence": "用户先后说过（按时间顺序）：\"我从初中起就用笔名小满舟写随笔。\"\n\"我表姐用笔名青檐写童话，我们上周交换了手稿。\"\n根据所选来源回答这一事实。",
+      "contextChars": 71,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "open-04",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"游泳馆给我\"是\"了283号储物柜\"。",
+      "contextChars": 27,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-05",
+      "answer": "苏州",
+      "evidence": "用户先后说过（按时间顺序）：\"我记得自己第一次独自旅行去的是苏州，还买了把扇子。\"\n\"我翻到旧车票才发现记错了。我第一次独自旅行去的是扬州，苏州是第二次。\"\n根据所选来源回答这一事实。",
+      "contextChars": 92,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-06",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"我把小猫的名字改成了麦芽，项圈也换成了绿色。\"",
+      "contextChars": 30,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-07",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"周一的筹备会上，乔欣负责借投影仪，杜鹏负责做桌签。\"\n\"周三的碰头会上，大家决定把借投影仪的事交给沈蕾，乔欣改去借音箱。\"\n根据所选来源回答这一事实。",
+      "contextChars": 90,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-08",
+      "answer": "宋洁",
+      "evidence": "用户先后说过（按时间顺序）：\"第一次读书会由周朗带录音笔，宋洁带签到本。\"\n\"第二次读书会由周朗带签到本，宋洁带录音笔。\"\n根据所选来源回答这一事实。",
+      "contextChars": 75,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "open-09",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"春季义卖的复盘会上，郑卓交回了他保管的手推车，龚彤交回了展架。\"\n\"秋季义卖的筹备会上，大家商定由郑卓保管遮阳伞，龚彤保管手推车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 95,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-10",
+      "answer": "桂花亭",
+      "evidence": "用户先后说过（按时间顺序）：\"我们合唱团的规矩是晴天在桂花亭排练，雨天改去听松厅。\"\n\"今天是合唱团排练日，外面一直在下雨，我已经带好谱子了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 86,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "open-11",
+      "answer": "牛皮纸袋",
+      "evidence": "用户先后说过（按时间顺序）：\"我寄样书有个习惯，五本以内用牛皮纸袋，超过五本就用瓦楞纸箱。\"\n\"我今天要给徐老师寄五本样书，给罗老师寄八本，分开寄。\"\n根据所选来源回答这一事实。",
+      "contextChars": 89,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "open-12",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给客厅订了海蓝色的双人沙发，给书房订了一把转椅。\"\n\"我的书房转椅刚送到，坐垫比我预想的厚一点。\"\n根据所选来源回答这一事实。",
+      "contextChars": 79,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}
