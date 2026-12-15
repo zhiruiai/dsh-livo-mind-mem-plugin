@@ -1,0 +1,9 @@
+{
+  "protocolSha256": "17662d2474c05b8e7187a0b87b1d8d7db48a2d8387b388ad842c75d9a80612ef",
+  "purpose": "Post-hoc sensitivity checks, prompted by clipping and English summaries in the native Mem0 evidence. Do not change or replace primary results. Compare to the existing frozen candidate first answers, on all 24 cases.",
+  "arms": {
+    "mem0-full": "Reuse complete first top-two results from native Mem0 extraction, with no per-result clipping.",
+    "mem0-raw": "Use the same Mem0 OSS and embedding setup, with two separate Memory.add calls per scene using infer:false, then Memory.search(topK=2) with the original question alone. No clipping."
+  },
+  "answers": "Same DSH, reader, system instruction, choice order, and adapter as the primary Mem0 arm. Where evidence is identical to primary Mem0 reuse that first answer. Otherwise take one new DSH final answer for the changed request. Same exact-letter scoring and write-failure policy. No selection based on answer or score."
+}

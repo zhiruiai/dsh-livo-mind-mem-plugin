@@ -10,9 +10,11 @@ import { suiteFile as local, verifyCandidate } from './suite.mjs';
 
 const run = promisify(execFile);
 const sha = (data) => createHash('sha256').update(data).digest('hex');
-const [mode, archiveArg, sha256, output, budgetSource] = process.argv.slice(2);
+const [mode, archiveArg, sha256, output, source] = process.argv.slice(2);
 const free = mode === 'free-candidate' || mode === 'free-mem0';
-const arm = free ? mode.slice(5) : mode;
+const control = mode === 'mem0-full' || mode === 'mem0-raw';
+const arm = control ? 'mem0' : free ? mode.slice(5) : mode;
+const budgetSource = control ? undefined : source;
 const protocolBytes = await readFile(local('protocol.json'));
 const protocol = JSON.parse(protocolBytes);
 const freeBytes = free ? await readFile(local('free-protocol.json')) : null;
@@ -27,7 +29,7 @@ if (free) {
 const replay = arm === 'development' && !budgetSource;
 assert.ok(
   (replay || protocol.arms.includes(arm)) && output,
-  'node host.mjs <mem0|baseline|candidate|development|free-mem0|free-candidate> <tgz> <sha256> <new output.json>',
+  'node host.mjs <mem0|baseline|candidate|development|free-mem0|free-candidate|mem0-full|mem0-raw> <tgz> <sha256> <new output.json> [source]',
 );
 const plugin = arm !== 'mem0' && !budgetSource;
 const archive = resolve(archiveArg);
@@ -43,6 +45,18 @@ const extraction = plugin
       await readFile(budgetSource ?? process.env.DESK_CORE_EXTRACTION ?? local('extraction.json')),
     );
 if (extraction) assert.equal(extraction.casesSha256, sha(data));
+const prior = control && JSON.parse(await readFile(source));
+const controlBytes = control && (await readFile(local('control-protocol.json')));
+if (control) {
+  assert.equal(JSON.parse(controlBytes).protocolSha256, sha(protocolBytes));
+  assert.equal(prior.arm, 'mem0');
+  assert.equal(prior.protocolSha256, sha(protocolBytes));
+  assert.equal(prior.budgetProtocolSha256, undefined);
+  assert.equal(prior.reader, protocol.model);
+  assert.equal(prior.cli, protocol.cli);
+  assert.equal(extraction.version, '3.3.1');
+  assert.equal(extraction.verbatim === true, mode === 'mem0-raw');
+}
 if (budgetSource) {
   const secondary = await readFile(local('budget-protocol.json'));
   assert.equal(extraction.budgetProtocolSha256, sha(secondary));
@@ -209,6 +223,20 @@ for (const scene of cases) {
   const sdk = extraction?.rows.find((r) => r.id === scene.id);
   if (!plugin) {
     assert.ok(sdk);
+    if (control) {
+      sdk.context = (sdk.results ?? []).join('\n');
+      const previous = prior.rows.find((row) => row.id === scene.id);
+      const evidence = sdk.context ? '相关历史记录：\n' + sdk.context : '';
+      if (previous.evidence === evidence) {
+        rows.push({
+          ...previous,
+          reused: true,
+          writes: sdk.writes.length,
+          writeFailed: sdk.writeFailed,
+        });
+        continue;
+      }
+    }
     patch.push({ insert: [{ id: adapter, name: adapter, config: { context: sdk.context } }] });
   }
   const { answer, evidence, session } = await turn(dir, 'reader', scene.query, patch);
@@ -221,6 +249,7 @@ for (const scene of cases) {
     contextChars: [...evidence].length,
     writes: writes.length || sdk.writes.length,
     writeFailed: sdk?.writeFailed ?? false,
+    ...(control && { reused: false }),
   });
   console.log('Completed ' + arm + ' scene ' + rows.length + '/' + cases.length);
 }
@@ -246,7 +275,8 @@ if (free) {
   const key = JSON.parse(keyBytes);
   const scored = rows.map((r) => ({ ...r, correct: !r.writeFailed && r.answer === key[r.id] }));
   const report = {
-    arm,
+    arm: mode,
+    ...(control && { controlProtocolSha256: sha(controlBytes) }),
     cli: version,
     node: process.version,
     packageSha256: arm !== 'mem0' ? sha256 : undefined,

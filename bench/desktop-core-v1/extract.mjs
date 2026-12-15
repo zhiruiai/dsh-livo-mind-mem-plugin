@@ -17,6 +17,8 @@ const pkg = JSON.parse(await readFile(file('../node_modules/mem0ai/package.json'
 assert.equal(pkg.version, '3.3.1');
 const { Memory } = await import('mem0ai/oss');
 const output = process.argv[2];
+const verbatim = process.argv[3] === '--verbatim';
+assert.ok(process.argv.length === 3 || (process.argv.length === 4 && verbatim));
 assert.ok(output, 'node extract.mjs <new output.json>');
 await writeFile(output + '.started', JSON.stringify({ cases: hash(input) }), { flag: 'wx' });
 
@@ -86,7 +88,7 @@ try {
     try {
       for (const content of scene.text) {
         const saved = await memory.add([{ role: 'user', content }], {
-          infer: true,
+          infer: !verbatim,
           userId,
           metadata: { scene: userId },
         });
@@ -95,7 +97,9 @@ try {
       const found = await memory.search(scene.query, { topK: 2, filters: { user_id: userId } });
       assert.ok(found.results.every((r) => r.metadata.scene === userId));
       const results = found.results.map((r) => r.memory);
-      const context = results.map((s) => [...s].slice(0, 160).join('')).join('\n');
+      const context = verbatim
+        ? results.join('\n')
+        : results.map((s) => [...s].slice(0, 160).join('')).join('\n');
       rows.push({ id: scene.id, writes, results, context, audit, sdkErrors, writeFailed: false });
     } catch (error) {
       rows.push({
@@ -111,12 +115,17 @@ try {
       console.error = oldError;
     }
     assert.ok(!audit.some((call) => call.transportError), 'Extraction transport error');
-    assert.ok(audit.length >= writes.length, 'Missing native model call');
+    if (verbatim) assert.equal(audit.length, 0, 'Unexpected model call on raw input');
+    else assert.ok(audit.length >= writes.length, 'Missing native model call');
     console.log('Mem0 ingestion ' + rows.length + '/' + protocol.cases);
   }
   await writeFile(
     output,
-    JSON.stringify({ casesSha256: hash(input), version: pkg.version, rows }, null, 2) + '\n',
+    JSON.stringify(
+      { casesSha256: hash(input), version: pkg.version, ...(verbatim && { verbatim }), rows },
+      null,
+      2,
+    ) + '\n',
     { flag: 'wx' },
   );
 } finally {
