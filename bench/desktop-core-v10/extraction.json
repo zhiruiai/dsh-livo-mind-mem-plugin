@@ -1,0 +1,426 @@
+{
+  "casesSha256": "1b7689f508512c7b7ee8307311b5b9d5bd46f0f3aa52e6512f3c0fe0d160ed61",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "trial-01",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User's routine includes commuting to work by subway line 2 and 5",
+        "User's usual mode of transport for commuting to work is subway line 5"
+      ],
+      "context": "User's routine includes commuting to work by subway line 2 and 5\nUser's usual mode of transport for commuting to work is subway line 5",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d34d0d6c4e2fcab13985f75a790e7ccc1d2b5cfdb0c673ccd98ea87d30839797",
+          "responseSha256": "71e7fdc84f2f5b511972c1cfed5ced6070af82f36b4c0ca98e484a2928605a5a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "63916b50204559ac20cf870cac9fefa4914fb5d42192680e8e91dfb9c22c6de7",
+          "responseSha256": "452496442f88fd809a4c1fb326f2da146d6502ba5f911feffff207719e4da1a7"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-02",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User plans to have lunch with friends at the restaurant on Saturday",
+        "User and friends are planning a lunch at the restaurant"
+      ],
+      "context": "User plans to have lunch with friends at the restaurant on Saturday\nUser and friends are planning a lunch at the restaurant",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "4a756b19755c890ee15f468536287eb8e1fee869190455035ec1f76c8c88ea28",
+          "responseSha256": "049201289ec8551516eadd5b779e8ceada1b3de15085b7a044cce34c213b5bcf"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c2d3f0ef68a6c3629bb052d2c25094c623a25367502f016b05615f362f3679ff",
+          "responseSha256": "e00acad5be3bfacede1ec403baf5b5fd61e2af726a576253fc7e7bac35418d88"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-03",
+      "writes": [
+        3,
+        1
+      ],
+      "results": [
+        "user bought ten sheets of the same type of colored paper for an art class",
+        "user is interested in learning new skills and taking on a challenge by buying the art supplies"
+      ],
+      "context": "user bought ten sheets of the same type of colored paper for an art class\nuser is interested in learning new skills and taking on a challenge by buying the art supplies",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7e5d3e9038daec2beaad1e2ec3a94cc25ec27d706d062e14878f28de6f4002fc",
+          "responseSha256": "2e0b9be8908f3b6b0b70b1ade783aea89c4e2ebb689d37b768ee8ccda0231da3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1560eb53a81223dc098869803e817166fee11d2dff6b8d11422ab4d7e6a39651",
+          "responseSha256": "4f3afd832a352dd810b1ecec3474611d2958e52ee329d20959da6627b7c7c45b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-04",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User keeps a spare umbrella at home for rainy days",
+        "User has a spare umbrella at home by the door, in the shoe cabinet"
+      ],
+      "context": "User keeps a spare umbrella at home for rainy days\nUser has a spare umbrella at home by the door, in the shoe cabinet",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "38e0b37562ba7f321bf99a7fdbc96f4f30ba808f81fa97378ac875dfe412440c",
+          "responseSha256": "da81964ddbc9f8586f229cdb2e5f5166d991fd09f607c08ef9c5c8526042d43e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9d44d7b6360bb1825dfb4b4034093c504f9302da022a737a80837611614de06c",
+          "responseSha256": "f367b102807b7c5c3dc49c373f5824ae4826ee4b0738a5405b3dec4bfc4f1873"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-05",
+      "writes": [
+        3,
+        3
+      ],
+      "results": [
+        "User made a ceramic mug with a little deer on it in the pottery class and sent it to their grandmother.",
+        "User made a ceramic mug with a little deer on it in the pottery class"
+      ],
+      "context": "User made a ceramic mug with a little deer on it in the pottery class and sent it to their grandmother.\nUser made a ceramic mug with a little deer on it in the pottery class",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0ee0557dd9b4a38cbcc8bec26772e6a870ae5ba66aa67c01b899b29a3e28062c",
+          "responseSha256": "5c370101c3505031736aaa68b8beb7527eede40f76de9f13dba6bff4c612e4cd"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5827978838af6e628272cdaba3e742e4975a572364883e234bac5102ac833750",
+          "responseSha256": "0a8a001835477f0d596134f5aa7e9ce7ea1c76bd001d51c98f9101d3b11e59ba"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-06",
+      "writes": [
+        11,
+        1
+      ],
+      "results": [
+        "John's name is John and he has a dog named Max, who likes to be outdoors",
+        "User has a daughter named Sara, who recently celebrated her birthday in fall of 2022"
+      ],
+      "context": "John's name is John and he has a dog named Max, who likes to be outdoors\nUser has a daughter named Sara, who recently celebrated her birthday in fall of 2022",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3d0b803ba547c18723b5219fbd03256465cce2f48f20a408961adc321f2cfe10",
+          "responseSha256": "b95a410fe0f2f0f5fc30786c78b91fa89b5c8100e466a0c07fdab83227d65fd3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e846afea76ac2d1a05e8eeae12846f805d49dc73398639e36683080e35756b12",
+          "responseSha256": "9ebd6e6f66271a1c8b0fc1992314d92c43ce99511ca2618b638224432c348ce9"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-07",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's size preference for sports shoes is 40 and they prefer to wear a size 40 when buying sports shoes",
+        "User's size preference for sports shoes is 40"
+      ],
+      "context": "User's size preference for sports shoes is 40 and they prefer to wear a size 40 when buying sports shoes\nUser's size preference for sports shoes is 40",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "df8fdcf91fba6f0c370107099f1f70a7b1d380f8a2f759e422770520a164fc0b",
+          "responseSha256": "33197fe91adb60258def150f52776e81a776196d37e22196e0ba01a9df520e03"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c8472f90b99f051ee22d912f2a987afe435b24a414b7896968356c6cbb216dec",
+          "responseSha256": "1d6d7348a58455ccee51b4dd4b166aeb1ff17d930f9afcbb048c62eab0c5ea23"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-08",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User now plans to attend swimming classes on Fridays",
+        "User plans to continue attending swimming classes on Wednesdays"
+      ],
+      "context": "User now plans to attend swimming classes on Fridays\nUser plans to continue attending swimming classes on Wednesdays",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "adbf8b62933847a3ee3212bd11e83d654dddabfa9f045b70c8d3106ddc009191",
+          "responseSha256": "b0e9a3119160a594a6f9596526ce00cfd6ca90282d96dfe51bcf8ee15091775f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5b8ed84e5265b05a81d872382ea9f7e2b2e8ca79e9b17addd1d9bf4fb3356397",
+          "responseSha256": "481edb6e267f0cd0366e56bbe37d830080a8dd277bdc4b2b7577a983d73ceaf2"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-09",
+      "writes": [
+        3,
+        3
+      ],
+      "results": [
+        "用户在2026年12月15日找到了下午三点开场的话剧票上的要求观众提前二十分钟入场",
+        "用户买的话剧票上写着下午三点开场"
+      ],
+      "context": "用户在2026年12月15日找到了下午三点开场的话剧票上的要求观众提前二十分钟入场\n用户买的话剧票上写着下午三点开场",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "45fcd675d46d475fefc605a69df92349e4d1dfcb9b00575ce691587e277a5cd2",
+          "responseSha256": "fb3cc39e8b1abbe36a81c9be286761877f07ec10a0856c6514425588db6cad57"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3581de1549ff8c9265124899f9fd37c9c315d8c89f15f353ed1c0676d281049b",
+          "responseSha256": "55c521e27ab54acf04e6925053b9f4249d00ec7c13f708af4caf4bfeb969d1a4"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-10",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User recently increased their monthly book budget to 150 yuan.",
+        "User previously spent 100 yuan on books every month."
+      ],
+      "context": "User recently increased their monthly book budget to 150 yuan.\nUser previously spent 100 yuan on books every month.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c2f44b65ff0f72cb75c5bbea8ffb1642768e0d93961f9c48b41823575df608aa",
+          "responseSha256": "aeb6ac09a30af35965a30212e808b266c46cec247b934684263ae85c297bfbaa"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d62671092be951d0030dd38d39c273b8273780297021ecccb3922e69141ed395",
+          "responseSha256": "b1e83a52b4a6da5c41a68a9c3dbb6798e1d0081c0bb733723949f18b0e2175bf"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-11",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "The seat of the bicycle is brown leather.",
+        "User installed a black basket on their newly purchased bicycle"
+      ],
+      "context": "The seat of the bicycle is brown leather.\nUser installed a black basket on their newly purchased bicycle",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d7c1cc48330775ef51a8938b72133a99e5b4f252061f04eba0e55052980f997d",
+          "responseSha256": "6735cc74075a9a75ed426db9eb9628b0cc4e5cc76cfcec489f2e5c8ce95e1c19"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "57484c184989dc4e3744e8b9082a07bb4598ec2004248bf320554cf30d8e9ecf",
+          "responseSha256": "b167043c43379fa4dac2bb9e92a6e71d16808255158080626b32c5160d849423"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-12",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's sister just received a birthday cake flavored with strawberries and the strawberry cake was packaged in pink",
+        "User gave their sister a birthday cake flavored with strawberries and the strawberry cake was packaged in pink"
+      ],
+      "context": "User's sister just received a birthday cake flavored with strawberries and the strawberry cake was packaged in pink\nUser gave their sister a birthday cake flavored with strawberries and the strawberry cake was packaged in pink",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "162e740f76e1d69e9dde0de50e733c59597bc0023c522eb97d3f3afeecfcadc2",
+          "responseSha256": "870b1ca59758d246d4e4544d0bfb3f72e257a15cd985669064ec0f55b2946294"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8714c84ff36a3829c8bc97e173877316c5ccd438da2fb02410788aba388c023c",
+          "responseSha256": "4440ea42a263ec1a60d67491963338158bd3262e63045c6a5127647495ce40c2"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-13",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User usually uses白菜猪肉馅 for their weekend dumplings",
+        "User's favorite pie flavor is韭菜鸡蛋"
+      ],
+      "context": "User usually uses白菜猪肉馅 for their weekend dumplings\nUser's favorite pie flavor is韭菜鸡蛋",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "816dfdd4e1c27d023b6b99c27389be12482c9652a0686991442bcb3df8c05981",
+          "responseSha256": "12ad45f9f6be6502f4fb71f68032327cbdea0603e12ddcea28b866a83c61f899"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cd87242179eabaadd1dad213d7b62750bdfb35edfbf86234f0fe0d9b1d1518c1",
+          "responseSha256": "12182cd5b1f982343137c1931054c8e2f0880c21af80fc528a4a19f64d3d7bf2"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-14",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User named the vacuum cleaner '小圆'",
+        "User gave the vacuum cleaner a new name '豆包' yesterday"
+      ],
+      "context": "User named the vacuum cleaner '小圆'\nUser gave the vacuum cleaner a new name '豆包' yesterday",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "fceea0c8081af0db7885f86e306125af55c4455234c8f4c7ad46fa67beea6804",
+          "responseSha256": "c4fb93d48d20a51e6615cf1502f9f8780a6dc5e87fb3a0b8a1613e3d83cbf7d8"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c979fd83d723c237e9442900e4de08247421a458dd4e06970e55ece8839ada1f",
+          "responseSha256": "aedf479d6d45cc5ffa69e8e7f6aeb8ed84f8ef80b40c61740747e99158b94658"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "trial-15",
+      "writes": [
+        8,
+        1
+      ],
+      "results": [
+        "user刚办了洗车卡，可以用12次",
+        "user刚办了洗车卡，可以用12次的卡"
+      ],
+      "context": "user刚办了洗车卡，可以用12次\nuser刚办了洗车卡，可以用12次的卡",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "654dd0f340e1437cfdc8b37fdf12c4fecb42e7ef288a589393ce36ec10b4bc2b",
+          "responseSha256": "816befad93d504d80b101531480542a6c74da51372cd5b598ebe0e2e24002650"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "802d411f2b60a78f180b0a80582904623da9e51ef3d0c373263b6f179311ca07",
+          "responseSha256": "6115e64374644860b3d52d32057e8557b0e0d7cf41237929c67012daba117546"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

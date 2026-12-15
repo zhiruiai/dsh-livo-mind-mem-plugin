@@ -1,0 +1,149 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "d63c34e17000347823a81715a14c83b2565116ad4cc2efe415947e25e62217f1",
+  "casesSha256": "1b7689f508512c7b7ee8307311b5b9d5bd46f0f3aa52e6512f3c0fe0d160ed61",
+  "protocolSha256": "76c5f12bd86d6926dd2b57353eb9a275a05dfa645dc5f2a9ac01fa5aba1902dd",
+  "reader": "qwen-1.5b",
+  "correct": 5,
+  "total": 15,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "trial-01",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我平时上班坐的是地铁二号线。\"\n\"我周末去图书馆通常坐地铁五号线。\"\n根据所选来源回答这一事实。",
+      "contextChars": 63,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-02",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"这周六的同学聚餐定在松林饭店。\"\n\"大家刚商量好，周六的同学聚餐改在云朵餐厅了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-03",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给手工课买了六包同样规格的彩纸。\"\n\"我买的这种彩纸每包有十张。\"\n根据所选来源回答这一事实。",
+      "contextChars": 63,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-04",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我家那把备用雨伞一直放在门口的鞋柜里。\"\n\"今天收拾屋子，我把备用雨伞挪进了卧室的衣柜。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-05",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我在陶艺班做的那只杯子上刻着一只小鹿。\"\n\"小鹿杯我送给了外婆，白瓷杯送给了舅舅。\"\n根据所选来源回答这一事实。",
+      "contextChars": 71,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-06",
+      "answer": "芝麻",
+      "evidence": "问：我养的猫叫什么名字？\n答：芝麻",
+      "contextChars": 17,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-07",
+      "answer": "四十码",
+      "evidence": "用户先后说过（按时间顺序）：\"我买运动鞋一直穿四十码，刚好合脚。\"\n\"我爸上周试的运动鞋是四十三码。\"\n根据所选来源回答这一事实。",
+      "contextChars": 65,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-08",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"原本我每周三晚上都去上游泳课。\"\n\"游泳课的时间换了，以后我每周五晚上去。\"\n根据所选来源回答这一事实。",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-09",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我买的话剧票上写着下午三点开场。\"\n\"这场话剧要求观众提前二十分钟入场。\"\n根据所选来源回答这一事实。",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-10",
+      "answer": "一百五十元。",
+      "evidence": "用户先后说过（按时间顺序）：\"之前我每个月的买书预算是一百元。\"\n\"我刚把每月的买书预算调到了一百五十元。\"\n根据所选来源回答这一事实。",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-11",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给新买的自行车装了一个黑色的车筐。\"\n\"这辆自行车的坐垫是棕色的皮面。\"\n根据所选来源回答这一事实。",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-12",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给姐姐订的生日蛋糕是草莓口味的。\"\n\"店里草莓蛋糕用粉色盒子，芒果蛋糕用黄色盒子。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-13",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"我最喜欢的馅饼口味一直是韭菜鸡蛋。\"",
+      "contextChars": 25,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-14",
+      "answer": "豆包",
+      "evidence": "用户先后说过（按时间顺序）：\"小圆\"\n\"我昨天给扫地机器人换了个名字，叫豆包。\"\n根据所选来源回答这一事实。",
+      "contextChars": 54,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-15",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我这张洗车卡刚办好时一共能用十二次。\"\n\"从办卡到现在，我只用这张卡洗了五次车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

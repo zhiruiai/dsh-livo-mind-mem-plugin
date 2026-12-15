@@ -1,0 +1,81 @@
+// Separate the locked first answers from later development runs. The
+// published pairwise scores are checked by compare.mjs, not by this tool.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+const sha = (b) => createHash('sha256').update(b).digest('hex');
+const read = async (name) => readFile(new URL('../' + name + '.json', import.meta.url));
+const load = async (name) => JSON.parse(await read(name));
+const archive = async (suite) => {
+  const root = 'desktop-core-v' + suite + '/';
+  const lock = await load(root + 'candidate-lock');
+  assert.equal(lock.protocolSha256, sha(await read(root + 'protocol')));
+  return lock.candidateSha256;
+};
+
+for (const suite of [9, 10]) {
+  const root = 'desktop-core-v' + suite + '/';
+  const cases = await load(root + 'cases');
+  const gold = await load(root + 'gold');
+  const protocol = await load(root + 'protocol');
+  assert.equal(protocol.casesSha256, sha(await read(root + 'cases')));
+  assert.equal(protocol.goldSha256, sha(await read(root + 'gold')));
+  assert.equal(protocol.baselineSha256, await archive(suite - 1));
+  assert.equal(cases.length, protocol.cases);
+  assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
+  const runs = [
+    ['mem0', root + 'mem0-native', undefined],
+    ['baseline', root + 'baseline', protocol.baselineSha256],
+    ['candidate', root + 'candidate', await archive(suite)],
+  ];
+  if (suite === 9)
+    runs.push(['development', 'desktop-core-validation/rc27-v9-development', await archive(10)]);
+  runs.push([
+    'development',
+    'desktop-core-validation/rc28-v' + suite + '-development',
+    '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f',
+  ]);
+  for (const [arm, name, expected] of runs) {
+    const report = await load(name);
+    assert.equal(report.arm, arm);
+    assert.equal(report.packageSha256, expected);
+    assert.equal(report.casesSha256, protocol.casesSha256);
+    assert.equal(report.protocolSha256, sha(await read(root + 'protocol')));
+    assert.equal(report.reader, protocol.model);
+    assert.equal(report.cli, protocol.cli);
+    assert.equal(report.total, cases.length);
+    assert.equal(report.rows.length, cases.length);
+    const correct = { updates: 0, reasoning: 0, stable: 0 };
+    const sizes = { ...correct };
+    let unknown = 0;
+    let reasoningWithBothInputs = 0;
+    for (const [i, row] of report.rows.entries()) {
+      const { category, id } = cases[i];
+      assert.equal(row.id, id);
+      assert.ok(Object.hasOwn(correct, category));
+      assert.equal(row.answer, row.answer.trim());
+      assert.equal(row.contextChars, [...row.evidence].length);
+      if (!row.writeFailed) assert.equal(row.writes, protocol.writesEach);
+      const accept = new RegExp('^(?:' + gold[id].pattern + ')$', 'u');
+      const ok = !row.writeFailed && !!row.answer && accept.test(row.answer);
+      assert.equal(row.correct, ok);
+      if (ok && accept.test('不知道')) unknown++;
+      if (category === 'reasoning' && cases[i].text.every((s) => row.evidence.includes(s)))
+        reasoningWithBothInputs++;
+      sizes[category]++;
+      correct[category] += Number(ok);
+    }
+    assert.ok(Object.values(sizes).every((n) => n === protocol.cases / 3));
+    assert.equal(
+      report.correct,
+      Object.values(correct).reduce((n, v) => n + v, 0),
+    );
+    console.log(name, {
+      ...correct,
+      totalCorrect: report.correct,
+      correctUnknown: unknown,
+      reasoningWithBothInputs,
+    });
+  }
+}

@@ -201,11 +201,41 @@ def usage_steps():
     ]
 
 
+def linked_steps():
+    director = "本次画展负责给访客发票的志愿者的真名是什么？"
+    bill = "我今天一共花了多少钱？"
+    duty = "茶会现在谁负责来宾登记？"
+    name = "我给第三把小提琴取了什么名字？"
+    erase = ("/mindmem forget all", r"Erased [1-9]\d*.*")
+    return [
+        ("大家都用代号，李明叫“石榴”，郑宇叫“远山”。", None),
+        ("这次画展分工定了，远山负责给每位访客发票，石榴讲解。", None),
+        (director, r"郑宇[。.]?"),
+        (director, r"郑宇[。.]?"),
+        erase,
+        ("帆布袋每个八元，徽章每枚三元。", None),
+        ("今天我买了两个帆布袋和五枚徽章。", None),
+        (bill, r"(31|三十一)元[。.]?"),
+        (bill, r"(31|三十一)元[。.]?"),
+        erase,
+        (bill, r"我?不知道[。.]?"),
+        ("茶会的来宾登记由王青负责。", None),
+        ("茶会的排班刚调整过，李瑞接手了来宾登记，王青去准备点心。", None),
+        (duty, r"李瑞[。.]?"),
+        ("我给第三把小提琴取名叫“轻舟”。", None),
+        ("我给第四把小提琴取名叫“清风”。", None),
+        (name, r"轻舟[。.]?"),
+        (duty, r"李瑞[。.]?"),
+        erase,
+        (name, r"我?不知道[。.]?"),
+    ]
+
+
 SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
              "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
              "routing": routing_steps, "bindings": bindings_steps, "totals": totals_steps,
-             "usage": usage_steps}
+             "usage": usage_steps, "linked": linked_steps}
 
 
 def conversation_check(turn, steps):

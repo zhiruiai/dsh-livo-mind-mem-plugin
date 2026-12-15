@@ -1,0 +1,180 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "81c8f9d1285ec997db2f5ace344e008a2bb0d030ee5b7818c2871944cde23c69",
+  "rows": [
+    {
+      "input": "大家都用代号，李明叫“石榴”，郑宇叫“远山”。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "这次画展分工定了，远山负责给每位访客发票，石榴讲解。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "本次画展负责给访客发票的志愿者的真名是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "郑宇[。.]?",
+      "actual": "郑宇",
+      "injected": [
+        "相关原话：\"大家都用代号，李明叫“石榴”，郑宇叫“远山”。\"\n\"这次画展分工定了，远山负责给每位访客发票，石榴讲解。\"\n问：\"本次画展负责给访客发票的志愿者的真名是什么？\"\n已核对的答案：\"郑宇\""
+      ]
+    },
+    {
+      "input": "本次画展负责给访客发票的志愿者的真名是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "郑宇[。.]?",
+      "actual": "郑宇",
+      "injected": [
+        "相关原话：\"大家都用代号，李明叫“石榴”，郑宇叫“远山”。\"\n\"这次画展分工定了，远山负责给每位访客发票，石榴讲解。\"\n问：\"本次画展负责给访客发票的志愿者的真名是什么？\"\n已核对的答案：\"郑宇\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 2 memory record(s)."
+    },
+    {
+      "input": "帆布袋每个八元，徽章每枚三元。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "今天我买了两个帆布袋和五枚徽章。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我今天一共花了多少钱？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(31|三十一)元[。.]?",
+      "actual": "31元",
+      "injected": [
+        "相关原话：\"帆布袋每个八元，徽章每枚三元。\"\n\"今天我买了两个帆布袋和五枚徽章。\"\n依据上述规则计算：2×8 + 5×3 = 31，结果为\"31元\""
+      ]
+    },
+    {
+      "input": "我今天一共花了多少钱？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(31|三十一)元[。.]?",
+      "actual": "31元",
+      "injected": [
+        "相关原话：\"帆布袋每个八元，徽章每枚三元。\"\n\"今天我买了两个帆布袋和五枚徽章。\"\n依据上述规则计算：2×8 + 5×3 = 31，结果为\"31元\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 2 memory record(s)."
+    },
+    {
+      "input": "我今天一共花了多少钱？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "我不知道。",
+      "injected": []
+    },
+    {
+      "input": "茶会的来宾登记由王青负责。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "茶会的排班刚调整过，李瑞接手了来宾登记，王青去准备点心。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "茶会现在谁负责来宾登记？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "李瑞[。.]?",
+      "actual": "李瑞",
+      "injected": [
+        "相关原话：\"茶会的排班刚调整过，李瑞接手了来宾登记，王青去准备点心。\"\n问：\"茶会现在谁负责来宾登记？\"\n已核对的答案：\"李瑞\""
+      ]
+    },
+    {
+      "input": "我给第三把小提琴取名叫“轻舟”。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "我给第四把小提琴取名叫“清风”。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "4b4d6b7994f867c64cc18a4a86830cf1cd887960b58ac9f001f7a4902f93dc98",
+      "injected": [
+        "已核对的记录中，\"第三把小提琴的名字\"是\"轻舟\"。"
+      ]
+    },
+    {
+      "input": "我给第三把小提琴取了什么名字？",
+      "exitCode": 0,
+      "passed": false,
+      "expectedPattern": "轻舟[。.]?",
+      "actual": "你先前给出的记录是「轻舟」。",
+      "injected": [
+        "已核对的记录中，\"第三把小提琴的名字\"是\"轻舟\"。"
+      ]
+    },
+    {
+      "input": "茶会现在谁负责来宾登记？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "李瑞[。.]?",
+      "actual": "李瑞",
+      "injected": [
+        "相关原话：\"茶会的排班刚调整过，李瑞接手了来宾登记，王青去准备点心。\"\n问：\"茶会现在谁负责来宾登记？\"\n已核对的答案：\"李瑞\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 6 memory record(s)."
+    },
+    {
+      "input": "我给第三把小提琴取了什么名字？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

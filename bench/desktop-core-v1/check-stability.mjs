@@ -16,11 +16,14 @@ const hashes = new Map();
 for (const [suite, rc] of [
   [8, 25],
   [9, 26],
+  [10, 27],
 ]) {
   const lock = await read('desktop-core-v' + suite + '/candidate-lock');
   await read('desktop-core-v' + suite + '/protocol', lock.protocolSha256);
   hashes.set(rc, lock.candidateSha256);
 }
+// This follow-up is a code fix, not a new blind trial.
+hashes.set(28, '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f');
 
 for (const [rc, archive] of hashes) {
   const run = await read('desktop-core-validation/rc' + rc + '-stability');

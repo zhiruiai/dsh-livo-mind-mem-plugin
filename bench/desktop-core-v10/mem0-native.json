@@ -1,0 +1,148 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "1b7689f508512c7b7ee8307311b5b9d5bd46f0f3aa52e6512f3c0fe0d160ed61",
+  "protocolSha256": "76c5f12bd86d6926dd2b57353eb9a275a05dfa645dc5f2a9ac01fa5aba1902dd",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 15,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "trial-01",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's routine includes commuting to work by subway line 2 and 5\nUser's usual mode of transport for commuting to work is subway line 5",
+      "contextChars": 142,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser plans to have lunch with friends at the restaurant on Saturday\nUser and friends are planning a lunch at the restaurant",
+      "contextChars": 131,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-03",
+      "answer": "我不知道。",
+      "evidence": "相关历史记录：\nuser bought ten sheets of the same type of colored paper for an art class\nuser is interested in learning new skills and taking on a challenge by buying the art supplies",
+      "contextChars": 176,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-04",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser keeps a spare umbrella at home for rainy days\nUser has a spare umbrella at home by the door, in the shoe cabinet",
+      "contextChars": 125,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser made a ceramic mug with a little deer on it in the pottery class and sent it to their grandmother.\nUser made a ceramic mug with a little deer on it in the pottery class",
+      "contextChars": 181,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nJohn's name is John and he has a dog named Max, who likes to be outdoors\nUser has a daughter named Sara, who recently celebrated her birthday in fall of 2022",
+      "contextChars": 165,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-07",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's size preference for sports shoes is 40 and they prefer to wear a size 40 when buying sports shoes\nUser's size preference for sports shoes is 40",
+      "contextChars": 158,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-08",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser now plans to attend swimming classes on Fridays\nUser plans to continue attending swimming classes on Wednesdays",
+      "contextChars": 124,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-09",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户在2026年12月15日找到了下午三点开场的话剧票上的要求观众提前二十分钟入场\n用户买的话剧票上写着下午三点开场",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-10",
+      "answer": "150 yuan",
+      "evidence": "相关历史记录：\nUser recently increased their monthly book budget to 150 yuan.\nUser previously spent 100 yuan on books every month.",
+      "contextChars": 123,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-11",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nThe seat of the bicycle is brown leather.\nUser installed a black basket on their newly purchased bicycle",
+      "contextChars": 112,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-12",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's sister just received a birthday cake flavored with strawberries and the strawberry cake was packaged in pink\nUser gave their sister a birthday cake flavored with strawberries and the strawberry cake was packaged in pink",
+      "contextChars": 234,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-13",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser usually uses白菜猪肉馅 for their weekend dumplings\nUser's favorite pie flavor is韭菜鸡蛋",
+      "contextChars": 92,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "trial-14",
+      "answer": "豆包",
+      "evidence": "相关历史记录：\nUser named the vacuum cleaner '小圆'\nUser gave the vacuum cleaner a new name '豆包' yesterday",
+      "contextChars": 97,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "trial-15",
+      "answer": "12次",
+      "evidence": "相关历史记录：\nuser刚办了洗车卡，可以用12次\nuser刚办了洗车卡，可以用12次的卡",
+      "contextChars": 45,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
