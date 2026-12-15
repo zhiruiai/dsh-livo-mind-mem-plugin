@@ -1,0 +1,68 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "7b497003f2bd266187f31bcbaf53157e7d48c98302594914c9cd437500c1eaab",
+  "rows": [
+    {
+      "input": "我在核对上个月寄出去的三件快递，寄到成都的花了十二元，寄到昆明和贵阳的两笔运费加起来是三十元。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "找到了昆明那单的截图，上面只有包裹重量和发货时间，价格被截掉了。贵阳那单还没找到。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "光看手头这些记录，寄到贵阳那件的运费是多少？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "记录只有合计金额，无法确定单笔金额。没有依据认为各笔相等。"
+      ]
+    },
+    {
+      "input": "寄往长春和海口的两笔邮费合计四十元。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "寄往海口的邮费是多少？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "记录只有合计金额，无法确定单笔金额。没有依据认为各笔相等。"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 4 memory record(s)."
+    },
+    {
+      "input": "光看手头这些记录，寄到贵阳那件的运费是多少？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    }
+  ]
+}

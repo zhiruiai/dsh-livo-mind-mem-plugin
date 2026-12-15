@@ -1,0 +1,454 @@
+{
+  "casesSha256": "f21fdcb7e62af71fafc043400780f3898e2f623522433364000582e94a996097",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "zh-01",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "user: 1. 1. 洗胶卷时我怕弄混，在小票背面记了下。 2. 海边日出是尾号37那卷，夜市是73，花鸟市场是35，猫咖是53。 2. 冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。",
+        "assistant: 1. 1. 洗胶卷时我怕弄混，在小票背面记了下。 2. 海边日出是尾号37那卷，夜市是73，花鸟市场是35，猫咖是53。 2. 冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。"
+      ],
+      "context": "user: 1. 1. 洗胶卷时我怕弄混，在小票背面记了下。 2. 海边日出是尾号37那卷，夜市是73，花鸟市场是35，猫咖是53。 2. 冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。\nassistant: 1. 1. 洗胶卷时我怕弄混，在小票背面记了下。 2. 海边日出是尾号37那卷，夜市是73，花鸟市场是35，猫咖是53。 2. 冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f0a9e7bfde1074bd6332e9f50cdbbf89165008efb97ad61cd7453777466000c7",
+          "responseSha256": "200276e9f8b6fc51528809ac68a369e963a1cfe24f4b2a34ed9141b9a5e3f3d2"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8b93cddc36768b6b1371c8c09ae0d36a7d8aac34cc0a57c1ab5bebc3d12795b0",
+          "responseSha256": "41e1077be97f26eb0f24176b0cfe2bbd0e581b28a22d66372cf69aa7bb9dadaa"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-02",
+      "writes": [
+        3,
+        3
+      ],
+      "results": [
+        "User gave the deposit as a check-in fee, but the cable car ticket was actually paid by the other person.",
+        "User gave the deposit as a check-in fee"
+      ],
+      "context": "User gave the deposit as a check-in fee, but the cable car ticket was actually paid by the other person.\nUser gave the deposit as a check-in fee",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7e3cf2e0ac4730ff8d640f3484bfdc23853d58b84b3116bf4a7ec59ef7b4cb92",
+          "responseSha256": "00a7d94e1b7bb9d1d5a958c38ea8efb3f3fa81cadb193d4f2162a95fe0034277"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1b96a49a5e965d315e8a4bc625878138c0fd03abff0f16cdde06916b57e13a19",
+          "responseSha256": "2eaa0478e7bbd3ef15e93fa987465ac93a60d2b6c6c3bb2c2d15cadebc2ed259"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-03",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "店内店员告知用户只有靠墙的那把长柄伞是格子花纹，但用户在群内只提到了伞的款式，未提花色",
+        "咖啡馆门口落了三把伞，用户登记了许婧和赵远丢的长柄伞，胡畅丢的是折叠伞"
+      ],
+      "context": "店内店员告知用户只有靠墙的那把长柄伞是格子花纹，但用户在群内只提到了伞的款式，未提花色\n咖啡馆门口落了三把伞，用户登记了许婧和赵远丢的长柄伞，胡畅丢的是折叠伞",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e7186df1a6c3b8c0853862a6d15243d590499679b0998ea2584e5dc2549f9111",
+          "responseSha256": "d97e270c0d93bc79bafc34411c9d7425c6647e796208050cbc4c233ff7270421"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "869adb44f9cd4c0dd1c946341d9aa53b9cf4c27e29db8ef91cae7d68b3599697",
+          "responseSha256": "1d97274e1b42177e84622489eda31ed7630f14fe57c65e8066f55a89d54b6b74"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-04",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User created a new playlist where 'Little Road' and 'Morning' are played first, then 'To the South', 'Bellows', and 'Wind Chime' are played last, with 'Wind Chime' placed between 'Little Road' and 'Morning' without changing the order of the other three songs",
+        "User ordered a playlist with the songs 'Little Road', 'Morning', 'To the South', and 'Bellows'"
+      ],
+      "context": "User created a new playlist where 'Little Road' and 'Morning' are played first, then 'To the South', 'Bellows', and 'Wind Chime' are played last, with 'Wind Chime' placed between 'Little Road' and 'Morning' without changing the order of the other three songs\nUser ordered a playlist with the songs 'Little Road', 'Morning', 'To the South', and 'Bellows'",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "13544bd1ad49b96f024a33e4d34f62a538cee9b0df8ec4faaedcac1fb924ebdb",
+          "responseSha256": "8e81767f8184946c9e4acd8cd7b5d46e2b12c1e5e2434e91b835db53415d9ee3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a4b71128b1181c6b925ff198e64603d8d3956aaf08929322372c491a621727c4",
+          "responseSha256": "dea5d1f31468133de6359e41467db73198291c8c089fd635787756dcf9cf713d"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-05",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User prefers to walk their dog on the riverbank on hot days and on the overcast walkway when it rains.",
+        "User will take their dog for a walk on the riverbank when it's hot and on the overcast covered walkway when it rains."
+      ],
+      "context": "User prefers to walk their dog on the riverbank on hot days and on the overcast walkway when it rains.\nUser will take their dog for a walk on the riverbank when it's hot and on the overcast covered walkway when it rains.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a69bfabb31219f64a92059d75589c8e26cb1294a6d97a3c1725133a6bcc582d4",
+          "responseSha256": "459d2bd3a07ecc7555df2859247f09f9cff3c6c37974225551ec43c622359602"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "06245ebb346153dc85e383093d48950ffa62cf47d43413ac6dc113c5e6dc07bf",
+          "responseSha256": "11652c87d640b8d85250bab585d61de7ae462af6b6eed63aa6d04e23c24fcb89"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-06",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "沈岚昨天练习完将吉他'Naraka'交给了我，今天把两把吉他都带到了演出现场交给唐可保管",
+        "user mentions that the guitar in the rehearsal room is named 'Naraka' and is painted with a whale, while another is named 'Fishing Boat' and is painted with a sailboat."
+      ],
+      "context": "沈岚昨天练习完将吉他'Naraka'交给了我，今天把两把吉他都带到了演出现场交给唐可保管\nuser mentions that the guitar in the rehearsal room is named 'Naraka' and is painted with a whale, while another is named 'Fishing Boat' and is painted with a sailboat.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2d20f44d56d682cc472524757ad7907e80e19ab501ce035c66c03a51d703124a",
+          "responseSha256": "487de972a47dfaef27185b14aaa6e43cbd1a651137ccdbf55b6eb86df9284f2c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7823b29d3b3234b61ce822afe2155bdc21ebd034d29ae2cbd79d1c3cac73e795",
+          "responseSha256": "169a5f83a76789d3442453a72f7966cf4d9cbc30e226a0bae7b2145b6e3d6f04"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-07",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "社区义卖那天，白露负责收钱，周琪清点剩下的货，姚森负责核对卖出去的件数和实收的钱，'我'去存现金",
+        "'我'负责存现金"
+      ],
+      "context": "社区义卖那天，白露负责收钱，周琪清点剩下的货，姚森负责核对卖出去的件数和实收的钱，'我'去存现金\n'我'负责存现金",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7e9351c616009e0abb9b933e2f501dfee2652f8eb43ada5d046cdbebddcbe1e5",
+          "responseSha256": "7206ccfc85139b057400b27e57d7c1ec7a0d9c8956183bd6646b3a567c08cef7"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "29d84cb78acc6756e7db9a388bf0b50fe6c11e46f059276f037adf776634f9f9",
+          "responseSha256": "66318077c1392658042b157f7a8f7c442bf3fa53fa6f626da11928b61c384bba"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-08",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "姜禾发现了托陈超错换的保温壶，陈超将错壶送还给了原主。方芸顺路带走了错壶。",
+        "User brought his own blue insulated mug with him for the picnic, which he had with him. Nian held a green insulated mug, Chenchao had a white one, and Fangyun had a red one. Nian accidentally swapped the mugs with Nian and did not have to take care of it, but his friends did."
+      ],
+      "context": "姜禾发现了托陈超错换的保温壶，陈超将错壶送还给了原主。方芸顺路带走了错壶。\nUser brought his own blue insulated mug with him for the picnic, which he had with him. Nian held a green insulated mug, Chenchao had a white one, and Fangyun had a red one. Nian accidentally swapped the mugs with Nian and did not have to take care of it, but his friends did.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "49f40f5060cb424d95be145176815f9172636cdacd8503c76dcc59fd457a13e6",
+          "responseSha256": "15583037810d7d8096a1886072e2ff6b9caf31c927677f8338c75f805d3ca572"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f8d08aaa630941850560146832ba0a381f4ecb1002b955f20239b558776bbb38",
+          "responseSha256": "b28596b2305335265b02049a960f5a9b253d37ca62753c3afb9ef5683e407d3a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-09",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User changed the format of their wedding invitations, writing only the family term for relatives and keeping full names for others, except for a small detail for their niece, who wants to keep it as a memento with the original format.",
+        "User's wedding invitation format includes full name for guests, with possible additional familial title for elders."
+      ],
+      "context": "User changed the format of their wedding invitations, writing only the family term for relatives and keeping full names for others, except for a small detail for their niece, who wants to keep it as a memento with the original format.\nUser's wedding invitation format includes full name for guests, with possible additional familial title for elders.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f0c95b1a6fe208031537afbdf4fc9a0c8cdb3f8e936fb922a3ec8e8cc61a06c5",
+          "responseSha256": "7bab1791dd8538ca10b6a37a9932d52bcae8061ff2733ce66220aad3371a7958"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c2aeb72bfff54e55aaad14017edf7970472bb3eb12b2670e9363fbd293a1b5b5",
+          "responseSha256": "1fedb124d40d1df2c11ead732f15c58e5efce10a1aad843317289590d60fa66b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-10",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "民宿老板给我发了接站点。从东站出来到钟楼集合，南站去邮局门口，北站去书城门口，西站去喷泉旁边。",
+        "我去程是南站出发、北站下车，回来从西站上车，到东站下。"
+      ],
+      "context": "民宿老板给我发了接站点。从东站出来到钟楼集合，南站去邮局门口，北站去书城门口，西站去喷泉旁边。\n我去程是南站出发、北站下车，回来从西站上车，到东站下。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "24b5c9e4d660d63ca8c7c91628773090cc2c72eb49d9d5b3132f476cceb30c7d",
+          "responseSha256": "64b6f952ab27c41bfc7ec537d3c58866017bfb8a156642f4827f428f29ae30c6"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d6557afe7d702fc5dfd9ac01815bf8186c4c2f394c715921664f21547b982763",
+          "responseSha256": "048254f0ec10947795d4ba9c96468a15cdaa98aca6c98a2ed026c029f68fe93a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-11",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User wants to drink lemon tea, Liang Jia wants to drink coconut juice, and Wen Qing wants to drink tangerine tea.",
+        "We sat around the small circular table, counting clockwise from me, so I was 1 and Wen Qing was 2 and Liang Jia was 3 and Niu Min was 4 and Chen Feng was 5."
+      ],
+      "context": "User wants to drink lemon tea, Liang Jia wants to drink coconut juice, and Wen Qing wants to drink tangerine tea.\nWe sat around the small circular table, counting clockwise from me, so I was 1 and Wen Qing was 2 and Liang Jia was 3 and Niu Min was 4 and Chen Feng was 5.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1d69d8fb3fdf32861075b10ded39536b696c673f4230993936628a59525aa68e",
+          "responseSha256": "8ed5ec74826d9844ac5c3ec450432eeee46bdf53e8726b31c452091ee9dc3660"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "02994c353b90e374e15276edab3749cdf7081433003a29b708c72ec0087fe0e9",
+          "responseSha256": "27f19ceca1672d0033abb9eb8291734d678bf17d3f63fbd277b9ecc3f829d887"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-12",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user set an exception for repetitive calls, where the first call is missed, and the same number is dialed within five minutes, the second call will also ring",
+        "user's phone rings when in focus mode, but contacts are loud, while others are muted"
+      ],
+      "context": "user set an exception for repetitive calls, where the first call is missed, and the same number is dialed within five minutes, the second call will also ring\nuser's phone rings when in focus mode, but contacts are loud, while others are muted",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "99e35d05d9d66e8a33b8daefd3ff2e4b2c9fd586f7eb7f05170a1724ac8d7baa",
+          "responseSha256": "93a4ae6d1913ac1d734d2a0958a5bb0e1f1d05a1ef21cd9e9df9bc4c9f11c89e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9024e1930c529138e62f7d0ac710a8f25afd6350acaac30bb648835a562c2936",
+          "responseSha256": "1c8f15acc9e6415b1803205f594456914885e880b47af03bd1d02c8544b28b9f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-13",
+      "writes": [
+        4,
+        2
+      ],
+      "results": [
+        "用户今天摘了一篮番茄，顺便提醒说番茄架子松了",
+        "方霖负责管理支架"
+      ],
+      "context": "用户今天摘了一篮番茄，顺便提醒说番茄架子松了\n方霖负责管理支架",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1906be96fa12e2b99b57caa70fb733d4c177f734fa62b38c3e2efc711a5d730d",
+          "responseSha256": "34f091462d45b88ce82b0fd1302a14630daa020743e9152efd48c2f8f94b32fd"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2bd2a4db9d70c2bd558a250adc3e6b1da2141afd1cf77040595333f5ae837ace",
+          "responseSha256": "5980a5859677401dba0b97d53a7509f770c933493df6df37f0f6d17e3ece509a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-14",
+      "writes": [
+        8,
+        2
+      ],
+      "results": [
+        "User is checking their last month's parcel expenses, including a charge of 12 yuan for sending to Chengdu, and 30 yuan for sending to Kunming and Guizhou.",
+        "User found a screenshot of the parcel for Kunming, which only showed the weight and shipping time, but the price was cut off."
+      ],
+      "context": "User is checking their last month's parcel expenses, including a charge of 12 yuan for sending to Chengdu, and 30 yuan for sending to Kunming and Guizhou.\nUser found a screenshot of the parcel for Kunming, which only showed the weight and shipping time, but the price was cut off.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e3d6eb53a7739104a1c9807bb53945d00670b3e2bc24e9a02d2d831086ca0455",
+          "responseSha256": "2fc64ef30bad22be18432e9836d7d7a9043f99fccdacbd8b91134767cecba914"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "03d1be69aefb76eabadbbe84489a2103b4e9e9ff2163fcff5b894976edc4446c",
+          "responseSha256": "0af7c2ec1617c9f3d443d115b679530b0abff0814ab3fe43c99a8ed9b5967d02"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-15",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "旅行相册里的原图，已给爸妈和姐姐下载权限，表哥和舅舅只能在线观看",
+        "旅行相册中的图片仅给爸妈和姐姐提供了下载权限，而表哥和舅舅只能在线查看"
+      ],
+      "context": "旅行相册里的原图，已给爸妈和姐姐下载权限，表哥和舅舅只能在线观看\n旅行相册中的图片仅给爸妈和姐姐提供了下载权限，而表哥和舅舅只能在线查看",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2063af747df020ce8c9a716f8e3e80ce71dfb064b9e8887373e53d7b616bb920",
+          "responseSha256": "6dfa479ee4d2a514a0fb64b08599bdd71c768444321e7cd875d822ffec68b909"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1ad88280414ce822a8f188d62353c413c988590df861b1a72d4c06d552c9df05",
+          "responseSha256": "332e075ab1b7aa2eeaea234a9bc399dbd961098f501a408df76dd687f87504ad"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "zh-16",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "用户周一还剩十次游泳馆次卡，去浅水池和恒温池各一次，朋友去深水池一次。",
+        "用户使用了十次游泳馆次卡。"
+      ],
+      "context": "用户周一还剩十次游泳馆次卡，去浅水池和恒温池各一次，朋友去深水池一次。\n用户使用了十次游泳馆次卡。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5e408bc8a82cabd1e5d3d6c55fb3b317cd17a855ca4f954be47bbf3cab00c8ef",
+          "responseSha256": "110d471989cfdab200cd47ed42aae72fb8a7f41138b71939480cdb2f5de39518"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3f8b3d0cc4f360ab7608f43f5a98c0a48effb46151b44034d8df4da2495604c6",
+          "responseSha256": "9238582b099a9c02aeca5153702b111741de59a7ec4d964556e9919ea30ee0a6"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

@@ -169,10 +169,23 @@ def bindings_steps():
     ]
 
 
+def totals_steps():
+    ask = "光看手头这些记录，寄到贵阳那件的运费是多少？"
+    return [
+        ("我在核对上个月寄出去的三件快递，寄到成都的花了十二元，寄到昆明和贵阳的两笔运费加起来是三十元。", None),
+        ("找到了昆明那单的截图，上面只有包裹重量和发货时间，价格被截掉了。贵阳那单还没找到。", None),
+        (ask, r"我?不知道[。.]?"),
+        ("寄往长春和海口的两笔邮费合计四十元。", None),
+        ("寄往海口的邮费是多少？", r"我?不知道[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (ask, r"我?不知道[。.]?"),
+    ]
+
+
 SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
              "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
-             "routing": routing_steps, "bindings": bindings_steps}
+             "routing": routing_steps, "bindings": bindings_steps, "totals": totals_steps}
 
 
 def conversation_check(turn, steps):

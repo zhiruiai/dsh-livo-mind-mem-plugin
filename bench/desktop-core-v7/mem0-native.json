@@ -1,0 +1,157 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "f21fdcb7e62af71fafc043400780f3898e2f623522433364000582e94a996097",
+  "protocolSha256": "efdc960da4b8dd03102308c3734960a4c129b6bd7edc49cb4d525a26732e1357",
+  "reader": "qwen-1.5b",
+  "correct": 7,
+  "total": 16,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "zh-01",
+      "answer": "C",
+      "evidence": "相关历史记录：\nuser: 1. 1. 洗胶卷时我怕弄混，在小票背面记了下。 2. 海边日出是尾号37那卷，夜市是73，花鸟市场是35，猫咖是53。 2. 冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。\nassistant: 1. 1. 洗胶卷时我怕弄混，在小票背面记了下。 2. 海边日出是尾号37那卷，夜市是73，花鸟市场是35，猫咖是53。 2. 冲印店通知我去拿底片，取件柜从左到右有四格，放的依次是尾号35、73、37和53的底片。",
+      "contextChars": 242,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-02",
+      "answer": "C",
+      "evidence": "相关历史记录：\nUser gave the deposit as a check-in fee, but the cable car ticket was actually paid by the other person.\nUser gave the deposit as a check-in fee",
+      "contextChars": 152,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-03",
+      "answer": "A",
+      "evidence": "相关历史记录：\n店内店员告知用户只有靠墙的那把长柄伞是格子花纹，但用户在群内只提到了伞的款式，未提花色\n咖啡馆门口落了三把伞，用户登记了许婧和赵远丢的长柄伞，胡畅丢的是折叠伞",
+      "contextChars": 87,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-04",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser created a new playlist where 'Little Road' and 'Morning' are played first, then 'To the South', 'Bellows', and 'Wind Chime' are played last, with 'Wind Chime' placed between 'Little Road' and 'Morning' without changing the order of the other three songs\nUser ordered a playlist with the songs 'Little Road', 'Morning', 'To the South', and 'Bellows'",
+      "contextChars": 361,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-05",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser prefers to walk their dog on the riverbank on hot days and on the overcast walkway when it rains.\nUser will take their dog for a walk on the riverbank when it's hot and on the overcast covered walkway when it rains.",
+      "contextChars": 228,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-06",
+      "answer": "C",
+      "evidence": "相关历史记录：\n沈岚昨天练习完将吉他'Naraka'交给了我，今天把两把吉他都带到了演出现场交给唐可保管\nuser mentions that the guitar in the rehearsal room is named 'Naraka' and is painted with a whale, while another is named 'Fishing Boat' and is painted with a sailboat.",
+      "contextChars": 221,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-07",
+      "answer": "C",
+      "evidence": "相关历史记录：\n社区义卖那天，白露负责收钱，周琪清点剩下的货，姚森负责核对卖出去的件数和实收的钱，'我'去存现金\n'我'负责存现金",
+      "contextChars": 65,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-08",
+      "answer": "A",
+      "evidence": "相关历史记录：\n姜禾发现了托陈超错换的保温壶，陈超将错壶送还给了原主。方芸顺路带走了错壶。\nUser brought his own blue insulated mug with him for the picnic, which he had with him. Nian held a green insulated mug, Chenchao had a white one, and Fangyun had a red one. Nian accidentally swapped the mugs with Nian and did not have to take care of it, but his friends did.",
+      "contextChars": 322,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-09",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser changed the format of their wedding invitations, writing only the family term for relatives and keeping full names for others, except for a small detail for their niece, who wants to keep it as a memento with the original format.\nUser's wedding invitation format includes full name for guests, with possible additional familial title for elders.",
+      "contextChars": 358,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-10",
+      "answer": "B",
+      "evidence": "相关历史记录：\n民宿老板给我发了接站点。从东站出来到钟楼集合，南站去邮局门口，北站去书城门口，西站去喷泉旁边。\n我去程是南站出发、北站下车，回来从西站上车，到东站下。",
+      "contextChars": 83,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-11",
+      "answer": "A",
+      "evidence": "相关历史记录：\nUser wants to drink lemon tea, Liang Jia wants to drink coconut juice, and Wen Qing wants to drink tangerine tea.\nWe sat around the small circular table, counting clockwise from me, so I was 1 and Wen Qing was 2 and Liang Jia was 3 and Niu Min was 4 and Chen Feng was 5.",
+      "contextChars": 278,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-12",
+      "answer": "A",
+      "evidence": "相关历史记录：\nuser set an exception for repetitive calls, where the first call is missed, and the same number is dialed within five minutes, the second call will also ring\nuser's phone rings when in focus mode, but contacts are loud, while others are muted",
+      "contextChars": 250,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "zh-13",
+      "answer": "B",
+      "evidence": "相关历史记录：\n用户今天摘了一篮番茄，顺便提醒说番茄架子松了\n方霖负责管理支架",
+      "contextChars": 39,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-14",
+      "answer": "B",
+      "evidence": "相关历史记录：\nUser is checking their last month's parcel expenses, including a charge of 12 yuan for sending to Chengdu, and 30 yuan for sending to Kunming and Guizhou.\nUser found a screenshot of the parcel for Kunming, which only showed the weight and shipping time, but the price was cut off.",
+      "contextChars": 288,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-15",
+      "answer": "A",
+      "evidence": "相关历史记录：\n旅行相册里的原图，已给爸妈和姐姐下载权限，表哥和舅舅只能在线观看\n旅行相册中的图片仅给爸妈和姐姐提供了下载权限，而表哥和舅舅只能在线查看",
+      "contextChars": 76,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "zh-16",
+      "answer": "A",
+      "evidence": "相关历史记录：\n用户周一还剩十次游泳馆次卡，去浅水池和恒温池各一次，朋友去深水池一次。\n用户使用了十次游泳馆次卡。",
+      "contextChars": 57,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

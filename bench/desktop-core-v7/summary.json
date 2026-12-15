@@ -1,0 +1,95 @@
+{
+  "suite": "desktop-core-v7",
+  "protocolSha256": "efdc960da4b8dd03102308c3734960a4c129b6bd7edc49cb4d525a26732e1357",
+  "counts": [
+    {
+      "arm": "mem0",
+      "correct": 7,
+      "total": 16,
+      "invalid": 0,
+      "nativeWriteFailed": 0,
+      "evidenceChars": [
+        242,
+        152,
+        87,
+        361,
+        228,
+        221,
+        65,
+        322,
+        358,
+        83,
+        278,
+        250,
+        39,
+        288,
+        76,
+        57
+      ]
+    },
+    {
+      "arm": "baseline",
+      "correct": 6,
+      "total": 16,
+      "invalid": 0,
+      "nativeWriteFailed": 0,
+      "evidenceChars": [
+        65,
+        77,
+        123,
+        113,
+        107,
+        126,
+        115,
+        65,
+        124,
+        68,
+        59,
+        0,
+        118,
+        121,
+        110,
+        66
+      ]
+    },
+    {
+      "arm": "candidate",
+      "correct": 6,
+      "total": 16,
+      "invalid": 0,
+      "nativeWriteFailed": 0,
+      "evidenceChars": [
+        127,
+        77,
+        123,
+        113,
+        107,
+        126,
+        72,
+        65,
+        124,
+        68,
+        59,
+        0,
+        118,
+        55,
+        110,
+        118
+      ]
+    }
+  ],
+  "candidateVsMem0": {
+    "bothCorrect": 6,
+    "bothWrong": 9,
+    "candidateOnly": 0,
+    "referenceOnly": 1,
+    "exactTwoSidedP": 1
+  },
+  "candidateVsBaseline": {
+    "bothCorrect": 5,
+    "bothWrong": 9,
+    "candidateOnly": 1,
+    "referenceOnly": 1,
+    "exactTwoSidedP": 1
+  }
+}
