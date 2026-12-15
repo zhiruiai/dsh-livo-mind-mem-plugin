@@ -65,6 +65,21 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a combined fee cannot be divided into equal shares without evidence', async t => {
+  const run = host(t, { reasoner: true, captureEpisodes: 'conversation' });
+  await run(session(randomUUID()), [human('最近发了三单。寄到成都的花了十二元，寄到昆明和贵阳的两笔运费加起来是三十元。')]);
+  await run(session(randomUUID()), [human('昆明那单的截图只剩重量和发货时间，贵阳那单还没找到。')]);
+  const text = '光看手头这些记录，寄到贵阳那件的运费是多少？';
+  for (const system of ['', '只输出所选选项对应的一个大写字母。']) {
+    const current = session(randomUUID());
+    const { messages } = await run.step(current, [human(text)]);
+    const note = messages.find(m => m.source?.kind === name)?.content[0].text;
+    assert.match(note, /无法确定单笔金额/);
+    assert.doesNotMatch(note, /三十|十二/);
+    assert.equal(await run.reply(current, messages, {system}), system ? 'reader passthrough' : '不知道。');
+  }
+});
+
 test('a cross-session station lookup leaves multiple choice output entirely to the host', async t => {
   const run = host(t, { reasoner: true, captureEpisodes: 'conversation' });
   const query = '从山城回来的那天，我应该去哪个车站坐车？';

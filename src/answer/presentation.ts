@@ -229,6 +229,10 @@ export function renderMemoryContext(
     const line = '相关描述属于其他人。现有记录不足以确定所问人物的情况。';
     return line.length <= budget ? line : '';
   }
+  if (data?.reason === 'aggregate_only') {
+    const line = '记录只有合计金额，无法确定单笔金额。没有依据认为各笔相等。';
+    return line.length <= budget ? line : '';
+  }
   // Each source is necessary for the conclusion. Never collapse a rule
   // and its qualifier to one convenient sentence under a tight budget.
   if (data?.reason === 'linked_recall') {

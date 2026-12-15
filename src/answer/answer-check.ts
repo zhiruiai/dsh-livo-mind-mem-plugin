@@ -201,6 +201,12 @@ function verifiedLookup(data: AnswerContext | null) {
   );
 }
 
+function constrainedOutput(system: string) {
+  return /(?:只|仅|必须|请|严格).{0,14}(?:选项|字母|代码|表格|JSON|XML)|(?:respond|return|output).{0,20}(?:JSON|XML|letter)/iu.test(
+    system,
+  );
+}
+
 function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | null {
   const verified = verifiedLookup(data);
   if (verified?.question === text && data?.selectedSources && data.tentative) {
@@ -231,6 +237,8 @@ function answerCheck(text: string, data: AnswerContext | null): AnswerCheck | nu
     requestedMissingReply(text);
   if (missing)
     return { candidate: { kind: 'requested_missing_reply', answer: missing }, direct: true };
+  if (data?.action === 'missing' && data.reason === 'aggregate_only')
+    return { candidate: { kind: 'requested_missing_reply', answer: '不知道。' }, direct: true };
   const candidate = groundedAnswerCandidate(text, data);
   if (requestsVerbatim(text))
     return candidate?.kind === 'verbatim' ? { candidate, direct: true } : null;
@@ -522,6 +530,11 @@ export function installAnswerCheck(
       return next();
     pending.delete(request.sessionId);
     if (
+      entry.check.candidate?.kind === 'requested_missing_reply' &&
+      constrainedOutput(systemText())
+    )
+      return next();
+    if (
       entry.check.candidate?.kind === 'verbatim' &&
       messages[at].content?.some((b) => b.type !== 'text')
     )
@@ -564,10 +577,7 @@ export function installAnswerCheck(
         messages[at].content.length === 1 &&
         messages[at].content[0].type === 'text' &&
         messages[at].content[0].text.trim() === question &&
-        (!(handoff || period || linked) ||
-          !/(?:只|仅|必须|请|严格).{0,14}(?:选项|字母|代码|表格|JSON|XML)|(?:respond|return|output).{0,20}(?:JSON|XML|letter)/iu.test(
-            systemText(),
-          )) &&
+        (!(handoff || period || linked) || !constrainedOutput(systemText())) &&
         (!entry.namedSpeaker ||
           (Boolean(memoryOnlyMissingReply(systemText())) &&
             messages

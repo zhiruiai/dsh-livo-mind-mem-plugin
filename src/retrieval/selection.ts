@@ -41,6 +41,7 @@ import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { linkedRecall } from './linked-recall.js';
 import { reminderLookup } from '../language/current-settings.js';
+import { aggregateOnly, individualCostQuestion } from '../language/aggregate-only.js';
 import { dialogueWindow } from './dialogue-window.js';
 import { singleSpeakerRecall } from './single-speaker-recall.js';
 import { historicalSpeakerPassage, retrospectiveSpeaker } from './history-passage.js';
@@ -223,6 +224,11 @@ export async function selectMemory({
       local.action !== 'adapt'
     ) {
       const observations = engine.listObservations(query);
+      if (!excludedKeys.size && local.grounding !== 'direct' && individualCostQuestion(read.text)) {
+        const archive = engine.completeLookupSources(query);
+        if (archive && revision === engine.revision() && aggregateOnly(read.text, archive))
+          return early({ ...skipped, reason: 'aggregate_only' });
+      }
       if (
         read.speaker === read.subject &&
         read.audience.length === 1 &&

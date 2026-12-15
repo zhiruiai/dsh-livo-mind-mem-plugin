@@ -128,7 +128,8 @@ function resolveContext(
   }
   if (result.reason === 'confirm_external_action')
     return { action: 'clarify', reason: result.reason };
-  if (result.reason === 'different_owner') return { action: 'missing', reason: result.reason };
+  if (result.reason === 'different_owner' || result.reason === 'aggregate_only')
+    return { action: 'missing', reason: result.reason };
   if (
     [
       'mind_evidence',
