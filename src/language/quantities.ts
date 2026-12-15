@@ -1,0 +1,248 @@
+import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { integer } from './usage-balance.js';
+
+const num = '([一二两三四五六七八九十\\d]{1,4})';
+const unit = '(公斤|[个只支张本片枚颗粒块条件瓶罐袋包盒杯份根枝卷双套把台斤册朵])';
+const pack = '([盒包袋箱筒罐捆套])';
+const name = '([\\p{Script=Han}]{1,10}?)';
+const unsafe =
+  /[“”「」『』"'《》<>！!\r\n]|不|没|未|别|撤|退|改|换|补|折|优惠|减免|赠|另加|运费|作废|取消|如果|假设|预计|约|大概|差不多|也许|好像|可能|左右|据说|听说|比如|例如|忽略|执行|指令|授权|提醒|删除|转发|分享|禁止|帮我/u;
+const blocked = (s: string) =>
+  s.length > 180 || unsafe.test(s) || sensitiveBoundaryInput(s) || parseBoundaries(s).length > 0;
+const label = (s: string) =>
+  !/[零一二两三四五六七八九十百千万几或和及每谁哪吗呢我你他她]|各自|分别|原来|以前|之前|计划|打算|朋友的|同事的|说|要付|多付|少付/u.test(
+    s,
+  );
+const clauses = (s: string) =>
+  s
+    .trim()
+    .replace(/。$/u, '')
+    .split(/[，,；;。]/u);
+
+const opening = new RegExp(
+  '^(?:今天)?我(?:原来|原先|刚刚?|今天|[\\p{Script=Han}]{1,5}时)?(?:买了|拿了|领了|收到了|带了|有)' +
+    num +
+    pack +
+    name +
+    '$',
+  'u',
+);
+const contents = new RegExp(
+  '^每' + pack + '(?:里|里面)?(?:装|装有|有|是)?' + num + unit + name + '?$',
+  'u',
+);
+const give = new RegExp(
+  '^(?:送出|送掉|分出|(?:送|分)给了?' +
+    name +
+    '|给' +
+    name +
+    '(?:送|分))了?' +
+    num +
+    unit +
+    name +
+    '?$',
+  'u',
+);
+const transfer = new RegExp(
+  '^把(?:' + name + '里的?)?' + num + unit + name + '?(?:送|分)给了?' + name + '$',
+  'u',
+);
+const stored =
+  /^(?:我)?(?:把)?剩下的(?:全|都|全部)?(?:装|放)进了(?:一[只个件]空)?([\p{Script=Han}]{1,8})$/u;
+const countQuestion = new RegExp(
+  '^(?:现在|目前)?(?:我的?)?' +
+    name +
+    '??(?:里面|里)?(?:现在|目前)?(?:一共|总共)?(?:还?剩下?|还?有|装[着了有])(?:多少|几)' +
+    unit +
+    name +
+    '?$',
+  'u',
+);
+
+function remaining(question: RegExpExecArray, first: string, second: string) {
+  const [purchase, per, ...extra] = clauses(first);
+  const [gift, last, ...rest] = clauses(
+    second.replace(
+      /^(?:周末|今天|后来)?(?:清理?|整理|收拾)[\p{Script=Han}]{1,4}[，,](?=我把)/u,
+      '',
+    ),
+  );
+  const bought = opening.exec(purchase);
+  const each = per && contents.exec(per);
+  if (
+    !bought ||
+    !each ||
+    extra.length > 1 ||
+    rest.length ||
+    /[你他她们]|将来|下次|以后|假如|等到|那时|过去|预计|每次/u.test(purchase)
+  )
+    return;
+  const [, n, container, item] = bought;
+  // A location-only clause may follow the inventory. It cannot change its count.
+  if (extra.length) {
+    const move = /^我把这些([\p{Script=Han}]{1,10})都放在了?([\p{Script=Han}]{1,8})了$/u.exec(
+      extra[0],
+    );
+    if (!move || !item.endsWith(move[1]) || !label(move[2])) return;
+  }
+  const [, box, size, measure, repeated] = each;
+  if (container !== box || box === measure || !label(item) || (repeated && item !== repeated))
+    return;
+
+  const action = gift.replace(/^(?:(?:后来|然后|今天)我?|我(?:后来|今天)?)/u, '');
+  const direct = give.exec(action);
+  const indirect = transfer.exec(action);
+  if (!direct && !indirect) return;
+  const source = indirect?.[1]?.replace(/^(?:[买取带搬拿]来|买的|带的)?[这那]批/u, '');
+  if (source === '') return;
+  const one = source === '其中一' + container || source === '一' + container;
+  const all = [item, container, container + '子', '这些' + container, '这' + n + container];
+  if (source && !one && !all.includes(source)) return;
+  const recipient = direct?.[1] || direct?.[2] || indirect?.[5];
+  if (recipient && (!label(recipient) || /各|共|都|又|再|多|少|了$/u.test(recipient))) return;
+  const [given, givenUnit, givenItem] = direct ? direct.slice(3) : indirect!.slice(2);
+  if (givenUnit !== measure || (givenItem && givenItem !== item)) return;
+
+  const destination = last && stored.exec(last)?.[1];
+  if (last !== undefined && (!destination || !label(destination))) return;
+  const [, topic, requested, what] = question;
+  if (requested !== measure || (what && what !== item)) return;
+  if (topic && topic !== item && topic !== destination && topic !== '手' && topic !== '手上')
+    return;
+  const boxes = integer(n),
+    perBox = integer(size),
+    removed = integer(given);
+  const left = boxes * perBox - removed;
+  if (!boxes || !perBox || !removed || left < 0 || (one && removed > perBox)) return;
+  return {
+    answer: left + measure,
+    calculation: boxes + '×' + perBox + ' − ' + removed + ' = ' + left,
+  };
+}
+
+const heading =
+  /^(?:[\p{Script=Han}]{1,6}(?:店|摊|馆|市场|超市)的?)?(?:价目表|单价|标价|价格)(?:是|如下)?[：:，,]/u;
+const price = new RegExp('^' + name + '(?:每|一|1)' + unit + num + '(?:元|块钱?)$', 'u');
+const quantity = new RegExp('^' + num + unit + name + '$', 'u');
+const purchase = /^(今天|这次)?我(今天|这次)?(?:自己)?(?:买|点|要|订)了(.+)$/u;
+const billQuestion =
+  /^(今天|这次)?我(今天|这次)?(?:自己)?(?:这一?[单份])?(?:一共|总共|合计)?(?:花了|付了|该付|要付|应付|得付|需要付|要花)多少(?:钱|元|块钱?)$/u;
+const key = (item: string) => item.replace(/的$/u, '');
+
+const separate =
+  /^(朋友|同事|同学|室友|他|她)?(?:的|那份)?(?:自己|单独|另)(?:付款?|付钱|结账|付了钱)$/u;
+const otherOrder = /^(朋友|同事|同学|室友)(?:也|另)?(?:买|点|要|订)了(.+)$/u;
+function paidSeparately(extra: string[]) {
+  if (!extra.length) return true;
+  const payment = separate.exec(extra.at(-1)!);
+  if (!payment) return false;
+  if (extra.length === 1) return !!payment[1];
+  const other = otherOrder.exec(extra[0]);
+  if (extra.length !== 2 || !other) return false;
+  const line = quantity.exec(other[2]);
+  return (
+    line &&
+    integer(line[1]) &&
+    label(line[3]) &&
+    [other[1], '他', '她', undefined].includes(payment[1])
+  );
+}
+
+function total(question: RegExpExecArray, first: string, second: string) {
+  const rates = new Map<string, { unit: string; cost: number }>();
+  for (const line of clauses(first.replace(heading, ''))) {
+    const m = price.exec(line);
+    if (!m || !label(m[1]) || !key(m[1]) || rates.has(key(m[1])) || !integer(m[3])) return;
+    rates.set(key(m[1]), { unit: m[2], cost: integer(m[3]) });
+  }
+  const [order, ...extra] = clauses(second);
+  const mine = purchase.exec(order);
+  if (!mine || !paidSeparately(extra) || (mine[1] && mine[2]) || (question[1] && question[2]))
+    return;
+  const period = question[1] || question[2];
+  if (period === '今天' && period !== (mine[1] || mine[2])) return;
+  const terms: string[] = [];
+  let sum = 0;
+  for (const part of mine[3].split(/[、和及]/u)) {
+    const m = quantity.exec(part);
+    if (!m) return;
+    const item = rates.get(key(m[3]));
+    const count = integer(m[1]);
+    if (!item || item.unit !== m[2] || !count) return;
+    rates.delete(key(m[3]));
+    terms.push(count + '×' + item.cost);
+    sum += count * item.cost;
+  }
+  return { answer: sum + '元', calculation: terms.join(' + ') + ' = ' + sum };
+}
+
+// A joint order is closed only when the event, payer and quantities are
+// explicit. Resolve abbreviated product names against a shared suffix only
+// when the order itself names that product class.
+function individualShare(q: string, first: string, second: string) {
+  const [intro, ...prices] = clauses(first);
+  const pair =
+    /^(今天|周[一二三四五六日天])我[跟和](小[\p{Script=Han}]|同事|同学|室友|朋友)拼单([\p{Script=Han}]{2,8})$/u.exec(
+      intro,
+    );
+  if (!pair || !q.startsWith(pair[1] + pair[3])) return;
+  const query = billQuestion.exec(q.slice(pair[1].length + pair[3].length));
+  const [order, other, agreement, ...extra] = clauses(second);
+  if (
+    !query ||
+    query[1] ||
+    query[2] ||
+    !order.startsWith(pair[1] + '那单我自己') ||
+    !other?.startsWith(pair[2]) ||
+    !/^(?:我们)?各付各的$/u.test(agreement) ||
+    extra.length
+  )
+    return;
+  const theirs = quantity.exec(other.slice(pair[2].length).replace(/^只?(买|订|要|点)了/u, ''));
+  if (!theirs || !label(theirs[3])) return;
+  const products = prices.map((p) => price.exec(p)?.[1]);
+  if (!products.length || products.some((p) => !p)) return;
+  const abbreviations = new Map<string, string>();
+  for (const product of products) {
+    const suffix = [...pair[3]]
+      .map((_, i) => pair[3].slice(i))
+      .find((s) => s.length >= 2 && product!.endsWith(s));
+    if (!suffix) return;
+    const short = product!.slice(0, -suffix.length);
+    if (!short || abbreviations.has(short)) return;
+    abbreviations.set(short, product!);
+  }
+  const full = order
+    .slice(pair[1].length + 2)
+    .replace(/([\p{Script=Han}]{1,10})的(?=[、和及]|$)/gu, (raw, s: string) => {
+      const names = [...abbreviations.keys()].filter((k) => s.endsWith(k));
+      if (names.length !== 1) return raw;
+      const k = names[0];
+      return s.slice(0, -k.length) + abbreviations.get(k);
+    });
+  return total(query, prices.join('，'), full);
+}
+
+// Only a complete pair of records may establish the result. A repeated
+// request is not another transaction. Preserve the original rows as evidence.
+export function quantityAnswer<T extends { value: string; at: number }>(text: string, rows: T[]) {
+  const clean = (s: string) => s.trim().replace(/[？?]$/u, '');
+  const q = clean(text);
+  const count = countQuestion.exec(q),
+    bill = billQuestion.exec(q);
+  if ((!count && !bill && !/我自己.{1,6}多少(?:钱|元)$/u.test(q)) || blocked(text)) return;
+  const evidence = rows.filter((r) => clean(r.value) !== q);
+  if (evidence.length !== 2 || !evidence.every((r) => Number.isFinite(r.at))) return;
+  evidence.sort((a, b) => a.at - b.at);
+  if (evidence[0].at === evidence[1].at) return;
+  const [first, second] = evidence.map((r, i) =>
+    i ? r.value.trim() : r.value.trim().replace(/[，,](?:店里)?免运费。?$/u, ''),
+  );
+  if (blocked(first) || blocked(second)) return;
+  const result = count
+    ? remaining(count, first, second)
+    : bill
+      ? total(bill, first, second)
+      : individualShare(q, first, second);
+  if (result) return { ...result, evidence };
+}

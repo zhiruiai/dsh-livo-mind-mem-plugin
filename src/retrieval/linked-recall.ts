@@ -9,9 +9,13 @@ import { currentSetting } from '../language/current-settings.js';
 import { pairedBinding } from '../language/paired-bindings.js';
 import { thresholdRule } from '../language/threshold-rules.js';
 import { revisedFact } from '../language/revised-facts.js';
+import { changedField } from '../language/changed-fields.js';
 import { joinedLookup, joinedRule } from '../language/joined-rules.js';
 import { explicitFact } from '../language/explicit-facts.js';
 import { usageBalance } from '../language/usage-balance.js';
+import { quantityAnswer } from '../language/quantities.js';
+import { aliasAssignment } from '../language/alias-assignments.js';
+import { scopedAttribute } from '../language/scoped-attributes.js';
 
 // Relative words in an observation expire on the local calendar, including
 // between selecting a source and delivering an answer after midnight.
@@ -40,7 +44,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const text = read.text.trim();
   if (
     text.length > 150 ||
-    !/谁|哪|何处|何时|几|什么|多少|多久/u.test(text) ||
+    !/谁|哪|何处|何时|几|什么|多少|多久|怎么称呼我|怎么叫我/u.test(text) ||
     requestsVerbatim(text) ||
     read.speaker !== read.subject ||
     read.audience.length !== 1 ||
@@ -49,17 +53,24 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     return;
   const revision = engine.revision();
   const visible = engine.listObservations(read).filter((row) => row.id !== omitId);
-  const link =
+  const link:
+    | { answer: string; evidence: Observation[]; anchors?: string[]; calculation?: string }
+    | 'conflict'
+    | undefined =
+    changedField(text, visible) ??
     revisedFact(text, visible) ??
     joinedRule(text, visible) ??
     explicitFact(text, visible) ??
+    scopedAttribute(text, visible) ??
+    aliasAssignment(text, visible) ??
     currentSetting(text, visible) ??
     thresholdRule(text, visible) ??
     procedureException(text, visible) ??
     roleAssignment(text, visible) ??
     labelRoute(text, visible) ??
     pairedBinding(text, visible) ??
-    usageBalance(text, visible);
+    usageBalance(text, visible) ??
+    quantityAnswer(text, visible);
   if (!link || link === 'conflict') return link;
   if (
     ('calculation' in link || joinedLookup(text)) &&
@@ -70,7 +81,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   // amounts could miss a withdrawal or a second set of rates.
   const archive = engine.completeLookupSources(
     read,
-    'anchors' in link ? { anchors: link.anchors } : undefined,
+    link.anchors ? { anchors: link.anchors } : undefined,
   );
   if (
     !archive ||

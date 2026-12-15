@@ -32,7 +32,7 @@ const activity = new RegExp(
   'u',
 );
 
-function integer(token: string) {
+export function integer(token: string) {
   if (/^[1-9]\d{0,3}$/u.test(token)) return Number(token);
   if (token === '两') return 2;
   const d = (s: string) => '一二三四五六七八九'.indexOf(s) + 1;
