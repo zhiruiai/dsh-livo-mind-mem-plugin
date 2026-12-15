@@ -1,0 +1,531 @@
+{
+  "freeProtocolSha256": "669a06de94a963189581d869689acb5897c59c981de758007dad2b14302ecd9c",
+  "blindSha256": "8ede1cb41d37507c8ed18030fb74a7c5637f71c859b4c48b6ce2c4e1cfb44602",
+  "counts": [
+    {
+      "arm": "candidate",
+      "correct": 2,
+      "total": 24,
+      "nonUnanimous": 0
+    },
+    {
+      "arm": "mem0",
+      "correct": 3,
+      "total": 24,
+      "nonUnanimous": 0
+    }
+  ],
+  "candidateVsMem0": {
+    "candidateOnly": 0,
+    "referenceOnly": 1,
+    "bothCorrect": 2,
+    "bothWrong": 21,
+    "exactTwoSidedP": 1
+  },
+  "rows": [
+    {
+      "id": "zh-01",
+      "candidate": {
+        "answer": "九十厘米",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          1,
+          1,
+          1
+        ],
+        "correct": true
+      }
+    },
+    {
+      "id": "zh-02",
+      "candidate": {
+        "answer": "红旗",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-03",
+      "candidate": {
+        "answer": "周六下午",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-04",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-05",
+      "candidate": {
+        "answer": "我不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "南队周二下午使用了车1，周三上午使用了车2。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-06",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          1,
+          1,
+          1
+        ],
+        "correct": true
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          1,
+          1,
+          1
+        ],
+        "correct": true
+      }
+    },
+    {
+      "id": "zh-07",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-08",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-09",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-10",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-11",
+      "candidate": {
+        "answer": "下周要做一场带现场演示的访谈，我该给它留60分钟时间。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-12",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-13",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-14",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-15",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-16",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-17",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-18",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          1,
+          1,
+          1
+        ],
+        "correct": true
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          1,
+          1,
+          1
+        ],
+        "correct": true
+      }
+    },
+    {
+      "id": "zh-19",
+      "candidate": {
+        "answer": "负责签收的人收到样书后，直接交给负责验色的人。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-20",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-21",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-22",
+      "candidate": {
+        "answer": "我不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-23",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    },
+    {
+      "id": "zh-24",
+      "candidate": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      },
+      "mem0": {
+        "answer": "不知道。",
+        "votes": [
+          0,
+          0,
+          0
+        ],
+        "correct": false
+      }
+    }
+  ]
+}
