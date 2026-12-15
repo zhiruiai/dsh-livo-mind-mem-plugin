@@ -40,6 +40,7 @@ import { quotedDialogueSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { linkedRecall } from './linked-recall.js';
+import { namedItem } from '../language/scoped-attributes.js';
 import { reminderLookup } from '../language/current-settings.js';
 import { joinedLookup } from '../language/joined-rules.js';
 import { aggregateOnly, individualCostQuestion } from '../language/aggregate-only.js';
@@ -176,20 +177,35 @@ export async function selectMemory({
     if (lookup || linkQuestion) {
       const query = live ? { ...read, at: Date.now() } : read;
       const local = engine.recall(query);
+      // Consolidation can promote an item name to a direct field. Keep the
+      // concise answer only when the original observation still agrees.
+      const subject = namedItem(query.text);
+      const directName =
+        subject &&
+        local.grounding === 'direct' &&
+        local.key === subject + '的名字' &&
+        local.evidence.length === 1;
       if (
         linkQuestion &&
         (local.reason === 'no_usable_evidence' ||
           local.kind === 'episode' ||
           local.reason === 'ambiguous_topic' ||
           (local.reason === 'supported_memory' &&
-            local.grounding !== 'direct' &&
+            (local.grounding !== 'direct' || directName) &&
             local.action === 'explicit'))
       ) {
         const linked = linkedRecall(engine, query);
         if (linked === 'unavailable' || revision !== engine.revision()) return early(skipped);
         if (linked === 'conflict')
           return early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
-        if (linked) return early({ ...dialogueDecision(linked.evidence), reason: 'linked_recall' });
+        if (
+          linked &&
+          (!directName ||
+            (linked.answer === local.value &&
+              linked.evidence.length === 1 &&
+              linked.evidence[0].id === local.evidence[0].id))
+        )
+          return early({ ...dialogueDecision(linked.evidence), reason: 'linked_recall' });
       }
       if (
         lookup &&

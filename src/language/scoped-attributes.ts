@@ -21,10 +21,13 @@ function name(value: string) {
     return candidate;
 }
 
+export function namedItem(text: string) {
+  return /^我给([\p{Script=Han}\d]{2,12})(?:取|起)了?什么名字[?？]?$/u.exec(text.trim())?.[1];
+}
+
 function scopeFor(q: string): Scope | undefined {
-  const naming = /^我给([\p{Script=Han}\d]{2,12})(?:取|起)了?什么名字$/u.exec(q);
-  if (naming) {
-    const subject = naming[1];
+  const subject = namedItem(q);
+  if (subject) {
     return {
       subject,
       property: /命名|名字|起名|取名|叫/u,

@@ -12,6 +12,29 @@ const resolve = (q, ...rows) =>
   )?.answer;
 const names = '我给第二台相机取名叫“游云”，朋友给他的相机起名叫“小花”。';
 const named = '我给第二台相机取了什么名字？';
+test('a structured name and its original statement yield the same concise answer', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const scope = { role: 'assistant', speaker: 'owner', subject: 'owner', audience: ['owner'] };
+  const write = (text, at) =>
+    engine.write({ ...scope, id: 'w' + at, at, text, captureEpisodes: 'conversation' });
+  write('我给第二台相机取名叫“游云”。', 1);
+  write('我给第一台相机取名叫“晚秋”。', 2);
+  const read = { ...scope, text: named, at: 3 };
+  const local = engine.recall(read);
+  assert.equal(local.grounding, 'direct');
+  const resolve = async (read) =>
+    (await selectMemory({ engine, read, mind: true, reasoner: false })).result;
+  const answer = await resolve(read);
+  assert.equal(answer.reason, 'linked_recall');
+  assert.equal(verifyLinkedAnswer(engine, read, answer.evidence, 'q'), '游云');
+  assert.notEqual(
+    (await resolve({ ...read, audience: ['owner', 'visitor'] })).reason,
+    'linked_recall',
+  );
+  write('我给第二台相机改名了。', 4);
+  assert.notEqual((await resolve({ ...read, at: 5 })).reason, 'linked_recall');
+});
 test('names stay attached to a particular item, even across repeated questions', () => {
   assert.equal(resolve(named, names, named), '游云');
   for (const other of [
