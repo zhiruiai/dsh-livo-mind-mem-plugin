@@ -1,0 +1,21 @@
+{
+  "suite": "desktop-core-v7",
+  "casesSha256": "f21fdcb7e62af71fafc043400780f3898e2f623522433364000582e94a996097",
+  "goldSha256": "88fcfa0fb7306e56992827c241587901c7254e5dc07caadc19617c65c540d985",
+  "baselineSha256": "d792131839f7dc436d3ae17ad81fe3a49aa4c4d58e9235127f8b065a5befa33d",
+  "cases": 16,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "Fresh independently authored Chinese desktop dialogues, four each on multi-person responsibility or ownership, changes and exclusions, two-hop links, and conditional rules or insufficient evidence. Balanced correct letters. The author has access to v6 input examples and keys only. Freeze the RC24 candidate before inspecting new cases, keys or outcomes. No later version or development replay may replace it.",
+  "writes": "Two native DSH input sessions per plugin and a new workspace for each case. Use the Chinese local preset, same Qwen2.5-1.5B-Instruct Q5_K_M and BGE. RC22 is the plugin baseline. Mem0 OSS 3.3.1 uses two independent Memory.add calls per distinct user with infer:true. Use Qwen with 16384 context and a 2048 generation limit for extraction. Memory.search sees the question alone. Give the same real DSH reader both top results in native order, with no clipping. This was the strongest Mem0 configuration in the v6 sensitivity analysis.",
+  "answers": "Fresh DSH 0.2.2-rc.5 headless sessions, same question, instruction and choices for all arms. Keep the original v6 final reader (8192 context, 64 generation limit); the plugins control their own evidence. No choice, reference label or scoring information enters retrieval. Preserve received context and first final answer. No score-driven retries or exclusions.",
+  "scoring": "Pass this sample only if RC24 gets strictly more first final answers correct than native full-result Mem0. Exactly one uppercase letter matching gold after trimming whitespace. Malformed answers, blank replies and failed SDK writes count as incorrect. Retain empty searches. Report RC22 separately, paired discordances and two-sided exact McNemar p. No claim of general superiority based on point estimates."
+}

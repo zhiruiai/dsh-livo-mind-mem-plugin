@@ -97,9 +97,10 @@ try {
       const found = await memory.search(scene.query, { topK: 2, filters: { user_id: userId } });
       assert.ok(found.results.every((r) => r.metadata.scene === userId));
       const results = found.results.map((r) => r.memory);
-      const context = verbatim
-        ? results.join('\n')
-        : results.map((s) => [...s].slice(0, 160).join('')).join('\n');
+      const context =
+        verbatim || protocol.fullNativeResults === true
+          ? results.join('\n')
+          : results.map((s) => [...s].slice(0, 160).join('')).join('\n');
       rows.push({ id: scene.id, writes, results, context, audit, sdkErrors, writeFailed: false });
     } catch (error) {
       rows.push({
