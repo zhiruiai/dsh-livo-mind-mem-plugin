@@ -213,11 +213,6 @@ function selectedLines(
   }
   if ([...line].length > budget) return [];
   const intent = data.tentativeIntent;
-  if (
-    intent?.startsWith('相关分句：') &&
-    !line.includes(intent.slice('相关分句：'.length).slice(1, -1))
-  )
-    return [line];
   return typeof intent === 'string' && intent && [...(line + intent)].length < budget
     ? [line, intent]
     : [line];

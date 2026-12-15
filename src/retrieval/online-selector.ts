@@ -31,12 +31,10 @@ interface Proposal {
   keys: string[];
   sourceIds: string[];
   intent: string;
-  focus?: string;
   veto?: 'no_factual_request';
 }
 
 interface OnlineRequest extends ModelRoute {
-  locateClause?: boolean;
   text?: string;
   role?: string;
   recent?: string[];
@@ -159,26 +157,15 @@ function unsupportedLookup(text: string, chosen: Option[]) {
 interface SelectorAnswer {
   intent: keyof typeof directions;
   ids: number[];
-  focus?: string;
 }
 
-function isSelectorAnswer(
-  value: unknown,
-  limit: number,
-  count: number,
-  locate: boolean,
-): value is SelectorAnswer {
+function isSelectorAnswer(value: unknown, limit: number, count: number): value is SelectorAnswer {
   if (!value || typeof value !== 'object' || !('intent' in value) || !('ids' in value))
     return false;
   return (
     typeof value.intent === 'string' &&
     Object.hasOwn(directions, value.intent) &&
-    Object.keys(value).every(
-      (k) =>
-        k === 'ids' ||
-        k === 'intent' ||
-        (locate && k === 'focus' && 'focus' in value && typeof value.focus === 'string'),
-    ) &&
+    Object.keys(value).every((k) => k === 'ids' || k === 'intent') &&
     Array.isArray(value.ids) &&
     value.ids.length <= limit &&
     value.ids.every((n) => Number.isInteger(n) && n >= 1 && n <= count) &&
@@ -221,7 +208,6 @@ function resolve(
     keys: [...new Set(chosen.map((r) => r.key))],
     sourceIds: [...new Set(chosen.map((r) => r.id))],
     intent: chinese ? zh : en,
-    ...(answer.intent === 'fact' && bounded(answer.focus, 24) && { focus: answer.focus }),
   };
 }
 
@@ -273,7 +259,6 @@ export async function selectOnlineEvidence({
   maxSelected = 3,
   allowFact = true,
   behaviorOnly = false,
-  locateClause = false,
 }: OnlineRequest = {}): Promise<Proposal | null> {
   signal?.throwIfAborted();
   if (
@@ -291,17 +276,6 @@ export async function selectOnlineEvidence({
   if (!rows.length) return null;
   const limit = clamp(maxSelected, 3, 4),
     chinese = /\p{Script=Han}/u.test(text);
-  const locate =
-    locateClause &&
-    chinese &&
-    !behaviorOnly &&
-    allowFact &&
-    rows.every((r) => r.view.mode === 'explicit') &&
-    rows.some((r) => /[，,；;]/u.test(r.view.source ?? r.view.value));
-  const guide = locate
-    ? zhPolicy +
-      ' 如果查事实，先核对更新、例外和人物归属。可在同一 JSON 另加 focus 字段，从选中原文逐字复制最相关的一个短分句，保留主语，不改写。不能确定时省略。'
-    : zhPolicy;
   const message = JSON.stringify({
     role: bounded(role, 100) ? role : undefined,
     recent: Array.isArray(recent) ? recent.slice(-3).filter((s) => bounded(s, 260)) : [],
@@ -326,7 +300,7 @@ export async function selectOnlineEvidence({
       purpose: 'dsh-mind-mem-plugin',
       temperature: 0,
       maxTokens: behaviorOnly ? 8 : 80,
-      system: behaviorOnly ? scenePolicy : chinese ? guide : enPolicy,
+      system: behaviorOnly ? scenePolicy : chinese ? zhPolicy : enPolicy,
       messages: [{ role: 'user', content: [{ type: 'text', text: message }] }],
     });
     let answer = await Promise.race([readSelection(stream, active), stop]);
@@ -342,7 +316,7 @@ export async function selectOnlineEvidence({
         return null;
       answer = answer ? { intent: 'adapt', ids: [answer] } : { intent: 'skip', ids: [] };
     }
-    if (!isSelectorAnswer(answer, limit, rows.length, locate)) return null;
+    if (!isSelectorAnswer(answer, limit, rows.length)) return null;
     const result = resolve(answer, rows, chinese, text);
     if (result && answer.intent === 'fact' && !allowFact)
       return { ...empty(), veto: 'no_factual_request' };

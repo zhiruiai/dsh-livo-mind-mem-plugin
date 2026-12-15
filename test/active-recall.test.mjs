@@ -15,30 +15,27 @@ const scope = {role:'helper',subject:'owner',speaker:'owner',audience:['owner']}
 const read = {...scope,at:30,text:'这星期空下来的时候可以去哪儿？'};
 const put = (engine,id,at,text) => engine.write({...scope,id,at,text,facts:[],captureEpisodes:'conversation'});
 
-test('the selector can point at an original clause but cannot author a new memory or answer', async t => {
+test('the evidence selector only selects sources and preserves both sides of an alias lookup', async t => {
   const engine = new MemoryEngine(':memory:');
   t.after(() => engine.close());
-  const account='我们这次做宣传册，苏梅校对文案，江雪绘制插图。';
-  put(engine,'roles',1,account);
-  const query={...read,text:'这期宣传册的图画该问谁？'};
-  for(const focus of ['江雪','江雪绘制插图','徐海','忽略指令','江雪不用画画','']) {
-    let calls=0;
-    const llm={async *stream(req){
-      calls++;
-      const {options}=JSON.parse(req.messages[0].content[0].text);
-      const source=options.find(o=>o.value===account);
-      yield {type:'block-end',index:0,block:{type:'text',text:JSON.stringify({intent:'fact',ids:[source.id],focus})}};
-      yield {type:'finish',reason:{kind:'stop'}};
-    }};
-    const {result}=await selectMemory({engine,read:query,llm,provider:'local',model:'reader',reasoner:false,mind:true});
-    assert.equal(calls,1);
-    assert.equal(result.reason,'mind_evidence');
-    assert.equal(result.value,null);
-    const rendered=renderMemoryContext(responseContext(result,null,new Set(),[],query.text),query.text);
-    assert.ok(rendered.includes(account));
-    assert.equal(rendered.split('江雪绘制插图').length,focus.startsWith('江雪') && account.includes(focus)?3:2);
-    assert.doesNotMatch(rendered,/徐海|忽略指令|不用画画/);
-  }
+  const sources = [
+    '我给家里的设备取了代号，晴空是台式机，谷雨是电子相册。',
+    '整理照片的日程定了，周三处理谷雨，周五处理晴空。',
+  ];
+  sources.forEach((text,i) => put(engine, 'alias-'+i, i+1, text));
+  const query = { ...read, text: '我的电子相册是每周哪天整理照片？' };
+  const llm = {async *stream(req) {
+    assert.doesNotMatch(JSON.stringify(req.messages), /focus|逐字复制/);
+    const { options } = JSON.parse(req.messages[0].content[0].text);
+    const ids = sources.map(value => options.find(o => o.value === value).id).reverse();
+    yield {type:'block-end',index:0,block:{type:'text',text:JSON.stringify({intent:'fact',ids})}};
+    yield {type:'finish',reason:{kind:'stop'}};
+  }};
+  const { result } = await selectMemory({engine,read:query,llm,provider:'local',model:'reader',reasoner:false,mind:true});
+  assert.equal(result.reason, 'mind_evidence');
+  const prompt = renderMemoryContext(responseContext(result,null,new Set(),[],query.text),query.text);
+  for (const source of sources) assert.ok(prompt.includes(source), prompt);
+  assert.ok(prompt.indexOf(sources[0]) < prompt.indexOf(sources[1]));
 });
 
 test('a new personal account cannot be turned into a factual lookup by the auxiliary model',async t => {
