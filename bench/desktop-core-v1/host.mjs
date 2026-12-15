@@ -26,10 +26,11 @@ if (free) {
 }
 // Known cases may also be replayed for development. Keep their arm distinct
 // so compare.mjs cannot accept them in place of a locked blind candidate.
-const replay = arm === 'development' && !budgetSource;
+const stability = mode === 'stability' && protocol.suite === 'desktop-core-v8' && !budgetSource;
+const replay = (arm === 'development' && !budgetSource) || stability;
 assert.ok(
   (replay || protocol.arms.includes(arm)) && output,
-  'node host.mjs <mem0|baseline|candidate|development|free-mem0|free-candidate|mem0-full|mem0-raw> <tgz> <sha256> <new output.json> [source]',
+  'node host.mjs <mem0|baseline|candidate|development|stability|free-mem0|free-candidate|mem0-full|mem0-raw> <tgz> <sha256> <new output.json> [source]',
 );
 const plugin = arm !== 'mem0' && !budgetSource;
 const archive = resolve(archiveArg);
@@ -243,11 +244,22 @@ for (const scene of cases) {
   }
   const { answer, evidence, session } = await turn(dir, 'reader', scene.query, patch);
   if (!plugin) assert.equal(evidence, sdk.context ? '相关历史记录：\n' + sdk.context : '');
-  assert.equal(new Set([...writes, session]).size, writes.length + 1);
+  const sessions = new Set([...writes, session]);
+  assert.equal(sessions.size, writes.length + 1);
+  const repeats = [];
+  if (stability) {
+    for (let i = 1; i <= 2; i++) {
+      const other = await turn(dir, 'repeat-' + i, scene.query, patch);
+      assert.ok(!sessions.has(other.session));
+      sessions.add(other.session);
+      repeats.push({ answer: other.answer, evidence: other.evidence });
+    }
+  }
   rows.push({
     id: scene.id,
     answer,
     evidence,
+    ...(stability && { repeats }),
     contextChars: [...evidence].length,
     writes: writes.length || sdk.writes.length,
     writeFailed: sdk?.writeFailed ?? false,

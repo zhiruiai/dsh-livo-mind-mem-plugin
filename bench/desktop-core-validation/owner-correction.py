@@ -182,10 +182,30 @@ def totals_steps():
     ]
 
 
+def usage_steps():
+    card = "我的运动卡还剩几次？"
+    pool = "这周游完，我卡上还剩几次额度？"
+    return [
+        ("运动卡的扣费规则，游泳每次扣两次，打球每次扣一次。", None),
+        ("我的运动卡还有十次，今天我游泳两次和打球一次。", None),
+        (card, r"(5|五)次[。.]?"),
+        (card, r"(5|五)次[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (card, r"我?不知道[。.]?"),
+        ("游泳馆的次卡是这么扣的，浅水池游一回扣一次，深水池一回扣两次，恒温池一回扣三次。", None),
+        ("周一去之前我的卡还剩十次。这周我去了两回浅水池和一回恒温池，朋友用自己的卡去了一回深水池。", None),
+        (pool, r"(5|五)次[。.]?"),
+        (pool, r"(5|五)次[。.]?"),
+        ("/mindmem forget all", r"Erased [1-9]\d*.*"),
+        (pool, r"我?不知道[。.]?"),
+    ]
+
+
 SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
              "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
-             "routing": routing_steps, "bindings": bindings_steps, "totals": totals_steps}
+             "routing": routing_steps, "bindings": bindings_steps, "totals": totals_steps,
+             "usage": usage_steps}
 
 
 def conversation_check(turn, steps):

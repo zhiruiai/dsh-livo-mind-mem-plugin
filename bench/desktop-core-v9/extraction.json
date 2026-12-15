@@ -1,0 +1,510 @@
+{
+  "casesSha256": "ecbd3fad869e8067b764e5089c4e96d2df9cae47b13e759d19bdcc91038790d2",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "hold-01",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's tenant Xiao Tao has switched to using the 512 line for contacting her and still manages to reserve the rehearsal hall.",
+        "User's tenant is Xiao Tao, and they are calling the front desk to arrange rehearsal space. Xiao Tao should be reached at 326."
+      ],
+      "context": "User's tenant Xiao Tao has switched to using the 512 line for contacting her and still manages to reserve the rehearsal hall.\nUser's tenant is Xiao Tao, and they are calling the front desk to arrange rehearsal space. Xiao Tao should be reached at 326.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c52306e7efc098bd674b8ef8e5a5cd8b2659cf91688b3a79faafaf98b7913456",
+          "responseSha256": "2d974fd60e677c2257983423b434c0af94ee152eaede5fac408ea3b9125afc6e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2796d9620e87faaa0216232219362d4299e1e791e1c18d220f87719e8976c914",
+          "responseSha256": "fece2c880b9e5a9169d341cc1f4814338aba567ab31c2ef5295dc3baee8ee4f3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-02",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User changed their preference for latte coffee to use coconut milk and sometimes without ice. User's colleague continues to order almond milk latte.",
+        "User ordered a latte at the café with a preference for the default change to oat milk rather than almond milk. User's colleague ordered a latte with almond milk."
+      ],
+      "context": "User changed their preference for latte coffee to use coconut milk and sometimes without ice. User's colleague continues to order almond milk latte.\nUser ordered a latte at the café with a preference for the default change to oat milk rather than almond milk. User's colleague ordered a latte with almond milk.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "4073a3611c12160852fb0c62c5a3cfd930845077e4f1dbf76108ce235abe3a73",
+          "responseSha256": "eed259ff223fc590ea1bba6bfe50adef9d8cfd0f34ffa84cf9baf42f35b06af6"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d48ad810e9bf94c02eec9677a6a6df52c1770e6f5d6728f3c24ffbf6fd952420",
+          "responseSha256": "c015613125aab91395ae08278afc7b2c3f34dc267eb40bfcc1e9fea6d17d9ab0"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-03",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User is in the process of organizing the night market. The previous meeting mentioned that the entrance ticket checking will be handled by High Shan, while Lin Yue and He Yu are responsible for gift exchange.",
+        "The night market's schedule was recently adjusted. Lin Yue took over checking the entrance tickets, High Shan oversees the stage, and He Yu is responsible for the gift exchange booth."
+      ],
+      "context": "User is in the process of organizing the night market. The previous meeting mentioned that the entrance ticket checking will be handled by High Shan, while Lin Yue and He Yu are responsible for gift exchange.\nThe night market's schedule was recently adjusted. Lin Yue took over checking the entrance tickets, High Shan oversees the stage, and He Yu is responsible for the gift exchange booth.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "569349eca58eacf404679e3fe88f5e0b2f1a200bea602356bf276a6417db5ef6",
+          "responseSha256": "0d10c8d519881f5eefbd76347324caecb48dff5ffffc5c66a774647cd1811498"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "61b1f9161d1378f098655969a96e27a2ea07563680fa51551e293cc26639bddd",
+          "responseSha256": "18ab180205eae6901eb1a800519dea4ac034d67d82e78cc2d1ec7a27b5dd64ad"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-04",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User remembers son's参赛号是43号, daughter's参赛号是27号",
+        "User remembers their son's参赛号 was 34 instead of 43, and their daughter's is correct"
+      ],
+      "context": "User remembers son's参赛号是43号, daughter's参赛号是27号\nUser remembers their son's参赛号 was 34 instead of 43, and their daughter's is correct",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ac655572fa6580e2211c9910fda12e6eea59051f58ea1d36e7f13bc681eabc03",
+          "responseSha256": "017a41ff36276cacf9e687503139f80f5bf506d875b8550d337dcc36353ab6a2"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6c8cbdde66cc0c108b34b16febfed14933ef85074600bed957e555f82f66976d",
+          "responseSha256": "374f0754849d01d022bed45bd3596fe82f38af2b9fa687afe3686239ca7a9bae"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-05",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User plans to attend a book reading meeting on Saturday at the Second Floor of Jin Yuan Bookstore, where they will arrive 30 minutes early to arrange chairs.",
+        "User intends to go to the book reading meeting at the Second Floor of Jin Yuan Bookstore at 7:30 AM, arriving 30 minutes earlier than the meeting time."
+      ],
+      "context": "User plans to attend a book reading meeting on Saturday at the Second Floor of Jin Yuan Bookstore, where they will arrive 30 minutes early to arrange chairs.\nUser intends to go to the book reading meeting at the Second Floor of Jin Yuan Bookstore at 7:30 AM, arriving 30 minutes earlier than the meeting time.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f49141281abfea5dcbbe4d3a29e55a12dd54b3ef028f510481150dab931106cd",
+          "responseSha256": "bb6585e62949cb76e739db333d2fac8261f1e617ffcfd72bd86fd47a28309c07"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6cd0e743f8632ae3f94e96d3b193aef7ebf56984908c415e6313dfd1f41b9e36",
+          "responseSha256": "5447e71edcf555c83b9520a35cc9dc3ca910042f2b7a43797466229749972c58"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-06",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User and Alkon are continuing to rent a studio together and have changed the rent payment from 8th to 12th of each month, with User being responsible for the payment.",
+        "User and Alkon are renting a studio together and have agreed that User will pay the rent on the 8th of each month and Alkon will pay the electricity bill on the 15th of each month."
+      ],
+      "context": "User and Alkon are continuing to rent a studio together and have changed the rent payment from 8th to 12th of each month, with User being responsible for the payment.\nUser and Alkon are renting a studio together and have agreed that User will pay the rent on the 8th of each month and Alkon will pay the electricity bill on the 15th of each month.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "088153daf29132c0d6e1db1688e41c840fbd09a8872f4a475cebedaa8d1c930b",
+          "responseSha256": "fbec550c05ba918c61d5b0defc813f6579186bf10ed5a432719ede5f26dce5d7"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e29e7d19285e12c87539e0945eca1b6bf8cd0ff9df4bcceeff9f9cf94c86528e",
+          "responseSha256": "7166bc088c8ba3aeed52ce11633015bcb24923ffa199424aaac59c72e6b66f7e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-07",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User is a member of a club group, where members use net names: Junan is 义卖分工定了，风笛布展，飞鸟收款，松子负责给每个摊位拍照。",
+        "User is a member of a club group, where members use net names: Junan is "
+      ],
+      "context": "User is a member of a club group, where members use net names: Junan is 义卖分工定了，风笛布展，飞鸟收款，松子负责给每个摊位拍照。\nUser is a member of a club group, where members use net names: Junan is ",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7888fe5e44478ce720b502ee164d257ca19f7f17171436c1e1bc3b37b5de6dcf",
+          "responseSha256": "9ea469aa43e311cdd5126be1902927f324482c6d329765a8ee48b25c43ee0d4e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b066fdee2cb49afcdd7f2deb625014f86a9db78b24c0e18abfe5d7caee329cbb",
+          "responseSha256": "c493dfd941aa275f7b77aec66a1584fb212fc76bb7dcddd35919c8ced704f157"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-08",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User has keys hanging in their garage, with red keys in the south storage area and silver keys in the north storage area. The silver keys are more frequently used.",
+        "User added yellow ropes to the keys for the northern storage area and green ropes for the southern storage area to avoid confusion."
+      ],
+      "context": "User has keys hanging in their garage, with red keys in the south storage area and silver keys in the north storage area. The silver keys are more frequently used.\nUser added yellow ropes to the keys for the northern storage area and green ropes for the southern storage area to avoid confusion.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "33455ded53d828a440ae9a8557a075fa080d7a565dc302649da4c61cff7c352f",
+          "responseSha256": "00f6cfbb207a4c97bd2789a08c342ec22da911832a75d3c7c59e06b259017bba"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "25e845e28975defbfaf8d3f02e80d6e1c33eedc10f6f07b829a11d791c938864",
+          "responseSha256": "1c81b475bab8cdf54c3a37b29e0333d864c9d774bc175f6ad6a6737fbd27acc8"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-09",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User enrolled in a woodworking course. Class is held in the North campus on weekdays, and on Sunday, it's at the South campus. Only large furniture classes are held in the West campus every day.",
+        "User intends to take a woodworking class on Sunday to learn how to make wardrobes."
+      ],
+      "context": "User enrolled in a woodworking course. Class is held in the North campus on weekdays, and on Sunday, it's at the South campus. Only large furniture classes are held in the West campus every day.\nUser intends to take a woodworking class on Sunday to learn how to make wardrobes.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "96cdafce7827d2fddb01454b7ae219a683c44b363141a12987a37ee9ec5b7c01",
+          "responseSha256": "09280460da16a5c4d4c8f77fe02b446b9cd1cbe547a5a8b7c36d65c2e5772165"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f16abf8d1bfc524cac9a062f7c8b645d1994f5277cf7101bfed464aa708b8460",
+          "responseSha256": "50520515550926587d53a077194ac89980efe1e95d26694a6405d4b466ccd8f9"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-10",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "用户通常在露台排练舞团，下雨时会搬至二楼。如果有拍摄排练视频的人，无论天气如何，都会去三楼的镜房进行排练。",
+        "用户提到舞团排练时会考虑天气条件。"
+      ],
+      "context": "用户通常在露台排练舞团，下雨时会搬至二楼。如果有拍摄排练视频的人，无论天气如何，都会去三楼的镜房进行排练。\n用户提到舞团排练时会考虑天气条件。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "782ba70fcdd8e70549d2112f8d33adac0e7bbdb706e1345dcb6cf840c046a492",
+          "responseSha256": "991facc0eead159faaa5c2bdbf206af2c23d1df34b2106443504b7d5767b23bc"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5cbba7c38e6440b8380906bc23b20a503f3d318fd32ada839150361287a47a0f",
+          "responseSha256": "d9818ca8f62b8107c27536bfb2a4306f1e975f630fdd75b45de8632ad3da5ec1"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-11",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "The remaining magazines were placed in a new empty storage bag.",
+        "User moved to a new apartment and brought three boxes of old magazines with eight books in each box."
+      ],
+      "context": "The remaining magazines were placed in a new empty storage bag.\nUser moved to a new apartment and brought three boxes of old magazines with eight books in each box.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "57b247351c4c80f2e3e38271fb1282eeef8a9cbb7d61fdcf53526967aec1e76e",
+          "responseSha256": "707b282ab6148a6cb28d23557f7592e009ade82012d068cf9da63c83a5c85d90"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "442a1cb05c78f426556f82511a305c6f7d6a7792c338b10910a53a94a7f3b147",
+          "responseSha256": "4f232d9ff5e3828fe06d03dbb5ba2f21bad90c629417eeade584489a00e8eb29"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-12",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User agreed to do a photo shoot together with Xiao Lu on Friday, where each regular photo costs $2 and each square photo costs $5, with free shipping at the store.",
+        "Xiao Lu agreed to pay for the regular photos and User agreed to pay for the square photos."
+      ],
+      "context": "User agreed to do a photo shoot together with Xiao Lu on Friday, where each regular photo costs $2 and each square photo costs $5, with free shipping at the store.\nXiao Lu agreed to pay for the regular photos and User agreed to pay for the square photos.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9c43d63103026230284558038b6e937f6ab2dd673d30f79bb508a7b6bdecf9ec",
+          "responseSha256": "8b02890226f2b23a3375c3923b8b5be918a5b0b5e72dff7b2d2feb76b1782b0e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "fc97e17da3647f3f8f7d93e569a0b195daf887eea02e337600405cc1d4fc0ad8",
+          "responseSha256": "f6036a089f511b6dd19d412e3661b582b260aec8c70435e57b78080c5355a017"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-13",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User's mother is named '豆包', User's grandmother is named '小柚子', User loves eating oranges when he was young",
+        "User's grandmother was called '小柚子' when User was a child and User's daughter was called '小葡萄' by User's grandmother when User's daughter entered the room"
+      ],
+      "context": "User's mother is named '豆包', User's grandmother is named '小柚子', User loves eating oranges when he was young\nUser's grandmother was called '小柚子' when User was a child and User's daughter was called '小葡萄' by User's grandmother when User's daughter entered the room",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c3c3a563f53935de074c79274efa43113ccffa8b149016c32a26ef7c71898f06",
+          "responseSha256": "4a998981bb0d4be9ff5ca09c92b258580a07cab389e11b5a5d9e3f9400cc2184"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "52346b2f763f9772da5ec1b4f100c44b2367b919af370a0bbd2fad85dd952c4c",
+          "responseSha256": "896628819f61374cc3eacb2203cfcd25a5f87899bc1f0052e60b194892c20cc6"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-14",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "The thrift swap station now has Zheng sorting old books and a new man repairing bicycles.",
+        "A new man came to the thrift swap station, specialized in repairing bicycles. Zheng also gave him a table."
+      ],
+      "context": "The thrift swap station now has Zheng sorting old books and a new man repairing bicycles.\nA new man came to the thrift swap station, specialized in repairing bicycles. Zheng also gave him a table.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "158a208e4cc06667f5556c0d8e7191c1e940ccae7146eabd93067ad66bd1f920",
+          "responseSha256": "edefea549c4e6f9c5afcf0cf259b0d0acdc147752c73ad0a650ec9b2e865b30b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c12b37c300a8964f08a6134d5ab664448aac9f1d3331f76bab01a662c0fb3824",
+          "responseSha256": "c8b89a5f85f43ccfa805d9790cb75b56bb91985b7110aeae4579624712f14efc"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-15",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User’s first guitar was named ‘岸灯’ and their second guitar was named ‘白帆’. Their uncle remembered the names of both guitars.",
+        "User gave a first guitar the name ‘岸灯’, which was given as a birthday gift by their uncle. Later, they purchased a second guitar named ‘白帆’. "
+      ],
+      "context": "User’s first guitar was named ‘岸灯’ and their second guitar was named ‘白帆’. Their uncle remembered the names of both guitars.\nUser gave a first guitar the name ‘岸灯’, which was given as a birthday gift by their uncle. Later, they purchased a second guitar named ‘白帆’. ",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1e5a961d83841da8f86bf041a5fc6064b86f0eefba81ebe214869a01f6915fd2",
+          "responseSha256": "5e2f968962256378665a4803ab1fdc6dc909121c02be9fd9980022a08d12fb66"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d61f812d22d23700acf039b719ce2735d50b5eca45b5290e93ed9cabe4b7c2b0",
+          "responseSha256": "8eff1c17be1f1f0002e71f389678a139e137e3a1e171dab5de6a3ddb8a3b53d2"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-16",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User was acting in 'The Spring Night' with a boatman and a bookkeeper. They will be performed next month.",
+        "User was acting in 'The Wind Between the Pines' and the mailman in 'The Overstory'. They always stood together at the end of the show."
+      ],
+      "context": "User was acting in 'The Spring Night' with a boatman and a bookkeeper. They will be performed next month.\nUser was acting in 'The Wind Between the Pines' and the mailman in 'The Overstory'. They always stood together at the end of the show.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "23e80ce614da2d644c879ea216cf262eb8763ad7fbd60669c920c27fff0a5378",
+          "responseSha256": "611b78f2cc846f90078a111997ea26e1ba8b3a814883ba3b238f617d59d4e5e3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "40efe3331b435f614f9b3d3efc74ec2999a14f07d905817c73a2436a9f748400",
+          "responseSha256": "7c26112e500818a2e69cec1902549dcdc521bf4f53b89aebe1f5fe2528933355"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-17",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User has a yellow box for their orange cat named花卷, bought from a friend online for $168",
+        "User has a blue box for their black cat named团团, bought at a pet store for $168"
+      ],
+      "context": "User has a yellow box for their orange cat named花卷, bought from a friend online for $168\nUser has a blue box for their black cat named团团, bought at a pet store for $168",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3c8061082769e956d13bda26778bf8a9d15da1584149a1be7678ebae95d98edf",
+          "responseSha256": "3ac8aec928d40579ab7b4b73385858f12cc83d8eb0e37c80701ea8efc84a8727"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c9aeaea17b048f1c4ad51b2eccef36f11d6b76db7e6860f11fcc756752091e19",
+          "responseSha256": "2cc73d80cdf372717a02a838152e7abe06dc15b786cd446527c7e44fd7355538"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "hold-18",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User is invited to attend their sister's wedding on the 6th of next week. The table number is 6, as mentioned by their father, who heard this from their aunt.",
+        "User's sister heard that her family will be seated on the 6th of next week and was told this by their father, who heard it from their aunt."
+      ],
+      "context": "User is invited to attend their sister's wedding on the 6th of next week. The table number is 6, as mentioned by their father, who heard this from their aunt.\nUser's sister heard that her family will be seated on the 6th of next week and was told this by their father, who heard it from their aunt.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "42cc6c63156e06d97a94f3b8647659c65f526d2aaec2033c7ca53cbc56c269ca",
+          "responseSha256": "034b356decaf999deea80f1ef26377f877eb1801a8af0a4c6e56a0213a1301a1"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "af367fe639a69748b6ce2057d5ce39787fc978cf354af6b99743c0b1c2583b76",
+          "responseSha256": "e2f67aa7186a407adb502a0810ff6b0a1c1a267dcf3153350a9e072f860b8904"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

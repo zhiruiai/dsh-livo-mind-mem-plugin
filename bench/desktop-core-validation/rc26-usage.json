@@ -1,0 +1,111 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "d63c34e17000347823a81715a14c83b2565116ad4cc2efe415947e25e62217f1",
+  "rows": [
+    {
+      "input": "运动卡的扣费规则，游泳每次扣两次，打球每次扣一次。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我的运动卡还有十次，今天我游泳两次和打球一次。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我的运动卡还剩几次？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(5|五)次[。.]?",
+      "actual": "5次",
+      "injected": [
+        "相关原话：\"运动卡的扣费规则，游泳每次扣两次，打球每次扣一次。\"\n\"我的运动卡还有十次，今天我游泳两次和打球一次。\"\n依据上述规则计算：10 − 2×2 − 1×1 = 5，剩余\"5次\""
+      ]
+    },
+    {
+      "input": "我的运动卡还剩几次？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(5|五)次[。.]?",
+      "actual": "5次",
+      "injected": [
+        "相关原话：\"运动卡的扣费规则，游泳每次扣两次，打球每次扣一次。\"\n\"我的运动卡还有十次，今天我游泳两次和打球一次。\"\n依据上述规则计算：10 − 2×2 − 1×1 = 5，剩余\"5次\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 4 memory record(s)."
+    },
+    {
+      "input": "我的运动卡还剩几次？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    },
+    {
+      "input": "游泳馆的次卡是这么扣的，浅水池游一回扣一次，深水池一回扣两次，恒温池一回扣三次。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "周一去之前我的卡还剩十次。这周我去了两回浅水池和一回恒温池，朋友用自己的卡去了一回深水池。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "这周游完，我卡上还剩几次额度？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(5|五)次[。.]?",
+      "actual": "5次",
+      "injected": [
+        "相关原话：\"游泳馆的次卡是这么扣的，浅水池游一回扣一次，深水池一回扣两次，恒温池一回扣三次。\"\n\"周一去之前我的卡还剩十次。这周我去了两回浅水池和一回恒温池，朋友用自己的卡去了一回深水池。\"\n依据上述规则计算：10 − 2×1 − 1×3 = 5，剩余\"5次\""
+      ]
+    },
+    {
+      "input": "这周游完，我卡上还剩几次额度？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(5|五)次[。.]?",
+      "actual": "5次",
+      "injected": [
+        "相关原话：\"游泳馆的次卡是这么扣的，浅水池游一回扣一次，深水池一回扣两次，恒温池一回扣三次。\"\n\"周一去之前我的卡还剩十次。这周我去了两回浅水池和一回恒温池，朋友用自己的卡去了一回深水池。\"\n依据上述规则计算：10 − 2×1 − 1×3 = 5，剩余\"5次\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 5 memory record(s)."
+    },
+    {
+      "input": "这周游完，我卡上还剩几次额度？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?不知道[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "ecbd3fad869e8067b764e5089c4e96d2df9cae47b13e759d19bdcc91038790d2",
+  "protocolSha256": "32714641945de66b1a832d0cbedbbeeaa7d4050089d897a5f0d11aa5c46287de",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 18,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "hold-01",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's tenant Xiao Tao has switched to using the 512 line for contacting her and still manages to reserve the rehearsal hall.\nUser's tenant is Xiao Tao, and they are calling the front desk to arrange rehearsal space. Xiao Tao should be reached at 326.",
+      "contextChars": 259,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-02",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser changed their preference for latte coffee to use coconut milk and sometimes without ice. User's colleague continues to order almond milk latte.\nUser ordered a latte at the café with a preference for the default change to oat milk rather than almond milk. User's colleague ordered a latte with almond milk.",
+      "contextChars": 318,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-03",
+      "answer": "High Shan",
+      "evidence": "相关历史记录：\nUser is in the process of organizing the night market. The previous meeting mentioned that the entrance ticket checking will be handled by High Shan, while Lin Yue and He Yu are responsible for gift exchange.\nThe night market's schedule was recently adjusted. Lin Yue took over checking the entrance tickets, High Shan oversees the stage, and He Yu is responsible for the gift exchange booth.",
+      "contextChars": 400,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-04",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser remembers son's参赛号是43号, daughter's参赛号是27号\nUser remembers their son's参赛号 was 34 instead of 43, and their daughter's is correct",
+      "contextChars": 138,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser plans to attend a book reading meeting on Saturday at the Second Floor of Jin Yuan Bookstore, where they will arrive 30 minutes early to arrange chairs.\nUser intends to go to the book reading meeting at the Second Floor of Jin Yuan Bookstore at 7:30 AM, arriving 30 minutes earlier than the meeting time.",
+      "contextChars": 317,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-06",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser and Alkon are continuing to rent a studio together and have changed the rent payment from 8th to 12th of each month, with User being responsible for the payment.\nUser and Alkon are renting a studio together and have agreed that User will pay the rent on the 8th of each month and Alkon will pay the electricity bill on the 15th of each month.",
+      "contextChars": 355,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-07",
+      "answer": "松子",
+      "evidence": "相关历史记录：\nUser is a member of a club group, where members use net names: Junan is 义卖分工定了，风笛布展，飞鸟收款，松子负责给每个摊位拍照。\nUser is a member of a club group, where members use net names: Junan is ",
+      "contextChars": 182,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-08",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser has keys hanging in their garage, with red keys in the south storage area and silver keys in the north storage area. The silver keys are more frequently used.\nUser added yellow ropes to the keys for the northern storage area and green ropes for the southern storage area to avoid confusion.",
+      "contextChars": 303,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-09",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser enrolled in a woodworking course. Class is held in the North campus on weekdays, and on Sunday, it's at the South campus. Only large furniture classes are held in the West campus every day.\nUser intends to take a woodworking class on Sunday to learn how to make wardrobes.",
+      "contextChars": 285,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-10",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\n用户通常在露台排练舞团，下雨时会搬至二楼。如果有拍摄排练视频的人，无论天气如何，都会去三楼的镜房进行排练。\n用户提到舞团排练时会考虑天气条件。",
+      "contextChars": 79,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nThe remaining magazines were placed in a new empty storage bag.\nUser moved to a new apartment and brought three boxes of old magazines with eight books in each box.",
+      "contextChars": 172,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-12",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser agreed to do a photo shoot together with Xiao Lu on Friday, where each regular photo costs $2 and each square photo costs $5, with free shipping at the store.\nXiao Lu agreed to pay for the regular photos and User agreed to pay for the square photos.",
+      "contextChars": 262,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-13",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's mother is named '豆包', User's grandmother is named '小柚子', User loves eating oranges when he was young\nUser's grandmother was called '小柚子' when User was a child and User's daughter was called '小葡萄' by User's grandmother when User's daughter entered the room",
+      "contextChars": 270,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-14",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nThe thrift swap station now has Zheng sorting old books and a new man repairing bicycles.\nA new man came to the thrift swap station, specialized in repairing bicycles. Zheng also gave him a table.",
+      "contextChars": 204,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-15",
+      "answer": "我不知道。",
+      "evidence": "相关历史记录：\nUser’s first guitar was named ‘岸灯’ and their second guitar was named ‘白帆’. Their uncle remembered the names of both guitars.\nUser gave a first guitar the name ‘岸灯’, which was given as a birthday gift by their uncle. Later, they purchased a second guitar named ‘白帆’. ",
+      "contextChars": 274,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-16",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser was acting in 'The Spring Night' with a boatman and a bookkeeper. They will be performed next month.\nUser was acting in 'The Wind Between the Pines' and the mailman in 'The Overstory'. They always stood together at the end of the show.",
+      "contextChars": 248,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-17",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser has a yellow box for their orange cat named花卷, bought from a friend online for $168\nUser has a blue box for their black cat named团团, bought at a pet store for $168",
+      "contextChars": 176,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "hold-18",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is invited to attend their sister's wedding on the 6th of next week. The table number is 6, as mentioned by their father, who heard this from their aunt.\nUser's sister heard that her family will be seated on the 6th of next week and was told this by their father, who heard it from their aunt.",
+      "contextChars": 306,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

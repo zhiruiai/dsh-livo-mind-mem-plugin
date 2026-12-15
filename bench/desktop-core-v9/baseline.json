@@ -1,0 +1,176 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "7b497003f2bd266187f31bcbaf53157e7d48c98302594914c9cd437500c1eaab",
+  "casesSha256": "ecbd3fad869e8067b764e5089c4e96d2df9cae47b13e759d19bdcc91038790d2",
+  "protocolSha256": "32714641945de66b1a832d0cbedbbeeaa7d4050089d897a5f0d11aa5c46287de",
+  "reader": "qwen-1.5b",
+  "correct": 3,
+  "total": 18,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "hold-01",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"排练厅还\"是\"归她管\"。",
+      "contextChars": 21,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-02",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"默认\"是\"燕麦奶吧\"。",
+      "contextChars": 20,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-03",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我在筹备夜市，上次会上说入口验票由高珊负责，林越和何雨管礼品兑换。\"\n\"夜市的排班刚调整过，林越接手了入口验票，高珊去盯舞台，何雨一个人守兑换台。\"\n根据所选来源回答这一事实。",
+      "contextChars": 103,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-04",
+      "answer": "34号",
+      "evidence": "用户先后说过（按时间顺序）：\"孩子们的亲子运动会快到了。我记得儿子的参赛号是43号，女儿的是27号。\"\n\"刚翻出报名回执，儿子的号码是我抄反了，应该是34号。女儿的没错。\"\n根据所选来源回答这一事实。",
+      "contextChars": 100,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "hold-05",
+      "answer": "一楼的紫藤厅了",
+      "evidence": "已核对的记录中，\"书店把我们那场读书会\"是\"一楼的紫藤厅了\"。用户原话为\"书店把我们那场读书会改到一楼的紫藤厅了\"。",
+      "contextChars": 58,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-06",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"画室房租\"是\"每月十二号转了\"。用户原话为\"画室房租改成每月十二号转了\"。",
+      "contextChars": 46,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-07",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"这回义卖分工定了，风笛布展，飞鸟收款，松子负责给每个摊位拍照。\"\n根据所选来源回答这一事实。",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-08",
+      "answer": "不知道",
+      "evidence": "当时的原话：\"我家有两辆折叠车。红色那辆锁在南库，银色那辆锁在北库，平时我骑银色的多。\"",
+      "contextChars": 44,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-09",
+      "answer": "不知道",
+      "evidence": "用户曾说：\"我在木工坊报了课。平时上课在北院，遇上周日就去南院，只有做大件家具的课不管哪天都在西院上。\"\n根据所选来源回答这一事实。",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-10",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我们舞团通常在露台排练，下雨就搬去二楼。要是有人来拍排练视频，不管天气如何都去三楼的镜房。\"\n\"下周\"\n根据所选来源回答这一事实。",
+      "contextChars": 80,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-11",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我搬家时带了三箱旧杂志，每箱有八本。我把这些杂志都放在书架顶层了。\"\n\"周末清柜子，我把搬来那批旧杂志里的七本送给了邻居，剩下的全装进了一个空收纳袋。\"\n根据所选来源回答这一事实。",
+      "contextChars": 105,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-12",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"周五我跟小陆拼单洗照片，普通照片每张两块，方形照片每张五块，店里免运费。\"\n\"周五那单我自己要了四张普通的、三张方形的。小陆只要了六张普通的。我们各付各的。\"\n根据所选来源回答这一事实。",
+      "contextChars": 108,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-13",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我妈以前叫我“豆包”，家里只有我外婆一直叫我“小柚子”，她说我小时候特别爱吃柚子。\"\n\"今天带女儿去看我外婆，女儿一进门就被我外婆喊“小葡萄”，把我逗笑了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 108,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-14",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我在社区的旧物交换站做志愿者，负责修小家电。跟我搭班的郑姐负责给旧书分类。\"\n\"今天交换站新来了个小伙子，专门修自行车。郑姐还给他腾了张桌子。\"\n根据所选来源回答这一事实。",
+      "contextChars": 101,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-15",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给第一把吉他起名叫“岸灯”，那是舅舅送的生日礼物。后来自己攒钱买的那把叫“白帆”。\"\n\"昨天舅舅来看我，他还记得我给每把琴取的名字，连我那把小提琴叫“松果”都没忘。\"\n根据所选来源回答这一事实。",
+      "contextChars": 113,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-16",
+      "answer": "我在《风过石桥》里演的是邮差。",
+      "evidence": "用户先后说过（按时间顺序）：\"我在剧团演《风过石桥》里的邮差，演面馆老板的是阿庆。谢幕时我们俩总是站在一起。\"\n\"最近又在排《春夜》，这回换我演船夫，阿庆演账房。两出戏下个月轮着演。\"\n根据所选来源回答这一事实。",
+      "contextChars": 106,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "hold-17",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"我家两只猫用不同的航空箱。团团那只蓝色的箱子是我在宠物店买的，花了168块。\"\n根据所选来源回答这一事实。",
+      "contextChars": 59,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "hold-18",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"下周去参加表姐的婚礼，我爸说咱家分在六号桌，他说是听舅妈讲的。\"\n\"我妹妹说她听姨妈讲我们家在九号桌。两边都是转述，表姐还没给我们发座位表，我也没核实到准信。\"\n根据所选来源回答这一事实。",
+      "contextChars": 109,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}
