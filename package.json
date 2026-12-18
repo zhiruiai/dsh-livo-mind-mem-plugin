@@ -1,6 +1,6 @@
 {
   "name": "dsh-mind-mem-plugin",
-  "version": "0.13.0-rc.28",
+  "version": "0.13.0-rc.29",
   "description": "Evidence-linked conversational memory for DeepSeek Harness.",
   "license": "MIT",
   "repository": {
@@ -37,6 +37,7 @@
   "files": [
     "./BENCHMARKS.md",
     "./scripts/harness-smoke.mjs",
+    "./scripts/production-check.mjs",
     "./scripts/gateway-config.cjs",
     "./scripts/web-smoke.mjs",
     "./scripts/chinese-dialogue-smoke.mjs",
@@ -72,6 +73,7 @@
     "dsh": ">=0.2.2-rc.1 <0.3.0"
   },
   "scripts": {
+    "check:production": "npm run build && node scripts/production-check.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "npm run build",

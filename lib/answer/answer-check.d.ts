@@ -18,7 +18,7 @@ interface AnswerCheck {
 import { unavailableAnswer } from './answerability.js';
 export declare function recoverMemoryAnswer(answer: string, text: string, data: AnswerContext | null): string;
 export declare function directMemoryAnswer(text: string, data: AnswerContext | null): string | null;
-export declare function checkStream(stream: AsyncIterable<StreamChunk>, check: AnswerCheck, stillCurrent: () => boolean): AsyncGenerator<StreamChunk>;
+export declare function checkStream(stream: AsyncIterable<StreamChunk>, check: AnswerCheck, stillCurrent: () => boolean, extract?: () => Promise<string | undefined>): AsyncGenerator<StreamChunk>;
 export declare function replyFromRecord(next: () => AsyncIterable<StreamChunk>, answer: string, valid: () => boolean): AsyncGenerator<StreamChunk>;
 export declare function textReply(answer: string | (() => string), usage?: Extract<StreamChunk, {
     type: 'usage';
@@ -27,7 +27,7 @@ export declare function textReply(answer: string | (() => string), usage?: Extra
 export declare function installAnswerCheck(ctx: Context, engine: Pick<MemoryEngine, 'revision' | 'externalRevision'>): {
     (session: {
         id: string;
-    }, human: Pick<UserMessage, "id" | "content">, injection: Pick<UserMessage, "id"> & Partial<Pick<UserMessage, "content">>, data: AnswerContext, stillVisible?: () => boolean, clearedScope?: (user: UserMessage) => boolean): void;
+    }, human: Pick<UserMessage, "id" | "content">, injection: Pick<UserMessage, "id"> & Partial<Pick<UserMessage, "content">>, data: AnswerContext, stillVisible?: () => boolean, clearedScope?: (user: UserMessage) => boolean, allowExtract?: boolean): void;
     afterWrite(session: {
         id: string;
     }, id: string, before: string, external: number): void;

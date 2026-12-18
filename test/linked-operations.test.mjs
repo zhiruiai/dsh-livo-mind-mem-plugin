@@ -52,6 +52,19 @@ test('joined evidence must still be complete and visible when emitting the answe
     [roster, jobs, who, '李周'],
     [stock, gift, count, '13本'],
     [price, bill, cost, '15元'],
+    ['我为展会领了八板同款徽章。', '这批徽章每板含五枚。', '我一共领了几枚徽章？', '40枚'],
+    [
+      '夜班车定在19:05发车。',
+      '夜班车要求乘客提前一刻钟检票。',
+      '我需要几点检票乘坐夜班车？',
+      '18:50',
+    ],
+    [
+      '我的理发卡初始可以使用十五次。',
+      '开卡以来，我只用这张卡理了三次发。',
+      '我的理发卡还能用多少次？',
+      '12次',
+    ],
   ]) {
     const engine = new MemoryEngine(':memory:');
     t.after(() => engine.close());

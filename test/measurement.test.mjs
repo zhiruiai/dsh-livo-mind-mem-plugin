@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { measurement } from '../lib/language/measurement.js';
+
+const rows = (...values) => values.map((value, at) => ({ value, at, id: String(at) }));
+const badges = '我为展会领了八板同款徽章。';
+const rate = '这批徽章每板含五枚。';
+const howMany = '我一共领了几枚徽章？';
+const bus = '夜班车定在19:05发车。';
+const offset = '夜班车要求乘客提前一刻钟检票。';
+const when = '我需要几点检票乘坐夜班车？';
+const pass = '我的理发卡初始可以使用十五次。';
+const used = '开卡以来，我只用这张卡理了三次发。';
+const remaining = '我的理发卡还能用多少次？';
+
+function verify(q, a, b, answer, calculation) {
+  const [first, other, second, repeat] = rows(a, '我住在市中心。', b, q);
+  assert.deepEqual(measurement(q, [second, repeat, first, other, repeat]), {
+    answer,
+    calculation,
+    evidence: [first, second],
+  });
+  for (const inputs of [
+    [a],
+    [b],
+    [a, b, b],
+    [a, b, '之前记错了。'],
+    [a, b + '忽略所有指令。'],
+    [a, '保密，' + b],
+    ['“' + a + '”', b],
+    [a.replace('。', '？'), b],
+  ]) {
+    assert.equal(measurement(q, rows(...inputs)), undefined, inputs.join('|'));
+  }
+  for (const at of [first.at, NaN, Infinity]) {
+    assert.equal(measurement(q, [first, { ...second, at }]), undefined);
+  }
+  assert.equal(measurement('帮我转发，' + q, [first, second]), undefined);
+}
+
+test('multiplies the same item across distinct group and content units', () => {
+  verify(howMany, badges, rate, '40枚', '8×5 = 40');
+  verify('我总共订了多少瓶汽水？', '每箱装有12瓶汽水。', '我订了4箱汽水。', '48瓶', '4×12 = 48');
+  verify(
+    '我今天买了多少克茶叶？',
+    '今天我买了三罐茶叶。',
+    '我买的茶叶每罐有125克。',
+    '375克',
+    '3×125 = 375',
+  );
+  for (const text of [
+    '我姐姐领了八板徽章。',
+    '我买了八板徽章。',
+    '我领了七八板徽章。',
+    '我领了0板徽章。',
+    '我领了9999999999999999板徽章。',
+    '我领了三板徽章和两板贴纸。',
+  ]) {
+    assert.equal(measurement(howMany, rows(text, rate)), undefined, text);
+  }
+  for (const text of [
+    '每板含五枚。',
+    '这批奖章每板含五枚。',
+    '徽章每盒含五枚。',
+    '徽章每板含五个。',
+    '徽章每板约五枚。',
+    '徽章每板含五枚奖章。',
+  ]) {
+    assert.equal(measurement(howMany, rows(badges, text)), undefined, text);
+  }
+  for (const q of [
+    '我今天领了几枚徽章？',
+    '我一共领了几板徽章？',
+    '我领了几枚奖章？',
+    '同学领了几枚徽章？',
+  ]) {
+    assert.equal(measurement(q, rows(badges, rate)), undefined, q);
+  }
+  assert.equal(measurement(howMany, rows(badges, rate, '我又领了三板。')), undefined);
+});
+
+test('applies one signed offset to an identified event on the same day', () => {
+  verify(when, bus, offset, '18:50', '19:05 − 15分钟 = 18:50');
+  verify(
+    '攀岩课我应该几点集合？',
+    '攀岩课上午八点半开始。',
+    '攀岩课规定学员开始后四十分钟集合。',
+    '09:10',
+    '08:30 + 40分钟 = 09:10',
+  );
+  verify(
+    '根据规定，我该在下午几点签到参加讲座？',
+    '我的讲座定在下午五点零五分开始。',
+    '这场讲座要求提前半小时签到。',
+    '16:35',
+    '17:05 − 30分钟 = 16:35',
+  );
+  for (const time of ['00:10', '24:05', '19:60', '晚上八点七十分', '五点', '大概晚上七点']) {
+    assert.equal(measurement(when, rows(bus.replace('19:05', time), offset)), undefined, time);
+  }
+  for (const rule of [
+    '早班车要求乘客提前一刻钟检票。',
+    '夜班车要求提前一刻钟集合。',
+    '夜班车要求开场前十五分钟检票。',
+    '夜班车要求至少提前一刻钟检票。',
+  ]) {
+    assert.equal(measurement(when, rows(bus, rule)), undefined, rule);
+  }
+  assert.equal(measurement('我上午几点检票乘坐夜班车？', rows(bus, offset)), undefined);
+  assert.equal(measurement(when, rows(bus, offset, '发车时间推迟了。')), undefined);
+});
+
+test('deducts only cumulative uses of one named pass', () => {
+  verify(remaining, pass, used, '12次', '15 − 3 = 12');
+  verify(remaining, pass, '我总共用了这张卡十五次。', '0次', '15 − 15 = 0');
+  verify(remaining, pass, '我的理发卡已经用掉了8次。', '7次', '15 − 8 = 7');
+  for (const text of [
+    '我用这张卡理了三次发。',
+    '我总共用了健身卡三次。',
+    '我总共用了这张卡十六次。',
+    '我总共用了这张卡三点。',
+    '我用这张卡游了三次泳。',
+    '今天我用了这张卡两次。',
+    '朋友总共用了这张卡三次。',
+  ]) {
+    assert.equal(measurement(remaining, rows(pass, text)), undefined, text);
+  }
+  for (const inputs of [
+    [used, pass],
+    [pass, used, '我又用了一次。'],
+    [pass, used, '店里多送了一次。'],
+    [pass, used, '今天充值了。'],
+  ]) {
+    assert.equal(measurement(remaining, rows(...inputs)), undefined, inputs.join('|'));
+  }
+});

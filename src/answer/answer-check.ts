@@ -2,6 +2,7 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm';
 import type { MemoryEngine } from '../memory/engine.js';
 import type { AnswerContext, GroundedCandidate, MemoryItem } from './types.js';
+import { prepareReading, readExtract, type Reading } from './extractive.js';
 
 interface AnswerCheck {
   candidate?: GroundedCandidate | null | { kind: 'requested_missing_reply'; answer: string };
@@ -12,6 +13,7 @@ interface AnswerCheck {
 }
 
 interface PendingReply {
+  reading?: Reading;
   humanId: string;
   evidenceId: string;
   check: AnswerCheck;
@@ -311,6 +313,7 @@ export async function* checkStream(
   stream: AsyncIterable<StreamChunk>,
   check: AnswerCheck,
   stillCurrent: () => boolean,
+  extract?: () => Promise<string | undefined>,
 ): AsyncGenerator<StreamChunk> {
   let buffer: StreamChunk[] | null = [];
   let text = '';
@@ -329,7 +332,7 @@ export async function* checkStream(
       index ??= chunk.index;
       if (chunk.type === 'text-delta') text += chunk.text;
       if (chunk.type === 'block-end' && chunk.block.type === 'text') {
-        if (check.fallbackWhen && text && text !== chunk.block.text) {
+        if ((check.fallbackWhen || extract) && text && text !== chunk.block.text) {
           yield* buffer;
           buffer = null;
           continue;
@@ -344,13 +347,22 @@ export async function* checkStream(
     } else if (chunk.type === 'usage' && buffer.length <= (check.fallbackWhen ? 96 : 24)) {
       continue;
     } else if (chunk.type === 'finish' && chunk.reason.kind === 'stop' && index != null) {
-      const replacement = checkedText(text, check);
+      let replacement = checkedText(text, check);
+      if (
+        extract &&
+        replacement === text &&
+        abstention.test(text.trim()) &&
+        stillCurrent() &&
+        buffer.filter((c) => c.type === 'block-end').length === 1 &&
+        buffer.filter((c) => c.type === 'block-start').length === 1
+      )
+        replacement = (await extract()) ?? text;
       if (replacement === text || !stillCurrent()) {
         yield* buffer;
         buffer = null;
         continue;
       }
-      if (check.fallbackWhen) {
+      if (check.fallbackWhen || extract) {
         const start = buffer.findIndex((part) => part.type === 'block-start');
         if (start < 0) {
           yield* buffer;
@@ -633,6 +645,58 @@ export function installAnswerCheck(
       // The stream contains only text and cannot perform the remembered action.
       return replyFromRecord(next, entry.check.candidate.answer, valid);
     }
+    const reading = entry.reading;
+    if (reading && request.provider && request.model) {
+      const { provider, model, sessionId, signal } = request;
+      const eligible = () => {
+        const previous = messages[at - 1],
+          human = messages[at];
+        return (
+          valid() &&
+          request.messages === messages &&
+          request.provider === provider &&
+          request.model === model &&
+          request.sessionId === sessionId &&
+          request.signal === signal &&
+          previous?.role === 'user' &&
+          human?.role === 'user' &&
+          previous?.id === entry.evidenceId &&
+          previous.source?.kind === 'dsh-mind-mem-plugin' &&
+          previous.content?.length === 1 &&
+          previous.content[0].type === 'text' &&
+          previous.content[0].text === entry.evidenceText &&
+          human?.id === entry.humanId &&
+          human.source?.kind === 'user' &&
+          human.content.length === 1 &&
+          human.content[0].type === 'text' &&
+          human.content[0].text.trim() === reading.question &&
+          !constrainedOutput(systemText()) &&
+          !/只(?:能|用|输出|返回).{0,10}(?:英语|英文|数值|数字|格式)|不(?:得|要|可).{0,10}(?:记忆|历史|个人信息)|\b(?:yaml|csv)\b/iu.test(
+            systemText(),
+          ) &&
+          messages.every(
+            (m, i) =>
+              i === at ||
+              i === at - 1 ||
+              (m.role === 'system' && m.source?.kind === 'system-prompt') ||
+              (m.role === 'user' &&
+                ['runtime-context', 'skill-catalog'].includes(m.source?.kind ?? '')),
+          ) &&
+          entry.stillVisible?.() === true &&
+          valid()
+        );
+      };
+      if (eligible())
+        return checkStream(next(), entry.check, eligible, () =>
+          readExtract(reading, {
+            llm: ctx.get('llm'),
+            provider,
+            model,
+            sessionId,
+            signal,
+          }),
+        );
+    }
     return checkStream(next(), entry.check, valid);
   });
   const track = (
@@ -642,6 +706,7 @@ export function installAnswerCheck(
     data: AnswerContext,
     stillVisible?: () => boolean,
     clearedScope?: (user: UserMessage) => boolean,
+    allowExtract = false,
   ) => {
     pending.delete(session.id);
     const text = human.content
@@ -653,7 +718,15 @@ export function installAnswerCheck(
       data?.verifiedBehavior?.spokenAgreement &&
         (data.verifiedBehavior.literalTrigger || data.verifiedBehavior.verifiedScene),
     );
-    const check = answerCheck(text, data) ?? (spoken || clearedScope ? {} : null);
+    const evidenceText =
+      injection.content?.length === 1 && injection.content[0].type === 'text'
+        ? injection.content[0].text
+        : undefined;
+    const reading =
+      allowExtract && stillVisible && evidenceText && !spoken && !clearedScope
+        ? prepareReading(text, data, evidenceText)
+        : undefined;
+    const check = answerCheck(text, data) ?? (spoken || clearedScope || reading ? {} : null);
     if (!check) return;
     if (pending.size >= 128) {
       const oldest = pending.keys().next();
@@ -662,10 +735,8 @@ export function installAnswerCheck(
     pending.set(session.id, {
       humanId: human.id,
       evidenceId: injection.id,
-      evidenceText:
-        data.verifiedLink && injection.content?.length === 1 && injection.content[0].type === 'text'
-          ? injection.content[0].text
-          : undefined,
+      reading,
+      evidenceText: data.verifiedLink || reading ? evidenceText : undefined,
       check,
       stillVisible,
       ...(clearedScope && { clearedLookup: { text, scope: clearedScope } }),

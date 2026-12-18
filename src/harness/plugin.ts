@@ -139,6 +139,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         | (AnswerContext & { status?: string; scope?: string; lookup?: string })
         | undefined;
       let stillVisible: (() => boolean) | undefined;
+      let allowExtract = false;
       for (const message of decision.messages) {
         const text = humanText(message);
         if (!text) continue;
@@ -154,6 +155,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         const privateSession = isPrivateSession(profile, config, message);
         context = undefined;
         stillVisible = undefined;
+        allowExtract = false;
         if (command?.kind === 'forget') {
           const acknowledge = singleHuman && message.content.length === 1;
           staged.set(message.id, {
@@ -402,6 +404,34 @@ export function apply(ctx: Context, config: Config = {}): void {
             };
           else if (context.action === 'missing') stillVisible = () => true;
         }
+        if (
+          config.extractiveRecall === true &&
+          canConfirmObservation &&
+          context?.tentative &&
+          !facts?.length &&
+          !suppressedKeys.size &&
+          !forgotAll &&
+          (result.reason === 'mind_evidence' || result.reason === 'passage_recall') &&
+          result.evidence.length &&
+          result.evidence.every((e) => !('excerpt' in e && e.excerpt) && e.sourceForm !== 'excerpt')
+        ) {
+          const selected = result.evidence.map((e) => ({ id: e.id, value: e.text, at: e.at }));
+          allowExtract = true;
+          stillVisible = () => {
+            const current = identity(profile, config, session, message);
+            if (
+              background.signal.aborted ||
+              !isPrivateSession(profile, config, message) ||
+              current?.subject !== scope.subject ||
+              current.role !== scope.role
+            )
+              return false;
+            const rows = engine.listObservations({ ...read, at: Date.now() });
+            return selected.every((e) =>
+              rows.some((r) => r.id === e.id && r.at === e.at && r.value === e.value),
+            );
+          };
+        }
         const freshQuestion =
           !command &&
           !sensitive &&
@@ -497,7 +527,7 @@ export function apply(ctx: Context, config: Config = {}): void {
       const injection = contextMessage(context, userText, management);
       if (!injection) return decision;
       if (!management && isChineseTurn(userText)) {
-        track(session, human, injection, context, stillVisible);
+        track(session, human, injection, context, stillVisible, undefined, allowExtract);
       }
       const messages = decision.messages.toSpliced(index, 0, injection);
       return { ...decision, messages };

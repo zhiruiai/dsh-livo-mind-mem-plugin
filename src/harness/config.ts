@@ -10,5 +10,6 @@ export interface Config extends EngineOptions {
   speakerWriteReceipts?: boolean;
   reasoner?: boolean;
   mind?: boolean;
+  extractiveRecall?: boolean;
   semantic?: SemanticConfig;
 }

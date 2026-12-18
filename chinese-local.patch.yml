@@ -4,6 +4,7 @@
     speakerWriteReceipts: true
     reasoner: false
     mind: true
+    extractiveRecall: true
     semantic:
       url: http://127.0.0.1:19872/v1/embeddings
       model: bge-small-zh-v1.5
