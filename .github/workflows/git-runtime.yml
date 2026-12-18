@@ -23,6 +23,10 @@ jobs:
           npm run build -- --outDir "$RUNNER_TEMP/mind-mem-lib"
           git diff --no-index -- lib "$RUNNER_TEMP/mind-mem-lib"
       - run: npm test
+      - name: Verify local benchmark scores and attribution
+        run: |
+          node bench/desktop-core-v1/verify-rc29.mjs
+          node --test bench/international-rc29/metrics.test.mjs
       - name: Install DeepSeek Harness and its package manager
         env:
           DSH_VERSION: ${{ matrix.dsh }}

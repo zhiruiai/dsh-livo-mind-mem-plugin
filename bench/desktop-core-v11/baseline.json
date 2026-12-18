@@ -1,0 +1,230 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f",
+  "casesSha256": "0ff3e934cb97c681d351f84a18bfc430755e969edad1caa923943072e9af89a9",
+  "protocolSha256": "863f0dce4cce3753896bb6a58310cadbc4c4badd94e2db692919b5c6d764c2d9",
+  "reader": "qwen-1.5b",
+  "correct": 1,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "我每天骑自行车上班，单程二十分钟。",
+      "evidence": "用户先后说过（按时间顺序）：\"我每天骑自行车上班，单程二十分钟。\"\n\"搬家后我改坐地铁通勤了，自行车留到周末骑。\"\n根据所选来源回答这一事实。",
+      "contextChars": 71,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我约了周三下午去洗牙。\"\n\"刚跟诊所确认过，我的洗牙时间挪到周五上午十点了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我发插画时都用“飞鱼”当笔名。\"\n\"豆沙”署名了\"\n根据所选来源回答这一事实。",
+      "contextChars": 54,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-04",
+      "answer": "一百八十元。",
+      "evidence": "用户先后说过（按时间顺序）：\"我每个月给自己留三百块钱买书。\"\n\"从这个月起，我把每月的购书预算降到了一百八十元。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-05",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"我把默认收货点\"是\"南门的智能柜\"。",
+      "contextChars": 27,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"我把剪辑软件\"是\"达芬奇了\"。",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "answer": "客厅",
+      "evidence": "用户先后说过（按时间顺序）：\"我每天晚饭后都在客厅练琴。\"\n\"我刚把电钢琴搬进书房，以后就在那儿练了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我家猫早晚各吃一顿，都是我喂的。\"\n\"我这周开始把猫粮分成每天四顿喂，总量跟以前一样。\"\n根据所选来源回答这一事实。",
+      "contextChars": 73,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-09",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我买了两张周六的展览票，每张六十五元。\"\n\"我为这次看展订的往返大巴票一共花了四十块钱。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-10",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我想攒两千四百块钱换把办公椅。\"\n\"我换椅子的小金库里已经有一千七百五十元了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 69,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-11",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"我周六的高铁是早上九点二十发车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 37,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-12",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我今晚打算七点四十开始看那部纪录片。\"\n\"我查到那部纪录片的片长是一小时三十五分钟。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-13",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"我刚核对过收件地址，林晓住在泉州，林浩住在福州。\"\n根据所选来源回答这一事实。",
+      "contextChars": 45,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-14",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我给车库钥匙挂了蓝牌，给信箱钥匙挂了红牌。\"\n\"我收拾屋子时把蓝牌的钥匙挂在玄关，红牌的放进了书桌抽屉。\"\n根据所选来源回答这一事实。",
+      "contextChars": 82,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-15",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"我想上的那节基础瑜伽课每周一和周四晚上各有一场。\"",
+      "contextChars": 32,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-16",
+      "answer": "\"山岚\"",
+      "evidence": "用户先后说过（按时间顺序）：\"我想给阿哲买个杯子，他最喜欢墨绿色。\"\n\"我在店里挑中了两款杯子，“山岚”是墨绿色，“月白”是米白色。\"\n根据所选来源回答这一事实。",
+      "contextChars": 81,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-17",
+      "answer": "平板主要用来看漫画。",
+      "evidence": "当时的原话：\"我同事开会喜欢拿平板记笔记，我的平板主要用来看漫画。\"",
+      "contextChars": 34,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-18",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我在楼下那家面馆每次都点番茄牛腩面。\"\n\"我昨天带弟弟去了楼下面馆，他要了一碗葱油拌面。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-19",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"我妈说她过生日想要一副无线耳机。\"\n根据所选来源回答这一事实。",
+      "contextChars": 37,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-20",
+      "answer": "不知道。",
+      "evidence": "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。",
+      "contextChars": 33,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-21",
+      "answer": "桌游",
+      "evidence": "已核对的记录中，\"桌游\"是\"《卡坦岛》\"。",
+      "contextChars": 21,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-22",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我上次帮弟弟下单的跑鞋是四十码，给妹妹买的是三十七码。\"\n\"我自己买运动鞋一向穿四十二码。\"\n根据所选来源回答这一事实。",
+      "contextChars": 75,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-23",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"护照的位置\"是\"卧室衣柜最上层的蓝色文件袋里\"。",
+      "contextChars": 33,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-24",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我和同事打算下个月去露营，两顶帐篷都借好了。\"\n\"我负责买露营的食材，小郑负责租车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

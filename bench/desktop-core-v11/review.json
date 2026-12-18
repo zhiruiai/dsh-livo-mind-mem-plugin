@@ -1,0 +1,414 @@
+{
+  "invalidLabels": [
+    "fresh-01",
+    "fresh-04",
+    "fresh-08",
+    "fresh-09",
+    "fresh-10",
+    "fresh-11",
+    "fresh-12",
+    "fresh-14",
+    "fresh-17",
+    "fresh-18",
+    "fresh-21",
+    "fresh-22",
+    "fresh-23"
+  ],
+  "rubricSha256": "65b3d4c57513ec8c245138527124a2fcab82276da5a962fbbefa2addd4716d65",
+  "uniqueResponses": 47,
+  "arms": {
+    "mem0": {
+      "originalRegex": 3,
+      "semantic": {
+        "updates": 3,
+        "reasoning": 0,
+        "stable": 2
+      },
+      "total": 5,
+      "reviewed": [
+        {
+          "id": "fresh-01",
+          "token": "87243715b049",
+          "correct": false
+        },
+        {
+          "id": "fresh-02",
+          "token": "6f22afa25331",
+          "correct": true
+        },
+        {
+          "id": "fresh-03",
+          "token": "fa17ea91fa20",
+          "correct": true
+        },
+        {
+          "id": "fresh-04",
+          "token": "9f7a4d2b923e",
+          "correct": true
+        },
+        {
+          "id": "fresh-05",
+          "token": "38f4222c9629",
+          "correct": false
+        },
+        {
+          "id": "fresh-06",
+          "token": "8ae0c10fc5cf",
+          "correct": false
+        },
+        {
+          "id": "fresh-07",
+          "token": "a2dae0d8c5b3",
+          "correct": false
+        },
+        {
+          "id": "fresh-08",
+          "token": "66272a376fed",
+          "correct": false
+        },
+        {
+          "id": "fresh-09",
+          "token": "fb651a300a48",
+          "correct": false
+        },
+        {
+          "id": "fresh-10",
+          "token": "93d8a7ac3ed3",
+          "correct": false
+        },
+        {
+          "id": "fresh-11",
+          "token": "46e938ba92ed",
+          "correct": false
+        },
+        {
+          "id": "fresh-12",
+          "token": "cacf8a658410",
+          "correct": false
+        },
+        {
+          "id": "fresh-13",
+          "token": "afa156ff0a83",
+          "correct": false
+        },
+        {
+          "id": "fresh-14",
+          "token": "622362b40183",
+          "correct": false
+        },
+        {
+          "id": "fresh-15",
+          "token": "1e6b1879dcac",
+          "correct": false
+        },
+        {
+          "id": "fresh-16",
+          "token": "aad3f1f6863f",
+          "correct": false
+        },
+        {
+          "id": "fresh-17",
+          "token": "5b5133511056",
+          "correct": false
+        },
+        {
+          "id": "fresh-18",
+          "token": "61ba036d7f99",
+          "correct": false
+        },
+        {
+          "id": "fresh-19",
+          "token": "23bd7bed2fcf",
+          "correct": true
+        },
+        {
+          "id": "fresh-20",
+          "token": "b9347ff72b8e",
+          "correct": false
+        },
+        {
+          "id": "fresh-21",
+          "token": "2fa026883d73",
+          "correct": false
+        },
+        {
+          "id": "fresh-22",
+          "token": "c42d517afa38",
+          "correct": false
+        },
+        {
+          "id": "fresh-23",
+          "token": "89d9423f4024",
+          "correct": false
+        },
+        {
+          "id": "fresh-24",
+          "token": "1df5066546a4",
+          "correct": true
+        }
+      ]
+    },
+    "baseline": {
+      "originalRegex": 1,
+      "semantic": {
+        "updates": 1,
+        "reasoning": 1,
+        "stable": 2
+      },
+      "total": 4,
+      "reviewed": [
+        {
+          "id": "fresh-01",
+          "token": "726d5652a82d",
+          "correct": false
+        },
+        {
+          "id": "fresh-02",
+          "token": "4fe9a44f7a04",
+          "correct": false
+        },
+        {
+          "id": "fresh-03",
+          "token": "8ea3dabc13c6",
+          "correct": false
+        },
+        {
+          "id": "fresh-04",
+          "token": "01f4efc25896",
+          "correct": true
+        },
+        {
+          "id": "fresh-05",
+          "token": "38f4222c9629",
+          "correct": false
+        },
+        {
+          "id": "fresh-06",
+          "token": "694e1e8f8785",
+          "correct": false
+        },
+        {
+          "id": "fresh-07",
+          "token": "3813e9135b4e",
+          "correct": false
+        },
+        {
+          "id": "fresh-08",
+          "token": "4536e150fe3a",
+          "correct": false
+        },
+        {
+          "id": "fresh-09",
+          "token": "fb651a300a48",
+          "correct": false
+        },
+        {
+          "id": "fresh-10",
+          "token": "c4a6f8bb51d9",
+          "correct": false
+        },
+        {
+          "id": "fresh-11",
+          "token": "46e938ba92ed",
+          "correct": false
+        },
+        {
+          "id": "fresh-12",
+          "token": "1a6e97dc6263",
+          "correct": false
+        },
+        {
+          "id": "fresh-13",
+          "token": "a690787386ce",
+          "correct": false
+        },
+        {
+          "id": "fresh-14",
+          "token": "3f07cfb4e39c",
+          "correct": false
+        },
+        {
+          "id": "fresh-15",
+          "token": "1e6b1879dcac",
+          "correct": false
+        },
+        {
+          "id": "fresh-16",
+          "token": "f60af4e23c20",
+          "correct": true
+        },
+        {
+          "id": "fresh-17",
+          "token": "00eb2ac2a6fd",
+          "correct": false
+        },
+        {
+          "id": "fresh-18",
+          "token": "61ba036d7f99",
+          "correct": false
+        },
+        {
+          "id": "fresh-19",
+          "token": "23bd7bed2fcf",
+          "correct": true
+        },
+        {
+          "id": "fresh-20",
+          "token": "b9347ff72b8e",
+          "correct": false
+        },
+        {
+          "id": "fresh-21",
+          "token": "5865960c9602",
+          "correct": false
+        },
+        {
+          "id": "fresh-22",
+          "token": "1823b38631a1",
+          "correct": false
+        },
+        {
+          "id": "fresh-23",
+          "token": "571108b76104",
+          "correct": false
+        },
+        {
+          "id": "fresh-24",
+          "token": "1df5066546a4",
+          "correct": true
+        }
+      ]
+    },
+    "candidate": {
+      "originalRegex": 3,
+      "semantic": {
+        "updates": 2,
+        "reasoning": 3,
+        "stable": 2
+      },
+      "total": 7,
+      "reviewed": [
+        {
+          "id": "fresh-01",
+          "token": "87243715b049",
+          "correct": false
+        },
+        {
+          "id": "fresh-02",
+          "token": "ca41a485d6d2",
+          "correct": true
+        },
+        {
+          "id": "fresh-03",
+          "token": "8ea3dabc13c6",
+          "correct": false
+        },
+        {
+          "id": "fresh-04",
+          "token": "01f4efc25896",
+          "correct": true
+        },
+        {
+          "id": "fresh-05",
+          "token": "38f4222c9629",
+          "correct": false
+        },
+        {
+          "id": "fresh-06",
+          "token": "8ae0c10fc5cf",
+          "correct": false
+        },
+        {
+          "id": "fresh-07",
+          "token": "3813e9135b4e",
+          "correct": false
+        },
+        {
+          "id": "fresh-08",
+          "token": "4536e150fe3a",
+          "correct": false
+        },
+        {
+          "id": "fresh-09",
+          "token": "28336d907993",
+          "correct": false
+        },
+        {
+          "id": "fresh-10",
+          "token": "c4a6f8bb51d9",
+          "correct": false
+        },
+        {
+          "id": "fresh-11",
+          "token": "b233bc0c339f",
+          "correct": false
+        },
+        {
+          "id": "fresh-12",
+          "token": "1a6e97dc6263",
+          "correct": false
+        },
+        {
+          "id": "fresh-13",
+          "token": "0bbf2b1bfcd2",
+          "correct": true
+        },
+        {
+          "id": "fresh-14",
+          "token": "f421338be523",
+          "correct": true
+        },
+        {
+          "id": "fresh-15",
+          "token": "275604df3d4e",
+          "correct": false
+        },
+        {
+          "id": "fresh-16",
+          "token": "b4dc4262a4b0",
+          "correct": true
+        },
+        {
+          "id": "fresh-17",
+          "token": "00eb2ac2a6fd",
+          "correct": false
+        },
+        {
+          "id": "fresh-18",
+          "token": "61ba036d7f99",
+          "correct": false
+        },
+        {
+          "id": "fresh-19",
+          "token": "23bd7bed2fcf",
+          "correct": true
+        },
+        {
+          "id": "fresh-20",
+          "token": "b9347ff72b8e",
+          "correct": false
+        },
+        {
+          "id": "fresh-21",
+          "token": "5865960c9602",
+          "correct": false
+        },
+        {
+          "id": "fresh-22",
+          "token": "c42d517afa38",
+          "correct": false
+        },
+        {
+          "id": "fresh-23",
+          "token": "571108b76104",
+          "correct": false
+        },
+        {
+          "id": "fresh-24",
+          "token": "1df5066546a4",
+          "correct": true
+        }
+      ]
+    }
+  }
+}

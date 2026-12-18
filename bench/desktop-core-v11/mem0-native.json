@@ -1,0 +1,229 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "0ff3e934cb97c681d351f84a18bfc430755e969edad1caa923943072e9af89a9",
+  "protocolSha256": "863f0dce4cce3753896bb6a58310cadbc4c4badd94e2db692919b5c6d764c2d9",
+  "reader": "qwen-1.5b",
+  "correct": 3,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser used to commute by bicycle to work, each way taking 20 minutes. After moving, they started commuting by subway, leaving their bicycle for weekend rides.\nUser rides their bike to work, each way taking 20 minutes",
+      "contextChars": 223,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "星期五早上",
+      "evidence": "相关历史记录：\nUser scheduled an appointment for a dental cleaning on Wednesday afternoon and then the appointment was moved to Friday morning.\nUser scheduled an appointment for a dental cleaning on Wednesday afternoon",
+      "contextChars": 211,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "豆沙",
+      "evidence": "相关历史记录：\nUser changed their pen name on new art to '豆沙' but left the old ones unaltered.\nUser has the pen name '飞鱼' when they draw art.",
+      "contextChars": 134,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "answer": "180",
+      "evidence": "相关历史记录：\nUser says they save $300 per month to buy books\nUser says they cut their book-buying budget from $300 to $180 per month this month",
+      "contextChars": 138,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's current location is the north entrance of the community where they regularly pick up their deliveries.\nUser's current location is the north entrance of the community, where they regularly pick up their deliveries",
+      "contextChars": 227,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser mentions using the video editing software Clipchamp regularly\nUser mentioned switching video editing software from Clipchamp to DaVinci Resolve",
+      "contextChars": 156,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser practices the piano in the living room after dinner every day\nUser moved the piano to the study and will practice there after dinner",
+      "contextChars": 145,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's cat eats one meal per day, and the owner provides the food and takes care of the cat\nUser's cat is fed twice a day by the owner, with the owner's daily feeding routine",
+      "contextChars": 182,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-09",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser spent forty yuan on round-trip bus tickets for the exhibition.\nUser bought two tickets for an exhibition on Saturday and paid 65 yuan for each.",
+      "contextChars": 156,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-10",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户想攒两千四百块钱买一把办公椅\n用户需要攒2400元来购买一把办公椅",
+      "contextChars": 43,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's train leaves at 9:20 AM on Saturdays, and they need to arrive at least 45 minutes early to feel safe\nUser has a train schedule that includes a train leaving at 9:20 AM on Saturday",
+      "contextChars": 194,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-12",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is planning to watch a documentary at 7:40 PM tonight\nUser plans to start watching a documentary around 7:40 PM tonight",
+      "contextChars": 132,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-13",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser plans to send a new drawing book to their aunt Lin Xia, who lives in Quanzhou, and their younger brother Lin Hao, who lives in Fuzhou.\nUser plans to send a new drawing book to their aunt Lin Xia and their younger brother Lin Hao, one book for each.",
+      "contextChars": 261,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-14",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser put a blue sticker on the parking garage key and a red sticker on the mailbox key.",
+      "contextChars": 95,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-15",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser wants to take a yoga class on Monday and Thursday each week\nUser has a yoga practice schedule with days available on Tuesdays and Thursdays this week",
+      "contextChars": 162,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-16",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser wants to buy a cup for his friend Ache, who likes green.\nUser wants to buy a green cup for friend Ache",
+      "contextChars": 115,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-17",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's colleague likes to use a tablet for taking notes during meetings, and the user primarily uses their tablet to read comics.\nUser's habit of using paper notebooks during meetings instead of tablets.",
+      "contextChars": 211,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-18",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser has visited the face on the lower floor at least once to eat tomato beef noodle soup\nUser had visited the face on the lower floor at least once to eat beef and cabbage noodles",
+      "contextChars": 188,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-19",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's mother was interested in wireless headphones, possibly because of her age or lifestyle\nUser's mother mentioned wanting wireless headphones for her birthday",
+      "contextChars": 170,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-20",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser was born in Kunming and moved to Chongqing at age 6\nUser is in Chengdu after graduation and their best friend is in Xi'an",
+      "contextChars": 134,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-21",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser likes the board game 'Catan'\nUser played 'Catan' with friends and won two games",
+      "contextChars": 92,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-22",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser now buys running shoes and sneakers in 42 size\nUser bought four pairs of shoes: three pairs of running shoes and one pair of sneakers, with different sizes and colors",
+      "contextChars": 179,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-23",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser uses a file bag to store documents\nUser has a blue file bag",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-24",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser and colleagues plan to go camping in the upcoming month, with two tents borrowed.\nUser plans to go camping in the upcoming month with two tents borrowed.",
+      "contextChars": 166,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    }
+  ]
+}

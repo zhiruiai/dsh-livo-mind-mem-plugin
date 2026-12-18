@@ -36,6 +36,12 @@ for (const suite of [9, 10, 11, 12]) {
     runs.push(['development', 'desktop-core-validation/rc28-v' + suite + '-development', rc28]);
   if (suite === 10)
     runs.push(['development', 'desktop-core-validation/rc29-v10-development', await archive(11)]);
+  if (suite === 12)
+    runs.push([
+      'development',
+      'desktop-core-validation/rc30-v12-development',
+      '37bebde1ef954a60df8a1d5dcf6912a1522a8096d039e50617d18fd82d773e39',
+    ]);
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);

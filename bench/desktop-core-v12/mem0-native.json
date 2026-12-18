@@ -1,0 +1,175 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "5b8851237fe3b9b217fc86487821835ac7a0e3147a652dd4f91e2e8f1285d2b5",
+  "protocolSha256": "6c94df6f687a55794d46402db0e3731e0be4060e017df41352f87a18b1810ccc",
+  "reader": "qwen-1.5b",
+  "correct": 4,
+  "total": 18,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "ind-01",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser has seven flower pots on the windowsill\nUser has watered each flower pot twice a day",
+      "contextChars": 97,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser mentioned they put a carpenter's square in the entrance drawer\nUser mentioned they have a tool box with bent scissors in it",
+      "contextChars": 136,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-03",
+      "answer": "我不知道。",
+      "evidence": "相关历史记录：\nuser plans to put the jam made during the weekend into a rectangular bottle\nuser changed his mind and plans to put the jam made during the weekend into a round bottle",
+      "contextChars": 174,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-04",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's favorite cup is a tea cup they brought back from an outing to Jingdezhen, which is a place known for its pottery and ceramics.\nUser went on an outing to Jingdezhen to visit a pottery and ceramics museum and brought a tea cup home.",
+      "contextChars": 245,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-05",
+      "answer": "周六",
+      "evidence": "相关历史记录：\nUser wants to change a tire on their bicycle in the near future\nUser has changed the tire replacement date to Saturday",
+      "contextChars": 126,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-06",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser exchanged the blue pot for a white one to grow mint in the kitchen.\nUser has two plants: one rosemary and one mint.",
+      "contextChars": 128,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-07",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser was part of the book reading group meeting preparation\nUser read and prepared the book for the book reading group meeting",
+      "contextChars": 134,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-08",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser enjoys adding black pepper to their potato mashes\nUser likes to add black pepper to potato mashes",
+      "contextChars": 110,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-09",
+      "answer": "8:20 AM",
+      "evidence": "相关历史记录：\nUser's morning routine includes a bike ride to the library at 8:20 AM every day.\nUser rode a bike to the library today at 8:20 AM from their home.",
+      "contextChars": 154,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-10",
+      "answer": "墨绿色",
+      "evidence": "相关历史记录：\n用户说那把长柄雨伞的伞面是墨绿色的\n用户说他们的雨伞是墨绿色的",
+      "contextChars": 39,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser wants to buy a yarn for their knitting project\nUser plans to use a knitting pattern to guide the project",
+      "contextChars": 117,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-12",
+      "answer": "十九颗",
+      "evidence": "相关历史记录：\nuser: 我给手工课买了三十六颗木珠，串手链用掉了十九颗木珠，其他的都收起来了。\nuser: 我给手工课买了三十六颗木珠。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-13",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser likes to listen to music on their portable speaker.\nUser enjoys listening to music on their portable speaker.",
+      "contextChars": 122,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-14",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is taking a pottery class at their community center\nUser is starting pottery classes on Tuesdays at their community center",
+      "contextChars": 135,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-15",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser was told to meet at the south entrance of the park with a friend\nUser changed the meeting place to the west entrance of the park because there is construction near the south entrance",
+      "contextChars": 195,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-16",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser swims twice a week, with one session on Tuesday and one on Friday, and has arranged to meet a roommate for shopping on the day after each swim session\nUser and his roommate plan to go grocery shopping on the day following their swim sessions",
+      "contextChars": 254,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-17",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's lamp in the study uses a cool white light bulb\nUser installed a cool white light bulb for the study lamp",
+      "contextChars": 119,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-18",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser selected cedar wood for the new matted puzzle frame they made.\nUser selected cedar wood for the new matted puzzle frame they made and later switched to Japanese chestnut wood.",
+      "contextChars": 188,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

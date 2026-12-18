@@ -1,0 +1,523 @@
+{
+  "dataset": "LongMemEval-S",
+  "sha256": {
+    "longmem.json": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "bge.onnx": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "benchLockLf": "ae88ab3a1fae75cf2d591856a1dc2032846351c9b92e332e8e4e5d5449522432",
+    "mem0OssEsmLf": "0344af33887153828c572e7e74c59081976b6f769e516fbb66ef3ebdd8a8bbd7",
+    "libJsLf": "60f140ce14ba2c129cfea4d0c2940ed152699e6bb6a78f2788c262ec7354b9e0"
+  },
+  "node": "v24.18.0",
+  "mem0ai": "3.3.1",
+  "histories": 470,
+  "offeredPerSystem": 114894,
+  "counts": {
+    "dsh": {
+      "writes": 89057,
+      "embeddings": 85594,
+      "returned": [
+        0,
+        51,
+        419
+      ]
+    },
+    "mem0": {
+      "writes": 114894,
+      "embeddings": 117128,
+      "returned": [
+        0,
+        0,
+        470
+      ]
+    }
+  },
+  "sessionAtTwo": {
+    "n": 470,
+    "reachableAll": 399,
+    "dsh": {
+      "any": 422,
+      "all": 267,
+      "meanRecall": 0.725355
+    },
+    "mem0": {
+      "any": 440,
+      "all": 281,
+      "meanRecall": 0.759894
+    },
+    "pairedAny": {
+      "dshOnly": 10,
+      "mem0Only": 28,
+      "both": 412,
+      "neither": 20,
+      "delta": -0.038298,
+      "paired95": [
+        -0.061702,
+        -0.014894
+      ]
+    },
+    "pairedAll": {
+      "dshOnly": 29,
+      "mem0Only": 43,
+      "both": 238,
+      "neither": 160,
+      "delta": -0.029787,
+      "paired95": [
+        -0.06383,
+        0.004255
+      ]
+    },
+    "byType": {
+      "single-session-user": {
+        "n": 64,
+        "reachableAll": 64,
+        "dsh": {
+          "any": 62,
+          "all": 62,
+          "meanRecall": 0.96875
+        },
+        "mem0": {
+          "any": 64,
+          "all": 64,
+          "meanRecall": 1
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "reachableAll": 75,
+        "dsh": {
+          "any": 117,
+          "all": 46,
+          "meanRecall": 0.662672
+        },
+        "mem0": {
+          "any": 118,
+          "all": 44,
+          "meanRecall": 0.656061
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "reachableAll": 30,
+        "dsh": {
+          "any": 19,
+          "all": 19,
+          "meanRecall": 0.633333
+        },
+        "mem0": {
+          "any": 20,
+          "all": 20,
+          "meanRecall": 0.666667
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "reachableAll": 102,
+        "dsh": {
+          "any": 116,
+          "all": 64,
+          "meanRecall": 0.690814
+        },
+        "mem0": {
+          "any": 114,
+          "all": 62,
+          "meanRecall": 0.679265
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "reachableAll": 72,
+        "dsh": {
+          "any": 71,
+          "all": 39,
+          "meanRecall": 0.763889
+        },
+        "mem0": {
+          "any": 71,
+          "all": 38,
+          "meanRecall": 0.756944
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "reachableAll": 56,
+        "dsh": {
+          "any": 37,
+          "all": 37,
+          "meanRecall": 0.660714
+        },
+        "mem0": {
+          "any": 53,
+          "all": 53,
+          "meanRecall": 0.946429
+        }
+      }
+    }
+  },
+  "sessionAtOne": {
+    "n": 470,
+    "reachableAll": 170,
+    "dsh": {
+      "any": 407,
+      "all": 127,
+      "meanRecall": 0.538014
+    },
+    "mem0": {
+      "any": 414,
+      "all": 139,
+      "meanRecall": 0.559113
+    },
+    "pairedAny": {
+      "dshOnly": 23,
+      "mem0Only": 30,
+      "both": 384,
+      "neither": 33,
+      "delta": -0.014894,
+      "paired95": [
+        -0.042553,
+        0.012766
+      ]
+    },
+    "pairedAll": {
+      "dshOnly": 13,
+      "mem0Only": 25,
+      "both": 114,
+      "neither": 318,
+      "delta": -0.025532,
+      "paired95": [
+        -0.048936,
+        -0.002128
+      ]
+    },
+    "byType": {
+      "single-session-user": {
+        "n": 64,
+        "reachableAll": 64,
+        "dsh": {
+          "any": 61,
+          "all": 61,
+          "meanRecall": 0.953125
+        },
+        "mem0": {
+          "any": 61,
+          "all": 61,
+          "meanRecall": 0.953125
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "reachableAll": 0,
+        "dsh": {
+          "any": 114,
+          "all": 0,
+          "meanRecall": 0.395592
+        },
+        "mem0": {
+          "any": 112,
+          "all": 0,
+          "meanRecall": 0.389394
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "reachableAll": 30,
+        "dsh": {
+          "any": 18,
+          "all": 18,
+          "meanRecall": 0.6
+        },
+        "mem0": {
+          "any": 13,
+          "all": 13,
+          "meanRecall": 0.433333
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "reachableAll": 20,
+        "dsh": {
+          "any": 110,
+          "all": 13,
+          "meanRecall": 0.444882
+        },
+        "mem0": {
+          "any": 106,
+          "all": 13,
+          "meanRecall": 0.430446
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "reachableAll": 0,
+        "dsh": {
+          "any": 69,
+          "all": 0,
+          "meanRecall": 0.479167
+        },
+        "mem0": {
+          "any": 70,
+          "all": 0,
+          "meanRecall": 0.486111
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "reachableAll": 56,
+        "dsh": {
+          "any": 35,
+          "all": 35,
+          "meanRecall": 0.625
+        },
+        "mem0": {
+          "any": 52,
+          "all": 52,
+          "meanRecall": 0.928571
+        }
+      }
+    }
+  },
+  "markedUserTurnAtTwo": {
+    "n": 419,
+    "reachableAll": 352,
+    "dsh": {
+      "any": 331,
+      "all": 159,
+      "meanRecall": 0.567621
+    },
+    "mem0": {
+      "any": 330,
+      "all": 168,
+      "meanRecall": 0.582816
+    },
+    "pairedAny": {
+      "dshOnly": 33,
+      "mem0Only": 32,
+      "both": 298,
+      "neither": 56,
+      "delta": 0.002387,
+      "paired95": [
+        -0.0358,
+        0.040573
+      ]
+    },
+    "pairedAll": {
+      "dshOnly": 23,
+      "mem0Only": 32,
+      "both": 136,
+      "neither": 228,
+      "delta": -0.02148,
+      "paired95": [
+        -0.054893,
+        0.011933
+      ]
+    },
+    "byType": {
+      "single-session-user": {
+        "n": 64,
+        "reachableAll": 64,
+        "dsh": {
+          "any": 55,
+          "all": 55,
+          "meanRecall": 0.859375
+        },
+        "mem0": {
+          "any": 56,
+          "all": 56,
+          "meanRecall": 0.875
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "reachableAll": 78,
+        "dsh": {
+          "any": 101,
+          "all": 25,
+          "meanRecall": 0.480165
+        },
+        "mem0": {
+          "any": 100,
+          "all": 29,
+          "meanRecall": 0.502479
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "reachableAll": 27,
+        "dsh": {
+          "any": 16,
+          "all": 9,
+          "meanRecall": 0.4
+        },
+        "mem0": {
+          "any": 15,
+          "all": 9,
+          "meanRecall": 0.4
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "reachableAll": 108,
+        "dsh": {
+          "any": 96,
+          "all": 44,
+          "meanRecall": 0.53727
+        },
+        "mem0": {
+          "any": 91,
+          "all": 47,
+          "meanRecall": 0.534646
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "reachableAll": 70,
+        "dsh": {
+          "any": 62,
+          "all": 25,
+          "meanRecall": 0.604167
+        },
+        "mem0": {
+          "any": 65,
+          "all": 24,
+          "meanRecall": 0.618056
+        }
+      },
+      "single-session-assistant": {
+        "n": 5,
+        "reachableAll": 5,
+        "dsh": {
+          "any": 1,
+          "all": 1,
+          "meanRecall": 0.2
+        },
+        "mem0": {
+          "any": 3,
+          "all": 3,
+          "meanRecall": 0.6
+        }
+      }
+    }
+  },
+  "sessionAtTwoNoFutureTurns": {
+    "n": 401,
+    "reachableAll": 338,
+    "dsh": {
+      "any": 353,
+      "all": 232,
+      "meanRecall": 0.721571
+    },
+    "mem0": {
+      "any": 372,
+      "all": 244,
+      "meanRecall": 0.759975
+    },
+    "pairedAny": {
+      "dshOnly": 9,
+      "mem0Only": 28,
+      "both": 344,
+      "neither": 20,
+      "delta": -0.047382,
+      "paired95": [
+        -0.074813,
+        -0.01995
+      ]
+    },
+    "pairedAll": {
+      "dshOnly": 25,
+      "mem0Only": 37,
+      "both": 207,
+      "neither": 132,
+      "delta": -0.029925,
+      "paired95": [
+        -0.064838,
+        0.007481
+      ]
+    },
+    "byType": {
+      "single-session-user": {
+        "n": 64,
+        "reachableAll": 64,
+        "dsh": {
+          "any": 62,
+          "all": 62,
+          "meanRecall": 0.96875
+        },
+        "mem0": {
+          "any": 64,
+          "all": 64,
+          "meanRecall": 1
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "reachableAll": 75,
+        "dsh": {
+          "any": 117,
+          "all": 46,
+          "meanRecall": 0.662672
+        },
+        "mem0": {
+          "any": 118,
+          "all": 44,
+          "meanRecall": 0.656061
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "reachableAll": 30,
+        "dsh": {
+          "any": 19,
+          "all": 19,
+          "meanRecall": 0.633333
+        },
+        "mem0": {
+          "any": 20,
+          "all": 20,
+          "meanRecall": 0.666667
+        }
+      },
+      "temporal-reasoning": {
+        "n": 73,
+        "reachableAll": 56,
+        "dsh": {
+          "any": 62,
+          "all": 38,
+          "meanRecall": 0.659817
+        },
+        "mem0": {
+          "any": 61,
+          "all": 34,
+          "meanRecall": 0.628311
+        }
+      },
+      "knowledge-update": {
+        "n": 57,
+        "reachableAll": 57,
+        "dsh": {
+          "any": 56,
+          "all": 30,
+          "meanRecall": 0.754386
+        },
+        "mem0": {
+          "any": 56,
+          "all": 29,
+          "meanRecall": 0.745614
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "reachableAll": 56,
+        "dsh": {
+          "any": 37,
+          "all": 37,
+          "meanRecall": 0.660714
+        },
+        "mem0": {
+          "any": 53,
+          "all": 53,
+          "meanRecall": 0.946429
+        }
+      }
+    }
+  }
+}

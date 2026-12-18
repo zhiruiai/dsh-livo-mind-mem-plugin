@@ -1,0 +1,176 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f",
+  "casesSha256": "5b8851237fe3b9b217fc86487821835ac7a0e3147a652dd4f91e2e8f1285d2b5",
+  "protocolSha256": "6c94df6f687a55794d46402db0e3731e0be4060e017df41352f87a18b1810ccc",
+  "reader": "qwen-1.5b",
+  "correct": 4,
+  "total": 18,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "ind-01",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给窗台上的每盆花都配了两个接水盘。\"\n\"我窗台上一共有七盆花。\"\n根据所选来源回答这一事实。",
+      "contextChars": 62,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-02",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我的布艺工具盒里放着一把弯头剪刀。\"\n\"我把做手工用的直尺放进了玄关抽屉。\"\n根据所选来源回答这一事实。",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-03",
+      "answer": "方瓶",
+      "evidence": "当时的原话：\"我打算把周末做的果酱装进方瓶。\"",
+      "contextChars": 23,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-04",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"那只茶杯\"是\"去景德镇玩时带回来的\"。",
+      "contextChars": 28,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-05",
+      "answer": "周六了",
+      "evidence": "已核对的记录中，\"我把换自行车轮胎的时间\"是\"周六了\"。用户原话为\"我把换自行车轮胎的时间改到周六了\"。",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-06",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我家阳台种了两盆迷迭香。\"\n\"我给厨房那盆薄荷换了个白色的花盆。\"\n根据所选来源回答这一事实。",
+      "contextChars": 62,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-07",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我这次给读书会准备了八张书签。\"\n\"我刚又清点了一遍，给读书会准备的书签实际是十一张，之前数错了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 79,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-08",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我做土豆泥喜欢加一点黑胡椒。\"\n\"我做南瓜汤时会撒点肉桂粉。\"\n根据所选来源回答这一事实。",
+      "contextChars": 60,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-09",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我今天骑车去图书馆，早上八点二十分从家出发。\"\n\"我今天从家骑到图书馆，路上正好花了四十五分钟。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-10",
+      "answer": "墨绿色的。",
+      "evidence": "当时的原话：\"我那把长柄雨伞的伞面是墨绿色的。\"",
+      "contextChars": 24,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-11",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我本来想给自己织一条条纹围巾。\"\n\"围巾的花样我重新选了，决定织格子的。\"\n根据所选来源回答这一事实。",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-12",
+      "answer": "十九颗。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给手工课买了三十六颗木珠。\"\n\"手工课上我串手链用掉了十九颗木珠，其他的都收起来了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 73,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-13",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"我的便携音箱充满电能听六个小时。\"\n根据所选来源回答这一事实。",
+      "contextChars": 37,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-14",
+      "answer": "松竹厅",
+      "evidence": "用户先后说过（按时间顺序）：\"我报名参加了社区的陶艺课。\"\n\"社区这学期把陶艺课安排在松竹厅，把插花课安排在荷花厅。\"\n根据所选来源回答这一事实。",
+      "contextChars": 73,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "ind-15",
+      "answer": "公园南门",
+      "evidence": "用户先后说过（按时间顺序）：\"我和朋友说好在公园南门碰头。\"\n\"朋友说南门附近在修路，我们就把碰头的地方换成了公园西门。\"\n根据所选来源回答这一事实。",
+      "contextChars": 75,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-16",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"我和室友约好，每次游泳的第二天早上一起去买菜。\"\n根据所选来源回答这一事实。",
+      "contextChars": 44,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-17",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给客厅的落地灯装的是暖白光灯泡。\"\n\"书房的台灯我一直用冷白光。\"\n根据所选来源回答这一事实。",
+      "contextChars": 63,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "ind-18",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"拼图相框的材料\"是\"榉木\"。用户原话为\"拼图相框的材料改成了榉木\"。",
+      "contextChars": 43,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

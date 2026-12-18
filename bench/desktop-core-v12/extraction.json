@@ -1,0 +1,510 @@
+{
+  "casesSha256": "5b8851237fe3b9b217fc86487821835ac7a0e3147a652dd4f91e2e8f1285d2b5",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "ind-01",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User has seven flower pots on the windowsill",
+        "User has watered each flower pot twice a day"
+      ],
+      "context": "User has seven flower pots on the windowsill\nUser has watered each flower pot twice a day",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "257346c74a0ed3dea456bb2549283a271c854a0f6bdb02cfe63283f4c6133444",
+          "responseSha256": "292083a8f7a2ebbb747e757cf1c120c83b63ac5845cd9d0f0e0e6ec5e99912ef"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c3b4dc4716fc4128e8a9b636039d3435cf67e8d8c5e62a78d94ee1063af92576",
+          "responseSha256": "c88231da5dc8d0b98616495f22a1a4c070fbdb3d252d91470b50a985906b0b99"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-02",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User mentioned they put a carpenter's square in the entrance drawer",
+        "User mentioned they have a tool box with bent scissors in it"
+      ],
+      "context": "User mentioned they put a carpenter's square in the entrance drawer\nUser mentioned they have a tool box with bent scissors in it",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5553edd0acc1e97b023561402897df346e383268839d24825da077760516abae",
+          "responseSha256": "5b259dd82b2a9bec2d721c71f03d948e09d40ef8827161b356ffc2c555ec1459"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "642786f47600f103a70c3678544ca8e3a68127c284245ec1d4d0c57093321f41",
+          "responseSha256": "81e5665eacc201458b762d06cba8ce68582711ec3eea94d0fb9976563a900deb"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-03",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user plans to put the jam made during the weekend into a rectangular bottle",
+        "user changed his mind and plans to put the jam made during the weekend into a round bottle"
+      ],
+      "context": "user plans to put the jam made during the weekend into a rectangular bottle\nuser changed his mind and plans to put the jam made during the weekend into a round bottle",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e5c968a6d6fae58758b491bc7393712d3e7f5423908a84e6535b4ad7c8acd3ad",
+          "responseSha256": "66d96e18019e0a3710157e0ab6a4e93f5cc8e1cb3b947a63f71677ab23dd20fd"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9a87b49eef2b02b413e913651a6a7cc672af0dad2a8e1b5d64703781d9b33a8a",
+          "responseSha256": "e7d9db1472afef70510cc57655e58c4d78cc22cf39adf3cba4a6d3f13aa23604"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-04",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User's favorite cup is a tea cup they brought back from an outing to Jingdezhen, which is a place known for its pottery and ceramics.",
+        "User went on an outing to Jingdezhen to visit a pottery and ceramics museum and brought a tea cup home."
+      ],
+      "context": "User's favorite cup is a tea cup they brought back from an outing to Jingdezhen, which is a place known for its pottery and ceramics.\nUser went on an outing to Jingdezhen to visit a pottery and ceramics museum and brought a tea cup home.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "41b3e2f9cc6743a15881041da2c270f0da9c890ec6785b5043b4cb0101b7cf1c",
+          "responseSha256": "4e45b0192785d8e0f7685f2d96cede22104cff8a84e5121bf24b2b6a1d9b9b03"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3a7ae431c283900ab4e2c43a6d6a75735fd75ffc2bc75745cc4472b267d7fef2",
+          "responseSha256": "0a9130c57793e893fdc78c7e6040fa8cb33597fa148adc4c163728644e2fb2b5"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-05",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User wants to change a tire on their bicycle in the near future",
+        "User has changed the tire replacement date to Saturday"
+      ],
+      "context": "User wants to change a tire on their bicycle in the near future\nUser has changed the tire replacement date to Saturday",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "27283fd5cccf82214ecbab6e97db3e2b8aa68fb501c8fb6cc01f832852659471",
+          "responseSha256": "481deef8fccb2ad4e7712846110ef1174d0bc8a5c1cfb71c3da82e82471bf091"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cd33d8521f0b03971add6e7d8328a4592c96ac33a92667e89087b2ebc4b3835d",
+          "responseSha256": "3d967c6f53726557e8d451608bfd1cf47663aa36dd7c8e3544d4647a45a80b73"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-06",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User exchanged the blue pot for a white one to grow mint in the kitchen.",
+        "User has two plants: one rosemary and one mint."
+      ],
+      "context": "User exchanged the blue pot for a white one to grow mint in the kitchen.\nUser has two plants: one rosemary and one mint.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a3abd0d058b1181db7d53b2db1de4939439bbbaf45f6b94256d24700a4004b01",
+          "responseSha256": "a10f366309f1a4855879f5ffe2311c590389d867e6fbdc65cc3bc72436e8c2d6"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "54d8ade7d951700156a67bc2c9a566a7b4b37355efc15a89c2de84dff6f96998",
+          "responseSha256": "253b0697b835bd3f053bd7ca68605639f2ea29685c09ecd3df4892ab98501146"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-07",
+      "writes": [
+        4,
+        1
+      ],
+      "results": [
+        "User was part of the book reading group meeting preparation",
+        "User read and prepared the book for the book reading group meeting"
+      ],
+      "context": "User was part of the book reading group meeting preparation\nUser read and prepared the book for the book reading group meeting",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8235be467593b345c1806cf99d6d3770b069223752719c16ae6d6631a3e7290e",
+          "responseSha256": "e49cd5866604660274e299997f79d8303c5b558f513d855f33910a6581899aec"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c4c2eb56cbe79af17eeccff833de1cc47ba9ec95ae3a71248b624b46c5f77486",
+          "responseSha256": "fd34ac93c2e88e0a6520826df2a6670be18647201931d8390bfc02db128ca55c"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-08",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User enjoys adding black pepper to their potato mashes",
+        "User likes to add black pepper to potato mashes"
+      ],
+      "context": "User enjoys adding black pepper to their potato mashes\nUser likes to add black pepper to potato mashes",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "eec3c65c986042f9feff08dbfb0f04644f20947c36218a4538309007cef68c4d",
+          "responseSha256": "a2b7f8401f72486f36b87f87879dd72bc5e9c52098ee403722bb52707186961c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "4b59c547748b6ff4e24c94c229012317d460968f6f48fe9265835f7189c11673",
+          "responseSha256": "953466e35bc7f944c3068ba4b9e085e7608e8ab2441c341c39159a6bd770ccde"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-09",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's morning routine includes a bike ride to the library at 8:20 AM every day.",
+        "User rode a bike to the library today at 8:20 AM from their home."
+      ],
+      "context": "User's morning routine includes a bike ride to the library at 8:20 AM every day.\nUser rode a bike to the library today at 8:20 AM from their home.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cdd2d9b32a5bd6095d3ebce9c66f372d67f4a448525420abe2537d367e233015",
+          "responseSha256": "4d2940ea27efd6479753822ac125d190235c7b1fe1c9c9733536a7f7319cb0b8"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "56315ba764b12456bbc728df781a2fd2689b24402dbd2ebc1825c25d67a1337b",
+          "responseSha256": "34fd916d9684ad7978725655ceda7ebef3f08b7ed0e362fbbf803b2dbea81b5a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-10",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "用户说那把长柄雨伞的伞面是墨绿色的",
+        "用户说他们的雨伞是墨绿色的"
+      ],
+      "context": "用户说那把长柄雨伞的伞面是墨绿色的\n用户说他们的雨伞是墨绿色的",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b8ec5afe8db496d9fceb840fcf6f398fba9b4e7fd10f02cac2c8af6a4a6cf4c4",
+          "responseSha256": "c170067fbefda7d2b3b1ccf2ea62bf2d11160c1fa482b9bebac0768ac1cd6be9"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "83a2f7d4672358ee267a7300444795675db758bb429b37ce419ab8069c62ad72",
+          "responseSha256": "d7952da17f04d3239e6c4baf60d041c8dd84403440fbb0b182a882a21ec3cbbc"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-11",
+      "writes": [
+        5,
+        4
+      ],
+      "results": [
+        "User wants to buy a yarn for their knitting project",
+        "User plans to use a knitting pattern to guide the project"
+      ],
+      "context": "User wants to buy a yarn for their knitting project\nUser plans to use a knitting pattern to guide the project",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "989e1554fac5de9737724df832dd78da375fbdbead131838bc9cd6bac96dbf2a",
+          "responseSha256": "b3fa2a01a2ef9f526601e1f7789ab2718567cdd79891b990c2144914aff032a9"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5ec0de8ad49da52e57c4f591b39b654ea20ba891cff2592432dfeb540f75a77d",
+          "responseSha256": "ee017971185d8e0ba9c2baf6c8c088a82abcdbe0d60062a668b973396cb1ad1c"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-12",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user: 我给手工课买了三十六颗木珠，串手链用掉了十九颗木珠，其他的都收起来了。",
+        "user: 我给手工课买了三十六颗木珠。"
+      ],
+      "context": "user: 我给手工课买了三十六颗木珠，串手链用掉了十九颗木珠，其他的都收起来了。\nuser: 我给手工课买了三十六颗木珠。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "50a8212be08bca9123bc6a218da1d9c2e884d3f5a2f745fc9d82174b0408adca",
+          "responseSha256": "e1c5612d67f4731a700f03530f318dace59de9d7e439fa6adbf8b7fe9945bba2"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a1e11f01cda32e6cfdab391affafd7bee81c6d67de39450e7e2c28e961c551b6",
+          "responseSha256": "2c5c6a18ff4451010948b62f453f89dcf1d97b1eec4b6b44d1538b28711aac6c"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-13",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User likes to listen to music on their portable speaker.",
+        "User enjoys listening to music on their portable speaker."
+      ],
+      "context": "User likes to listen to music on their portable speaker.\nUser enjoys listening to music on their portable speaker.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e5d2affd91d0fc10ae4ba1ddb9de866e77960818278a876030e3c0ffd2cccd5c",
+          "responseSha256": "abe1da5ddc2f560fd52edacb34667bf65545b85dadc0f7d838abb7eac9dfc54b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cd0514c1be1bb566a91280d69a5571391a2ff5d254cbb02a7ee12a3f63903c66",
+          "responseSha256": "af7057c7f7b90a7a4d6fdb90203091404812f76bd7773e7cc6f4bd5ec96a309d"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-14",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User is taking a pottery class at their community center",
+        "User is starting pottery classes on Tuesdays at their community center"
+      ],
+      "context": "User is taking a pottery class at their community center\nUser is starting pottery classes on Tuesdays at their community center",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "eccb004fdb2d0d6e4f5ae67f7d2879dbaacdf38663260045ed75b638e314c6f6",
+          "responseSha256": "7adf51d18103ae8d7f846812fb3a67d1f4fb18617b733deb62f934ae1616ae8e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9455560bee387cdaf00fcd7bd5af61891b0eb218b021813c184c6dc398cc5943",
+          "responseSha256": "bfa0cc94bc97b224e85f73aa0540142722b4b23ad4aa3fd33becd6d9e0fb6584"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-15",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User was told to meet at the south entrance of the park with a friend",
+        "User changed the meeting place to the west entrance of the park because there is construction near the south entrance"
+      ],
+      "context": "User was told to meet at the south entrance of the park with a friend\nUser changed the meeting place to the west entrance of the park because there is construction near the south entrance",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "991e24f52c8438b7f35608bb24d6e985b329aed49706e472c1d1288a6340aa57",
+          "responseSha256": "b63fd69bab11191e7f50a65720143eebb5979fcb1fed76d3f4a5927295f0e660"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "856ff0e0e106729298993adf47625c5f5f29bc3403667836a9f934d9acddbb60",
+          "responseSha256": "192ada4a55ccfcbced3f414f03ffcc7d43e99adb93371256e41677dbf1c14985"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-16",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User swims twice a week, with one session on Tuesday and one on Friday, and has arranged to meet a roommate for shopping on the day after each swim session",
+        "User and his roommate plan to go grocery shopping on the day following their swim sessions"
+      ],
+      "context": "User swims twice a week, with one session on Tuesday and one on Friday, and has arranged to meet a roommate for shopping on the day after each swim session\nUser and his roommate plan to go grocery shopping on the day following their swim sessions",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "da206c488fd7bec120336251cdb59def0ed8de7436bb9fdbf5f4575184f59738",
+          "responseSha256": "ca653f716ae02941f8a8b40f446450196cd8db79d1b07f0308925818974670f5"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c726938adf3e8ee36ba0f7d58c5135f31a7e4dc2a81e531ea5f97a3f355a6841",
+          "responseSha256": "f6b2290d9e7133d75ed8c805092566f5b38250605d837e0fa8cfb0cec0934fd2"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-17",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's lamp in the study uses a cool white light bulb",
+        "User installed a cool white light bulb for the study lamp"
+      ],
+      "context": "User's lamp in the study uses a cool white light bulb\nUser installed a cool white light bulb for the study lamp",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "464db278af2404d787dc1c089868efd5176cd5b7680f5a766890a99bde349931",
+          "responseSha256": "8f9450cbd9f1b7b5f9a6dd6ff1fd737435dd70dc4ba96dc43d9d73d4dcc026bc"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a9abed65eda5e1731c9a20ba92f675a03afbb8eb29759059deccdd9cfa4d9875",
+          "responseSha256": "c8ba7f46b4cf3996bf99f9468568a810d2703b26920a8c220310aef81c0ba12d"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "ind-18",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User selected cedar wood for the new matted puzzle frame they made.",
+        "User selected cedar wood for the new matted puzzle frame they made and later switched to Japanese chestnut wood."
+      ],
+      "context": "User selected cedar wood for the new matted puzzle frame they made.\nUser selected cedar wood for the new matted puzzle frame they made and later switched to Japanese chestnut wood.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a3a6b105077141658b31b733bdebf7377988813a5ee05fac6f57f4a2ca8d0b7f",
+          "responseSha256": "76674f772ec19bc4e68fd758c1c1e391120152ae3974a941fecd2cdb4f357ca2"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "644099a258bbfe3573a047dc5d393d89261564886962da7188e078197e076290",
+          "responseSha256": "d3346063acded27b0c54279aa88d4a68b78b6092147b7f489efe8caec3530169"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "casesSha256": "0ff3e934cb97c681d351f84a18bfc430755e969edad1caa923943072e9af89a9",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "fresh-01",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User used to commute by bicycle to work, each way taking 20 minutes. After moving, they started commuting by subway, leaving their bicycle for weekend rides.",
+        "User rides their bike to work, each way taking 20 minutes"
+      ],
+      "context": "User used to commute by bicycle to work, each way taking 20 minutes. After moving, they started commuting by subway, leaving their bicycle for weekend rides.\nUser rides their bike to work, each way taking 20 minutes",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c050fe3e0c9bd3db9c50dea79edaf253a70ced727afe7bf80d1192f977f22bce",
+          "responseSha256": "042c9c274211659d45b40db2901545adf598b58fa5798ba59b585e85533533fd"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e57f71ef3b17cee9516c5e79455d5ff59babb12641b754a100a7f7b10d631968",
+          "responseSha256": "0725caf2cfe517670810e7dcc2e76f6d9589f99a39f373dbd7014820b2c43e5b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-02",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User scheduled an appointment for a dental cleaning on Wednesday afternoon and then the appointment was moved to Friday morning.",
+        "User scheduled an appointment for a dental cleaning on Wednesday afternoon"
+      ],
+      "context": "User scheduled an appointment for a dental cleaning on Wednesday afternoon and then the appointment was moved to Friday morning.\nUser scheduled an appointment for a dental cleaning on Wednesday afternoon",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "868e8b53a15e85373b7a4409300da47c52a9b0b0169c1f085685d55154e4da2f",
+          "responseSha256": "850fb758b0f483f26b7f33fefa6d46f99e8d759407be8c6885a37f3a52265a2f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "35b7bbccb056cca4123584fa11f2fb7888dd391ffc5c9e13dd3924cefe088917",
+          "responseSha256": "4b27ce47351a1f1797ae68b1eed47fccf01b23d8ec5c5b9423287e3c1e55808a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-03",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User changed their pen name on new art to '豆沙' but left the old ones unaltered.",
+        "User has the pen name '飞鱼' when they draw art."
+      ],
+      "context": "User changed their pen name on new art to '豆沙' but left the old ones unaltered.\nUser has the pen name '飞鱼' when they draw art.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "818f6569c9e1ab6e6a964df566ba34f31cbd1a3d1bb6dbe1eb23084c764ba522",
+          "responseSha256": "9dcdc158593d05ecade520319b0f9f277f57849df7cbda554cb462da22d4365c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "bbb7c895bd85d5b5a0fdb895a894969b0ea1b89b0e7f66c748d0a29da6042d39",
+          "responseSha256": "817a1f0dca11815ecfe6b8f515b5a473120afe2122ad83d34e667c4f7dd75722"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-04",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User says they save $300 per month to buy books",
+        "User says they cut their book-buying budget from $300 to $180 per month this month"
+      ],
+      "context": "User says they save $300 per month to buy books\nUser says they cut their book-buying budget from $300 to $180 per month this month",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "993a0f7820dc110d788543bb88ec1b13c16ae1372dd685d1c3782e1ae75e37b9",
+          "responseSha256": "b8ec5013f4144dfa5b307a0e81de4ac99b2cc42293f1e301b031ed7b24a421a9"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c708106b7a91fd78cc7d73afbd6678babfe809954ffb3a6369f68f7bad5de861",
+          "responseSha256": "7f793d6f11b4c77c555e9090f141b42c2efad764160e7075883e177379d1bcab"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-05",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's current location is the north entrance of the community where they regularly pick up their deliveries.",
+        "User's current location is the north entrance of the community, where they regularly pick up their deliveries"
+      ],
+      "context": "User's current location is the north entrance of the community where they regularly pick up their deliveries.\nUser's current location is the north entrance of the community, where they regularly pick up their deliveries",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "29813a450fc90e747093c6e889b2853afc604c0ae23069ec7c86799fd0039b73",
+          "responseSha256": "b0d74bcafc1aeff560160d95d0398accb11ff00e832a01d841436e5b5fef8618"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e1b0f533f2d0a7ad7931319b294e1920bd12d36ecb09b7aa08090ee377b67b96",
+          "responseSha256": "7d778dd0010dc3b4b000952d5b30fbb1fbbba508a90eb3e809b06c31d428dc40"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-06",
+      "writes": [
+        3,
+        3
+      ],
+      "results": [
+        "User mentions using the video editing software Clipchamp regularly",
+        "User mentioned switching video editing software from Clipchamp to DaVinci Resolve"
+      ],
+      "context": "User mentions using the video editing software Clipchamp regularly\nUser mentioned switching video editing software from Clipchamp to DaVinci Resolve",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8560435564a1240ee2bd11185689ecc6bdf22a44ea4413b79123e592c3b5450f",
+          "responseSha256": "cc60d93071b6df259ce47ca7b0aca79dbbcbf8988570ebc8519c5ea11d71e81c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cdca2b10f40938e9c436d57cc16555a8d150f53078ba885e705d8adc083ac67f",
+          "responseSha256": "fc88944c77217d9dc5400c505db802bdb9e6da5c033223bc457863917bc5e2a9"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-07",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User practices the piano in the living room after dinner every day",
+        "User moved the piano to the study and will practice there after dinner"
+      ],
+      "context": "User practices the piano in the living room after dinner every day\nUser moved the piano to the study and will practice there after dinner",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a27de125e55dfad6d9987b858d81dd2c0caa1a890b167a35b26770c3998f155c",
+          "responseSha256": "20cbfae5ee200a27119164dca0e0ac813c4fe5c07d0e632315d7c863ad27b202"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b534819e79753ea19a93ef891f5f0db022e660fbc2696f2022628ed44e8afad9",
+          "responseSha256": "6f5c2f7866a6edb23b377bda35fb8c6ef6d76d2b20cf963131caedbf0de5b7eb"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-08",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's cat eats one meal per day, and the owner provides the food and takes care of the cat",
+        "User's cat is fed twice a day by the owner, with the owner's daily feeding routine"
+      ],
+      "context": "User's cat eats one meal per day, and the owner provides the food and takes care of the cat\nUser's cat is fed twice a day by the owner, with the owner's daily feeding routine",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b0281b5d6a57ca7531426a8f16bc9ca99c69afb624b3a2791abcb45574e76b22",
+          "responseSha256": "bddf0b43dad7350b35c502105ec2ebb72615fb53c0890c9e28ed2940f1b1e978"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1270634f2c391dc79838ad7a2b874a85919692e8502300c56540849a0126f98e",
+          "responseSha256": "e635bfa31d95063dc72586af9ea0db47d3e8fb937f13cf9d9162e243d6b6212a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-09",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User spent forty yuan on round-trip bus tickets for the exhibition.",
+        "User bought two tickets for an exhibition on Saturday and paid 65 yuan for each."
+      ],
+      "context": "User spent forty yuan on round-trip bus tickets for the exhibition.\nUser bought two tickets for an exhibition on Saturday and paid 65 yuan for each.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0c6f5d77b92b0e6c1880c62dfbda9a1206b64fa1c329db2f70c28fbf25bf1a37",
+          "responseSha256": "84447a97eb3cf28bd21451e012d777adf879802d9f4d42a1e1c92aa3e53ff5ba"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "90c12c1f627653b8a5b58d620aa9146d006b768fecea1b461d24c45e441c8d9e",
+          "responseSha256": "98017f70da13f2c56b0eeaadf6878e9e7cab09c84bf149cc801fcdab7c64e67b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-10",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "用户想攒两千四百块钱买一把办公椅",
+        "用户需要攒2400元来购买一把办公椅"
+      ],
+      "context": "用户想攒两千四百块钱买一把办公椅\n用户需要攒2400元来购买一把办公椅",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "61ab940a0d9528d1c298a500cf7af708f868fb7ed525c6e0f8d0eae029070b9c",
+          "responseSha256": "635b99367e4c6cd10f2a083b237aaf7f1df87b7e4524f406625a31bb4215e201"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "67af0e42fa97b5d475f586243dd0167377783d2f56b0507fef825bdf396ff084",
+          "responseSha256": "6a9fc270c66534ff67a52b166942a2e7fdf2f5f7c5da9b22d10d2a7e88cb25b3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-11",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's train leaves at 9:20 AM on Saturdays, and they need to arrive at least 45 minutes early to feel safe",
+        "User has a train schedule that includes a train leaving at 9:20 AM on Saturday"
+      ],
+      "context": "User's train leaves at 9:20 AM on Saturdays, and they need to arrive at least 45 minutes early to feel safe\nUser has a train schedule that includes a train leaving at 9:20 AM on Saturday",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8affae0354dc48e5284b9933450acbb80cf31ba567fe25d2cd40fc636555ec00",
+          "responseSha256": "3a7ce3212f45fdb6ae803911fc64025e8dca703657a7db76a118d84baabb3794"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9d401c103984f7c36dae357c40ea437bfd03ecffd0ff716c7cbada7fabd1ceaa",
+          "responseSha256": "55922897af73eb90e02469587d4ef5396a21b26332292fa99850a67eaf3c2deb"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-12",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User is planning to watch a documentary at 7:40 PM tonight",
+        "User plans to start watching a documentary around 7:40 PM tonight"
+      ],
+      "context": "User is planning to watch a documentary at 7:40 PM tonight\nUser plans to start watching a documentary around 7:40 PM tonight",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "93276ac12594c8bd7e7c7dbfcdec75db1b1cc5982f676a21f86dd0e27b9493fd",
+          "responseSha256": "16c8053a131809bf837ae002ada6a97e3b4fee089060b647097fec0eb655c478"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "155db97aac18f30c13e2c9774f277d7ef06e80a68135a4b5289bb3341189c121",
+          "responseSha256": "1b892d319632e27bc3c89d26698e709a07250ca00d40577f9ccb600fce595629"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-13",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User plans to send a new drawing book to their aunt Lin Xia, who lives in Quanzhou, and their younger brother Lin Hao, who lives in Fuzhou.",
+        "User plans to send a new drawing book to their aunt Lin Xia and their younger brother Lin Hao, one book for each."
+      ],
+      "context": "User plans to send a new drawing book to their aunt Lin Xia, who lives in Quanzhou, and their younger brother Lin Hao, who lives in Fuzhou.\nUser plans to send a new drawing book to their aunt Lin Xia and their younger brother Lin Hao, one book for each.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a4746245f50dcb7ef9604053662f965c0ec17e4b1a29893e3ba29589d20ac4ea",
+          "responseSha256": "7a223f3b87890d2e14532da804c39c8d1e2670c393fab288542f8a4695c6bb5b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f0514242bba3ada896e709cb59231eb7cb5186ba4a720c081fbc4e3a94e80877",
+          "responseSha256": "01d0e43b2a52262ba4f7237e0c0531154c4a96ef88078f7f4340283c1eec0eef"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-14",
+      "writes": [
+        1,
+        0
+      ],
+      "results": [
+        "User put a blue sticker on the parking garage key and a red sticker on the mailbox key."
+      ],
+      "context": "User put a blue sticker on the parking garage key and a red sticker on the mailbox key.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c46eab0a2bfc6f64f343f07cd4305044554202c58a94723b3af5e59c57f441ab",
+          "responseSha256": "9aa60df02f287ef88d0ab55f9e4f28afb64e956594a81bc7ec6b1cb34a547225"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ba2e69e79558e9bcfbc6e9c32e1271f1eabac570606e24ef3708ca684f5a73cb",
+          "responseSha256": "a135a246b2f5b6d24db8fb2f9a76b37054aa58dae7465d2f89a4c3b15bd49851"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-15",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User wants to take a yoga class on Monday and Thursday each week",
+        "User has a yoga practice schedule with days available on Tuesdays and Thursdays this week"
+      ],
+      "context": "User wants to take a yoga class on Monday and Thursday each week\nUser has a yoga practice schedule with days available on Tuesdays and Thursdays this week",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "740b33c2f2a742fbb71a1f6910b080147714028570d01c9cc48f7c6b79abaa4e",
+          "responseSha256": "4e8f16723d84d54b7fe9acd1765ee478d4a7b39ce8a9ac81c5934e30a439e5f6"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3682ca511ade1b3da7fa3b4f5bab25257e421ab3f05ec6424538b0bff8c79a08",
+          "responseSha256": "3abbfea7862044152bc2666580310bda7aff2d3bc5fb6b5d1b5b745e06a65b85"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-16",
+      "writes": [
+        3,
+        2
+      ],
+      "results": [
+        "User wants to buy a cup for his friend Ache, who likes green.",
+        "User wants to buy a green cup for friend Ache"
+      ],
+      "context": "User wants to buy a cup for his friend Ache, who likes green.\nUser wants to buy a green cup for friend Ache",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "009c4140474ca8f242aa56bb2f1924abbf43901d5f38e8300747f92d8bd8c05f",
+          "responseSha256": "43a9e455c48066791639db3ae83f0cfe03f5dfc09ee48e0eb44e7f66d5db039a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cc0a6b6d4e3d59a18f7a2cf5e65cac1776f4d176af8facd3c186404a2fa1da38",
+          "responseSha256": "51086446413d8c5a7e4f3765da189c66538cfd0b524c841257dcf69213419c5e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-17",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's colleague likes to use a tablet for taking notes during meetings, and the user primarily uses their tablet to read comics.",
+        "User's habit of using paper notebooks during meetings instead of tablets."
+      ],
+      "context": "User's colleague likes to use a tablet for taking notes during meetings, and the user primarily uses their tablet to read comics.\nUser's habit of using paper notebooks during meetings instead of tablets.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8bbd2682309d47deeb9dcb5dbe758535356a077014b8916513c27341b61284f8",
+          "responseSha256": "24fe58542fb86999c8d17492676622344105e9673e3f5bdd19e8b76e85ade25b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1659879613a65e09055a959b35836b1d93f9a7e7d79017217fe32161de1a7c55",
+          "responseSha256": "5e79d39505c333ecf080280c568f811d4a30c3589791b59ac2b127c82cc3a5dc"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-18",
+      "writes": [
+        4,
+        3
+      ],
+      "results": [
+        "User has visited the face on the lower floor at least once to eat tomato beef noodle soup",
+        "User had visited the face on the lower floor at least once to eat beef and cabbage noodles"
+      ],
+      "context": "User has visited the face on the lower floor at least once to eat tomato beef noodle soup\nUser had visited the face on the lower floor at least once to eat beef and cabbage noodles",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "562a3c59f49c886cc3ddab4d4720313eebd0efde87fd7cd4b099b7ff5cba09cc",
+          "responseSha256": "76c0b937e7a778af91915f15094913a2ba1d0f3cf35dacffd651b55dcd4c17ac"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "1290dd252d3f7225e0e08f78cdf4f2b696faf8f126e3a0a85c6b7834a5fb9047",
+          "responseSha256": "67211f64f4c90804f9a7caf5f24d9acb79ae6028143979ccb235186b45639ba0"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-19",
+      "writes": [
+        4,
+        0
+      ],
+      "results": [
+        "User's mother was interested in wireless headphones, possibly because of her age or lifestyle",
+        "User's mother mentioned wanting wireless headphones for her birthday"
+      ],
+      "context": "User's mother was interested in wireless headphones, possibly because of her age or lifestyle\nUser's mother mentioned wanting wireless headphones for her birthday",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "305a51189c7167e257c0cda188adbbd6da6c664a2733752cf49396ef9a5743a7",
+          "responseSha256": "0dbc4bd7e61e1a56eb8710cacc7d79cc05fb4dabe2c4cefc966bdc00d8d6e05a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "bb0d0cbdcb2b6b09cfe09926ddb7686c6fda73c322f3958267b9dcf14eadd8dd",
+          "responseSha256": "a0c1520c39296998adc1976501ff4631598e9ac04bd467f18380bbd7ab9c10c2"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-20",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User was born in Kunming and moved to Chongqing at age 6",
+        "User is in Chengdu after graduation and their best friend is in Xi'an"
+      ],
+      "context": "User was born in Kunming and moved to Chongqing at age 6\nUser is in Chengdu after graduation and their best friend is in Xi'an",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5da7b61b650e87781e8831cbc947bb5be9ef1338d99558b486e3bbf0fbc70cbb",
+          "responseSha256": "a4e29f9bf4dafd4dca536afa312ca8a79557cb92ee01aedca801c0f9895facf9"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7541a174e5fe0828371357a5dffac695bbc3872b7381bb2d801b4a49e5b24956",
+          "responseSha256": "6aa3205edec551ba80ca6b0c3efad38cea706563cfdaab171863feb2df50a565"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-21",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User likes the board game 'Catan'",
+        "User played 'Catan' with friends and won two games"
+      ],
+      "context": "User likes the board game 'Catan'\nUser played 'Catan' with friends and won two games",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "35e9a7bb134bc2497d720c160e45706039a0565c5198b311f311918feeffa447",
+          "responseSha256": "ea69e82cfeb22ead3c293e8386da83b7634ac4bf02e35e04e507b6afdbd5c7a3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "da8710925e625d2bb1b6b975fd4bb2d93894a468539c61362f9dfe6f97cee79d",
+          "responseSha256": "7e4fbe5110647be39676946cf691bf3100da67479837b9457715e826dc5790f7"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-22",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User now buys running shoes and sneakers in 42 size",
+        "User bought four pairs of shoes: three pairs of running shoes and one pair of sneakers, with different sizes and colors"
+      ],
+      "context": "User now buys running shoes and sneakers in 42 size\nUser bought four pairs of shoes: three pairs of running shoes and one pair of sneakers, with different sizes and colors",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "53f9cd2601f4fcaadfa909a4385cf911db6a79e1d18bbd86dbadc414d6e77d98",
+          "responseSha256": "03caaedbd939bd0f38196f160b1a759661d49ab65a41c7e5776958b8dc3b33c3"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d96c6fce3b16dfe8c3a42ab8feb4c9ec9d30790e21813132ac0b1bf79cdeb154",
+          "responseSha256": "5c44b78cc430aaba22c363ef053ed0861a200e458266c08afca03de476f729b1"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-23",
+      "writes": [
+        6,
+        2
+      ],
+      "results": [
+        "User uses a file bag to store documents",
+        "User has a blue file bag"
+      ],
+      "context": "User uses a file bag to store documents\nUser has a blue file bag",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e0a534048be945ac94696796b9ce27a5a3fd90f04b0401fdf21e961e156a4a4e",
+          "responseSha256": "e8df200d20df3ffee15088cf1564ee1d8212d56a870bc80593bd6cb82dd7532f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3533fe06307bfec68dc145f4caaf339aba47dbd0155aa2d82874d75cd9fd7461",
+          "responseSha256": "a4557943e497f1bdc5d0a81e66f501e2486ddf772377e3795c67f82030a46716"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-24",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User and colleagues plan to go camping in the upcoming month, with two tents borrowed.",
+        "User plans to go camping in the upcoming month with two tents borrowed."
+      ],
+      "context": "User and colleagues plan to go camping in the upcoming month, with two tents borrowed.\nUser plans to go camping in the upcoming month with two tents borrowed.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f9f85b56f47398ca2c4638b2b853f75c1c34409271d9d5ac6708921f23df563e",
+          "responseSha256": "8c48286c6fb0b449886b52fda7d427999773524e9f08f8611287bb0d2322991f"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b8249658b3605804df3d54c178a94b72646bcfc8d926bbf98df9196eac08baa8",
+          "responseSha256": "258e0bcaebdf3e50c7578e74cfb1c2405a2c972841aee8eea861e45a2d400cde"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}
