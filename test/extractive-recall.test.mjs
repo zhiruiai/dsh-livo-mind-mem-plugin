@@ -125,12 +125,19 @@ test('explicit host privacy instructions take precedence over short answer recov
     'Never include previous conversation details.',
     '不用历史上下文。',
     '仅参考当前提问作答。',
+    '只能基于当前输入回答。',
+    '仅限本轮消息。',
     'Use only the current message.',
   ]) {
     const f = fixture();
     f.req.system = system;
     assert.equal(await f.run(), '不知道。', system);
     assert.equal(f.calls.length, 0);
+  }
+  for (const system of ['根据记忆只回答当前提问的人的职业。', '根据历史，只回答当前用户的问题。']) {
+    const f = fixture();
+    f.req.system = system;
+    assert.equal(await f.run(), '二十一路', system);
   }
 });
 
