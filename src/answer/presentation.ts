@@ -6,6 +6,7 @@ import type { PersonalRecord } from '../language/personal-record.js';
 // back as prose.
 import { asksPersonalFact, unsupportedField } from './answerability.js';
 import { groundedAnswerCandidate } from './grounded-answer.js';
+import { unresolvedChange } from './fact-answer.js';
 import { sensitiveBoundaryInput } from '../language/boundaries.js';
 import { contentWords, requestsVerbatim } from '../language/chinese.js';
 import { realizeConversationAct } from '../language/conversation-act.js';
@@ -50,6 +51,7 @@ function displayItem(item: MemoryItem): string {
     return '本轮适用的约定是' + literal(value) + '。回复可以提出这一做法，外部操作另需本轮授权。';
   }
   if (item.action !== 'explicit') return '';
+  if (item.evidence?.some((e) => e.quote && unresolvedChange(e.quote))) return '';
   if (item.kind === 'episode' || item.key?.startsWith('episode/')) {
     return '用户当时说过' + literal(value) + '。';
   }

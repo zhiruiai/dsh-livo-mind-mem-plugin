@@ -32,6 +32,7 @@ export declare class MemoryEngine {
         event?: string;
     } | {
         anchors: string[];
+        includeSince?: number;
     }): Observation[] | null;
     extractFacts(input: MemoryRead & {
         text: string;

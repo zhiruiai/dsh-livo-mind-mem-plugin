@@ -136,6 +136,39 @@ function admissibleValue(value: string) {
     !/^(?:不确定|不记得|不要|别把|请你|你要|你必须)/u.test(value)
   );
 }
+const movedTime = /改到|换到|调整到/u;
+const simpleTime =
+  /^(?:(?:周|星期|礼拜)[一二三四五六日天]|(?:上午|下午|晚上|早上)?(?:[零一二三四五六七八九十两\d]{1,3}点半?|\d{1,2}:\d{2}))$/u;
+
+export function unresolvedChange(source: string) {
+  if (typeof source !== 'string') return true;
+  const start = source.search(/[，,。；;！!]/u);
+  if (start < 0) return false;
+  const tail = source.slice(start + 1);
+  if (
+    /取消|撤销|撤回|作废|失效|不再|不算数|[说记写数弄]错|改期|重新(?:定|选|安排)|尚未确定|待定/u.test(
+      tail,
+    )
+  )
+    return true;
+  if (
+    /改|换|调整|移到|挪到/u.test(tail) &&
+    (uncertain.test(source) ||
+      reported.test(source) ||
+      /[?？]|打算|计划|准备|建议|暂定|考虑|还是|或者|并未|没(?:有)?[改换]|尚未|未定/u.test(tail))
+  )
+    return true;
+  if (!movedTime.test(tail)) return false;
+  // A move can affect the venue instead of the time. Require one clear
+  // time replacement immediately following a named time assertion.
+  const change = /^(?:后来|现在|目前)?(?:改到|换到|调整到)了?(.+?)了?[。.]?$/u.exec(tail.trim());
+  return (
+    !change ||
+    !simpleTime.test(change[1]) ||
+    !/(?:时间|时刻|日期)(?:原来|以前|原先)?是/u.test(source.slice(0, start))
+  );
+}
+
 function parseSource(text: string): (Field & { phase: string; value: string })[] {
   if (
     typeof text !== 'string' ||
@@ -160,7 +193,7 @@ function parseSource(text: string): (Field & { phase: string; value: string })[]
       .replace(temporalWords, '')
       .replace(/^(?:其实|顺便说一下|更正一下|说错了|后来|不过)/u, '')
       .trim();
-    const predicate = s.search(/(?:是|在|改成|改为|叫|收进)/u);
+    const predicate = s.search(/(?:是|在|改成|改为|换成|改到|换到|调整到|移到|挪到|叫|收进)/u);
     const topic = predicate < 0 ? s : s.slice(0, predicate);
     if (oneTime.test(topic)) {
       frame = null;
@@ -186,14 +219,15 @@ function parseSource(text: string): (Field & { phase: string; value: string })[]
         s,
       );
     const continuation =
-      /^(不是|而是|是在|是|改成了?|改为了?|换成了?|改放在|放在|收在|移到了?|挪到了?|在)(.{1,80})$/u.exec(
+      /^(不是|而是|是在|是|(?:改成|改为|换成|改到|换到|调整到|移到|挪到)了?|改放在|放在|收在|在)(.{1,80})$/u.exec(
         s,
       );
     let value;
     if (frame && continuation) {
       value = continuation[2];
+      if (movedTime.test(continuation[1])) value = value.replace(/了$/u, '');
       if (continuation[1] === '不是') phase = 'denied';
-      else if (/后来|改成|改为|换成|挪到|移到|改放在/u.test(clause)) {
+      else if (/后来/u.test(clause) || /^(?:改|换|调整|挪|移)/u.test(continuation[1])) {
         for (const c of claims) if (c.phase === 'current' && sameField(c, frame)) c.phase = 'past';
       }
     } else if (location) {
@@ -442,6 +476,9 @@ export function factAnswer(text: string, data: AnswerContext): GroundedCandidate
     : episode && item
       ? [item.value]
       : (item?.evidence ?? []).map((e) => e.quote ?? e.text).filter((s): s is string => !!s);
+  // An omitted subject can withdraw the preceding assertion. Veto before
+  // considering either a source phrase or the item's previously stored value.
+  if (sources.some(unresolvedChange)) return null;
   const personal = personalObject(text, sources);
   if (
     personal &&

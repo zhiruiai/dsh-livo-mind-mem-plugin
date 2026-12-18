@@ -10,6 +10,7 @@ import { pairedBinding } from '../language/paired-bindings.js';
 import { thresholdRule } from '../language/threshold-rules.js';
 import { revisedFact } from '../language/revised-facts.js';
 import { changedField } from '../language/changed-fields.js';
+import { revisionChain } from '../language/revision-chain.js';
 import { joinedLookup, joinedRule } from '../language/joined-rules.js';
 import { explicitFact } from '../language/explicit-facts.js';
 import { usageBalance } from '../language/usage-balance.js';
@@ -55,9 +56,16 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const revision = engine.revision();
   const visible = engine.listObservations(read).filter((row) => row.id !== omitId);
   const link:
-    | { answer: string; evidence: Observation[]; anchors?: string[]; calculation?: string }
+    | {
+        answer: string;
+        evidence: Observation[];
+        anchors?: string[];
+        calculation?: string;
+        includeSince?: number;
+      }
     | 'conflict'
     | undefined =
+    revisionChain(text, visible) ??
     changedField(text, visible) ??
     revisedFact(text, visible) ??
     joinedRule(text, visible) ??
@@ -75,7 +83,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     measurement(text, visible);
   if (!link || link === 'conflict') return link;
   if (
-    ('calculation' in link || joinedLookup(text)) &&
+    ('calculation' in link || link.includeSince !== undefined || joinedLookup(text)) &&
     link.evidence.some((row) => !currentPeriod(row.value, row.at, read.at))
   )
     return 'unavailable' as const;
@@ -83,7 +91,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   // amounts could miss a withdrawal or a second set of rates.
   const archive = engine.completeLookupSources(
     read,
-    link.anchors ? { anchors: link.anchors } : undefined,
+    link.anchors ? { anchors: link.anchors, includeSince: link.includeSince } : undefined,
   );
   if (
     !archive ||

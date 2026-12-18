@@ -275,7 +275,7 @@ export class MemoryEngine {
    * Truncated, expired and hidden sources in the checked set still veto. */
   completeLookupSources(
     input: MemoryRead,
-    scope?: { subject: string; event?: string } | { anchors: string[] },
+    scope?: { subject: string; event?: string } | { anchors: string[]; includeSince?: number },
   ): Observation[] | null {
     const { role, subject, speaker, audience: members } = input;
     if (members.length !== 1 || members[0] !== subject || speaker !== subject) return null;
@@ -291,18 +291,29 @@ export class MemoryEngine {
       terms.some((term) => !term || term.length > 20)
     )
       return null;
-    const filter = terms.length
-      ? ' AND (' + terms.map(() => 'instr(quote, ?) > 0').join(' OR ') + ')'
-      : '';
+    // An implicit withdrawal can omit the named entity. For a revision
+    // chain, verify the intervening history too, without exposing hidden rows.
+    const since = scope && 'anchors' in scope ? scope.includeSince : undefined;
+    const predicates = terms.map(() => 'instr(quote, ?) > 0');
+    const values: (string | number)[] = [...terms];
+    if (since !== undefined) {
+      if (!Number.isSafeInteger(since)) return null;
+      predicates.push('recorded >= ?');
+      values.push(since);
+    }
+    const filter = predicates.length ? ' AND (' + predicates.join(' OR ') + ')' : '';
     const sources = this.#db
       .prepare(
         `SELECT id,quote FROM mem_states WHERE role=? AND subject=?${filter}
           UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=?${filter} LIMIT 65`,
       )
-      .all(role, subject, ...terms, role, subject, ...terms);
+      .all(role, subject, ...values, role, subject, ...values);
     if (sources.length > 64) return null;
     const visible = this.listObservations(input).filter(
-      (row) => !terms.length || terms.some((term) => row.value.includes(term)),
+      (row) =>
+        !terms.length ||
+        (since !== undefined && row.at >= since) ||
+        terms.some((term) => row.value.includes(term)),
     );
     const quotes = new Map(visible.map((row) => [row.id, row.value]));
     return this.revision() === revision &&

@@ -14,6 +14,7 @@ import {
 import { personalFieldSentence, requestsVerbatim } from '../language/chinese.js';
 import { attributableExcerpt } from '../answer/grounded-answer.js';
 import { selectedSpeakerQuote } from '../answer/dialogue-reply.js';
+import { unresolvedChange } from '../answer/fact-answer.js';
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -182,7 +183,13 @@ function resolveContext(
   if (result.action === 'clarify' || plan?.use === 'clarify') return { action: 'clarify' };
   const items = (result.items ?? [result])
     .filter((item): item is SupportedItem =>
-      Boolean(item.key && item.value && item.evidence?.length && !suppressedKeys.has(item.key)),
+      Boolean(
+        item.key &&
+          item.value &&
+          item.evidence?.length &&
+          !suppressedKeys.has(item.key) &&
+          !(item.action === 'explicit' && item.evidence.some((e) => unresolvedChange(e.text))),
+      ),
     )
     .slice(0, 5)
     .map((item) => ({

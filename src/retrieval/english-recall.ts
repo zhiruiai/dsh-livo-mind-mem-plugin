@@ -1,5 +1,14 @@
 import type { RankedKey } from './types.js';
 
+const adjacentWindow = 20 * 60 * 1000;
+const comparison =
+  /\b(?:total|how many|how much|different|order of|since|between|before|after|first|last|currently|now|compare[ds]?|both|each)\b/iu;
+const genericTerms = new Set(
+  'many much total different order since between before after first last currently now both each number time ago past hour day days week month year'.split(
+    ' ',
+  ),
+);
+
 // Fuse two independent signals for English episodic evidence. The caller
 // supplies only currently visible, attributable original utterances.
 const stop = new Set(
@@ -58,7 +67,7 @@ export function rankEnglishSources(
     // temporally adjacent topical match as corroboration, never as a citation.
     let adjacent = 0;
     for (const neighbor of [rows[index - 1], rows[index + 1]]) {
-      if (neighbor && Math.abs(neighbor.at - row.at) < 20 * 60 * 1000)
+      if (neighbor && Math.abs(neighbor.at - row.at) < adjacentWindow)
         adjacent = Math.max(adjacent, scores.get(neighbor.key) ?? 0);
     }
     const personal =
@@ -72,7 +81,9 @@ export function rankEnglishSources(
       : 0.04 * Number(personal) - 0.02 * Number(addressed) - 0.04 * Number(asks);
     return {
       key: row.key,
+      at: row.at,
       score: 0,
+      support: 0,
       sparse,
       denseScore: scores.get(row.key),
       matchedTerms: [...counts.keys()],
@@ -87,9 +98,10 @@ export function rankEnglishSources(
     // over ranks, where two near-ties and two vastly different hits look alike.
     const lexical = best ? r.sparse / best : 0;
     const context = 0.15 * Math.max(0, Math.min(r.adjacent, r.denseScore ?? 0) - floor);
-    r.score = (r.denseScore ?? 0) + 0.22 * lexical + r.assertion + context;
+    r.support = (r.denseScore ?? 0) + 0.22 * lexical + r.assertion;
+    r.score = r.support + context;
   }
-  return matches
+  const ranked = matches
     .filter(
       (r) =>
         (r.denseScore !== undefined && r.denseScore >= floor) ||
@@ -99,4 +111,23 @@ export function rankEnglishSources(
             (r.denseScore >= floor - 0.1 && r.denseScore >= maxDense - 0.24))),
     )
     .sort((a, b) => b.score - a.score);
+  // Two nearby turns often describe one occasion. For comparisons and
+  // totals, prefer another occasion with comparable direct support, without
+  // counting the bonus from proximity to the winner. A time or quantity
+  // alone cannot establish that the other occasion is on topic.
+  const [first, second] = ranked;
+  if (
+    second?.denseScore !== undefined &&
+    Math.abs(second.at - first.at) < adjacentWindow &&
+    comparison.test(text)
+  ) {
+    const alternate = ranked.findIndex(
+      (r) =>
+        Math.abs(r.at - first.at) >= adjacentWindow &&
+        r.support >= second.support - 0.1 &&
+        r.matchedTerms.some((term) => !genericTerms.has(term) && !/^\d+$/u.test(term)),
+    );
+    if (alternate > 1) ranked.splice(1, 0, ...ranked.splice(alternate, 1));
+  }
+  return ranked;
 }

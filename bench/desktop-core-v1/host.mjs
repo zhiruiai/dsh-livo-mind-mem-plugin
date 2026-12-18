@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { glob, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -154,8 +155,31 @@ const parseLines = (raw) =>
     .split(/\r?\n/u)
     .filter(Boolean)
     .map((line) => JSON.parse(line));
+// Reconstruct first replies before a local transport outage. The interrupted
+// scene is still charged as a miss. Only untouched scenes start a new session.
+let interruptedRoot;
+const interrupted = process.env.DESK_CORE_INTERRUPTED;
+if (interrupted) {
+  assert.ok(!budgetSource && !control && !free && !stability && !replay);
+  const prior = JSON.parse(await readFile(interrupted));
+  assert.equal(prior.sha256, sha256);
+  assert.equal(prior.protocol, sha(protocolBytes));
+  assert.ok(prior.root.startsWith(join(tmpdir(), 'dsh-desk-core-' + mode + '-')));
+  assert.deepEqual(
+    await readFile(join(prior.root, 'reader.json'), 'utf8'),
+    (await readFile(reader, 'utf8'))
+      .replaceAll(JSON.stringify(root), JSON.stringify(prior.root))
+      .replaceAll(JSON.stringify(join(root, 'logs')), JSON.stringify(join(prior.root, 'logs'))),
+  );
+  interruptedRoot = prior.root;
+}
 async function turn(dir, stage, message, patch) {
   const patchFile = join(dir, stage + '.json');
+  if (interruptedRoot) {
+    assert.deepEqual(JSON.parse(await readFile(patchFile)), patch);
+    const raw = JSON.parse(await readFile(join(dir, stage + '.response.json')));
+    return transcript(raw, message, interruptedRoot);
+  }
   await writeFile(patchFile, JSON.stringify(patch), { flag: 'wx' });
   const args = [
     'headless',
@@ -181,10 +205,13 @@ async function turn(dir, stage, message, patch) {
     throw new Error('DSH process failed at ' + stage + ' in ' + dir, { cause: error });
   }
   await writeFile(join(dir, stage + '.response.json'), JSON.stringify(raw));
+  return transcript(raw, message, root);
+}
+async function transcript(raw, message, workspace) {
   const finals = parseLines(raw.stdout).filter((e) => e.type === 'final');
   assert.equal(finals.length, 1, 'Expected one first final answer');
   const session = finals[0].sessionId;
-  const logs = join(root, 'logs');
+  const logs = join(workspace, 'logs');
   const paths = await Array.fromAsync(glob('**/session*.jsonl', { cwd: logs }));
   const path = paths.find((p) => p.split(/[\\/]/u).includes(session));
   assert.ok(path, 'Missing DSH transcript for ' + session);
@@ -202,8 +229,45 @@ async function turn(dir, stage, message, patch) {
 }
 const rows = [];
 for (const scene of cases) {
-  const dir = join(root, scene.id);
-  await mkdir(dir);
+  const dir = join(interruptedRoot ?? root, scene.id);
+  if (interruptedRoot) {
+    const failed = ['input-0', 'input-1', 'reader'].find((s) =>
+      existsSync(join(dir, s + '.failed.json')),
+    );
+    if (failed) {
+      assert.ok(!existsSync(join(dir, 'reader.response.json')));
+      const raw = JSON.parse(await readFile(join(dir, failed + '.failed.json')));
+      const finals = parseLines(raw.stdout).filter((e) => e.type === 'final');
+      assert.equal(finals.length, 1);
+      assert.equal(finals[0].text, '');
+      assert.equal(finals[0].reason.error.code, 'TRANSPORT');
+      assert.match(raw.stderr, /ECONNREFUSED 127\.0\.0\.1:19942/u);
+      const sdk = extraction?.rows.find((r) => r.id === scene.id);
+      const partial = await transcript(
+        raw,
+        failed === 'reader' ? scene.query : scene.text[Number(failed.at(-1))],
+        interruptedRoot,
+      );
+      const evidence = failed === 'reader' ? partial.evidence : '';
+      rows.push({
+        id: scene.id,
+        answer: '',
+        evidence,
+        contextChars: [...evidence].length,
+        writes: plugin
+          ? failed === 'reader'
+            ? scene.text.length
+            : Number(failed.at(-1))
+          : sdk.writes.length,
+        writeFailed: failed !== 'reader' || (sdk?.writeFailed ?? false),
+        transportFailure: failed,
+      });
+      for (const next of cases.slice(rows.length))
+        assert.ok(!existsSync(join(interruptedRoot, next.id)));
+      interruptedRoot = undefined;
+      continue;
+    }
+  } else await mkdir(dir);
   const writes = [];
   if (plugin) {
     for (const [i, statement] of scene.text.entries()) {
@@ -268,6 +332,7 @@ for (const scene of cases) {
   });
   console.log('Completed ' + arm + ' scene ' + rows.length + '/' + cases.length);
 }
+assert.ok(!interruptedRoot, 'Resume requires a recorded transport failure');
 // Free answers are graded separately, with arm and evidence hidden. Never
 // assign choice scores to these reports or admit them to the main comparison.
 if (free) {

@@ -6,7 +6,9 @@ export declare function rankEnglishSources(rows: {
     at: number;
 }[], text: string, dense: RankedKey[] | null, floor: number): {
     key: string;
+    at: number;
     score: number;
+    support: number;
     sparse: number;
     denseScore: number | undefined;
     matchedTerms: string[];
