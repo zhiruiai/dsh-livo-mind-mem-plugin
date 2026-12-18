@@ -134,6 +134,30 @@ test('explicit host privacy instructions take precedence over short answer recov
   }
 });
 
+test('do not copy an operand, an attribute of a different object, or a superseded fact', async () => {
+  for (const [ask, sources, extract] of [
+    ['我的平板充满电能用几个小时？', ['我的手机充满电能用八个小时。'], '八个小时'],
+    [
+      '我的手表充满电能用几个小时？',
+      ['我的手机充满电能用八个小时。', '我的手表用了金属表带。'],
+      '八个小时',
+    ],
+    ['我到车站是几点？', ['上午七点出门。', '我步行到车站花了二十分钟。'], '七点'],
+    ['我一共领了多少张券？', ['每组领了三张券。', '我领了四组。'], '三张'],
+    ['我还剩几颗糖？', ['我买了十颗糖。', '我吃掉了两颗糖。'], '两颗'],
+    ['我现在应该在哪个门等？', ['我通常在北门等。', '北门在施工，我们把地点换成了西门。'], '北门'],
+  ]) {
+    const f = fixture({ ask, sources, extract });
+    assert.equal(await f.run(), '不知道。', ask);
+  }
+  const f = fixture({
+    ask: '我的平板充满电能用几个小时？',
+    sources: ['我的平板充满电能用八个小时。'],
+    extract: '八个小时',
+  });
+  assert.equal(await f.run(), '八个小时');
+});
+
 test('no auxiliary call on mixed context, private or unsafe material, or a substantive completion', async () => {
   for (const opt of [
     { enabled: false },

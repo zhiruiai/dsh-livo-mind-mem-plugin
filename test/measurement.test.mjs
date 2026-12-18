@@ -87,6 +87,49 @@ test('multiplies the same item across distinct group and content units', () => {
   }
 });
 
+test('counts an allocation per object only within the same location', () => {
+  const rate = '我为仓库里的每台机器都装了三块电池。';
+  const count = '我的仓库里共有八台机器。';
+  const q = '我为仓库里的机器总共装了几块电池？';
+  verify(q, rate, count, '24块', '8×3 = 24');
+  for (const args of [
+    [rate, count.replace('仓库', '车间')],
+    [rate, count.replace('机器', '电脑')],
+    [rate, count.replace('台', '组')],
+    [rate, count.replace('我的', '朋友的')],
+    [rate.replace('我为', '我姐姐为'), count],
+    [rate.replace('装', '买'), count],
+    [rate.replace('三块', '三四块'), count],
+    [rate, count, '其中一台只装了两块。'],
+  ])
+    assert.equal(measurement(q, rows(...args)), undefined, args.join('|'));
+  assert.equal(measurement(q.replace('块', '盒'), rows(rate, count)), undefined);
+});
+
+test('counts only the explicitly stored remainder of a single event', () => {
+  const first = '我为绘画课领了42张素描纸。';
+  const second = '绘画课上我画速写用掉了十六张素描纸，剩下的全收起来了。';
+  const q = '绘画课后我收起来的素描纸有多少张？';
+  verify(q, first, second, '26张', '42 − 16 = 26');
+  verify(q, first, second.replace('剩下的全', '其他的都'), '26张', '42 − 16 = 26');
+  for (const args of [
+    [second, first],
+    [first.replace('绘画', '音乐'), second],
+    [first.replace('我为', '老师为'), second],
+    [first, second.replace('我画', '我同学画')],
+    [first, second.replace('用掉', '又用掉')],
+    [first, second.replace('用掉', '大概用掉')],
+    [first, second.replace('我画', '我和同学画')],
+    [first, second.replace('十六', '四十三')],
+    [first, second.replace('张', '本')],
+    [first, second.replace('素描纸', '打印纸')],
+    [first, second.replace('全', '一部分')],
+    [first, second.replace('收起来', '送人')],
+    [first, second, '还丢了两张。'],
+  ])
+    assert.equal(measurement(q, rows(...args)), undefined, args.join('|'));
+});
+
 test('applies one signed offset to an identified event on the same day', () => {
   verify(when, bus, offset, '18:50', '19:05 − 15分钟 = 18:50');
   verify(

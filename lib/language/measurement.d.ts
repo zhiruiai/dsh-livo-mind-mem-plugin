@@ -3,8 +3,8 @@ type Source = {
     value: string;
 };
 export declare function measurement<T extends Source>(text: string, rows: T[]): {
-    evidence: T[];
     answer: string;
     calculation: string;
+    evidence: T[];
 } | undefined;
 export {};
