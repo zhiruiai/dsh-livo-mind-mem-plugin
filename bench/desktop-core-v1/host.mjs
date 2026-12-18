@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { findDsh } from '../../scripts/dsh-cli.mjs';
-import { suiteFile as local, verifyCandidate } from './suite.mjs';
+import { suiteFile as local, verifyCandidate, preflight } from './suite.mjs';
 
 const run = promisify(execFile);
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -17,6 +17,7 @@ const arm = control ? 'mem0' : free ? mode.slice(5) : mode;
 const budgetSource = control ? undefined : source;
 const protocolBytes = await readFile(local('protocol.json'));
 const protocol = JSON.parse(protocolBytes);
+await preflight(protocol);
 const freeBytes = free ? await readFile(local('free-protocol.json')) : null;
 const freeProtocol = free && JSON.parse(freeBytes);
 if (free) {

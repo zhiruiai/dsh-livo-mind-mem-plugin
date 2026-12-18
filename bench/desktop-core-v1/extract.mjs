@@ -4,10 +4,11 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { suiteFile as file } from './suite.mjs';
+import { suiteFile as file, preflight } from './suite.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const protocol = JSON.parse(await readFile(file('protocol.json')));
+await preflight(protocol);
 const input = await readFile(file('cases.json'));
 assert.equal(hash(input), protocol.casesSha256);
 const dir = await mkdtemp(join(tmpdir(), 'desk-core-mem0-'));

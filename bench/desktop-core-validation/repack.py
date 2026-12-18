@@ -44,6 +44,8 @@ PACKAGES = {
            "81c8f9d1285ec997db2f5ace344e008a2bb0d030ee5b7818c2871944cde23c69"),
     "28": ("25319cbaa6c2a3b2896944e72aba1c88307c7114",
            "014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f"),
+    "29": ("da09a6a227a950d2ef5b43615faa59a550cd445f",
+           "2d226b970ec72f2b54fc9259fad3dd9bd9ff4958171a4b8936e3f4bd411b3afb"),
 }
 # These eleven pre-existing files were still CRLF on the measurement machine
 # after the repository adopted LF. Restore bytes only in a temporary export.

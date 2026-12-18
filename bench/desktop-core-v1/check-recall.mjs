@@ -14,14 +14,15 @@ const archive = async (suite) => {
   return lock.candidateSha256;
 };
 
-for (const suite of [9, 10]) {
+const rc28 = '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f';
+for (const suite of [9, 10, 11, 12]) {
   const root = 'desktop-core-v' + suite + '/';
   const cases = await load(root + 'cases');
   const gold = await load(root + 'gold');
   const protocol = await load(root + 'protocol');
   assert.equal(protocol.casesSha256, sha(await read(root + 'cases')));
   assert.equal(protocol.goldSha256, sha(await read(root + 'gold')));
-  assert.equal(protocol.baselineSha256, await archive(suite - 1));
+  assert.equal(protocol.baselineSha256, suite >= 11 ? rc28 : await archive(suite - 1));
   assert.equal(cases.length, protocol.cases);
   assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
   const runs = [
@@ -31,11 +32,10 @@ for (const suite of [9, 10]) {
   ];
   if (suite === 9)
     runs.push(['development', 'desktop-core-validation/rc27-v9-development', await archive(10)]);
-  runs.push([
-    'development',
-    'desktop-core-validation/rc28-v' + suite + '-development',
-    '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f',
-  ]);
+  if (suite <= 10)
+    runs.push(['development', 'desktop-core-validation/rc28-v' + suite + '-development', rc28]);
+  if (suite === 10)
+    runs.push(['development', 'desktop-core-validation/rc29-v10-development', await archive(11)]);
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);
