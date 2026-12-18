@@ -324,4 +324,5 @@ __pycache__/
 !/bench/desktop-core-validation/RC22.md
 !/bench/desktop-core-validation/RC23.md
 !/bench/desktop-core-validation/RC26.md
+!/bench/desktop-core-validation/RC32.md
 /bench/desktop-core-validation/*-owner-limited.json

@@ -59,19 +59,52 @@ try {
     }
     assert.equal(diagnostic.counts[arm], count);
   }
-  const matrix = load(cli, 'rc29-matrix');
-  assert.equal(matrix.sha256, sha);
-  assert.equal(matrix.matrix.length, 12);
-  for (const version of ['0.2.2-rc.1', '0.2.2-rc.5']) {
-    const entries = matrix.matrix.filter((r) => r.cli === version);
-    assert.equal(new Set(entries.map((r) => r.test)).size, 6);
-    assert.ok(entries.every((r) => r.ok && r.exitCode === 0));
+  for (const [rc, expected] of [
+    [29, sha],
+    [30, '37bebde1ef954a60df8a1d5dcf6912a1522a8096d039e50617d18fd82d773e39'],
+    [32, 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32'],
+  ]) {
+    const matrix = load(cli, 'rc' + rc + '-matrix');
+    assert.equal(matrix.sha256, expected);
+    assert.equal(matrix.matrix.length, 12);
+    for (const version of ['0.2.2-rc.1', '0.2.2-rc.5']) {
+      const entries = matrix.matrix.filter((r) => r.cli === version);
+      assert.deepEqual(entries.map((r) => r.test).sort(), [
+        'chinese',
+        'contacts',
+        'followups',
+        'headless',
+        'notebook',
+        'web',
+      ]);
+      for (const r of entries) {
+        assert.equal(r.ok, r.exitCode === 0);
+        if (['headless', 'web'].includes(r.test)) {
+          assert.ok(r.ok && r.assertions.length);
+          continue;
+        }
+        assert.equal(r.expected, { contacts: 14, followups: 20, chinese: 9, notebook: 9 }[r.test]);
+        assert.equal(r.turns.length, r.expected);
+        if (r.test !== 'chinese') {
+          const passed = r.turns.filter((t) =>
+            r.test === 'contacts' ? t.pass : t.answerOk && t.evidenceOk,
+          ).length;
+          assert.equal(r.passed, passed);
+        }
+        assert.equal(r.ok, r.passed === r.expected);
+      }
+    }
+    console.log(
+      'RC' + rc,
+      matrix.matrix.filter((r) => r.ok).length + '/12 groups',
+      matrix.matrix.reduce((n, r) => n + (r.passed ?? 0), 0) + '/104 turns',
+    );
   }
   const linked = load(cli, 'rc29-linked-rc5');
   assert.equal(linked.packageSha256, sha);
   assert.equal(linked.rows.length, 20);
   assert.ok(linked.rows.every((r) => r.passed && r.exitCode === 0));
-  console.log('RC29 reports verified.');
+  console.log('Chinese benchmark reports verified.');
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
