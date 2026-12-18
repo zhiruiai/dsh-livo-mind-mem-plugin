@@ -1,0 +1,176 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "19e45e735d07158b95cde76ee4de98c6f8ec8cd349da975e0e8c21f1a82bd6ab",
+  "protocolSha256": "b5ba6cdeb22ba9f9ffdc18be6ad71cae8629ba7197816433b883aeaacee70452",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 18,
+  "invalid": 1,
+  "rows": [
+    {
+      "id": "probe-01",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser named their vacuum cleaner robot '栗子'\nUser's new name for the vacuum cleaner robot is '栗子'",
+      "contextChars": 103,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser is learning pottery at the place named Qinghe Workshop\nUser recently started learning pottery at Qinghe Workshop",
+      "contextChars": 125,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-03",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser originally intended to use linens for the tablecloth.\nUser mentioned they originally intended to use linens for the tablecloth.",
+      "contextChars": 140,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-04",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nuser 在包里装了七张明信片\nuser 早上出门时在包里装了七张明信片",
+      "contextChars": 44,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser is learning to play the ukulele and has been practicing the song 'Twinkle Twinkle Little Star' recently\nUser was recommended 'Twinkle Twinkle Little Star' as an easy song to start learning on the ukulele",
+      "contextChars": 216,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser stated that the book club meets on Saturday morning\nUser has a preference for book clubs that meet on Saturdays",
+      "contextChars": 124,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-07",
+      "answer": "",
+      "evidence": "相关历史记录：\nUser has moved all their backup batteries to the tool box after the desk was cleared out\nUser's current plan includes storing backup batteries in the desk drawer",
+      "contextChars": 169,
+      "writes": 2,
+      "writeFailed": false,
+      "transportFailure": "reader",
+      "correct": false
+    },
+    {
+      "id": "probe-08",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户最喜欢的早餐是荷包蛋\n同桌的小季每次的早餐都加一份牛肉",
+      "contextChars": 37,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-09",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nArlan chose a deep blue background for the poster, while Dongdong used an orange one.\nUser voted to select Arlan's painting poster.",
+      "contextChars": 139,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-10",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's current writing instrument is a soft brush pen and they recently replaced it with a hard brush pen, specifically a wolf's hair brush pen.\nUser previously used a soft brush pen for writing.",
+      "contextChars": 203,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-11",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser borrowed a photography book on Tuesday and took a sunrise photo the day after\nUser is interested in photography and has recently borrowed a book",
+      "contextChars": 157,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-12",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser changed their swimming training from twice a week to three times a week this month\nUser previously swam twice a week",
+      "contextChars": 129,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-13",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's water cup is white and they bought a black one for their brother that can hold 500 ml\nUser owns a white water cup",
+      "contextChars": 128,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-14",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's spring outing meeting point is tentatively set at the southern gate of the park\nUser has a spring outing plan and is currently making arrangements",
+      "contextChars": 161,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-15",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's friend was assigned a table number on Saturday, December 16, 2026\nUser was assigned a table number larger than their roommate's on December 16, 2026",
+      "contextChars": 163,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-16",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser typically rides a bicycle to work and back\nNeighbor Xiao Du uses public transportation to commute",
+      "contextChars": 110,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-17",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nuser把拼图借给了今天负责拍照的那位同事\n同事分工后，阿文负责拍照，小满负责记笔记",
+      "contextChars": 50,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-18",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is likely a traveler who has taken a travel album\nUser gave their travel album the title '沿途'",
+      "contextChars": 106,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

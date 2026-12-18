@@ -1,0 +1,177 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32",
+  "casesSha256": "19e45e735d07158b95cde76ee4de98c6f8ec8cd349da975e0e8c21f1a82bd6ab",
+  "protocolSha256": "b5ba6cdeb22ba9f9ffdc18be6ad71cae8629ba7197816433b883aeaacee70452",
+  "reader": "qwen-1.5b",
+  "correct": 8,
+  "total": 18,
+  "invalid": 1,
+  "rows": [
+    {
+      "id": "probe-01",
+      "answer": "汤圆",
+      "evidence": "用户先后说过（按时间顺序）：\"栗子\"\n\"朋友把她家的扫地机器人叫作汤圆。\"\n根据所选来源回答这一事实。",
+      "contextChars": 51,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-02",
+      "answer": "二楼",
+      "evidence": "用户先后说过（按时间顺序）：\"我周末去学陶艺的地方叫青禾工坊。\"\n\"文化馆里的青禾工坊在三楼，木工教室在二楼。\"\n根据所选来源回答这一事实。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-03",
+      "answer": "纯棉布。",
+      "evidence": "用户先后说过（按时间顺序）：\"我原本打算用亚麻布做这次的桌旗。\"\n\"桌旗的布料买好了，最后选的是纯棉布。\"\n根据所选来源回答这一事实。",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-04",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"早上出门时我在包里装了七张明信片。\"\n\"后来我寄走了其中三张，剩下的都还在包里。\"\n根据所选来源回答这一事实。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-05",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我在学弹尤克里里，最近一直练《小星星》。\"\n\"和我一起练琴的小乔用的是一把蓝色的尤克里里。\"\n根据所选来源回答这一事实。",
+      "contextChars": 75,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-06",
+      "answer": "周日上午",
+      "evidence": "用户先后说过（按时间顺序）：\"我之前说社团的读书会定在周六上午。\"\n\"我把星期记岔了，读书会其实是周日上午。\"\n根据所选来源回答这一事实。",
+      "contextChars": 69,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-07",
+      "answer": "书桌抽屉里。",
+      "evidence": "用户先后说过（按时间顺序）：\"我一般把备用电池放在书桌抽屉里。\"\n\"书桌清空了，备用电池全挪进工具箱了，以后也搁那儿。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-08",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我平常点面最爱加的是荷包蛋。\"\n\"同桌的小季倒是每次都要加一份牛肉。\"\n根据所选来源回答这一事实。",
+      "contextChars": 64,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-09",
+      "answer": "深蓝色",
+      "evidence": "用户先后说过（按时间顺序）：\"我们小组这次投票选中了阿岚画的海报。\"\n\"阿岚给海报选了深蓝色的底，冬冬用的是橙色。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-10",
+      "answer": "羊毫笔",
+      "evidence": "用户先后说过（按时间顺序）：\"我练毛笔字一直用的是羊毫笔。\"\n\"昨天顺手帮同学带了支狼毫笔。\"\n根据所选来源回答这一事实。",
+      "contextChars": 61,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-11",
+      "answer": "第二天",
+      "evidence": "用户先后说过（按时间顺序）：\"我周二去图书馆借到了一本摄影集。\"\n\"借到摄影集的第二天，我就去拍了日出。\"\n根据所选来源回答这一事实。",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-12",
+      "answer": "",
+      "evidence": "",
+      "contextChars": 0,
+      "writes": 0,
+      "writeFailed": true,
+      "transportFailure": "input-0",
+      "correct": false
+    },
+    {
+      "id": "probe-13",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"水杯\"是\"白色的\"。",
+      "contextChars": 19,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-14",
+      "answer": "公园西门",
+      "evidence": "用户先后说过（按时间顺序）：\"春游的集合点暂定在公园南门。\"\n\"群里刚发了最终通知，春游统一到公园西门集合。\"\n根据所选来源回答这一事实。",
+      "contextChars": 69,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-15",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"手作集市分完摊位了，我室友抽到了16号。\"\n\"我抽到的摊位号比室友的大一号。\"\n根据所选来源回答这一事实。",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-16",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我上下班通常骑自行车。\"\n\"楼下的邻居小杜上班都是坐公交车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 60,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-17",
+      "answer": "阿文",
+      "evidence": "用户先后说过（按时间顺序）：\"今天同事们分工，阿文负责拍照，小满负责记笔记。\"\n\"我把拼图借给了今天负责拍照的那位同事。\"\n根据所选来源回答这一事实。",
+      "contextChars": 75,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-18",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"送去印之前，我把旅行相册的标题改成了《慢行》。\"",
+      "contextChars": 31,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

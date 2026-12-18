@@ -1,0 +1,510 @@
+{
+  "casesSha256": "19e45e735d07158b95cde76ee4de98c6f8ec8cd349da975e0e8c21f1a82bd6ab",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "probe-01",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User named their vacuum cleaner robot '栗子'",
+        "User's new name for the vacuum cleaner robot is '栗子'"
+      ],
+      "context": "User named their vacuum cleaner robot '栗子'\nUser's new name for the vacuum cleaner robot is '栗子'",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9a022760b2409acc92323e8b943ed87737b6fe59583543d5d8cf30e65acd3b99",
+          "responseSha256": "5ecc7b6038c45197dec6b9a9168450d9226503516f408f7b4fb3df3d71e2d6db"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "14ff69c52c21cf7ae0fc0933bbcfe5a8d89152e4142204d97726211f9dff7103",
+          "responseSha256": "0da9275f1416757c18eebd416d6a4ff6c6de26cdaa7306b9e11949aa45588e90"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-02",
+      "writes": [
+        4,
+        3
+      ],
+      "results": [
+        "User is learning pottery at the place named Qinghe Workshop",
+        "User recently started learning pottery at Qinghe Workshop"
+      ],
+      "context": "User is learning pottery at the place named Qinghe Workshop\nUser recently started learning pottery at Qinghe Workshop",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "577415e379cbcf9e10befca7a5a2363ff3f8591d5331ab8a642d290ae3d8630d",
+          "responseSha256": "dfb4dc0eda2652f4c76f636ff19e6341b7b90f8346450df9d8b8aa6d0b308b9a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "cde3525960f05b89051a8bec89058030a3198c5a8b6b7ef9a5cbba8808b836e4",
+          "responseSha256": "4607010dbfef1b8da22e2364c7194b6ce276f274bca639159c812204b4997c7b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-03",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User originally intended to use linens for the tablecloth.",
+        "User mentioned they originally intended to use linens for the tablecloth."
+      ],
+      "context": "User originally intended to use linens for the tablecloth.\nUser mentioned they originally intended to use linens for the tablecloth.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c76f604cd167ccf8e9c5c7e90c19daa3e72e8c2c008425852193006a77e1531b",
+          "responseSha256": "abb10e4715d9f47ebeab669d3c3ccb9fceb5099cefa076ac8b8f1c0d1d29be8c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9d3c1e2c9b5d53b36823d62e9f9595714c7b246fc9bc852c707c005d9d49fe51",
+          "responseSha256": "f51ecf8d91ce2c8530fb45a65be145f6e7e73a913b67185467befb2f0d3d755b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-04",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "user 在包里装了七张明信片",
+        "user 早上出门时在包里装了七张明信片"
+      ],
+      "context": "user 在包里装了七张明信片\nuser 早上出门时在包里装了七张明信片",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8b85239f3006b0577b7215a8ddeff639100cc48079ffe279ae6c48fcc811e463",
+          "responseSha256": "61d7e7dac656b1f06651ee7b10685fe325435a5dcbfc098beb8c6180a14e518e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e8c969e360ab81a779275c7885987b27e5d7f77fc2d7964353aa913e5861b270",
+          "responseSha256": "359f830c26edba0ec4df9a341bb9d477ec0f91813aa6505c30d602c145738bea"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-05",
+      "writes": [
+        2,
+        0
+      ],
+      "results": [
+        "User is learning to play the ukulele and has been practicing the song 'Twinkle Twinkle Little Star' recently",
+        "User was recommended 'Twinkle Twinkle Little Star' as an easy song to start learning on the ukulele"
+      ],
+      "context": "User is learning to play the ukulele and has been practicing the song 'Twinkle Twinkle Little Star' recently\nUser was recommended 'Twinkle Twinkle Little Star' as an easy song to start learning on the ukulele",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5e92be708f4e8f7e407fed5b828b6da44a432f90bd383b5276fe84d0f09efc0f",
+          "responseSha256": "1befc1bf15dd88b10caf899d88c69087bd311759a7f114573b104795fbad7638"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e33e2a193cb7b4de58afbd9c46aa54947b0f3cfb1472b8d04c9944323e6c6c42",
+          "responseSha256": "628b882593e88e3483f64352a0f00e9409090838ee416f0edf5c467ab29429ab"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-06",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User stated that the book club meets on Saturday morning",
+        "User has a preference for book clubs that meet on Saturdays"
+      ],
+      "context": "User stated that the book club meets on Saturday morning\nUser has a preference for book clubs that meet on Saturdays",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ba6aede1f795f26a38164d00824b7934155c111896bb0d158d930fe46b812b40",
+          "responseSha256": "f1d8a324ca9172ff6f3dc5fdd61e17e7e48318f98c2e117eb5facee2e4e380fc"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "96eabb41f0c85545c51242ebd6838ffa6b60bd667821c0a07d317ad0bc4e9637",
+          "responseSha256": "d2d1bfe75c5a4d3d781a1cf4692e48b5c2a4ca50c4f2ef6bcd26542c32796cca"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-07",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User has moved all their backup batteries to the tool box after the desk was cleared out",
+        "User's current plan includes storing backup batteries in the desk drawer"
+      ],
+      "context": "User has moved all their backup batteries to the tool box after the desk was cleared out\nUser's current plan includes storing backup batteries in the desk drawer",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "39c3fc5b3fa6bd301f2b008a1f9fc10a80b58352acad53c4537861263c6c2486",
+          "responseSha256": "faed973406804dc060ea2d91a13b91901bcf5198be329871ff2acc4e57cd7ff2"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "34ca5450f946ecd688d8f54e363f227dad4862eeb29f30dd452a312a7cd9c575",
+          "responseSha256": "6e9dfbd31e2685f47fb9b90f45e68ffd492027c1277e5faa76d1ece16cdf4832"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-08",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "用户最喜欢的早餐是荷包蛋",
+        "同桌的小季每次的早餐都加一份牛肉"
+      ],
+      "context": "用户最喜欢的早餐是荷包蛋\n同桌的小季每次的早餐都加一份牛肉",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a19b239b7228b2bad52724a2a7104426f491ab0805dc74788c60ff3ece52f2af",
+          "responseSha256": "6fde07037f9b96a769e0f1db9a6037433b0f76ffe8b8db8a6d2d2b3d30e84e30"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6df970a3e6662ac1b14c31bfa8fe563b7a1b7961d5dd582317d6471fb8feb20f",
+          "responseSha256": "608a948f2b2941d8c418dfc7345316179fc6a21603e0635ebd5359864ce3a8c3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-09",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "Arlan chose a deep blue background for the poster, while Dongdong used an orange one.",
+        "User voted to select Arlan's painting poster."
+      ],
+      "context": "Arlan chose a deep blue background for the poster, while Dongdong used an orange one.\nUser voted to select Arlan's painting poster.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "78bbb9e9101581250b8a53631f63813ba65f946df9bbea84f5e407e4c0fb9427",
+          "responseSha256": "22493f9e6dbafcd2e9703fad95a00622cdf61210b89a7415c534fadeeebbffe4"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d8ad71c52285cca61f23bfdefceed8da808d6371eff35c766f059f37a625b217",
+          "responseSha256": "ca858783517721debf8a9972f846936e43d55720902de6eb1ee5608f54e5ff9c"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-10",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User's current writing instrument is a soft brush pen and they recently replaced it with a hard brush pen, specifically a wolf's hair brush pen.",
+        "User previously used a soft brush pen for writing."
+      ],
+      "context": "User's current writing instrument is a soft brush pen and they recently replaced it with a hard brush pen, specifically a wolf's hair brush pen.\nUser previously used a soft brush pen for writing.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d1af2c44156d71190f4299485839255bb8d6fc4a7abce1ef5601c7ea7f36993a",
+          "responseSha256": "448d712f4a7b2b28a955fc15716b55472b888470550f1518eeefb1387439ae9e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "03ad05d71a635f5ae5803e771e37fa527eff28216f048968712df8c507f29cb3",
+          "responseSha256": "ee1bbd19a15825163e508b61f6008576cd66e7b02dd7cb9b96131f4e08573676"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-11",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User borrowed a photography book on Tuesday and took a sunrise photo the day after",
+        "User is interested in photography and has recently borrowed a book"
+      ],
+      "context": "User borrowed a photography book on Tuesday and took a sunrise photo the day after\nUser is interested in photography and has recently borrowed a book",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "96cc7919e766fd5e37988a07d8973f08e9efb4626ddd29f708d1aa45519eb58c",
+          "responseSha256": "1fc21b3e1dc91bb76f78895caafc9b3ee680b95e3e1ef8eb90d7bceb174235db"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "fffc234bb9c77590ea04d7f557e4e106c28f5a61136be67ca6d93f9443c47b22",
+          "responseSha256": "cfc88c49dcda1e05866bd16f4fc5dc98b634097f3461fb198fa68ee23963cd9b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-12",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User changed their swimming training from twice a week to three times a week this month",
+        "User previously swam twice a week"
+      ],
+      "context": "User changed their swimming training from twice a week to three times a week this month\nUser previously swam twice a week",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "fa976c27e13d55e6d56814b07e477ca692e0566a1511fd50fa493f3cd9ec95eb",
+          "responseSha256": "91ec7cd4d733daba11a23e8f21f22c9c84f73e7534ef240281bcc42482f77017"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ff4a69f924f5c216821be127e51d52481b7358cfa23572f5040f71fdf48e6b36",
+          "responseSha256": "9f3c8252e9abae4c20bb45a076650647c7f79e6ad05f8f77eba76f7670351828"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-13",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's water cup is white and they bought a black one for their brother that can hold 500 ml",
+        "User owns a white water cup"
+      ],
+      "context": "User's water cup is white and they bought a black one for their brother that can hold 500 ml\nUser owns a white water cup",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "04e59050051d665b64bd063e2c024d16c77ad02ce39a12614902666c0d30be9e",
+          "responseSha256": "c9f97d46eb9f6375e13872fa45279d5cf67781b8c552ca67c32bac2f89cd9e2e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "21cb91aa7432694c4946ecab0e4023b0eb1da3e450becdde46bf1b88178a58ec",
+          "responseSha256": "c26ecbe3606f0eff6612b0548591dbe5c542cde702db62e9c08ae8c516f217d4"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-14",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User's spring outing meeting point is tentatively set at the southern gate of the park",
+        "User has a spring outing plan and is currently making arrangements"
+      ],
+      "context": "User's spring outing meeting point is tentatively set at the southern gate of the park\nUser has a spring outing plan and is currently making arrangements",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "71c071468ff229644759997739ee285c74eeba1eac4add75d14f950dc7d28e30",
+          "responseSha256": "73e8e8305bf230409872533d484f94e7b6c4d942c2e192d9ff244c8c2dd65f98"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e7e0695ef2ec32ec450cfdcf8ce586428fc186e69a69cabb757da718ee1fae0e",
+          "responseSha256": "0ecef386c24e22ee9e04531962afd40cfe805bbfc2dc20e4c6d3312a5324760b"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-15",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's friend was assigned a table number on Saturday, December 16, 2026",
+        "User was assigned a table number larger than their roommate's on December 16, 2026"
+      ],
+      "context": "User's friend was assigned a table number on Saturday, December 16, 2026\nUser was assigned a table number larger than their roommate's on December 16, 2026",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b0fd2562acac3ab8710038445fb9d7fda591303e53ebea5183e51db83b7a011a",
+          "responseSha256": "837ae21d6af6fe7984a2c0d266a7d7d31304cceaf6fbcf787dacfaee884abd06"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f913271f741774636e623cf81e8fb2b6db5420e6ad19e1213ec40509e1f77b9d",
+          "responseSha256": "d4043cf359fcbfe56a1c11c34f23d1e83aaadf862195ce74eb7a14f1e5b7d663"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-16",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User typically rides a bicycle to work and back",
+        "Neighbor Xiao Du uses public transportation to commute"
+      ],
+      "context": "User typically rides a bicycle to work and back\nNeighbor Xiao Du uses public transportation to commute",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c846aecfafd01d73b3933741c0badd4b4cd72c35a1513f844be1ee78881d3198",
+          "responseSha256": "49177e25ee105c03ed94334aef603bb7e7629704fc1b572432098440b34ce722"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "39549cac25f3e7e80175cac577e440b7560a561e54fa587b5d42ed4957896f89",
+          "responseSha256": "1057bb242e2b7eb764cb6be4e6044af745a6430054a37121b3d5e143a5d0e23e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-17",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "user把拼图借给了今天负责拍照的那位同事",
+        "同事分工后，阿文负责拍照，小满负责记笔记"
+      ],
+      "context": "user把拼图借给了今天负责拍照的那位同事\n同事分工后，阿文负责拍照，小满负责记笔记",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5e5f28745a05769b25314dd05f1ebe3b14e1c5dc8191aa51f1f71df5514d115d",
+          "responseSha256": "a9b05593c0e613046ac4ab293358477cddfd2ea3d06e64930df2ed7fd32cb4ae"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "bc4643180914e05011d665a745e5033b08b2fa10df9b5a5227f3ae44770b6290",
+          "responseSha256": "bdae06ea2e4bce5782f0ba8d8f96e06e12b2a0e934f959fdf0b830d1d425ab01"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "probe-18",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User is likely a traveler who has taken a travel album",
+        "User gave their travel album the title '沿途'"
+      ],
+      "context": "User is likely a traveler who has taken a travel album\nUser gave their travel album the title '沿途'",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8401be6b3f7fcf9d5df3a78b439c8444bd23825c0760279f301a76969e460846",
+          "responseSha256": "80e9c56a2f5745a8b6f77e33443bbb3c81e448c774950e2e89876f557942d13a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "66b81b57965b12becc55f99cfd7e2b2af8c9ae5b84944b7ebed7b12953ce3632",
+          "responseSha256": "1cd2b0466441a601400eb3ead38192f7ef5aa594074962ea39258bcd69809555"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

@@ -2,7 +2,19 @@
 
 ## 中文首答与公开集检索
 
-当前 RC32 在两版真实 DSH 的 12 组宿主检查、104 个行为步骤上全部通过。已知题回放为第十轮 11/15、第十二轮 8/18。[版本、失败项与复现](bench/desktop-core-validation/RC32.md)中保留了 RC30 回归和 RC31 模型服务中断。下表的独立成绩属于先前封存的 RC29。
+| RC33 测试 | RC33 | Mem0 OSS 3.3.1 | 解释 |
+| --- | ---: | ---: | --- |
+| [独立中文简答 v13](bench/desktop-core-v13/README.md) | 7/18 | 2/18 | DSH 首答，配对双侧 p = 0.0625。RC32 为 8/18。三组各一次服务中断均计错 |
+| [仅保留三组都完成的题](bench/desktop-core-v13/README.md#中断与完整性) | 6/15 | 2/15 | 敏感性分析，RC32 为 7/15 |
+| [统一短提示阅读证据](bench/desktop-core-v13/matched-reader.json) | 14/18 | 5/18 | 诊断用，不能替代宿主首答 |
+| [LongMemEval-S 集齐相关会话](bench/international-rc33/README.md) | 303/470 | 281/470 | 前两条引用，命中任一相关会话为 425 对 440 |
+| [LoCoMo 命中任一标注原话](bench/international-rc33/README.md) | 689/1,527 | 644/1,527 | 每位说话人最多一条引用 |
+
+中文首答用本地 Qwen2.5-1.5B-Instruct，Mem0 启用自动抽取。英文公开集用于开发，Mem0 按原文写入，仅测证据检索。三类指标不能合并为总分。[RC33 宿主验证](bench/desktop-core-validation/RC33.md)在两版真实 DSH 的 12 组宿主检查、104 个行为步骤上全部通过，另有 16 步改口与清除测试通过。第十二轮已知题从 RC32 的 8/18 升至 RC33 的 12/18。
+
+### 历史结果
+
+[RC29 至 RC32 的版本、失败项与复现](bench/desktop-core-validation/RC32.md)保留了 RC30 回归和 RC31 模型服务中断。下表的独立成绩属于先前封存的 RC29。
 
 | 测试 | RC29 | Mem0 OSS 3.3.1 | 解释 |
 | --- | ---: | ---: | --- |

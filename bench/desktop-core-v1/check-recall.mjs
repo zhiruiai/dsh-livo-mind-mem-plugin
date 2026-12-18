@@ -15,14 +15,18 @@ const archive = async (suite) => {
 };
 
 const rc28 = '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f';
-for (const suite of [9, 10, 11, 12]) {
+const rc32 = 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32';
+for (const suite of [9, 10, 11, 12, 13]) {
   const root = 'desktop-core-v' + suite + '/';
   const cases = await load(root + 'cases');
   const gold = await load(root + 'gold');
   const protocol = await load(root + 'protocol');
   assert.equal(protocol.casesSha256, sha(await read(root + 'cases')));
   assert.equal(protocol.goldSha256, sha(await read(root + 'gold')));
-  assert.equal(protocol.baselineSha256, suite >= 11 ? rc28 : await archive(suite - 1));
+  assert.equal(
+    protocol.baselineSha256,
+    suite === 13 ? rc32 : suite >= 11 ? rc28 : await archive(suite - 1),
+  );
   assert.equal(cases.length, protocol.cases);
   assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
   const runs = [
@@ -43,11 +47,9 @@ for (const suite of [9, 10, 11, 12]) {
       '37bebde1ef954a60df8a1d5dcf6912a1522a8096d039e50617d18fd82d773e39',
     ]);
   if (suite === 10 || suite === 12)
-    runs.push([
-      'development',
-      'desktop-core-validation/rc32-v' + suite + '-development',
-      'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32',
-    ]);
+    runs.push(['development', 'desktop-core-validation/rc32-v' + suite + '-development', rc32]);
+  if (suite === 12)
+    runs.push(['development', 'desktop-core-validation/rc33-v12-development', await archive(13)]);
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);

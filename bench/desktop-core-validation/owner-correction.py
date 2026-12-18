@@ -231,7 +231,32 @@ def linked_steps():
     ]
 
 
-SCENARIOS = {"profile": profile_steps, "procedure": procedure_steps,
+def revision_steps():
+    venue = "我现在和同学约在体育馆哪个门见面？"
+    count = "我这次给展览实际准备了多少枚徽章？"
+    erase = ("/mindmem forget all", r"Erased [1-9]\d*.*")
+    unavailable = r"(?:我)?(?:不知道|不记得|不清楚|没有可核对的原话)[。.]?"
+    return [
+        ("我和同学说好在体育馆东门见面。", None),
+        ("同学说东门在施工，我们把见面的地点换成了体育馆北门。", None),
+        (venue, r"北门[。.]?"),
+        ("我们又把见面的地点改到了体育馆西门。", None),
+        (venue, r"西门[。.]?"),
+        (venue, r"西门[。.]?"),
+        erase,
+        (venue, unavailable),
+        ("我这次给展览准备了十二枚徽章。", None),
+        ("我刚又清点了一遍，给展览准备的徽章实际是十五枚，之前数错了。", None),
+        (count, r"(?:十五|15)枚[。.]?"),
+        erase,
+        (count, unavailable),
+        ("我的集合时间是周五。", None),
+        ("后来取消了。", None),
+        ("我的集合时间是什么？", unavailable),
+    ]
+
+
+SCENARIOS = {"revision": revision_steps, "profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
              "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
              "routing": routing_steps, "bindings": bindings_steps, "totals": totals_steps,

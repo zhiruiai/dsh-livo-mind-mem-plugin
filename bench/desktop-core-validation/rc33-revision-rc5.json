@@ -1,0 +1,145 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "7bd17fa937aab474123d1cf09fdcca0b5a680ecb6f9ca9a655978a8c46741d36",
+  "rows": [
+    {
+      "input": "我和同学说好在体育馆东门见面。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "同学说东门在施工，我们把见面的地点换成了体育馆北门。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "我现在和同学约在体育馆哪个门见面？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "北门[。.]?",
+      "actual": "北门",
+      "injected": [
+        "相关原话：\"同学说东门在施工，我们把见面的地点换成了体育馆北门。\"\n问：\"我现在和同学约在体育馆哪个门见面？\"\n已核对的答案：\"北门\""
+      ]
+    },
+    {
+      "input": "我们又把见面的地点改到了体育馆西门。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": [
+        "已核对的记录中，\"我们把见面的地点\"是\"体育馆北门\"。"
+      ]
+    },
+    {
+      "input": "我现在和同学约在体育馆哪个门见面？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "西门[。.]?",
+      "actual": "西门",
+      "injected": [
+        "相关原话：\"我们又把见面的地点改到了体育馆西门。\"\n问：\"我现在和同学约在体育馆哪个门见面？\"\n已核对的答案：\"西门\""
+      ]
+    },
+    {
+      "input": "我现在和同学约在体育馆哪个门见面？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "西门[。.]?",
+      "actual": "西门",
+      "injected": [
+        "相关原话：\"我们又把见面的地点改到了体育馆西门。\"\n问：\"我现在和同学约在体育馆哪个门见面？\"\n已核对的答案：\"西门\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 6 memory record(s)."
+    },
+    {
+      "input": "我现在和同学约在体育馆哪个门见面？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:我)?(?:不知道|不记得|不清楚|没有可核对的原话)[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    },
+    {
+      "input": "我这次给展览准备了十二枚徽章。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "4b4d6b7994f867c64cc18a4a86830cf1cd887960b58ac9f001f7a4902f93dc98",
+      "injected": []
+    },
+    {
+      "input": "我刚又清点了一遍，给展览准备的徽章实际是十五枚，之前数错了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "我这次给展览实际准备了多少枚徽章？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:十五|15)枚[。.]?",
+      "actual": "十五枚",
+      "injected": [
+        "相关原话：\"我刚又清点了一遍，给展览准备的徽章实际是十五枚，之前数错了。\"\n问：\"我这次给展览实际准备了多少枚徽章？\"\n已核对的答案：\"十五枚\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 4 memory record(s)."
+    },
+    {
+      "input": "我这次给展览实际准备了多少枚徽章？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:我)?(?:不知道|不记得|不清楚|没有可核对的原话)[。.]?",
+      "actual": "我不知道。",
+      "injected": []
+    },
+    {
+      "input": "我的集合时间是周五。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "后来取消了。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我的集合时间是什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:我)?(?:不知道|不记得|不清楚|没有可核对的原话)[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    }
+  ]
+}

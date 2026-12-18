@@ -11,58 +11,99 @@ const work = mkdtempSync(join(tmpdir(), 'rc29-verify-'));
 const file = (dir, name) => join(dir, name + '.json');
 const load = (dir, name) => JSON.parse(readFileSync(file(dir, name)));
 const hash = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
-const run = (script, ...args) =>
+const run = (suite, script, ...args) =>
   execFileSync(process.execPath, [join(here, script + '.mjs'), ...args], {
-    env: { ...process.env, DESK_CORE_SUITE: 'desktop-core-v12' },
+    env: { ...process.env, DESK_CORE_SUITE: 'desktop-core-v' + suite },
     stdio: 'inherit',
   });
 try {
   const old = join(here, '../desktop-core-v11');
-  const dir = join(here, '../desktop-core-v12');
+  const folder = (n) => join(here, '../desktop-core-v' + n);
   const cli = join(here, '../desktop-core-validation');
-  const sha = load(dir, 'candidate-lock').candidateSha256;
+  const sha = load(folder(12), 'candidate-lock').candidateSha256;
+  const rc33 = load(folder(13), 'candidate-lock').candidateSha256;
+  assert.equal(rc33, '7bd17fa937aab474123d1cf09fdcca0b5a680ecb6f9ca9a655978a8c46741d36');
   assert.equal(load(old, 'candidate-lock').candidateSha256, sha);
-  run('check-recall');
-  run('blind-review', old, 'score', file(work, 'review'));
+  run(12, 'check-recall');
+  run(11, 'blind-review', old, 'score', file(work, 'review'));
   assert.deepEqual(load(old, 'review'), load(work, 'review'));
-  run(
-    'compare',
-    file(dir, 'mem0-native'),
-    file(dir, 'baseline'),
-    file(dir, 'candidate'),
-    file(work, 'summary'),
-  );
-  assert.deepEqual(load(dir, 'summary'), load(work, 'summary'));
-  const diagnostic = load(dir, 'matched-reader');
-  const gold = load(dir, 'gold');
-  const cases = load(dir, 'cases');
-  assert.equal(diagnostic.suite, 'desktop-core-v12');
-  assert.equal(diagnostic.rows.length, cases.length);
-  assert.deepEqual(diagnostic.parameters, {
-    model: 'qwen-1.5b',
-    temperature: 0,
-    max_tokens: 64,
-    stream: false,
-  });
-  for (const [j, arm] of ['mem0-native', 'candidate'].entries()) {
-    assert.equal(diagnostic.inputs[j], hash(file(dir, arm)));
-    const report = load(dir, arm);
-    let count = 0;
-    for (const [i, row] of diagnostic.rows.entries()) {
-      assert.equal(cases[i].id, row.id);
-      const key = gold[row.id];
-      const re = new RegExp('^(?:' + key.pattern + ')$', 'u');
-      assert.ok(re.test(key.answer) && !re.test(''));
-      const ok = !report.rows[i].writeFailed && re.test(row[arm].answer);
-      assert.equal(row[arm].correct, ok);
-      count += Number(ok);
+  for (const suite of [12, 13]) {
+    const dir = folder(suite);
+    run(
+      suite,
+      'compare',
+      file(dir, 'mem0-native'),
+      file(dir, 'baseline'),
+      file(dir, 'candidate'),
+      file(work, 'summary' + suite),
+    );
+    assert.deepEqual(load(dir, 'summary'), load(work, 'summary' + suite));
+    const diagnostic = load(dir, 'matched-reader');
+    const gold = load(dir, 'gold');
+    const cases = load(dir, 'cases');
+    assert.equal(diagnostic.suite, 'desktop-core-v' + suite);
+    assert.equal(diagnostic.rows.length, cases.length);
+    assert.deepEqual(diagnostic.parameters, {
+      model: 'qwen-1.5b',
+      temperature: 0,
+      max_tokens: 64,
+      stream: false,
+    });
+    for (const [j, arm] of ['mem0-native', 'candidate'].entries()) {
+      assert.equal(diagnostic.inputs[j], hash(file(dir, arm)));
+      const report = load(dir, arm);
+      let count = 0;
+      for (const [i, row] of diagnostic.rows.entries()) {
+        assert.equal(cases[i].id, row.id);
+        const key = gold[row.id];
+        const re = new RegExp('^(?:' + key.pattern + ')$', 'u');
+        assert.ok(re.test(key.answer) && !re.test(''));
+        const ok = !report.rows[i].writeFailed && re.test(row[arm].answer);
+        assert.equal(row[arm].correct, ok);
+        count += Number(ok);
+      }
+      assert.equal(diagnostic.counts[arm], count);
+      const paired = diagnostic.rows.map((row, i) => [
+        report.rows[i].correct,
+        row[arm].correct,
+        Boolean(report.rows[i].transportFailure),
+      ]);
+      const only = (which) => paired.filter((p) => !p[2] && p[which] && !p[1 - which]).length;
+      console.log('v' + suite, arm, 'without outage', { hostOnly: only(0), readerOnly: only(1) });
     }
-    assert.equal(diagnostic.counts[arm], count);
+  }
+  const interruptedIds = new Set();
+  for (const [arm, stage, expectedId] of [
+    ['baseline', 'input-0', 'probe-12'],
+    ['mem0-native', 'reader', 'probe-07'],
+    ['candidate', 'reader', 'probe-17'],
+  ]) {
+    const interrupted = load(folder(13), arm).rows.filter((r) => r.transportFailure);
+    assert.equal(interrupted.length, 1);
+    assert.equal(interrupted[0].id, expectedId);
+    interruptedIds.add(expectedId);
+    assert.equal(interrupted[0].transportFailure, stage);
+    assert.equal(interrupted[0].writeFailed, stage === 'input-0');
+    assert.equal(interrupted[0].answer, '');
+    assert.equal(interrupted[0].correct, false);
+  }
+  // Secondary sensitivity check only. Keep the full denominator in compare.mjs.
+  for (const arm of ['candidate', 'baseline', 'mem0-native']) {
+    const { rows } = load(folder(13), arm);
+    const shared = rows.filter((r) => !interruptedIds.has(r.id));
+    console.log(
+      'v13 uninterrupted pairs',
+      arm,
+      shared.filter((r) => r.correct).length,
+      '/',
+      shared.length,
+    );
   }
   for (const [rc, expected] of [
     [29, sha],
     [30, '37bebde1ef954a60df8a1d5dcf6912a1522a8096d039e50617d18fd82d773e39'],
     [32, 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32'],
+    [33, rc33],
   ]) {
     const matrix = load(cli, 'rc' + rc + '-matrix');
     assert.equal(matrix.sha256, expected);
@@ -104,6 +145,17 @@ try {
   assert.equal(linked.packageSha256, sha);
   assert.equal(linked.rows.length, 20);
   assert.ok(linked.rows.every((r) => r.passed && r.exitCode === 0));
+  const revision = load(cli, 'rc33-revision-rc5');
+  assert.equal(revision.packageSha256, rc33);
+  assert.equal(revision.cli, '0.2.2-rc.5');
+  assert.equal(revision.rows.length, 16);
+  assert.equal(revision.rows.filter((r) => r.expectedPattern).length, 9);
+  for (const r of revision.rows) {
+    const ok =
+      r.exitCode === 0 &&
+      (!r.expectedPattern || new RegExp('^(?:' + r.expectedPattern + ')$', 'u').test(r.actual));
+    assert.ok(r.passed && ok, r.input);
+  }
   console.log('Chinese benchmark reports verified.');
 } finally {
   rmSync(work, { recursive: true, force: true });
