@@ -77,6 +77,14 @@ test('multiplies the same item across distinct group and content units', () => {
     assert.equal(measurement(q, rows(badges, rate)), undefined, q);
   }
   assert.equal(measurement(howMany, rows(badges, rate, '我又领了三板。')), undefined);
+  for (const exception of [
+    '其中一板只有两枚。',
+    '一板是空的。',
+    '少发了一枚。',
+    '这几板有例外。',
+  ]) {
+    assert.equal(measurement(howMany, rows(badges, rate, exception)), undefined, exception);
+  }
 });
 
 test('applies one signed offset to an identified event on the same day', () => {
@@ -128,6 +136,7 @@ test('deducts only cumulative uses of one named pass', () => {
   for (const inputs of [
     [used, pass],
     [pass, used, '我又用了一次。'],
+    [pass, used, '今天剪发又刷了两回。'],
     [pass, used, '店里多送了一次。'],
     [pass, used, '今天充值了。'],
   ]) {

@@ -108,10 +108,25 @@ function literalAnswer(raw: string, reading: Reading) {
     (/[a-z0-9]$/iu.test(answer) && /^[a-z0-9]/iu.test(after))
   )
     return;
-  const numeric = /[0-9零一二三四五六七八九十百千万两]/u;
+  // A decimal/range component is also a literal substring. It is not
+  // independently supported as a standalone quantity.
+  const numeric = /[0-9零〇一二三四五六七八九十百千万亿两]/u;
+  const left = before.normalize('NFKC').trimEnd(),
+    right = after.normalize('NFKC').trimStart();
   if (
-    (numeric.test(answer[0]) && numeric.test(before.at(-1) ?? '')) ||
-    (numeric.test(answer.at(-1)!) && numeric.test(after[0] ?? ''))
+    numeric.test(answer[0]) &&
+    (/[+−负-]$/u.test(left) ||
+      /[0-9零〇一二三四五六七八九十百千万亿两]\s*[.,，:点到至~–—/]\s*$/u.test(left))
+  )
+    return;
+  if (
+    numeric.test(answer.at(-1)!) &&
+    /^[.,，:点到至~–—+\-−/]\s*[0-9零〇一二三四五六七八九十百千万亿两]/u.test(right)
+  )
+    return;
+  if (
+    (numeric.test(answer[0]) && numeric.test(left.at(-1) ?? '')) ||
+    (numeric.test(answer.at(-1)!) && numeric.test(right[0] ?? ''))
   )
     return;
   // Do not resurrect an obsolete value from a superseded source.

@@ -216,7 +216,7 @@ export function measurement<T extends Source>(text: string, rows: T[]) {
   const competing = p
     ? /每.{1,3}(?:装|含|有)|(?:又|再|多|少|另|还)(?:买|领|订|拿|带|收)|追加/u
     : b
-      ? /卡|扣|充值|续费|余额|剩余|用了|用掉|使用了|消耗|又去|[一二两三四五六七八九十\d]次/u
+      ? /卡|扣|充值|续费|余额|剩余|用了|用掉|使用了|消耗|又去|刷了|[一二两三四五六七八九十\d](?:次|回)/u
       : /提前|推迟|延后|延期|迟到|时间变|开场|开演|[点时]开始/u;
   const evidence = rows.filter(
     (r) =>
@@ -231,6 +231,22 @@ export function measurement<T extends Source>(text: string, rows: T[]) {
   evidence.sort((a, b) => a.at - b.at);
   if (evidence[0].at === evidence[1].at) return;
   const [a, c] = evidence.map((r) => r.value.trim().replace(/[。.]$/u, ''));
+  if (p) {
+    // A later exception may omit the item name ("其中一箱只有六瓶").
+    const group = (acquired.exec(a) ?? acquired.exec(c))?.[6];
+    if (
+      !group ||
+      rows.some((r) => {
+        if (evidence.includes(r) || clean(r.value) === q) return false;
+        const value = r.value.normalize('NFKC');
+        return (
+          (value.includes(group) || value.includes(p[4])) &&
+          /[0-9零一两二三四五六七八九十半空缺少多]|例外|除外|丢失|破损|只有|不足|短装/u.test(value)
+        );
+      })
+    )
+      return;
+  }
   const result = p
     ? (multiply(p, a, c) ?? multiply(p, c, a))
     : b

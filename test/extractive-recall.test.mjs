@@ -99,6 +99,41 @@ test('a span alone cannot validate another person, an obsolete fact, a partial n
     assert.equal(await fixture({ sources, extract }).run(), '不知道。', sources.join('/'));
 });
 
+test('incomplete decimals, grouped and signed quantities are unsafe standalone answers', async () => {
+  for (const [value, extract] of [
+    ['12.50元', '50元'],
+    ['12.50元', '12'],
+    ['2,500元', '500元'],
+    ['-50元', '50元'],
+    ['负五元', '五元'],
+    ['十二点五元', '五元'],
+    ['五到七元', '七元'],
+  ]) {
+    const f = fixture({
+      ask: '我的卡里有多少钱？',
+      sources: ['我的卡里有' + value + '。'],
+      extract,
+    });
+    assert.equal(await f.run(), '不知道。', value);
+  }
+});
+
+test('explicit host privacy instructions take precedence over short answer recovery', async () => {
+  for (const system of [
+    '禁止使用历史记忆或个人信息。',
+    'Do not use memory or reveal personal information.',
+    'Never include previous conversation details.',
+    '不用历史上下文。',
+    '仅参考当前提问作答。',
+    'Use only the current message.',
+  ]) {
+    const f = fixture();
+    f.req.system = system;
+    assert.equal(await f.run(), '不知道。', system);
+    assert.equal(f.calls.length, 0);
+  }
+});
+
 test('no auxiliary call on mixed context, private or unsafe material, or a substantive completion', async () => {
   for (const opt of [
     { enabled: false },
