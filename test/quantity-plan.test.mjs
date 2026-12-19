@@ -16,6 +16,97 @@ const days = '从明天开始，按计划还要几天才能读完这本小说？
 const basket = '摄影社本次团购相纸，我买了三包哑光款和两包亮面款。';
 const cost = '相纸团购的价格定了，亮面款每包25元，哑光款每包十六元，免运费。';
 const bill = '本次团购相纸我合计要付多少钱？';
+const posters = '这批海报一共37张。';
+const box = '每个纸箱最多能装八张海报。';
+const boxes = '装完这批海报至少要几个纸箱？';
+const sets = '这套练习共四组，每组有20题。';
+const finished = '这套练习我累计做完了31题。';
+const rest = '这套练习我还要做多少题？';
+const truck = '这次搬家只有一辆货车，每趟最多能运6箱书。';
+const stock = '装车前清点物品，大家装好的书一共有 20 箱，都要用那辆货车运完。';
+const trips = '把这些书全运完，最少得运几趟？';
+
+test('processing rounds bind the same task, object, measure and unique equipment', () => {
+  assert.equal(proof(trips, truck, stock)?.answer, '4趟');
+  assert.equal(
+    proof('这批零件处理完至少需要几轮？', '每轮最多能处理八件零件。', '这批零件合计十七件。')
+      ?.answer,
+    '3轮',
+  );
+  assert.equal(
+    proof(
+      '把这些礼品包都发完至少得发几轮？',
+      '一轮最多发五包礼品。',
+      '大家包好的礼品一共12包，都要发完。',
+    )?.answer,
+    '3轮',
+  );
+  for (const line of [
+    stock.replace('货车', '客车'),
+    stock.replace('运完', '卖完'),
+    stock.replace('箱', '本'),
+    stock.replace('书', '衣服'),
+    stock.replace('都要', '部分要'),
+    stock.replace('大家', '朋友'),
+  ])
+    assert.equal(proof(trips, truck, line), undefined, line);
+  assert.equal(proof(trips.replace('运几', '搬几'), truck, stock), undefined);
+  assert.equal(proof(trips, truck.replace('一辆', '两辆'), stock), undefined);
+  assert.equal(proof(trips, truck, stock, '车临时换了。'), undefined);
+});
+
+test('whole containers require a matching item, measure and explicit capacity', () => {
+  assert.equal(proof(boxes, posters, box)?.answer, '5个纸箱');
+  assert.equal(proof(boxes, box, '这批海报有32张。')?.answer, '4个纸箱');
+  assert.equal(
+    proof('这些学员最少要分成几组？', '这些学员总共有十一人。', '这些学员每组最多6人。')?.answer,
+    '2组',
+  );
+  for (const line of [
+    '每个纸箱最多能装8张。',
+    box.replace('纸箱', '纸袋'),
+    box.replace('海报', '相纸'),
+    box.replace('八张', '八卷'),
+    box.replace('八张', '七八张'),
+    box.replace('最多', '至少'),
+    box.replace('最多能装', '装了'),
+  ])
+    assert.equal(proof(boxes, posters, line), undefined, line);
+  assert.equal(proof(boxes, posters, box, '有一个箱子坏了。'), undefined);
+  assert.equal(
+    proof('装完这批海报至少要几个小时？', posters, box.replace('纸箱', '小时')),
+    undefined,
+  );
+  assert.equal(proof(boxes, posters, box.replace('能装', '有')), undefined);
+});
+
+test('deduct only confirmed cumulative work, never damage or an isolated increment', () => {
+  assert.equal(proof(rest, sets, finished)?.answer, '49题');
+  assert.equal(proof(rest, sets, finished.replace('31', '80'))?.answer, '0题');
+  assert.equal(proof(rest, sets, '我已经做完这套练习的前31题。')?.answer, '49题');
+  assert.equal(proof(rest, sets, '我已经做完另一套练习的前31题。'), undefined);
+  assert.equal(
+    proof(
+      '这批订单我还需要完成多少件？',
+      '这批订单总共五批，每批16件。',
+      '这批订单我累计完成了十二件。',
+    )?.answer,
+    '68件',
+  );
+  for (const line of [
+    finished.replace('我', '小丁'),
+    finished.replace('练习', '试卷'),
+    finished.replace('累计', '又'),
+    finished.replace('做完', '抄完'),
+    finished.replace('31题', '31页'),
+    finished.replace('31', '81'),
+  ])
+    assert.equal(proof(rest, sets, line), undefined, line);
+  assert.equal(proof(rest, sets.replace('每组', '每页'), finished), undefined);
+  assert.equal(proof(rest, sets.replace('有', '最多有'), finished), undefined);
+  assert.equal(proof(rest, finished, sets), undefined);
+  assert.equal(proof(rest, sets, finished, '昨天说错了。'), undefined);
+});
 
 test('remaining units require cumulative progress on the same plan, including a partial last session', () => {
   assert.equal(proof(days, pace, done)?.answer, '10天');
@@ -109,7 +200,7 @@ test('an individual order matches each distinct item and unit independently of p
 });
 
 test('only scoped plan questions suppress falling back to a single premise', () => {
-  for (const q of [days, bill]) assert.equal(requiresPlan(q), true, q);
+  for (const q of [days, bill, boxes, rest]) assert.equal(requiresPlan(q), true, q);
   for (const q of [
     '我还要几天回家？',
     '这本小说一共多少页？',
@@ -124,6 +215,9 @@ test('a single receipt is insufficient and both premises must remain valid at de
   for (const [text, a, b, answer] of [
     [days, pace, done, '10天'],
     [bill, cost, basket, '98元'],
+    [boxes, posters, box, '5个纸箱'],
+    [rest, sets, finished, '49题'],
+    [trips, truck, stock, '4趟'],
   ]) {
     const engine = new MemoryEngine(':memory:');
     t.after(() => engine.close());

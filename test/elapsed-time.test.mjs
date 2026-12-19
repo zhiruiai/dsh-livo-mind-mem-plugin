@@ -95,3 +95,64 @@ test('clock evidence stays attached to the event even when the time is given fir
   ])
     assert.equal(result(q, a, '讲座15:45结束。'), undefined, a);
 });
+
+test('dispersed clocks need a unique named activity and two complementary actions', () => {
+  const q = '这次打印机连续运行了多久？';
+  const on = '昨晚十点半，我在工作室启动了打印机。';
+  const off = '今天早上六点，我关掉了打印机。';
+  assert.equal(result(q, on, off)?.answer, '7小时30分钟');
+  assert.equal(result(q, off, on)?.answer, '7小时30分钟');
+  for (const other of [
+    '今天早上六点，我关掉了空调。',
+    '今天早上六点，同事关掉了打印机。',
+    '今天早上六点，我关掉了打印机旁的电脑。',
+    '今天早上六点，我打开了打印机。',
+    '今天早上六点，我先关闭电脑，又打开了打印机。',
+    '今天早上六点，我没有关闭打印机。',
+    '今天早上六点，我关掉了打印机，中间暂停过。',
+    '今天早上六点，我关掉了打印机，时间记错了。',
+    '昨天早上六点，我关掉了打印机。',
+  ])
+    assert.equal(result(q, on, other), undefined, other);
+});
+test('a timestamp can precede or follow its statement, with storage actions in either order', () => {
+  const q = '我的背包寄存了多少分钟？';
+  const start = '今天我把背包存入柜子，凭条显示09:20。';
+  const end = '今天11:05，我从柜子取出了背包。';
+  assert.equal(result(q, end, start)?.answer, '105分钟');
+  assert.equal(result(q, start, end, '不用算了。'), undefined);
+  assert.equal(result(q, start, end.replace('背包', '手提包')), undefined);
+});
+
+test('a named storage site must be present in both records, even when the receipt comes last', () => {
+  const q = '我今天在科技馆寄存相机一共存了多长时间？';
+  const receipt = '我翻出科技馆的寄存单，上面记着我今天存入相机的时间是 09:10。';
+  const pickup = '今天从科技馆的寄存处取出相机时，正好是下午一点整。';
+  assert.equal(result(q, pickup, receipt)?.answer, '3小时50分钟');
+  for (const bad of [
+    pickup.replace('科技馆', '博物馆'),
+    pickup.replace('今天', '昨天'),
+    pickup.replace('取出', '存入'),
+    pickup.replace('相机', '相机包'),
+    pickup.replace('取出相机时', '取出相机后去吃饭时'),
+  ])
+    assert.equal(result(q, bad, receipt), undefined, bad);
+});
+
+test('a clock on another action or a different device cannot close an interval', () => {
+  const q = '风扇从打开到关掉开了多久？';
+  const start = '我打开风扇，凭条显示 15:30。';
+  const end = '我关掉风扇时，钟上显示17:30。';
+  assert.equal(result(q, start, end)?.answer, '2小时');
+  for (const wrong of [
+    '我关掉风扇，然后17:30出门。',
+    '我关掉风扇后去吃饭时，钟上显示17:30。',
+    '17:30我下班，我关掉风扇。',
+    '17:30我下班回家才关掉风扇。',
+    '我关掉客厅风扇，又关掉风扇，凭条显示17:30。',
+    '我关掉风扇时，钟上显示17:30:35。',
+    '我关掉风扇灯时，钟上显示17:30。',
+    '我关掉风扇时，钟上显示17:30左右。',
+  ])
+    assert.equal(result(q, start, wrong), undefined, wrong);
+});

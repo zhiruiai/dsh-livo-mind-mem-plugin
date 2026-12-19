@@ -278,3 +278,16 @@ test('an explicit finish can still answer a query with only one original record'
   const { result } = await ask(t, '周五舞蹈课几点结束？', ['周五舞蹈课晚上八点结束。']);
   assert.ok(result.evidence.some((e) => e.text.includes('八点')));
 });
+
+test('an overnight device interval expires with the local date and requires both records', async (t) => {
+  const q = '这次打印机连续运行了多久？';
+  const a = '昨晚十一点，我打开了打印机。';
+  const b = '今天早上六点，我关掉了打印机。';
+  const { verify } = await ask(t, q, [a, b]);
+  assert.equal(verify(), '7小时');
+  assert.equal(verify({ at: 86400020 }), null);
+  for (const rows of [[a], [b], [a, b, q, '那次的时间记错了。']]) {
+    const { result } = await ask(t, q, rows);
+    assert.equal(result.evidence.length, 0, result.reason);
+  }
+});
