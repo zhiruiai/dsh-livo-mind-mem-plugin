@@ -329,6 +329,19 @@ __pycache__/
 /bench/international-rc33/*
 !/bench/international-rc33/*-metrics.json
 !/bench/international-rc33/README.md
+!/bench/international-rc35/
+/bench/international-rc35/*
+!/bench/international-rc35/*-metrics.json
+!/bench/international-rc35/*.mjs
+!/bench/international-rc35/*.py
+!/bench/international-rc35/README.md
+!/bench/perltqa-rc35/
+/bench/perltqa-rc35/*
+!/bench/perltqa-rc35/README.md
+!/bench/perltqa-rc35/prepare.py
+!/bench/perltqa-rc35/score.py
+!/bench/perltqa-rc35/*.protocol.json
+!/bench/perltqa-rc35/*.results.json
 !/bench/desktop-core-validation/
 /bench/desktop-core-validation/*
 !/bench/desktop-core-validation/*.py
@@ -343,4 +356,5 @@ __pycache__/
 !/bench/desktop-core-validation/RC32.md
 !/bench/desktop-core-validation/RC33.md
 !/bench/desktop-core-validation/RC34.md
+!/bench/desktop-core-validation/RC35.md
 /bench/desktop-core-validation/*-owner-limited.json
