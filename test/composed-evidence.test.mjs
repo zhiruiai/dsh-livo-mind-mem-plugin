@@ -291,3 +291,28 @@ test('an overnight device interval expires with the local date and requires both
     assert.equal(result.evidence.length, 0, result.reason);
   }
 });
+
+test('an elapsed-time proof cannot drop a device qualifier or an explicit day', async (t) => {
+  const q = '空调一共运行了多久？';
+  const yesterday = ['我昨天晚上七点打开空调。', '我昨天晚上九点关掉空调。'];
+  const today = yesterday.map((s) => s.replace('昨天', '今天'));
+  const room = ['客厅的空调19:00启动。', '卧室的空调21:00关机。'];
+  for (const [askText, lines] of [
+    [q, room],
+    [q, room.map((s) => s.replace('的', ''))],
+    [q, ['我在客厅打开空调时，钟上显示19:00。', '我在卧室关掉空调时，钟上显示21:00。']],
+    ['今天' + q, yesterday],
+    ['今天' + q, today.map((s) => s.replace('今天', ''))],
+    ['今天' + q, ['昨晚七点，我打开空调。', '今天早上六点，我关掉空调。']],
+  ]) {
+    const { result, verify } = await ask(t, askText, lines);
+    assert.equal(verify(), null, lines.join(' '));
+    assert.equal(result.evidence.length, 0, askText);
+  }
+  for (const [askText, lines] of [
+    ['今天' + q, today],
+    [q, yesterday],
+    ['客厅' + q, ['客厅空调19:00启动。', '客厅空调21:00关机。']],
+  ])
+    assert.equal((await ask(t, askText, lines)).verify(), '2小时', askText);
+});

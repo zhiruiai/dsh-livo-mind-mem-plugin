@@ -156,3 +156,21 @@ test('a clock on another action or a different device cannot close an interval',
   ])
     assert.equal(result(q, start, wrong), undefined, wrong);
 });
+
+test('wall-clock subtraction agrees with the calendar across midnight in both recall orders', () => {
+  const start = Date.UTC(2026, 0, 1);
+  const stamp = (ms) => new Date(ms).toISOString().slice(11, 16);
+  for (const offset of [0, 1, 345, 720, 1337, 1439]) {
+    for (const minutes of [1, 30, 59, 60, 61, 600, 1439]) {
+      const from = start + offset * 60000;
+      const end = from + minutes * 60000;
+      const tomorrow = new Date(end).getUTCDate() === 2;
+      const a = '这场演出' + stamp(from) + '开始。';
+      const b = '这场演出' + (tomorrow ? '次日' : '') + stamp(end) + '结束。';
+      const ask = (...lines) => result('这场演出从开始到结束用了多少分钟？', ...lines)?.answer;
+      assert.equal(ask(a, b), minutes + '分钟');
+      assert.equal(ask(b, a), minutes + '分钟');
+      if (tomorrow) assert.equal(ask(a, b.replace('次日', '')), undefined);
+    }
+  }
+});

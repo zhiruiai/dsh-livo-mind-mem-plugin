@@ -42,7 +42,7 @@ function binding(m: RegExpExecArray) {
       .replace(/^(?:今天|这次)?(?:我)?(?:把)?/u, '')
       .replace(/(?:一共|总共|连续)$/u, '');
     if (/^[\p{Script=Han}]{2,10}$/u.test(item) && !/[他你她们和与或哪谁的]/u.test(item))
-      return { item, open, close };
+      return { item, open, close, today: m[1].startsWith('今天') };
   }
 }
 
@@ -67,6 +67,13 @@ function clockRecord(record: string) {
   if (time === undefined) return;
   const marked = line.replace(times[0], '@').replace(/@整$/u, '@').replace(reading, '$1');
   return { time, marked };
+}
+
+export function declaresTimedAction(line: string) {
+  const clock = clockRecord(line);
+  if (!clock || !/^我[\p{Script=Han}]{3,16}@$/u.test(clock.marked)) return false;
+  const verb = clock.marked.slice(1);
+  return pairs.some(([, open, close]) => verb.search(open) === 0 || verb.search(close) === 0);
 }
 
 function boundTime(record: string, spec: NonNullable<ReturnType<typeof binding>>) {
@@ -100,9 +107,15 @@ function boundTime(record: string, spec: NonNullable<ReturnType<typeof binding>>
     !/^(?:我|把|才|就|刚|在|于|被|已经)*$/u.test(before.split('@')[1].split(action)[0])
   )
     return;
-  const adjacent = before.split(action).at(-1)!;
+  // A bare noun must not silently absorb an owner or room qualifier.
+  const [prefix, adjacent] = before.split(action);
+  const context =
+    /^(?:上面记着)?(?:我|把|在|于|才|刚|就|已经|@|[今昨][天日]|次日|第二天|翌日)*?(?:[在从]([\p{Script=Han}]{1,12}))?$/u.exec(
+      prefix,
+    );
+  if (!context || (context[1] && adjacent === undefined)) return;
   if (
-    action.test(before)
+    adjacent !== undefined
       ? !/^(?:了|好|过)?$/u.test(adjacent) ||
         !/^(?:(?:的时间是)?(?:次日|第二天|翌日)?@)?$/u.test(after)
       : !/^(?:在|于|是|才|刚|就|已经|@|了|被|我|把)*$/u.test(after.split(action)[0]) ||
@@ -111,7 +124,7 @@ function boundTime(record: string, spec: NonNullable<ReturnType<typeof binding>>
     return;
   const days = [/昨[天晚夜日]/u, /今[天晚早日]/u, /次日|第二天|翌日/u].map((re) => re.test(line));
   if (days.filter(Boolean).length > 1) return;
-  return { time, starts, day: days.indexOf(true) };
+  return { time, starts, day: days.indexOf(true), location: context[1] };
 }
 
 function boundInterval(
@@ -120,6 +133,7 @@ function boundInterval(
 ) {
   const [a, b] = lines.map((line) => boundTime(line, spec));
   if (!a || !b || a.starts === b.starts) return;
+  if (a.location && b.location && a.location !== b.location) return;
   const [start, end] = a.starts ? [a, b] : [b, a];
   const overnight = end.day === 2 || (start.day === 0 && end.day === 1);
   if (start.day === 2 || (!overnight && start.day !== end.day)) return;

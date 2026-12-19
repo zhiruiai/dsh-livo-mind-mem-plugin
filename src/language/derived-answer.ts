@@ -2,8 +2,13 @@ import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
 import { positiveInteger } from './exact-number.js';
 import { asksShare, budgetPlan } from './budget-plan.js';
 import { asksOverlap, durationPlan } from './duration-plan.js';
-import { asksElapsed, elapsedPlan, wallTime as clock } from './elapsed-time.js';
-import { asksQuantityPlan, quantityPlan } from './quantity-plan.js';
+import {
+  asksElapsed,
+  declaresTimedAction,
+  elapsedPlan,
+  wallTime as clock,
+} from './elapsed-time.js';
+import { asksQuantityPlan, declaresCapacity, quantityPlan } from './quantity-plan.js';
 import { scalingPlan } from './scaling-plan.js';
 import { usageBalance } from './usage-balance.js';
 import { eventCalculation } from './event-calculation.js';
@@ -33,6 +38,17 @@ export function requiresPlan(text: string) {
       asksOverlap(q) ||
       asksQuantityPlan(q) ||
       replacementRequest.test(q))
+  );
+}
+
+// A receipt confirms the stored statement only. It must not answer a
+// mixed request or claim that a complete calculation is already possible.
+export function declaresPlanInput(text: string) {
+  const line = text.trim().replace(/。$/u, '');
+  return (
+    !blocked(line) &&
+    !/请|帮|吗|呢|几|谁|哪|如何|能否|打算|计划|预计|准备|告诉|需要|也许|应该/u.test(line) &&
+    (declaresTimedAction(line) || declaresCapacity(line))
   );
 }
 

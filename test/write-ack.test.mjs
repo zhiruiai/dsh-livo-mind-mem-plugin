@@ -44,6 +44,26 @@ function relationshipHost(t,config={},llm) {
   return {prepare,admit,stream,read,message,controller,session};
 }
 
+test('a committed personal clock or capacity statement can repair a bare miss', async t => {
+  for(const source of ['我取回背包时，手机上显示的是14:05。','每个筐最多能装十二个苹果。']) {
+    for(const scenario of ['saved','uncommitted','real-answer','aborted']) {
+      const h=relationshipHost(t,{mind:true});
+      const msg=h.message(source);
+      await h.prepare([msg]);
+      if(scenario!=='uncommitted') h.admit(msg);
+      if(scenario==='aborted') h.controller.abort();
+      const response=scenario==='real-answer'?'可以分开装。':'我不知道。';
+      assert.equal(await h.read(msg,chunks(response)),scenario==='saved'?'已记下。':response,source);
+    }
+  }
+  for(const source of ['我取回背包时是几点？','我可能14:05取回背包。','每个筐最多装几个苹果？','每个筐最多装12个苹果，帮我算一下。']) {
+    const h=relationshipHost(t,{mind:true});
+    const msg=h.message(source);
+    await h.prepare([msg]); h.admit(msg);
+    assert.equal(await h.read(msg),'我不知道。',source);
+  }
+});
+
 const memoryMiss='根据记忆，没有关于船票改签窗口的具体信息。';
 const signed='周岚：船票改签要到哪个窗口办理？';
 test('only a visible committed private dialogue can acknowledge its exact import request',async t=>{

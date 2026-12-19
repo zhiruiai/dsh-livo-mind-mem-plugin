@@ -240,3 +240,22 @@ test('a single receipt is insufficient and both premises must remain valid at de
     assert.equal(verify({ at: 5 }), null);
   }
 });
+
+test('a minimum is sufficient and one fewer container is never sufficient', () => {
+  for (const limit of [1, 2, 7, 20, 113, 9999]) {
+    for (const n of [1, limit - 1, limit, limit + 1, 2 * limit, 9999]) {
+      if (n < 1 || n > 9999) continue;
+      const total = '这批画册共' + n + '本。';
+      const rule = '每箱最多能放' + limit + '本画册。';
+      for (const facts of [
+        [rule, total],
+        [total, rule],
+      ]) {
+        const value = proof('这批画册至少要几箱？', ...facts)?.answer;
+        assert.match(value, /^\d+箱$/u);
+        const boxes = Number.parseInt(value, 10);
+        assert.ok((boxes - 1) * limit < n && n <= boxes * limit);
+      }
+    }
+  }
+});

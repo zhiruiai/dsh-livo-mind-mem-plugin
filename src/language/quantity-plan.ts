@@ -21,6 +21,16 @@ const n = '([零一二两三四五六七八九十百千\\d]{1,7})';
 const total = '(?:(?:一共|总共|共计|合计|共)有?|有)';
 const exact = (s: string) => new RegExp('^' + s + '$', 'u');
 
+const capacityStatement = exact(
+  '每(?:个|辆)?[\\p{Script=Han}]{0,4}[箱盒袋筐篮桶车]子?最多(?:能|可以)?(?:装下?|放下?|容纳)' +
+    n +
+    '[人份张个支本件枚袋瓶包盒条册台朵][\\p{Script=Han}]{1,8}',
+);
+export function declaresCapacity(line: string) {
+  const limit = capacityStatement.exec(line);
+  return !!limit && positiveInteger(limit[1]) > 0;
+}
+
 // An upper bound establishes a minimum group count, never an actual inventory.
 function containers(q: RegExpExecArray, [a, b]: readonly [string, string]) {
   const [, batch, group] = q;

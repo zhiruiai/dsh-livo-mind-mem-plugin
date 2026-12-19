@@ -17,6 +17,7 @@ import { recordedHandoffAnswer } from '../answer/recorded-handoff.js';
 import { recordedPeriodAnswer } from '../answer/recorded-period.js';
 import { verifyLinkedAnswer } from '../retrieval/linked-recall.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
+import { declaresPlanInput } from '../language/derived-answer.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { speakerLine } from '../language/speaker-line.js';
 import {
@@ -338,7 +339,8 @@ export function apply(ctx: Context, config: Config = {}): void {
             ...(canConfirmObservation &&
               !facts?.length &&
               (standaloneQuote ||
-                (isConversationStatement(text) && declaresRelationship(text))) && {
+                (isConversationStatement(text) &&
+                  (declaresRelationship(text) || declaresPlanInput(text)))) && {
                 observationReceipt: singleUtterance ? 'speaker' : 'statement',
               }),
             signal,
