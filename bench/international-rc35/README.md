@@ -6,6 +6,8 @@
 
 这两套语料曾用于开发。两组均重新从空库写入，复用经校验的原文向量。检索与 [RC33 对照](../international-rc33/README.md) 逐题一致。本轮新增了与上游评分器的交叉核验及固定抽样问答。没有使用官方托管评测或第三方排行榜。
 
+**RC36 复测。** 使用 [RC36 冻结提交](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/commit/0b58a817287dc8cb3fe6957cdd58e244c2c4bd42) 的编译产物重建索引，插件 JavaScript 指纹为 `413d1da7bf0b848e86608f1ee708a31e4a3cf5b6a0f0000d9a1b755163cc6623`。LongMemEval-S 的 470 份和 LoCoMo 的 10 份输出与 RC35 逐文件一致，包括每题的原话 ID 与顺序。Mem0 沿用同一份检索输出。下文英文检索成绩对这两个版本都成立。100 题短答只在 RC35 提交给阅读器一次。
+
 ## LongMemEval-S · 会话和发言
 
 [ICLR 2025 论文](https://arxiv.org/abs/2410.10813) · [数据版本](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/blob/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_s_cleaned.json) · [上游筛选](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/retrieval/run_retrieval.py) · [上游评分器](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/retrieval/eval_utils.py)
@@ -103,3 +105,5 @@ python -m pip install numpy==2.5.1 nltk==3.9.2 regex==2026.9.10
 node bench/international-rc35/reader.mjs
 python bench/international-rc35/official.py
 ```
+
+要验证 RC36 检索，在另一个干净工作目录将上文 `git archive` 的提交替换为 `0b58a817287dc8cb3fe6957cdd58e244c2c4bd42`，运行到 `score.mjs` 为止。在两个目录分别计算 `dist/int29/{语料}/dsh/{代码指纹}/*.json` 的 SHA-256，按历史序号比对。不要将 RC36 目录输入限定为 RC35 的问答核分脚本。

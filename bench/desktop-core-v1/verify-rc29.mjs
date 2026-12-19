@@ -24,6 +24,22 @@ try {
   const rc33 = load(folder(13), 'candidate-lock').candidateSha256;
   const rc34 = load(folder(14), 'candidate-lock').candidateSha256;
   const rc35 = load(folder(15), 'candidate-lock').candidateSha256;
+  const rc36 = 'cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436';
+  const receiptBuild = 'd2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b';
+  const imports = load(cli, 'rc36-import');
+  assert.equal(imports.archiveSha256, receiptBuild);
+  assert.equal(imports.host, '0.2.2-rc.5');
+  assert.deepEqual(Object.values(imports.checks), Array(8).fill(true));
+  const [capture, recall, erase, after] = imports.turns;
+  assert.equal(capture.observations, 1);
+  assert.equal(capture.states, 0);
+  assert.equal(capture.reply, '已记下。');
+  assert.ok(recall.memory.includes(capture.prompt.split('\n')[2]));
+  assert.equal(recall.reply, '松风美术馆');
+  assert.equal(erase.observations + erase.states, 0);
+  assert.equal(after.prompt, recall.prompt);
+  assert.equal(after.memory, '');
+  assert.equal(after.reply, '不知道。');
   assert.equal(rc35, 'c4bc990bd10aee9dceb4a703fa2933cab40d4117630a610d32daabdd39038ebd');
   assert.equal(rc34, '19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889');
   assert.equal(rc33, '7bd17fa937aab474123d1cf09fdcca0b5a680ecb6f9ca9a655978a8c46741d36');
@@ -127,10 +143,14 @@ try {
     [33, rc33],
     [34, rc34],
     [35, rc35],
+    [36, rc36],
+    ['36-ack', receiptBuild],
   ]) {
     const matrix = load(cli, 'rc' + rc + '-matrix');
     assert.equal(matrix.sha256, expected);
     assert.equal(matrix.matrix.length, 12);
+    if (expected === rc36 || expected === receiptBuild)
+      assert.ok(matrix.matrix.every((r) => r.ok && r.exitCode === 0));
     for (const version of ['0.2.2-rc.1', '0.2.2-rc.5']) {
       const entries = matrix.matrix.filter((r) => r.cli === version);
       assert.deepEqual(entries.map((r) => r.test).sort(), [

@@ -1,0 +1,166 @@
+{
+  "protocol_sha256": "10e3e889155fa4c7118e903bce77cd6adc878587887aaa397f4ca9a1e8075fe2",
+  "arms": {
+    "candidate": {
+      "artifact": "cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436",
+      "transport": {
+        "requests": 8672,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "stored": 1880,
+      "empty_returns": 480,
+      "rows_sha256": "f048cb972f368c5659cca3ad638acb236d7f71a30e44396dd8a1bbf25e57689d"
+    },
+    "mem0": {
+      "artifact": "mem0ai/oss@3.3.1",
+      "transport": {
+        "requests": 10988,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "stored": 2155,
+      "empty_returns": 0,
+      "rows_sha256": "dc3ff0a6970a4c576fc6323a7a19a0003d4c2bbb9af9d6d97577685cce1260d8"
+    }
+  },
+  "overall": {
+    "questions": 8593,
+    "candidate_observed_reference": 7299,
+    "hit_at_1": {
+      "candidate": 4958,
+      "mem0": 4330,
+      "candidate_only": 1795,
+      "mem0_only": 1167,
+      "delta_pp": 7.308,
+      "ci95_person_bootstrap_pp": [
+        3.886,
+        10.041
+      ]
+    },
+    "hit_at_2": {
+      "candidate": 5719,
+      "mem0": 6068,
+      "candidate_only": 1184,
+      "mem0_only": 1533,
+      "delta_pp": -4.061,
+      "ci95_person_bootstrap_pp": [
+        -8.211,
+        -0.565
+      ]
+    }
+  },
+  "sections": {
+    "profile": {
+      "questions": 357,
+      "candidate_observed_reference": 357,
+      "hit_at_1": {
+        "candidate": 323,
+        "mem0": 305,
+        "candidate_only": 31,
+        "mem0_only": 13,
+        "delta_pp": 5.042,
+        "ci95_person_bootstrap_pp": [
+          1.475,
+          8.239
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 331,
+        "mem0": 320,
+        "candidate_only": 20,
+        "mem0_only": 9,
+        "delta_pp": 3.081,
+        "ci95_person_bootstrap_pp": [
+          0.0,
+          5.838
+        ]
+      }
+    },
+    "social": {
+      "questions": 897,
+      "candidate_observed_reference": 897,
+      "hit_at_1": {
+        "candidate": 639,
+        "mem0": 635,
+        "candidate_only": 141,
+        "mem0_only": 137,
+        "delta_pp": 0.446,
+        "ci95_person_bootstrap_pp": [
+          -5.374,
+          6.645
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 724,
+        "mem0": 786,
+        "candidate_only": 61,
+        "mem0_only": 123,
+        "delta_pp": -6.912,
+        "ci95_person_bootstrap_pp": [
+          -11.464,
+          -1.878
+        ]
+      }
+    },
+    "events": {
+      "questions": 4501,
+      "candidate_observed_reference": 4388,
+      "hit_at_1": {
+        "candidate": 3064,
+        "mem0": 2392,
+        "candidate_only": 1073,
+        "mem0_only": 401,
+        "delta_pp": 14.93,
+        "ci95_person_bootstrap_pp": [
+          10.364,
+          18.682
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 3560,
+        "mem0": 3212,
+        "candidate_only": 731,
+        "mem0_only": 383,
+        "delta_pp": 7.732,
+        "ci95_person_bootstrap_pp": [
+          3.111,
+          11.405
+        ]
+      }
+    },
+    "dialogues": {
+      "questions": 2838,
+      "candidate_observed_reference": 1657,
+      "hit_at_1": {
+        "candidate": 932,
+        "mem0": 998,
+        "candidate_only": 550,
+        "mem0_only": 616,
+        "delta_pp": -2.326,
+        "ci95_person_bootstrap_pp": [
+          -6.789,
+          2.272
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 1104,
+        "mem0": 1750,
+        "candidate_only": 372,
+        "mem0_only": 1018,
+        "delta_pp": -22.763,
+        "ci95_person_bootstrap_pp": [
+          -29.189,
+          -16.387
+        ]
+      }
+    }
+  },
+  "mode": "explicit",
+  "inputs_sha256": "02956b427efe1916372b211dcfe7ff85180e81f20b1a9aa114ac72cefc79fec3",
+  "base_protocol_sha256": "6ece158940262874753d86cbe92b0161bcb4a903ddab50603f55ccd900b7480e",
+  "dialogue_sources": 671,
+  "dialogue_sources_observed": 408
+}

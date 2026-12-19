@@ -3,13 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fingerprint, hash } from '../international-rc29/data.mjs';
-import {
-  MemoryEngine,
-  isConversationSource,
-  isEpisodicStatement,
-} from '../../lib/memory/engine.js';
-import { factsForWrite } from '../../lib/retrieval/selection.js';
-import { fileURLToPath } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 
 const read = (f, expected) => {
   const content = readFileSync(new URL(f, import.meta.url));
@@ -21,8 +16,12 @@ const protocol = read('mixed.protocol.json');
 const reports = read(cache + 'mixed/candidate.json');
 const input = read('inputs.json', protocol.inputs_sha256);
 const raw = read(cache + 'perltmem.json', protocol.raw_sha256.perltmem);
-const code = fingerprint(fileURLToPath(new URL('../../lib/', import.meta.url)));
+const lib = resolve(process.argv[2] ?? 'lib');
+const code = fingerprint(lib);
 assert.equal(code, read('../international-rc35/longmem-metrics.json').sha256.libJsLf);
+const load = (name) => import(pathToFileURL(resolve(lib, name)).href);
+const { MemoryEngine, isConversationSource, isEpisodicStatement } = await load('memory/engine.js');
+const { factsForWrite } = await load('retrieval/selection.js');
 assert.equal(reports.hash, protocol.candidate_sha256);
 assert.equal(reports.inputs, protocol.inputs_sha256);
 const flatten = (value) => (typeof value === 'string' ? value : value.map(flatten).join('\n'));

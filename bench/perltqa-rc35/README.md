@@ -50,9 +50,12 @@ npm ci --prefix bench
 node bench/embeddings.mjs $modelDir 19872
 ```
 
-另开一个终端，将 `$candidateArchive` 指向协议中指定 SHA-256 的 RC35 安装包。为运行 [写入审计](audit.mjs)，仓库根目录的 `lib` 也要使用相同的 RC35 构建。分组复跑时 `bench` 和 `dist` 需位于支持硬链接的同一文件系统，供原程序校验实际安装的 SDK 版本。[数据转换程序](prepare.py) 首次运行下载两份官方 JSON，之后使用 `dist/perlt35` 的本地缓存。两轮共享工作输入文件，需逐轮完成后再切换。
+另开一个终端，使用完整 Git 历史、Python 3.12+ 与 npm 11.16.0 重建 RC35 安装包。[写入审计](audit.mjs) 从临时解包目录加载同一份代码。分组复跑时 `bench` 和 `dist` 需位于支持硬链接的同一文件系统，供原程序校验实际安装的 SDK 版本。[数据转换程序](prepare.py) 首次运行下载两份官方 JSON，之后使用 `dist/perlt35` 的本地缓存。两轮共享工作输入文件，需逐轮完成后再切换。
 
 ```powershell
+python bench/desktop-core-validation/repack.py 35 dist/rc35-replay
+$candidateArchive = 'dist/rc35-replay/dsh-mind-mem-plugin-0.13.0-rc.35.tgz'
+python -m tarfile -e $candidateArchive dist/rc35-replay --filter data
 $env:BLIND_EVAL_DIR = (Resolve-Path bench/perltqa-rc35).Path
 foreach ($mode in @('mixed', 'semantic')) {
     python bench/perltqa-rc35/prepare.py $mode
@@ -65,7 +68,7 @@ foreach ($mode in @('mixed', 'semantic')) {
     node bench/cmrc-holdout-v3/run.mjs candidate $candidateArchive
     if ($LASTEXITCODE) { throw "candidate $mode" }
     if ($mode -eq 'mixed') {
-        node bench/perltqa-rc35/audit.mjs
+        node bench/perltqa-rc35/audit.mjs dist/rc35-replay/package/lib
         if ($LASTEXITCODE) { throw 'audit' }
         python bench/perltqa-rc35/replay.py
         if ($LASTEXITCODE) { throw 'mixed replay' }

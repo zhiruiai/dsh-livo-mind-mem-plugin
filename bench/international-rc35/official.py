@@ -176,6 +176,8 @@ def locomo():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable Python assertions to verify inputs")
     result = {"upstream": upstream, "systems": systems,
               "rankingSha256": {name: {arm: ranking_hash(name, n, arm) for arm in systems}
                                 for name, n in (("locomo", 10), ("longmem", 470))},

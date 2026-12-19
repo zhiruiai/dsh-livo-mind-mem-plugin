@@ -13,6 +13,7 @@ const dir = process.env.BLIND_EVAL_DIR ? resolve(process.env.BLIND_EVAL_DIR) : d
 const output = process.env.BLIND_OUTPUT_DIR ? resolve(process.env.BLIND_OUTPUT_DIR) : dir;
 mkdirSync(output,{recursive:true});
 const protocol = JSON.parse(readFileSync(join(dir,'protocol.json')));
+const dialogueIds = new Set(protocol.importDialogueIds ?? []);
 const sha = b => createHash('sha256').update(b).digest('hex');
 const inputs = readFileSync(join(dir,'inputs.json'));
 assert.equal(sha(inputs), protocol.inputs_sha256);
@@ -92,6 +93,10 @@ for (const s of scenes) {
   for (const [i,r] of s.records.entries()) {
     if (engine) {
       const input = {...scope,...r,at:start+i};
+      if (dialogueIds.has(r.id)) {
+        engine.importDialogue(input);
+        continue;
+      }
       const facts = product.factsForWrite(engine,input,null), chat = product.isConversationSource(r.text);
       if (facts?.length || chat || (!facts && product.isEpisodicStatement(r.text))) {
         engine.write({...input,facts,...(chat && {captureEpisodes:'conversation'})});
@@ -104,7 +109,7 @@ for (const s of scenes) {
   const at=start+s.records.length+1;
   const semantic={model,url:endpoint+'/embeddings',timeoutMs:30000};
   if (engine) {
-    const obs=engine.listObservations({...scope,at,text:''}); stored=obs.length;
+    const obs=engine.listObservations({...scope,at,text:''}, ...(protocol.observePassages ? ['passage'] : [])); stored=obs.length;
     observationIds=[...new Set(obs.map(r=>r.id))];
   }
   const known=new Set(s.records.map(r=>r.id));

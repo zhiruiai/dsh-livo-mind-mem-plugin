@@ -56,6 +56,10 @@ PACKAGES = {
            "19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889"),
     "35": ("1a4e85febf80ae3c6889068ae305e5daa1bffb08",
            "c4bc990bd10aee9dceb4a703fa2933cab40d4117630a610d32daabdd39038ebd"),
+    "36": ("0b58a817287dc8cb3fe6957cdd58e244c2c4bd42",
+           "cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436"),
+    "36-ack": ("7a525de3bf78096b836f4d1987a6a1c58cc8868f",
+               "d2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b"),
 }
 # These eleven pre-existing files were still CRLF on the measurement machine
 # after the repository adopted LF. Restore bytes only in a temporary export.
@@ -84,7 +88,7 @@ def pack(version, target):
             path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
         subprocess.run([shutil.which("npm.cmd") or "npm", "pack", "--ignore-scripts", "--silent"],
                        cwd=work, check=True)
-        name = f"dsh-mind-mem-plugin-0.13.0-rc.{version}.tgz"
+        name = f"dsh-mind-mem-plugin-0.13.0-rc.{version.removesuffix('-ack')}.tgz"
         data = (work / name).read_bytes()
         actual = sha256(data).hexdigest()
         if actual != expected:
