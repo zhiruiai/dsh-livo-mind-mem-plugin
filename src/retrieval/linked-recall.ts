@@ -13,12 +13,9 @@ import { changedField } from '../language/changed-fields.js';
 import { revisionChain } from '../language/revision-chain.js';
 import { joinedLookup, joinedRule } from '../language/joined-rules.js';
 import { explicitFact } from '../language/explicit-facts.js';
-import { usageBalance } from '../language/usage-balance.js';
-import { eventCalculation } from '../language/event-calculation.js';
+import { calculateEvidence } from '../language/derived-answer.js';
 import { ownerEvidence } from '../language/owner-evidence.js';
 import { connectedFact } from '../language/connected-facts.js';
-import { quantityAnswer } from '../language/quantities.js';
-import { measurement } from '../language/measurement.js';
 import { aliasAssignment } from '../language/alias-assignments.js';
 import { scopedAttribute } from '../language/scoped-attributes.js';
 
@@ -30,11 +27,11 @@ function currentPeriod(value: string, then: number, now: number) {
     target = new Date(now);
   if (/今天/u.test(value) && source.toDateString() !== target.toDateString()) return false;
   if (
-    /本月/u.test(value) &&
+    /本月|这个?月/u.test(value) &&
     (source.getFullYear() !== target.getFullYear() || source.getMonth() !== target.getMonth())
   )
     return false;
-  if (/本周|这周/u.test(value)) {
+  if (/本周|这周|本星期|这个星期/u.test(value)) {
     target.setHours(0, 0, 0, 0);
     target.setDate(target.getDate() - ((target.getDay() + 6) % 7));
     if (source < target) return false;
@@ -83,10 +80,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     roleAssignment(text, visible) ??
     labelRoute(text, visible) ??
     pairedBinding(text, visible) ??
-    eventCalculation(text, visible) ??
-    usageBalance(text, visible) ??
-    quantityAnswer(text, visible) ??
-    measurement(text, visible);
+    calculateEvidence(text, visible);
   if (!link || link === 'conflict') return link;
   if (
     ('calculation' in link || link.includeSince !== undefined || joinedLookup(text)) &&

@@ -13,10 +13,7 @@ import { realizeConversationAct } from '../language/conversation-act.js';
 import { chineseDay, personalRecord, timeField } from '../language/personal-record.js';
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
-import { usageBalance } from '../language/usage-balance.js';
-import { eventCalculation } from '../language/event-calculation.js';
-import { quantityAnswer } from '../language/quantities.js';
-import { measurement } from '../language/measurement.js';
+import { calculateEvidence } from '../language/derived-answer.js';
 
 const fieldNames = new Map([
   ['name', '称呼'],
@@ -249,11 +246,7 @@ export function renderMemoryContext(
     const fact = data.verifiedLink;
     if (fact?.question !== text.trim()) return quotes;
     const rows = sources.map((e) => ({ value: e.quote!, at: Number(e.at) }));
-    const computed =
-      eventCalculation(text, rows) ??
-      usageBalance(text, rows) ??
-      quantityAnswer(text, rows) ??
-      measurement(text, rows);
+    const computed = calculateEvidence(text, rows);
     if (computed && computed.answer === fact.answer) {
       const derived =
         quotes + '\n依据上述规则计算：' + computed.calculation + '，结果为' + literal(fact.answer);
