@@ -1,0 +1,23 @@
+{
+  "suite": "desktop-core-v15",
+  "casesSha256": "4eb935ba7e4846aa3f2f3c22d725afe41942df34200ad9d8076aa6b6aa6692d3",
+  "goldSha256": "553fbe0cbade6c1e3cdde00a60a33a1ca71165fb7d37273aba14299c4cf51728",
+  "baselineSha256": "19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889",
+  "cases": 24,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "24 new Chinese short questions, eight each on updates, reasoning across sessions and stable personal facts (including two unknowns). Isolated author with no access to the systems, previous tests or predictions. All scoring patterns must accept the canonical answer and reject blanks before running. Reference arms can start after freezing inputs. Do not view the new prompts, key or any predictions until the RC35 package hash has been committed.",
+  "writes": "Use separate real DSH workspaces for RC34 and RC35. Two independent input sessions and a fresh question session for each case. Use the Chinese local preset and the same local Qwen and BGE models as v7. For Mem0 OSS 3.3.1 use two Memory.add calls with infer:true per isolated user, Qwen extraction at 16384 context and 2048 output limit, and one Memory.search on the question alone. Use both top results in native order without clipping.",
+  "answers": "DSH 0.2.2-rc.5 for every answer with Qwen2.5-1.5B-Instruct Q5_K_M (8192 context, 64 generation limit). Identical shortAnswerInstruction, no choices or example answers. Allow plugin-native response paths. Store actual injected evidence and first final reply. Both plugin versions may use one bounded same-model extractive read after an unqualified abstention before the first final, limited to visible source spans. Record the same first DSH final as before. No score-based retries.",
+  "scoring": "Require the first final answer after trimming surrounding whitespace to match the independently authored Unicode regular expression for the whole answer. Blank replies and failed SDK writes count as wrong. Do not omit empty retrievals, relax patterns after answering, or repeat based on results. Report paired exact two-sided McNemar p. A sample win requires RC35 strictly ahead of native Mem0 on this particular open-answer task; this cannot change earlier results. Report first-answer accuracy by category. Repeated questions on separate established fixtures are only a stability check, never extra trials for the primary endpoint.",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+  "diagnostic": "After the primary DSH trials, apply one shared compact Qwen reader to each actual injected evidence string from Mem0 and RC35, with the same generation limit. Alternate arm order by row. Report this as a separate diagnostic. Never use it to replace a first answer."
+}
