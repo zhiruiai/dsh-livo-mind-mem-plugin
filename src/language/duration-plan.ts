@@ -85,6 +85,8 @@ const scheduleText = (s: string) =>
     .replace(/周天/gu, '周日')
     .replace(/这周/gu, '本周');
 
+export const asksOverlap = (q: string) => askOverlap.test(scheduleText(q));
+
 const slotClock = (s: string) =>
   clock(s.replace(/^([\p{Script=Han}]{2})(\d\d?):([0-5]\d)$/u, '$1$2点$3分'));
 

@@ -1,7 +1,7 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
 import { positiveInteger } from './exact-number.js';
-import { budgetPlan } from './budget-plan.js';
-import { durationPlan } from './duration-plan.js';
+import { asksShare, budgetPlan } from './budget-plan.js';
+import { asksOverlap, durationPlan } from './duration-plan.js';
 import { scalingPlan } from './scaling-plan.js';
 import { usageBalance } from './usage-balance.js';
 import { eventCalculation } from './event-calculation.js';
@@ -20,11 +20,19 @@ const unsettled =
 const clock = (n: number) =>
   [Math.floor(n / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
 
+const replacementRequest =
+  /^(?:按计划[，,])?我下次(?:应该|该|要)?在?几月(?:换|更换)([\p{Script=Han}]{3,14})$/u;
+
+// A bare operand or a prior question cannot substitute for a complete plan.
+export function requiresPlan(text: string) {
+  const q = text.trim().replace(/[？?]$/u, '');
+  return q.length <= 150 && (asksShare(q) || asksOverlap(q) || replacementRequest.test(q));
+}
+
 // Advance one explicitly stated maintenance interval. The month alone
 // carries no year, so the source must name this year and be rechecked.
 function nextMonth(q: string, [a, b]: readonly [string, string]) {
-  const query =
-    /^(?:按计划[，,])?我下次(?:应该|该|要)?在?几月(?:换|更换)([\p{Script=Han}]{3,14})$/u.exec(q);
+  const query = replacementRequest.exec(q);
   if (!query) return;
   const replaced =
     /^(?:我家|我的)([\p{Script=Han}]{2,9})今年([一二三四五六七八九十\d]{1,2})月刚?(?:更换|换)(?:了|过)(?:一次)?([\p{Script=Han}]{1,6})(?:[，,](?:换完|之后)?我(?:把日期)?记(?:录)?在了?(?:日历|本子|备忘录)上)?$/u;

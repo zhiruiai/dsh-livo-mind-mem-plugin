@@ -39,6 +39,7 @@ import {
 import { quotedDialogueSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
+import { requiresPlan } from '../language/derived-answer.js';
 import { linkedQuestion, linkedRecall } from './linked-recall.js';
 import { withdrawnSchedule } from '../language/revision-chain.js';
 import { namedItem } from '../language/scoped-attributes.js';
@@ -236,6 +237,9 @@ export async function selectMemory({
         )
           return early({ ...dialogueDecision(linked.evidence), reason: 'linked_recall' });
       }
+      // A failed multi-record calculation must not fall through to a
+      // single receipt, window or old question in semantic recall.
+      if (linkQuestion && requiresPlan(query.text)) return early(skipped);
       if (
         lookup &&
         ((local.action === 'skip' && local.reason === 'no_usable_evidence') ||

@@ -21,6 +21,8 @@ const request = exact(
 // not the group size, and an uneven split needs a rounding agreement.
 const shareRequest =
   /^(?:这次|这回|本次)([\p{Script=Han}]{2,8}?)的([\p{Script=Han}]{1,7}费)[，,]?(?:我|每人|每个人)(?:应该|该|要|得)?(?:分摊|出|付|承担|摊)(?:多少(?:钱|元|块钱?)|几元)$/u;
+export const asksShare = (q: string) => shareRequest.test(q);
+
 function share(question: string, lines: readonly [string, string]) {
   const m = shareRequest.exec(question);
   if (!m || invalid.test(m[1] + m[2])) return;

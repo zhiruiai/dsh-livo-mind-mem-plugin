@@ -1,3 +1,4 @@
+export declare const asksOverlap: (q: string) => boolean;
 export declare function durationPlan(query: string, lines: readonly [string, string]): {
     op: "overlap";
     left: number;

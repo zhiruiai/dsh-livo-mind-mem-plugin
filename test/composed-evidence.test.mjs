@@ -234,3 +234,29 @@ test('a past first replacement cannot be presented as an upcoming replacement', 
   assert.equal(verify(), '3月');
   assert.equal(verify({ at: 180 * 86400000 }), null);
 });
+
+test('withdrawing a computed answer must also suppress partial operands and archived questions', async (t) => {
+  const cases = [
+    [
+      '这次春游的租车费我该出多少钱？',
+      ['这次春游，租车费总共540元。', '我和阿夏约好了，这次春游的租车费我们俩平摊。'],
+      '这笔钱我不用出。',
+    ],
+    [
+      '周五我和阿岚同时有空多久？',
+      ['周五我下午一点到四点有空。', '周五阿岚14:30到16:15有空。'],
+      '我当天不能参加了。',
+    ],
+    [
+      '我下次几月换净水器滤芯？',
+      ['我家净水器今年一月换了滤芯。', '净水器滤芯每两个月换一次。'],
+      '时间临时有变。',
+    ],
+  ];
+  for (const [q, lines, withdraw] of cases) {
+    for (const history of [[lines[0]], [...lines, q, withdraw]]) {
+      const { result } = await ask(t, q, history);
+      assert.equal(result.evidence.length, 0, q + ' ' + result.reason);
+    }
+  }
+});
