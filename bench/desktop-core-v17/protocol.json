@@ -1,0 +1,24 @@
+{
+  "suite": "desktop-core-v17",
+  "casesSha256": "86017be71849755f0026424030cdcb8455d50d6ecb7834c453e577f514584184",
+  "goldSha256": "c5b806192f7e671435bf7275f88dbb7c12ad6d00e1b6edd1d774720b288d28f7",
+  "baselineSha256": "582cbefe917cf515e0658e62521e56c9e89aa4c894fcd828f5e48587e315f53e",
+  "cases": 12,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "Twelve independently written Chinese open questions in a fixed mixed order. All require both records. Six link related facts (mapping), three require ordering or comparison (comparison), and three involve time or quantities (time_quantity). The author had worked on prior releases and created these items without examining RC38 implementation, tests, or predictions. Before freezing, test every pattern against equivalent answers and plausible confusions. Freeze cases, gold and protocol together.",
+  "locking": "After input freeze, Mem0 ingestion and the two reference arms may run before the candidate lock. Keep prompts, answers, predictions, scores and item-level logs from the candidate developer until a committed candidate-lock.json binds the frozen RC38 package SHA-256 and protocol SHA-256. Run the candidate only after that lock. Keep every first result and report the actual order of runs.",
+  "writes": "Use isolated DSH workspaces for each case and plugin arm (RC37 baseline, RC38 candidate), the Chinese local preset, two independent input sessions and a fresh question session per case. For Mem0 OSS 3.3.1 use one isolated user per case, two Memory.add calls with infer:true, and a single Memory.search using only the question. Use local Qwen for extraction at 16384 context and 2048 output tokens. Inject the top two results in native order without clipping.",
+  "answers": "Use real DSH 0.2.2-rc.5 for all three arms, local Qwen2.5-1.5B-Instruct Q5_K_M with 8192 context and 64 generation limit, and BGE-small-zh-v1.5. Apply the same short answer instruction with no options or examples. Allow native plugin response paths. Record actual injected evidence and the first final text. No result-based retries.",
+  "scoring": "Count correct first answers out of 12 per arm. Trim surrounding whitespace and require a complete match to the frozen Unicode regular expression. Blank answers and failed writes count as wrong. Keep empty retrievals. Report by category and give paired exact two-sided McNemar results comparing RC38 with each reference. Do not revise labels after freeze or pool with other suites. Any lead applies to this sample only.",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+  "diagnostic": "After primary trials, apply the existing shared Qwen reader once per actual evidence string from Mem0 and RC38. Alternate arm order by row. Report this separately and retain all original first-answer scores."
+}
