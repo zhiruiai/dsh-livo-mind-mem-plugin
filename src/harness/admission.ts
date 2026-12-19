@@ -98,8 +98,11 @@ export function createAdmissionQueue(
       ) {
         const visible = () =>
           engine
-            .listObservations({ ...request, at: Date.now() })
-            .some((row) => row.id === id && row.value === request.text);
+            .listObservations(
+              { ...request, at: Date.now() },
+              operation.dialogue ? 'passage' : 'personal',
+            )
+            .some((row) => row.id === id && row.value === (operation.dialogue ?? request.text));
         if (visible())
           confirmWrite(session, id, {
             declaration: request.text,

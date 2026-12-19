@@ -201,6 +201,7 @@ export function apply(ctx: Context, config: Config = {}): void {
               kind: 'write',
               input,
               dialogue: imported[1],
+              observationReceipt: config.speakerWriteReceipts === true ? 'speaker' : undefined,
               speakerScope,
               signal,
             });
