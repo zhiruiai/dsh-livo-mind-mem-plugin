@@ -22,6 +22,7 @@ interface StagedOperation {
   speakerScope?: (message: { source: object }) => boolean;
   rememberRecent?: boolean;
   boundary?: boolean;
+  dialogue?: string;
   modelRoute?: ModelRoute;
 }
 
@@ -76,7 +77,11 @@ export function createAdmissionQueue(
     if (operation.kind === 'write') {
       const before = engine.revision(),
         external = engine.externalRevision();
-      const report = measure('write', () => engine.write(request));
+      const report = measure('write', () =>
+        operation.dialogue
+          ? engine.importDialogue({ ...request, text: operation.dialogue })
+          : engine.write(request),
+      );
       staged.delete(id);
       track.afterWrite(session, id, before, external);
       if (
@@ -142,7 +147,9 @@ export function createAdmissionQueue(
     const source = operation.boundary ? safeBoundarySource(admitted) : admitted;
     if (
       source !== operation.input.text ||
-      (operation.kind === 'forget' && event.data.content.some((block) => block.type !== 'text'))
+      (operation.kind === 'forget' && event.data.content.some((block) => block.type !== 'text')) ||
+      (operation.dialogue &&
+        (event.data.content.length !== 1 || event.data.content[0]?.type !== 'text'))
     )
       return;
     if (

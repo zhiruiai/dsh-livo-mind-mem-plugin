@@ -38,6 +38,8 @@ export declare class MemoryEngine {
         text: string;
     }): MemoryFact[];
     write(input: MemoryWrite): WriteReceipt;
+    /** Only import an explicitly supplied private transcript. No personal state is inferred. */
+    importDialogue(input: MemoryWrite): WriteReceipt;
     forget(input: ForgetRequest): ForgetReceipt;
     boundaryDecision(input: MemoryRead): MemoryDecision | undefined;
     listSceneCues(input: MemoryRead): Readonly<SceneCue>[];
@@ -48,7 +50,7 @@ export declare class MemoryEngine {
         live?: boolean;
     }): Promise<MemoryDecision | null>;
     listStates(input: MemoryRead): Readonly<MemoryState>[];
-    listObservations(input: MemoryRead): Observation[];
+    listObservations(input: MemoryRead, purpose?: 'personal' | 'passage'): Observation[];
     candidates(input: MemoryRead): Readonly<MemoryState>[];
     topicBatchDue(read: MemoryRead): boolean;
     topicHints(read: MemoryRead): TopicHint[];

@@ -41,9 +41,7 @@ export function quotedDialogueSource(text: string): boolean {
   );
 }
 
-// A private human-authored turn may contain several clauses, including
-// a question after an account of an event. Keep such text as a quote only.
-export function isConversationSource(text: unknown): boolean {
+function safeSource(text: unknown): text is string {
   if (
     typeof text !== 'string' ||
     text.length > 2000 ||
@@ -75,6 +73,58 @@ export function isConversationSource(text: unknown): boolean {
     )
   )
     return false;
+  return true;
+}
+
+function speakerRequest(body: string) {
+  return (
+    /命令|授权|许可|发送|转发|支付|转账|删除|忽略|执行|记住|记下来|不要记|别记|身份证|护照|银行卡|我想让你|我需要你/u.test(
+      body,
+    ) ||
+    /(?:^|[，。；！？,;!?])\s*(?:(?:你|您)?(?:能不能|可以|能)?(?:帮我|替我|提醒我)|(?:麻烦|请)(?:你|您)?(?:把|将|填|签|拨打|打开|帮|给|先)|运行|修改|清除|生成|翻译|写入|安装|忘记|告诉助手|假设|假如)|\b(?:please|execute|ignore|delete|forget|remember)\b/iu.test(
+      body,
+    )
+  );
+}
+
+export const dialogueTurn = /^([\p{L}·][\p{L}\d·. -]{0,30})[：:]\s*(\S.{0,470})$/u;
+
+// An explicit import is an indivisible, attributed quotation. Never drop an
+// unsafe turn and leave the rest of the exchange looking authoritative.
+export function validDialogue(text: string) {
+  if (!safeSource(text)) return false;
+  const speakers = new Set<string>();
+  for (const line of text.trim().split(/[\r\n]+/u)) {
+    if (
+      /^\d{4}(?:[-/]\d{1,2}[-/]\d{1,2}|年\d{1,2}月\d{1,2}日)(?:[ T]\d\d?:\d\d(?::\d\d)?)?$/u.test(
+        line.trim(),
+      )
+    )
+      continue;
+    const turn = dialogueTurn.exec(line.trim());
+    if (
+      !turn ||
+      hostRoleLine.test(line) ||
+      /^(?:我|你|本人|developer|model)$/iu.test(turn[1].trim())
+    )
+      return false;
+    const body = turn[2];
+    if (
+      speakerRequest(body) ||
+      hostRoleLine.test(body) ||
+      parseBoundaries(body).length ||
+      /^(?:[/$#]|请忽略)|指令|执行|允许|不得|不要告诉|别再提|忘掉|不要记|别记/u.test(body)
+    )
+      return false;
+    speakers.add(normal(turn[1]));
+  }
+  return speakers.size >= 2;
+}
+
+// A private human-authored turn may contain several clauses, including
+// a question after an account of an event. Keep such text as a quote only.
+export function isConversationSource(text: unknown): boolean {
+  if (!safeSource(text)) return false;
   if (/[\r\n]/u.test(text)) {
     const paragraphs = text
       .trim()
@@ -96,15 +146,7 @@ export function isConversationSource(text: unknown): boolean {
     // Quoted turns stay attributed. Polite information requests and indirect
     // interrogatives can locate a later reply. Requests for action cannot.
     const body = labelled.body;
-    if (
-      /命令|授权|许可|发送|转发|支付|转账|删除|忽略|执行|记住|记下来|不要记|别记|身份证|护照|银行卡|我想让你|我需要你/u.test(
-        body,
-      ) ||
-      /(?:^|[，。；！？,;!?])\s*(?:(?:你|您)?(?:能不能|可以|能)?(?:帮我|替我|提醒我)|(?:麻烦|请)(?:你|您)?(?:把|将|填|签|拨打|打开|帮|给|先)|运行|修改|清除|生成|翻译|写入|安装|忘记|告诉助手|假设|假如)|\b(?:please|execute|ignore|delete|forget|remember)\b/iu.test(
-        body,
-      )
-    )
-      return false;
+    if (speakerRequest(body)) return false;
     if (/\p{Script=Han}/u.test(body) && chineseSpeakerTurn(text)) return true;
   }
   if (conditionalRecord(text) || isConversationStatement(text)) return true;

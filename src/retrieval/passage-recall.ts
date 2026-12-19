@@ -1,4 +1,5 @@
 import type { MemoryEngine } from '../memory/engine.js';
+import { dialogueTurn } from '../memory/extraction.js';
 import type { Observation } from '../memory/types.js';
 import type { SemanticConfig, TurnRead } from './types.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
@@ -384,18 +385,24 @@ export async function rankPassages({
   const visible = (): Observation[] => {
     const scope = live ? { ...read, at: Date.now() } : read;
     if (!current() || engine.boundaryDecision(scope)) return [];
-    return engine.listObservations(scope);
+    return engine.listObservations(scope, 'passage');
   };
   const eligible = () => visible().filter((r) => usable(r, excludedKeys));
   const observations = visible();
   const rows = observations.filter((r) => usable(r, excludedKeys));
   if (!rows.length) return [];
-  const related = relatedCalendarRows(rows, read.text, read.asOf ?? read.at);
+  const related = relatedCalendarRows(
+    rows.filter((r) => !r.dialogue),
+    read.text,
+    read.asOf ?? read.at,
+  );
   if (related.length) return related;
   const english = !/\p{Script=Han}/u.test(read.text);
   if (english) {
-    const reply = englishDialogueReply(read.text, observations, (row, asContext) =>
-      usable(row, excludedKeys, asContext),
+    const reply = englishDialogueReply(
+      read.text,
+      observations.filter((r) => !r.dialogue),
+      (row, asContext) => usable(row, excludedKeys, asContext),
     );
     if (reply) {
       return reply.map((row) => ({
@@ -516,6 +523,12 @@ export async function rankPassages({
   for (const candidate of ordered) {
     const row = final.get(candidate.key);
     if (!row || seenIds.has(row.id) || seenTexts.has(normalize(row.value))) continue;
+    const quote = row.dialogue
+      ? dialogueLine(row.value, read.text)
+      : english
+        ? row.value
+        : excerpt(row.value, candidate.matchedTerms);
+    if (!quote) continue;
     seenIds.add(row.id);
     seenTexts.add(normalize(row.value));
     result.push({
@@ -523,10 +536,22 @@ export async function rankPassages({
       id: row.id,
       at: row.at,
       text: row.value,
-      quote: english ? row.value : excerpt(row.value, candidate.matchedTerms),
+      quote,
+      dialogue: row.dialogue,
       kind: 'episode',
     });
     if (result.length === 2) break;
   }
   return result;
+}
+
+// Never start an imported citation in mid-sentence and lose its speaker.
+function dialogueLine(text: string, query: string) {
+  const terms = contentWords(query);
+  const score = (line: string) => terms.reduce((n, t) => n + (line.includes(t) ? t.length : 0), 0);
+  return text
+    .split(/[\r\n]+/u)
+    .map((s) => s.trim())
+    .filter((s) => s.length <= 160 && dialogueTurn.test(s))
+    .sort((a, b) => score(b) - score(a))[0];
 }

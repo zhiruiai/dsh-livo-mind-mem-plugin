@@ -177,6 +177,7 @@ export function groundedAnswerCandidate(
   text: string,
   data: AnswerContext | null,
 ): GroundedCandidate | null {
+  if (data?.reason === 'dialogue_excerpt') return null;
   if (!data && unconfirmedPermission(text, null)) data = { action: 'missing' };
   if (
     typeof text !== 'string' ||

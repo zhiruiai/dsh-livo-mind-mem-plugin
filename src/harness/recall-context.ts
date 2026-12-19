@@ -81,6 +81,7 @@ export function responseContext(
   text = '',
 ): AnswerContext | undefined {
   const data = resolveContext(result, plan, suppressedKeys, plannedStates, text);
+  if (data?.reason === 'dialogue_excerpt') return data;
   if (data?.reason === 'speaker_quote')
     return selectedSpeakerQuote(text, data) ? data : { action: 'missing' };
   if (!requestsVerbatim(text)) return data;
@@ -104,6 +105,13 @@ function resolveContext(
   text: string,
 ): AnswerContext | undefined {
   const suppressed = result.key != null && suppressedKeys.has(result.key);
+  if (result.reason === 'dialogue_excerpt' && !suppressed) {
+    return {
+      reason: result.reason,
+      tentative: true,
+      evidence: result.evidence.map((e) => ({ id: e.id, at: e.at, quote: e.excerpt })),
+    };
+  }
   if (
     result.grounding === 'boundary' &&
     result.key != null &&

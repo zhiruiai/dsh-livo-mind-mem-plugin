@@ -136,6 +136,29 @@ export async function selectMemory({
   suppressHistory ||= declinesHistory(read.text);
   const revision = engine.revision();
   const chinese = isChineseTurn(read.text);
+  const passage = async () => {
+    const passages = await rankPassages({
+      engine,
+      read,
+      semantic,
+      signal,
+      excludedKeys,
+      live,
+      revision,
+    });
+    if (revision !== engine.revision()) return early(skipped);
+    if (passages.length)
+      return early({
+        action: 'explicit',
+        reason: passages.some((p) => 'dialogue' in p && p.dialogue)
+          ? 'dialogue_excerpt'
+          : 'passage_recall',
+        key: passages[0].key,
+        tentative: true,
+        value: null,
+        evidence: passages.map((p) => ({ id: p.id, at: p.at, text: p.text, excerpt: p.quote })),
+      });
+  };
   if (chinese && !suppressHistory && needsCurrentTopic(read.text)) {
     const topic = currentTopic(read.text, engine.listObservations(read));
     if (topic) {
@@ -440,25 +463,8 @@ export async function selectMemory({
         .listStates({ ...read, limit: 64 })
         .some((s) => s.kind !== 'episode' && (s.lexicalScore ?? 0) >= 0.6);
     if (local.action === 'skip' || local.kind === 'episode' || competingEpisodes) {
-      const passages = await rankPassages({
-        engine,
-        read,
-        semantic,
-        signal,
-        excludedKeys,
-        live,
-        revision,
-      });
-      if (revision !== engine.revision()) return early(skipped);
-      if (passages.length)
-        return early({
-          action: 'explicit',
-          reason: 'passage_recall',
-          key: passages[0].key,
-          tentative: true,
-          value: null,
-          evidence: passages.map((p) => ({ id: p.id, at: p.at, text: p.text, excerpt: p.quote })),
-        });
+      const match = await passage();
+      if (match) return match;
     }
   }
   let states = suppressHistory
@@ -491,7 +497,8 @@ export async function selectMemory({
     revision === engine.revision()
   ) {
     const anchoredState = states.some((s) => s.kind !== 'episode' && (s.lexicalScore ?? 0) >= 0.6);
-    if (!anchoredState && engine.listObservations(read).length >= 12) {
+    const sources = anchoredState ? [] : engine.listObservations(read, 'passage');
+    if (sources.length >= 12 || sources.some((s) => s.dialogue)) {
       const local = engine.recall(read);
       if (
         local.grounding === 'direct' ||
@@ -500,25 +507,8 @@ export async function selectMemory({
       )
         return early(local);
       passageAttempted = true;
-      const passages = await rankPassages({
-        engine,
-        read,
-        semantic,
-        signal,
-        excludedKeys,
-        live,
-        revision,
-      });
-      if (revision !== engine.revision()) return early(skipped);
-      if (passages.length)
-        return early({
-          action: 'explicit',
-          reason: 'passage_recall',
-          key: passages[0].key,
-          tentative: true,
-          value: null,
-          evidence: passages.map((p) => ({ id: p.id, at: p.at, text: p.text, excerpt: p.quote })),
-        });
+      const match = await passage();
+      if (match) return match;
     }
   }
   if (semantic && !suppressHistory && states.length) {

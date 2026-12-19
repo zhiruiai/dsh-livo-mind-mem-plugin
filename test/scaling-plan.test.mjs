@@ -12,6 +12,7 @@ test('an earlier batch supplies a rate only when the current recipe repeats it',
     left: 80,
     right: 3,
     unit: '克',
+    group: '盘',
     anchors: ['饼干', '黄油'],
   });
   const batch = ['我上回做一份蛋糕用了120毫升牛奶', '这次我按上次的配方做两份蛋糕'];
@@ -24,6 +25,7 @@ test('an earlier batch supplies a rate only when the current recipe repeats it',
     [need, recipe, repeat.replace('按上回的配方', '')],
     [need, recipe, repeat.replace('饼干', '面包')],
     [need, recipe, repeat.replace('周末', '下周末')],
+    [need, recipe, repeat.replace('周末', '上周末')],
     [need, recipe.replace('我', '室友'), repeat],
     [need, recipe.replace('一盘', '两盘'), repeat],
     [need, recipe.replace('八十', '约八十'), repeat],
@@ -45,6 +47,7 @@ test('a repeatable material requirement binds to the same class of finished item
     left: 120,
     right: 6,
     unit: '厘米',
+    group: '个',
     anchors: ['灯笼', '彩带'],
   });
   assert.equal(
@@ -77,6 +80,7 @@ test('a package specification must name the same product as the order and questi
     left: 12,
     right: 3,
     unit: '支',
+    group: '盒',
     anchors: ['铅笔'],
   });
   assert.equal(scalingPlan(q, ['每盒有12支铅笔', order])?.left, 12);

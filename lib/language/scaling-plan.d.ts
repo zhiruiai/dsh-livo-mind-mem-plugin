@@ -3,5 +3,6 @@ export declare function scalingPlan(query: string, lines: readonly [string, stri
     left: number;
     right: number;
     unit: string;
+    group: string;
     anchors: string[];
 } | undefined;

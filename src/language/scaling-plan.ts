@@ -13,11 +13,11 @@ const unsafe =
 const blocked = (s: string) =>
   s.length > 120 || unsafe.test(s) || sensitiveBoundaryInput(s) || parseBoundaries(s).length > 0;
 
-function plan(rate: string, count: string, unit: string, ...anchors: string[]) {
+function plan(rate: string, count: string, unit: string, group: string, ...anchors: string[]) {
   const left = positiveInteger(rate),
     right = positiveInteger(count);
   if (!left || !right || anchors.some((a) => invalid.test(a))) return;
-  return { op: 'multiply' as const, left, right, unit, anchors };
+  return { op: 'multiply' as const, left, right, unit, group, anchors };
 }
 
 // Temporal qualifiers on a question must describe the order, not the
@@ -45,12 +45,12 @@ export function scalingPlan(query: string, lines: readonly [string, string]) {
   if (when && (!time || period(when) !== period(time))) return;
   const q = query.replace(prefix, '').replace(/^我/u, '');
   const body = order.replace(prefix, '');
+  const who = first ? '' : '我';
   const pack = packQuestion.exec(q);
   // All interpolated fields come from bounded Han-only captures.
   if (pack) {
     const [, action, measure, item] = pack;
-    const buyer = first ? '' : '我';
-    const purchase = exact(buyer + total + action + '了' + n + '([盒箱罐包袋捆筒套])' + item).exec(
+    const purchase = exact(who + total + action + '了' + n + '([盒箱罐包袋捆筒套])' + item).exec(
       body,
     );
     if (!purchase || purchase[2] === measure) return;
@@ -60,7 +60,7 @@ export function scalingPlan(query: string, lines: readonly [string, string]) {
       exact('(?:这种|这款|这批)?' + item + each + capacity).exec(rate) ??
       exact(each + capacity + item).exec(rate) ??
       exact(each + item + capacity).exec(rate);
-    if (size) return plan(size[1], purchase[1], measure, item);
+    if (size) return plan(size[1], purchase[1], measure, purchase[2], item);
     return;
   }
   const material = materialQuestion.exec(q);
@@ -86,9 +86,8 @@ export function scalingPlan(query: string, lines: readonly [string, string]) {
   const repeat = rule ? '(?:' + same + ')?' : same;
   const suffix = '(?:[，,]每' + group + '(?:分量|用量|份量|规格)不变)?';
   const count = action + n + group;
-  const who = first ? '' : '我';
   const requested =
     exact(who + '(?:要|需要|得)?' + repeat + count + product + suffix).exec(body) ??
     exact('(?:聚会|活动|聚餐)?的?' + product + repeat + count + suffix).exec(body);
-  if (requested) return plan(per, requested[1], measure, product, ingredient);
+  if (requested) return plan(per, requested[1], measure, group, product, ingredient);
 }

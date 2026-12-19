@@ -81,6 +81,7 @@ export interface Observation {
   readonly at: number;
   readonly value: string;
   readonly kind: 'observation';
+  readonly dialogue?: true;
   readonly linkedKeys: readonly string[];
 }
 

@@ -11,6 +11,18 @@ const cost = '这周买菜钱已经用掉一百八十元了。';
 const ask = '按我的预算，这周买菜最多还能花多少钱？';
 const records = (...lines) => lines.map((value, at) => ({ value, at }));
 const read = (q, ...lines) => calculateEvidence(q, records(...lines));
+test('an incomplete package or correction invalidates the calculation without naming the product', () => {
+  const q = '我一共买了多少支铅笔？';
+  const order = ['这种铅笔每盒装十二支。', '我买了三盒铅笔。'];
+  assert.equal(read(q, ...order, '我明天有空。')?.answer, '36支');
+  for (const note of ['其中有盒是空的。', '其中有盒只有６支。', '刚才说的数量有误。'])
+    assert.equal(read(q, ...order, note), undefined, note);
+  assert.equal(read(ask, limit, cost, '刚才说的金额有误。'), undefined);
+  assert.equal(
+    read('讲座几点结束？', '讲座在14:00开始。', '讲座持续45分钟。', '刚才说的时间有误。'),
+    undefined,
+  );
+});
 test('subtract an explicitly scoped running total from its exact limit', () => {
   const value = read(ask, limit, cost);
   assert.equal(value?.answer, '120元');
@@ -89,6 +101,26 @@ test('all arithmetic routes re-render verified equations from the same original 
       /9999/u,
     );
   }
+});
+test('a bare weekend order expires at the local Monday boundary even after selection', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const owner = { subject: 'a', role: 'main', speaker: 'a', audience: ['a'] };
+  const monday = new Date(2026, 2, 16).valueOf();
+  const lines = ['每盘饼干需要八十克黄油。', '周末我要烤三盘饼干。'];
+  lines.forEach((text, i) =>
+    engine.write({
+      ...owner,
+      text,
+      at: monday - 3 + i,
+      id: String(i),
+      captureEpisodes: 'conversation',
+    }),
+  );
+  const read = { ...owner, at: monday - 1, text: '这周末烤饼干一共要备多少克黄油？' };
+  const { result } = await selectMemory({ engine, read, mind: true, reasoner: false });
+  assert.equal(verifyLinkedAnswer(engine, read, result.evidence, 'turn'), '240克');
+  assert.equal(verifyLinkedAnswer(engine, { ...read, at: monday }, result.evidence, 'turn'), null);
 });
 test('a long archive permits a private balance, but not expired, changed or hidden inputs', async (t) => {
   const engine = new MemoryEngine(':memory:');

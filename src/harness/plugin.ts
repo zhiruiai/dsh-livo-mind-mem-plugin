@@ -180,16 +180,39 @@ export function apply(ctx: Context, config: Config = {}): void {
           context = { operation: 'set', status: 'accepted' };
           continue;
         }
+        const privateArchive =
+          privateSession && config.episodes !== false && config.captureEpisodes === 'conversation';
+        const rpc = 'rpcId' in message.source ? message.source.rpcId : undefined;
+        const speakerScope = (human: { source: object }) => {
+          if (
+            !isPrivateSession(profile, config, human) ||
+            ('rpcId' in human.source ? human.source.rpcId : undefined) !== rpc
+          )
+            return false;
+          const now = identity(profile, config, session, human);
+          return now?.role === scope.role && now.subject === scope.subject;
+        };
+        const singleText =
+          singleHuman && message.content.length === 1 && message.content[0].type === 'text';
+        const imported = /^记忆导入对话\r?\n([\s\S]+)$/u.exec(text);
+        if (imported) {
+          if (privateArchive && singleText)
+            staged.set(message.id, {
+              kind: 'write',
+              input,
+              dialogue: imported[1],
+              speakerScope,
+              signal,
+            });
+          continue;
+        }
         const rules = command ? [] : parseBoundaries(text);
         if (rules.length) {
           // Stage only safe clauses. The engine verifies them again at commit.
           // Neither the selector nor the four-turn cache receives credentials.
           const safeSource = safeBoundarySource(text);
           if (safeSource === null) continue;
-          const privateArchive =
-            privateSession &&
-            config.episodes !== false &&
-            config.captureEpisodes === 'conversation';
+
           staged.set(message.id, {
             kind: 'write',
             boundary: true,
@@ -211,18 +234,8 @@ export function apply(ctx: Context, config: Config = {}): void {
         const read = { ...scope, at: Date.now(), text };
         const rememberRecent =
           !sensitive && privateSession && (config.reasoner !== false || config.mind === true);
-        const conversational =
-          !command &&
-          privateSession &&
-          config.episodes !== false &&
-          config.captureEpisodes === 'conversation' &&
-          isConversationSource(text);
-        const canConfirmObservation =
-          conversational &&
-          !sensitive &&
-          singleHuman &&
-          message.content.length === 1 &&
-          message.content[0].type === 'text';
+        const conversational = !command && privateArchive && isConversationSource(text);
+        const canConfirmObservation = conversational && !sensitive && singleText;
         const attributedLine = canConfirmObservation && speakerLine(text);
         const standaloneQuote =
           attributedLine &&
@@ -234,7 +247,6 @@ export function apply(ctx: Context, config: Config = {}): void {
           standaloneQuote &&
           !/[：:，,；;。.!?！？]/u.test(attributedLine.body.replace(/[。.!?！？]$/u, ''));
         if (config.speakerWriteReceipts === true && singleUtterance) {
-          const rpc = 'rpcId' in message.source ? message.source.rpcId : undefined;
           // Transcription stores an utterance, including a quoted question.
           // Admission and delivery both use the authenticated host scope.
           staged.set(message.id, {
@@ -243,15 +255,7 @@ export function apply(ctx: Context, config: Config = {}): void {
             signal,
             rememberRecent,
             observationReceipt: 'speaker',
-            speakerScope: (human) => {
-              if (
-                !isPrivateSession(profile, config, human) ||
-                ('rpcId' in human.source ? human.source.rpcId : undefined) !== rpc
-              )
-                return false;
-              const now = identity(profile, config, session, human);
-              return now?.role === scope.role && now.subject === scope.subject;
-            },
+            speakerScope,
           });
           continue;
         }

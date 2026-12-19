@@ -19,6 +19,7 @@ interface StagedOperation {
     }) => boolean;
     rememberRecent?: boolean;
     boundary?: boolean;
+    dialogue?: string;
     modelRoute?: ModelRoute;
 }
 export declare function createAdmissionQueue(ctx: Context, engine: MemoryEngine, background: AbortSignal, track: ReturnType<typeof installAnswerCheck>, confirmWrite: ReturnType<typeof installWriteAcknowledgment>): {

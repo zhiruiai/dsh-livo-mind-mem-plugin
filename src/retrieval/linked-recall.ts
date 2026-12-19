@@ -31,7 +31,7 @@ function currentPeriod(value: string, then: number, now: number) {
     (source.getFullYear() !== target.getFullYear() || source.getMonth() !== target.getMonth())
   )
     return false;
-  if (/本周|这周|本星期|这个星期/u.test(value)) {
+  if (/本周|这周|本星期|这个星期|^\s*我?周末/u.test(value)) {
     target.setHours(0, 0, 0, 0);
     target.setDate(target.getDate() - ((target.getDay() + 6) % 7));
     if (source < target) return false;

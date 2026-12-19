@@ -38,6 +38,7 @@ import {
   keyFor,
   normal,
   quotedDialogueSource,
+  validDialogue,
 } from './extraction.js';
 import { overlap, relevance, reportsOrNegatesCue, terms } from './lexical-score.js';
 import { initializeSchema } from './schema.js';
@@ -120,6 +121,9 @@ export const EPISODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const episodePrefix = 'episode/';
 const day = 86_400_000;
 const observationKey = (id: string) => 'observation/' + digest(id);
+// Reserved keys cannot be created by a fact. Older readers see an
+// unresolvable binding and omit the imported source.
+const dialogueBinding = JSON.stringify(['observation/dialogue']);
 
 interface SceneCue {
   key: string;
@@ -305,9 +309,9 @@ export class MemoryEngine {
     const sources = this.#db
       .prepare(
         `SELECT id,quote FROM mem_states WHERE role=? AND subject=?${filter}
-          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=?${filter} LIMIT 65`,
+          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=? AND keys_json<>?${filter} LIMIT 65`,
       )
-      .all(role, subject, ...values, role, subject, ...values);
+      .all(role, subject, ...values, role, subject, dialogueBinding, ...values);
     if (sources.length > 64) return null;
     const visible = this.listObservations(input).filter(
       (row) =>
@@ -373,6 +377,13 @@ export class MemoryEngine {
     return [{ key, cue, kind: 'fact', mode, value: replace.value, expectedValue: replace.old }];
   }
   write(input: MemoryWrite): WriteReceipt {
+    return this.#write(input, false);
+  }
+  /** Only import an explicitly supplied private transcript. No personal state is inferred. */
+  importDialogue(input: MemoryWrite): WriteReceipt {
+    return this.#write(input, true);
+  }
+  #write(input: MemoryWrite, dialogue: boolean): WriteReceipt {
     const scope = [string(input.role, 'role'), string(input.subject, 'subject')];
     const id = string(input.id, 'id'),
       at = time(input.at, 'at');
@@ -381,7 +392,16 @@ export class MemoryEngine {
     const ignored: WriteReceipt = { stored: 0, duplicate: false, keys: [] };
     if (string(input.speaker, 'speaker') !== scope[1] || !members.includes(scope[1]))
       return ignored;
-    const quoted = !input.command && quotedDialogueSource(raw);
+    if (
+      dialogue &&
+      (members.length !== 1 ||
+        input.command ||
+        input.facts !== undefined ||
+        input.episodes === false ||
+        !validDialogue(raw))
+    )
+      return ignored;
+    const quoted = dialogue || (!input.command && quotedDialogueSource(raw));
     const rules = quoted ? [] : parseBoundaries(raw);
     if (!rules.length && sensitiveBoundaryInput(raw)) return ignored;
     // A revocation can contain a former credential. Only its independently
@@ -398,7 +418,7 @@ export class MemoryEngine {
     const identity =
       input.command === true
         ? digest(['command-write', members, text])
-        : digest(['source', at, members, text]);
+        : digest([dialogue ? 'dialogue' : 'source', at, members, text]);
     const receipt = this.#db
       .prepare('SELECT digest FROM mem_receipts WHERE role=? AND subject=? AND id=?')
       .get(...scope, id);
@@ -453,8 +473,14 @@ export class MemoryEngine {
       (optedIn && !quoted && Boolean(spokenAgreementSource(text))) ||
       (optedIn && input.facts !== undefined && extractFacts(text).some((f) => f.mode === 'adapt'));
     const archive =
-      optedIn && !rules.length && !silent && input.episodes !== false && isConversationSource(text);
+      dialogue ||
+      (optedIn &&
+        !rules.length &&
+        !silent &&
+        input.episodes !== false &&
+        isConversationSource(text));
     const episode =
+      !dialogue &&
       !facts.length &&
       !silent &&
       (!quoted || archive) &&
@@ -536,7 +562,7 @@ export class MemoryEngine {
             id,
             at,
             Math.min(Number.MAX_SAFE_INTEGER, at + this.#observationDays * day),
-            JSON.stringify(bindings),
+            dialogue ? dialogueBinding : JSON.stringify(bindings),
             text,
           );
         observed = true;
@@ -1032,7 +1058,7 @@ export class MemoryEngine {
         return state;
       });
   }
-  listObservations(input: MemoryRead): Observation[] {
+  listObservations(input: MemoryRead, purpose: 'personal' | 'passage' = 'personal'): Observation[] {
     const role = string(input.role, 'role'),
       subject = string(input.subject, 'subject');
     const members = audience(input.audience),
@@ -1074,6 +1100,8 @@ export class MemoryEngine {
     const heads = groups.flat().filter((s) => s.kind !== 'episode');
     const boundaries = this.#boundaryHeads(input);
     return rows.flatMap((row) => {
+      const dialogue = row.keys_json === dialogueBinding;
+      if (dialogue && (purpose !== 'passage' || input.speaker !== subject)) return [];
       if (!inCurrentTopic(input, row)) return [];
       if (hostRoleLine.test(row.quote) || spokenAgreementSource(row.quote)) return [];
       if (boundaries.some((rule) => supersededByBoundary(row.quote, rule))) return [];
@@ -1083,11 +1111,13 @@ export class MemoryEngine {
       // Before speaker attribution, a model could bind this private excerpt to
       // an owner's field. Keep the excerpt's original scope and provenance.
       const quoted =
-        quotedDialogueSource(row.quote) &&
-        (!keys.length ||
-          this.#db
-            .prepare('SELECT digest FROM mem_receipts WHERE role=? AND subject=? AND id=?')
-            .get(role, subject, row.id)?.digest !== digest(['command-write', members, row.quote]));
+        dialogue ||
+        (quotedDialogueSource(row.quote) &&
+          (!keys.length ||
+            this.#db
+              .prepare('SELECT digest FROM mem_receipts WHERE role=? AND subject=? AND id=?')
+              .get(role, subject, row.id)?.digest !==
+              digest(['command-write', members, row.quote])));
       if (quoted) keys.length = 0;
       if (!keys.every((key) => byId.get(row.id)?.has(key.replace(/^past\//u, '')))) return [];
       if (
@@ -1105,6 +1135,7 @@ export class MemoryEngine {
       const state = Object.freeze({
         key: observationKey(row.id),
         value: row.quote,
+        ...(dialogue && { dialogue: true as const }),
         id: row.id,
         at: row.recorded,
         linkedKeys: Object.freeze(keys),
