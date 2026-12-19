@@ -1,0 +1,230 @@
+{
+  "arm": "candidate",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889",
+  "casesSha256": "3dd8183385022ac0fa7a57c2edc1c56e52a91f445a8d45020d07893a7c8893f0",
+  "protocolSha256": "172d6b1b6fba3fb85ae01682e486448665679621a794aca6d4389c52ad176c89",
+  "reader": "qwen-1.5b",
+  "correct": 11,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给阳台上那盆薄荷取了个名字，叫小满。\"\n\"今天给新买的迷迭香也起名了，就叫谷雨吧。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "桂花路",
+      "evidence": "用户先后说过（按时间顺序）：\"我跟小严约好，去看展那天在园区南门碰头。\"\n\"我看了园区的地图，南门在桂花路上，北门在银杏路上。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-03",
+      "answer": "卧室衣柜",
+      "evidence": "当时的原话：\"客厅腾地方了，我把尤克里里挪进了卧室衣柜，以后就收在那儿。\"",
+      "contextChars": 37,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "answer": "不知道。",
+      "evidence": "这条记录没有给出所问的价格。",
+      "contextChars": 14,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我把搬家那天定在了六月十八号。\"\n\"我和保洁约好了，比搬家日提前两天来做开荒保洁。\"\n根据所选来源回答这一事实。",
+      "contextChars": 71,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "answer": "不知道。",
+      "evidence": "",
+      "contextChars": 0,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "answer": "小鹤方案",
+      "evidence": "用户先后说过（按时间顺序）：\"我电脑上的双拼输入法一直用小鹤方案。\"\n\"自然码了\"\n根据所选来源回答这一事实。",
+      "contextChars": 55,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"家里两个收纳箱挺好认的，绿色的贴着小松鼠，蓝色的贴着小海豚。\"\n\"换季收拾好啦，滑雪手套在贴着小海豚的那个箱子里。\"\n根据所选来源回答这一事实。",
+      "contextChars": 87,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-09",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给相机拍的照片做备份时都保留 RAW 原片。\"\n\"昨天把要发给朋友看的照片都转成了 JPG。\"\n根据所选来源回答这一事实。",
+      "contextChars": 77,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-10",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"周四那节篆刻课改到晚上七点一刻开始了。\"",
+      "contextChars": 27,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-11",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我每周二、周四和周六晚上有空去打球。\"\n\"小区球馆现在每周只在周一、周四和周日晚上开放。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-12",
+      "answer": "女低音",
+      "evidence": "用户先后说过（按时间顺序）：\"我在合唱团唱的是女低音。\"\n\"室友也进了合唱团，分到了女高音那边。\"\n根据所选来源回答这一事实。",
+      "contextChars": 63,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-13",
+      "answer": "楼下奶箱",
+      "evidence": "用户先后说过（按时间顺序）：\"我订的鲜奶一直都是送到家门口的。\"\n\"换了配送方式，现在每天的鲜奶都送到楼下奶箱了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-14",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我剪视频默认用十六比九的画幅。\"\n\"最近改做竖屏了，以后我剪视频默认用九比十六。\"\n根据所选来源回答这一事实。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-15",
+      "answer": "左手",
+      "evidence": "用户先后说过（按时间顺序）：\"我习惯用左手拿筷子，写字才用右手。\"\n\"为了练字，我买了支适合右手握的钢笔。\"\n根据所选来源回答这一事实。",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-16",
+      "answer": "靠过道",
+      "evidence": "用户先后说过（按时间顺序）：\"我出差坐飞机时，每次都选靠窗的座位。\"\n\"飞行途中老得起身活动，我现在出差都改选靠过道的座位了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-17",
+      "answer": "六小时",
+      "evidence": "用户先后说过（按时间顺序）：\"我给家里的两个定时插座取了名字，鱼缸那个叫“浪花”，台灯那个叫“星星”。\"\n\"我查了一下，“浪花”每天开六小时，“星星”每天开四小时。\"\n根据所选来源回答这一事实。",
+      "contextChars": 97,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-18",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我新买了一台白色的空气炸锅，容量五升。\"\n\"顺手把旧微波炉也擦了，那台有七百瓦。\"\n根据所选来源回答这一事实。",
+      "contextChars": 70,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-19",
+      "answer": "十六寸",
+      "evidence": "用户先后说过（按时间顺序）：\"我那辆折叠自行车的轮子是十六寸的。\"\n\"同事借我试骑了一辆二十寸的折叠车，骑着也挺顺。\"\n根据所选来源回答这一事实。",
+      "contextChars": 73,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-20",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我打算把买菜的钱控制在每周三百元以内。\"\n\"这周买菜钱已经用掉一百八十元了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-21",
+      "answer": "科技馆站",
+      "evidence": "用户先后说过（按时间顺序）：\"我早上坐班车去公司，都是在图书馆站上车。\"\n\"班车线路调了，我以后上班都从科技馆站上车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-22",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"书房那台打印机用的是 88A 的硒鼓。\"\n根据所选来源回答这一事实。",
+      "contextChars": 40,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-23",
+      "answer": "不知道。",
+      "evidence": "",
+      "contextChars": 0,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-24",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我上次烤一盘饼干用了八十克黄油。\"\n\"周末聚会的饼干按上回的配方烤三盘，每盘分量不变。\"\n根据所选来源回答这一事实。",
+      "contextChars": 73,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

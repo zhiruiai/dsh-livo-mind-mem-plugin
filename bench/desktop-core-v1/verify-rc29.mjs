@@ -22,12 +22,14 @@ try {
   const cli = join(here, '../desktop-core-validation');
   const sha = load(folder(12), 'candidate-lock').candidateSha256;
   const rc33 = load(folder(13), 'candidate-lock').candidateSha256;
+  const rc34 = load(folder(14), 'candidate-lock').candidateSha256;
+  assert.equal(rc34, '19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889');
   assert.equal(rc33, '7bd17fa937aab474123d1cf09fdcca0b5a680ecb6f9ca9a655978a8c46741d36');
   assert.equal(load(old, 'candidate-lock').candidateSha256, sha);
   run(12, 'check-recall');
   run(11, 'blind-review', old, 'score', file(work, 'review'));
   assert.deepEqual(load(old, 'review'), load(work, 'review'));
-  for (const suite of [12, 13]) {
+  for (const suite of [12, 13, 14]) {
     const dir = folder(suite);
     run(
       suite,
@@ -99,11 +101,29 @@ try {
       shared.length,
     );
   }
+  // Known-case progress can include recovery from an earlier outage. Keep
+  // that out of the fix/regression counts and report the shared trials.
+  const previous = load(folder(13), 'candidate').rows;
+  const replay = load(cli, 'rc34-v13-development').rows;
+  const shared = replay.flatMap((row, i) => {
+    const old = previous[i];
+    assert.equal(row.id, old.id);
+    if (old.transportFailure || row.transportFailure) return [];
+    return [{ id: row.id, before: old.correct, after: row.correct }];
+  });
+  console.log('Known v13, complete pairs only', {
+    trials: shared.length,
+    before: shared.filter((r) => r.before).length,
+    after: shared.filter((r) => r.after).length,
+    fixed: shared.filter((r) => !r.before && r.after).map((r) => r.id),
+    lost: shared.filter((r) => r.before && !r.after).map((r) => r.id),
+  });
   for (const [rc, expected] of [
     [29, sha],
     [30, '37bebde1ef954a60df8a1d5dcf6912a1522a8096d039e50617d18fd82d773e39'],
     [32, 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32'],
     [33, rc33],
+    [34, rc34],
   ]) {
     const matrix = load(cli, 'rc' + rc + '-matrix');
     assert.equal(matrix.sha256, expected);
@@ -156,6 +176,42 @@ try {
       (!r.expectedPattern || new RegExp('^(?:' + r.expectedPattern + ')$', 'u').test(r.actual));
     assert.ok(r.passed && ok, r.input);
   }
+  const connected = load(cli, 'rc34-connected-rc5');
+  assert.equal(connected.packageSha256, rc34);
+  assert.equal(connected.cli, '0.2.2-rc.5');
+  assert.equal(connected.rows.length, 24);
+  const scored = connected.rows.filter((r) => r.expectedPattern);
+  assert.equal(scored.length, 15);
+  for (const r of connected.rows) {
+    const ok =
+      r.exitCode === 0 &&
+      (!r.expectedPattern || new RegExp('^(?:' + r.expectedPattern + ')$', 'u').test(r.actual));
+    assert.ok(r.passed && ok, r.input);
+  }
+  // Check provenance as well as the short replies. A correct guess after
+  // erasure must not hide an old name or a calculation in the prompt.
+  const turns = connected.rows;
+  const evidenceAt = (n) => turns[n - 1].injected.join('\n');
+  for (const [turn, premises] of [
+    [3, [1, 2]],
+    [4, [1, 2]],
+    [16, [14, 15]],
+    [17, [14, 15]],
+    [22, [20, 21]],
+  ]) {
+    const injected = evidenceAt(turn);
+    for (const premise of premises) assert.ok(injected.includes(turns[premise - 1].input));
+    assert.ok(injected.includes(turns[turn - 1].actual));
+  }
+  for (const n of [9, 10]) {
+    assert.match(evidenceAt(n), /晚霞/u);
+    assert.doesNotMatch(evidenceAt(n), /青柠/u);
+  }
+  for (const n of [6, 12, 19, 24]) {
+    assert.equal(turns[n - 2].input, '/mindmem forget all');
+    assert.doesNotMatch(evidenceAt(n), /清泉学堂|五层|晚霞|青柠|画册|9本|包裹|星期一/u);
+  }
+  console.log('RC34 connected', connected.rows.filter((r) => r.passed).length, '/24 steps');
   console.log('Chinese benchmark reports verified.');
 } finally {
   rmSync(work, { recursive: true, force: true });

@@ -1,0 +1,229 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "3dd8183385022ac0fa7a57c2edc1c56e52a91f445a8d45020d07893a7c8893f0",
+  "protocolSha256": "172d6b1b6fba3fb85ae01682e486448665679621a794aca6d4389c52ad176c89",
+  "reader": "qwen-1.5b",
+  "correct": 4,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "小满",
+      "evidence": "相关历史记录：\nUser recently named a new bought thyme plant as '谷雨'.\nUser gave a mint plant on the balcony a name, calling it '小满'.",
+      "contextChars": 124,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-02",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser and Xiaojian agreed to meet at the southern gate of the park on the day of the exhibition, which is located at the Avenue of Osmanthus, and the north gate is at the Avenue of Ginkgos.\nUser and Xiaojian agreed to meet at the southern gate of the park on the day of the exhibition",
+      "contextChars": 291,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser will now store the ukulele in the wardrobe.\nUser moved their ukulele from the living room bookshelf to the bedroom wardrobe.",
+      "contextChars": 137,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-04",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's new guitar is a deep brown color\nUser purchased a new guitar with a dark brown body",
+      "contextChars": 98,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-05",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser agreed to have the move-in date set for June 20, 2026\nUser set their move-in date for June 18, 2026",
+      "contextChars": 112,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser changed their computer lock screen setting to lock after 3 minutes of inactivity\nUser set their computer lock screen to lock after 10 minutes of inactivity",
+      "contextChars": 168,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser used Xiaohu as their input scheme and set it on their computer\nUser uses the Xiaohu input scheme on their computer",
+      "contextChars": 127,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's two收纳箱 are distinguished by their colors and decoration, with the green box featuring a small squirrel and the blue box featuring a small dolphin\nUser's green收纳箱 featuring a small squirrel is used for skiing gloves",
+      "contextChars": 229,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-09",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is aware of the importance of preserving RAW original photos when backing up cameras.\nUser recommends backing up cameras with RAW original photos to ensure quality and flexibility.",
+      "contextChars": 193,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-10",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser started taking篆刻课 (pottery class) on Tuesday and has a session of an hour and a half every week\nUser started taking a pottery class on Tuesday and has an hour and a half session every week.",
+      "contextChars": 202,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser has a weekly routine of playing golf on Tuesdays, Thursdays, and Saturdays\nUser is available for golf on the mentioned days of the week",
+      "contextChars": 148,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-12",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser is a member of a choir that sings female bass voices.\nUser enjoys singing female bass voices in their choir.",
+      "contextChars": 121,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-13",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's fresh milk delivery service has changed, now delivered to their downstairs milk box\nUser's fresh milk is delivered to their doorstep",
+      "contextChars": 147,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-14",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户最近改做竖屏，以后剪视频默认用九比十六画幅。\n用户默认使用16:9画幅剪辑视频",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-15",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser bought a pen with the right hand grip to practice writing\nUser has a preference for using their left hand to hold chopsticks and their right hand for writing",
+      "contextChars": 170,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-16",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is a frequent traveler\nUser always chooses a window seat when they travel by plane",
+      "contextChars": 95,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-17",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser named a timer for his fish tank '浪花' and for his bedside lamp '星星' that both operate for six hours a day and four hours a day, respectively.\nUser named one of the timers for his fish tank '浪花' and the other for his bedside lamp '星星'.",
+      "contextChars": 246,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-18",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser bought a white air fryer with a capacity of 5 liters and also cleaned an old microwave that was rated at 700 watts\nUser cleaned an old microwave with a capacity of 700 watts",
+      "contextChars": 186,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-19",
+      "answer": "十六英寸",
+      "evidence": "相关历史记录：\nUser's bicycle has sixteen-inch wheels\nUser's colleague lent them a twenty-inch folding bike for a test ride, and they found it easy to pedal.",
+      "contextChars": 150,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-20",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser plans to keep their weekly grocery bill under 300 yuan.\nThis week, User spent 180 yuan on groceries.",
+      "contextChars": 113,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-21",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser is now using the science museum station to catch the bus to their workplace due to a change in the bus line.\nUser is a morning commuter who uses the library to catch the bus to their workplace",
+      "contextChars": 205,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-22",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's office printer uses a 12A硒鼓 now\nUser had an office printer and mentioned it uses an 88A硒鼓",
+      "contextChars": 104,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-23",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser has a weekly swimming class on Wednesdays\nUser is attending a swimming class on Wednesdays",
+      "contextChars": 103,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-24",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser used eighty grams of butter to bake three batches of cookies in the weekend\nUser shared a recipe or method for baking cookies",
+      "contextChars": 138,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

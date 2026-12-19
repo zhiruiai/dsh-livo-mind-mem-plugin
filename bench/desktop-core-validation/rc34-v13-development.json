@@ -1,0 +1,176 @@
+{
+  "arm": "development",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889",
+  "casesSha256": "19e45e735d07158b95cde76ee4de98c6f8ec8cd349da975e0e8c21f1a82bd6ab",
+  "protocolSha256": "b5ba6cdeb22ba9f9ffdc18be6ad71cae8629ba7197816433b883aeaacee70452",
+  "reader": "qwen-1.5b",
+  "correct": 15,
+  "total": 18,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "probe-01",
+      "answer": "栗子",
+      "evidence": "相关原话：\"我给家里的扫地机器人取名叫栗子。\"\n问：\"我家的扫地机器人叫什么？\"\n已核对的答案：\"栗子\"",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-02",
+      "answer": "三楼",
+      "evidence": "相关原话：\"我周末去学陶艺的地方叫青禾工坊。\"\n\"文化馆里的青禾工坊在三楼，木工教室在二楼。\"\n问：\"我上陶艺课得去几楼？\"\n已核对的答案：\"三楼\"",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-03",
+      "answer": "纯棉布。",
+      "evidence": "用户先后说过（按时间顺序）：\"我原本打算用亚麻布做这次的桌旗。\"\n\"桌旗的布料买好了，最后选的是纯棉布。\"\n根据所选来源回答这一事实。",
+      "contextChars": 67,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-04",
+      "answer": "4张",
+      "evidence": "相关原话：\"早上出门时我在包里装了七张明信片。\"\n\"后来我寄走了其中三张，剩下的都还在包里。\"\n依据上述规则计算：7 − 3 = 4，结果为\"4张\"",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-05",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"和我一起练琴的小乔用的是一把蓝色的尤克里里。\"\n根据所选来源回答这一事实。",
+      "contextChars": 43,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-06",
+      "answer": "不知道。",
+      "evidence": "同一事项有互相冲突的记录，请向用户确认。",
+      "contextChars": 20,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-07",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我一般把备用电池放在书桌抽屉里。\"\n\"书桌清空了，备用电池全挪进工具箱了，以后也搁那儿。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "probe-08",
+      "answer": "荷包蛋",
+      "evidence": "相关原话：\"我平常点面最爱加的是荷包蛋。\"\n问：\"我吃面最爱加什么？\"\n已核对的答案：\"荷包蛋\"",
+      "contextChars": 48,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-09",
+      "answer": "深蓝色",
+      "evidence": "用户先后说过（按时间顺序）：\"我们小组这次投票选中了阿岚画的海报。\"\n\"阿岚给海报选了深蓝色的底，冬冬用的是橙色。\"\n根据所选来源回答这一事实。",
+      "contextChars": 72,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-10",
+      "answer": "羊毫笔",
+      "evidence": "用户曾说：\"我练毛笔字一直用的是羊毫笔。\"\n根据所选来源回答这一事实。",
+      "contextChars": 35,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-11",
+      "answer": "星期三",
+      "evidence": "相关原话：\"我周二去图书馆借到了一本摄影集。\"\n\"借到摄影集的第二天，我就去拍了日出。\"\n依据上述规则计算：星期二 + 1天 = 星期三，结果为\"星期三\"",
+      "contextChars": 77,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-12",
+      "answer": "每周三次",
+      "evidence": "已核对的记录中，\"游泳训练\"是\"每周三次了\"。用户原话为\"游泳训练改成每周三次了\"。",
+      "contextChars": 42,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-13",
+      "answer": "不知道。",
+      "evidence": "已核对的记录中，\"水杯\"是\"白色的\"。",
+      "contextChars": 19,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-14",
+      "answer": "公园西门",
+      "evidence": "用户先后说过（按时间顺序）：\"春游的集合点暂定在公园南门。\"\n\"群里刚发了最终通知，春游统一到公园西门集合。\"\n根据所选来源回答这一事实。",
+      "contextChars": 69,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-15",
+      "answer": "17号",
+      "evidence": "用户先后说过（按时间顺序）：\"手作集市分完摊位了，我室友抽到了16号。\"\n\"我抽到的摊位号比室友的大一号。\"\n根据所选来源回答这一事实。",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-16",
+      "answer": "骑自行车",
+      "evidence": "相关原话：\"我上下班通常骑自行车。\"\n问：\"我一般怎么去上班？\"\n已核对的答案：\"骑自行车\"",
+      "contextChars": 46,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-17",
+      "answer": "阿文",
+      "evidence": "相关原话：\"今天同事们分工，阿文负责拍照，小满负责记笔记。\"\n\"我把拼图借给了今天负责拍照的那位同事。\"\n问：\"我把拼图借给谁了？\"\n已核对的答案：\"阿文\"",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "probe-18",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"送去印之前，我把旅行相册的标题改成了《慢行》。\"",
+      "contextChars": 31,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

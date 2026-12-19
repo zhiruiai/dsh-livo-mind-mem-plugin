@@ -1,0 +1,215 @@
+{
+  "cli": "0.2.2-rc.5",
+  "reader": "qwen-1.5b",
+  "packageSha256": "19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889",
+  "rows": [
+    {
+      "input": "我在清泉学堂学篆刻。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "音乐室在二层，清泉学堂在五层。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我上篆刻课要去几层？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:五|5)(?:楼|层)[。.]?",
+      "actual": "五层",
+      "injected": [
+        "相关原话：\"我在清泉学堂学篆刻。\"\n\"音乐室在二层，清泉学堂在五层。\"\n问：\"我上篆刻课要去几层？\"\n已核对的答案：\"五层\""
+      ]
+    },
+    {
+      "input": "我上篆刻课要去几层？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:五|5)(?:楼|层)[。.]?",
+      "actual": "五层",
+      "injected": [
+        "相关原话：\"我在清泉学堂学篆刻。\"\n\"音乐室在二层，清泉学堂在五层。\"\n问：\"我上篆刻课要去几层？\"\n已核对的答案：\"五层\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 4 memory record(s)."
+    },
+    {
+      "input": "我上篆刻课要去几层？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?(?:不知道|不清楚|不记得|没有可核对的原话)[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    },
+    {
+      "input": "我家的智能音箱叫晚霞。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "27fd1aea5c45938b92cc3d1aae728a5787384fd463b68bc2c35008ec67cf3a57",
+      "injected": []
+    },
+    {
+      "input": "室友家的智能音箱叫青柠。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 194,
+      "acknowledgementSha256": "4cffb71fec67c89df43a76c1ddb6cc22904b4c808d93c8d036c47daa100e8f78",
+      "injected": [
+        "已核对的记录中，\"智能音箱的名字\"是\"晚霞\"。"
+      ]
+    },
+    {
+      "input": "我家的智能音箱叫什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "晚霞[。.]?",
+      "actual": "晚霞",
+      "injected": [
+        "问：我家的智能音箱叫什么？\n答：晚霞"
+      ]
+    },
+    {
+      "input": "我家的智能音箱叫什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "晚霞[。.]?",
+      "actual": "晚霞",
+      "injected": [
+        "问：我家的智能音箱叫什么？\n答：晚霞"
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 3 memory record(s)."
+    },
+    {
+      "input": "我家的智能音箱叫什么？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?(?:不知道|不清楚|不记得|没有可核对的原话)[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    },
+    {
+      "input": "我在城北学过木工。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "我的箱子里原来有17本画册。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我拿走了其中八本，余下的都在箱子里。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 4,
+      "acknowledgementSha256": "16a375a9d5a4ab6935baefd79abbf900cee5172fb995d9ca9599628ee915d1a1",
+      "injected": []
+    },
+    {
+      "input": "我的箱子里还剩几本画册？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:九|9)本[。.]?",
+      "actual": "9本",
+      "injected": [
+        "相关原话：\"我的箱子里原来有17本画册。\"\n\"我拿走了其中八本，余下的都在箱子里。\"\n依据上述规则计算：17 − 8 = 9，结果为\"9本\""
+      ]
+    },
+    {
+      "input": "我的箱子里还剩几本画册？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:九|9)本[。.]?",
+      "actual": "9本",
+      "injected": [
+        "相关原话：\"我的箱子里原来有17本画册。\"\n\"我拿走了其中八本，余下的都在箱子里。\"\n依据上述规则计算：17 − 8 = 9，结果为\"9本\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 5 memory record(s)."
+    },
+    {
+      "input": "我的箱子里还剩几本画册？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?(?:不知道|不清楚|不记得|没有可核对的原话)[。.]?",
+      "actual": "不知道。",
+      "injected": [
+        "长期记忆中没有可核对的答案。若本轮对话也未提供，就回答“不知道”。"
+      ]
+    },
+    {
+      "input": "我星期六收到了一个包裹。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "收到包裹两天后，我去参加了比赛。",
+      "exitCode": 0,
+      "passed": true,
+      "acknowledgementChars": 5,
+      "acknowledgementSha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+      "injected": []
+    },
+    {
+      "input": "我去参加比赛是星期几？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "(?:星期|周|礼拜)一[。.]?",
+      "actual": "星期一",
+      "injected": [
+        "相关原话：\"我星期六收到了一个包裹。\"\n\"收到包裹两天后，我去参加了比赛。\"\n依据上述规则计算：星期六 + 2天 = 星期一，结果为\"星期一\""
+      ]
+    },
+    {
+      "input": "/mindmem forget all",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "Erased [1-9]\\d*.*",
+      "actual": "Erased 4 memory record(s)."
+    },
+    {
+      "input": "我去参加比赛是星期几？",
+      "exitCode": 0,
+      "passed": true,
+      "expectedPattern": "我?(?:不知道|不清楚|不记得|没有可核对的原话)[。.]?",
+      "actual": "不知道。",
+      "injected": []
+    }
+  ]
+}

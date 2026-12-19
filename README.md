@@ -14,6 +14,7 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 
 | 真实 DSH 首次最终回答 | 插件 | Mem0 OSS 3.3.1 |
 | --- | --- | --- |
+| [第十四轮独立中文简答](bench/desktop-core-v14/README.md) | RC34 **11/24**，RC33 **9/24** | **4/24** |
 | [第十三轮独立中文简答](bench/desktop-core-v13/README.md) | RC33 **7/18**，RC32 **8/18** | **2/18** |
 | [第十二轮独立中文简答](bench/desktop-core-v12/README.md) | RC29 **7/18**，RC28 **4/18** | **4/18** |
 | [第十一轮评分审计](bench/desktop-core-v11/README.md) | RC29 原规则 3/24，补充盲评 7/24 | 原规则 3/24，补充盲评 5/24 |
@@ -24,13 +25,13 @@ DeepSeek Harness 的长期记忆插件。它把用户明确表达的事实和约
 | [同一批四选一开发回放](bench/desktop-core-validation/RC23.md) | RC25 **5/16** | 沿用上行 **7/16** |
 | [固定场景简答回归](bench/desktop-core-validation/RC23.md) | RC25 **8/8** | 自动抽取和直接存原话均为 **1/8** |
 
-首答对照使用 DSH 0.2.2-rc.5 和本地 Qwen2.5-1.5B-Instruct Q5_K_M。第十三轮 RC33 比 Mem0 多答对五题，配对双侧 p = 0.0625，比 RC32 少答对一题。三组各有一次本地模型服务中断，均计错。只看共同完成的 15 题，RC33、RC32、Mem0 分别答对 6、7、2 题。RC33 六道跨记录推理只答对一道。第十一轮有 13 个评分表达式不接受自己的标准答案，单独列出原分数和复核分数。这些小样本不足以证明不同模型和任务上的稳定优势。[第六轮的失利与补测](bench/desktop-core-v6/README.md)
+首答对照使用 DSH 0.2.2-rc.5 和本地 Qwen2.5-1.5B-Instruct Q5_K_M。第十四轮三组均完成全部 24 题。RC34 比 Mem0 多答对七题，配对双侧 p = 0.0391。RC34 与 RC33 的注入内容逐题相同，严格短答评分多对两题，p = 0.625。上版有两题给出了正确事实，但附加文字不符合短答格式。RC34 在新题中仍只答对 2/8 道跨记录推理题。样本小，不能据此推断不同模型和任务上的稳定优势。[第十三轮中断处理](bench/desktop-core-v13/README.md) · [第十一轮评分复核](bench/desktop-core-v11/README.md)
 
 [两个英文公开集的证据检索](bench/international-rc33/README.md)显示，RC33 在 LoCoMo 的 1,527 道题中命中至少一条标注发言 689 次，Mem0 为 644 次。在 LongMemEval-S 的 470 道可答题中，前两条引用集齐全部相关会话为 **303 对 281**，命中至少一个相关会话为 **425 对 440**。两组都使用本地英文 BGE，Mem0 按原文写入。两个公开集都用于开发，这些结果只测检索，不参与官方问答排名。
 
 **重复提问的改进**在已知场景中最明显。同一工作区换三个会话连续提问，RC25 只有 1/12 题三次都对，RC26 至 RC28 均为 12/12。RC28 回放第九轮和第十轮时分别答对 11/18 和 4/15。两组题都已在开发过程中看过。
 
-**RC33 的验证**包括 380 项自动化测试和真实 DSH 0.2.2-rc.1、rc.5 的 [12 组宿主检查与 104 个行为步骤](bench/desktop-core-validation/rc33-matrix.json)，均通过。[16 步变更回归](bench/desktop-core-validation/rc33-revision-rc5.json)中，集合地点从东门改到北门、再改到西门，重复追问均答西门。清空记忆后再问，答“不知道”。第十二轮已知更新题从 1/6 升至 5/6，新题为 3/6。部署前请用自己的模型和场景验收。[版本说明和复现方法](bench/desktop-core-validation/RC33.md)
+**RC34 的验证**包括 400 项自动化测试和真实 DSH 0.2.2-rc.1、rc.5 的 [12 组宿主检查与 104 个行为步骤](bench/desktop-core-validation/rc34-matrix.json)，均通过。[24 步关联问答回归](bench/desktop-core-validation/rc34-connected-rc5.json)中，用户说“我在清泉学堂学篆刻”，另一个会话说“音乐室在二层，清泉学堂在五层”。问“我上篆刻课要去几层？”时连续两次答“五层”。清空记忆后再问，答“不知道”。第十三轮已知题从 7/18 提高到 15/18。部署前请用自己的模型和场景验收。[版本说明和复现方法](bench/desktop-core-validation/RC34.md)
 
 <details>
 <summary>RC22 和更早版本的场景与对照结果</summary>
@@ -75,7 +76,7 @@ RC9 在 CMRC 的 363 道中文资料题里有 **303 道**把正确原句放进�
 
 </details>
 
-当前开发分支为 **0.13.0-rc.33**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。[MIT 许可证](LICENSE) · [完整测评](BENCHMARKS.md)
+当前开发分支为 **0.13.0-rc.34**，使用 TypeScript 开发，编译为 Node.js 原生 ES modules。[MIT 许可证](LICENSE) · [完整测评](BENCHMARKS.md)
 
 在启用了私有对话记忆的会话中，候选版支持用两条可核对的原话回答中文人物关系，例如从“林澄的导师是季岚”和“简禾是季岚的助理”回答“林澄的导师的助理是谁”。英文查询可沿着具名提问定位紧接其后的回应。关系冲突或来源被撤销时，插件会重新检查可见证据。
 

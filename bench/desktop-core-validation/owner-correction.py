@@ -256,7 +256,42 @@ def revision_steps():
     ]
 
 
-SCENARIOS = {"revision": revision_steps, "profile": profile_steps, "procedure": procedure_steps,
+def connected_steps():
+    floor = "我上篆刻课要去几层？"
+    stock = "我的箱子里还剩几本画册？"
+    when = "我去参加比赛是星期几？"
+    name = "我家的智能音箱叫什么？"
+    no_answer = r"我?(?:不知道|不清楚|不记得|没有可核对的原话)[。.]?"
+    erase = ("/mindmem forget all", r"Erased [1-9]\d*.*")
+    return [
+        ("我在清泉学堂学篆刻。", None),
+        ("音乐室在二层，清泉学堂在五层。", None),
+        (floor, r"(?:五|5)(?:楼|层)[。.]?"),
+        (floor, r"(?:五|5)(?:楼|层)[。.]?"),
+        erase,
+        (floor, no_answer),
+        ("我家的智能音箱叫晚霞。", None),
+        ("室友家的智能音箱叫青柠。", None),
+        (name, r"晚霞[。.]?"),
+        (name, r"晚霞[。.]?"),
+        erase,
+        (name, no_answer),
+        ("我在城北学过木工。", None),
+        ("我的箱子里原来有17本画册。", None),
+        ("我拿走了其中八本，余下的都在箱子里。", None),
+        (stock, r"(?:九|9)本[。.]?"),
+        (stock, r"(?:九|9)本[。.]?"),
+        erase,
+        (stock, no_answer),
+        ("我星期六收到了一个包裹。", None),
+        ("收到包裹两天后，我去参加了比赛。", None),
+        (when, r"(?:星期|周|礼拜)一[。.]?"),
+        erase,
+        (when, no_answer),
+    ]
+
+
+SCENARIOS = {"connected": connected_steps, "revision": revision_steps, "profile": profile_steps, "procedure": procedure_steps,
              "duty": duty_steps, "routine": routine_steps,
              "reassignment": reassignment_steps, "schedule": schedule_steps, "links": links_steps,
              "routing": routing_steps, "bindings": bindings_steps, "totals": totals_steps,

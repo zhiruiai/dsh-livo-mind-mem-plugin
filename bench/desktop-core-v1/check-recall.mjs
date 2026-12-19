@@ -16,7 +16,7 @@ const archive = async (suite) => {
 
 const rc28 = '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f';
 const rc32 = 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32';
-for (const suite of [9, 10, 11, 12, 13]) {
+for (const suite of [9, 10, 11, 12, 13, 14]) {
   const root = 'desktop-core-v' + suite + '/';
   const cases = await load(root + 'cases');
   const gold = await load(root + 'gold');
@@ -25,7 +25,7 @@ for (const suite of [9, 10, 11, 12, 13]) {
   assert.equal(protocol.goldSha256, sha(await read(root + 'gold')));
   assert.equal(
     protocol.baselineSha256,
-    suite === 13 ? rc32 : suite >= 11 ? rc28 : await archive(suite - 1),
+    suite === 13 ? rc32 : suite === 11 || suite === 12 ? rc28 : await archive(suite - 1),
   );
   assert.equal(cases.length, protocol.cases);
   assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
@@ -50,6 +50,8 @@ for (const suite of [9, 10, 11, 12, 13]) {
     runs.push(['development', 'desktop-core-validation/rc32-v' + suite + '-development', rc32]);
   if (suite === 12)
     runs.push(['development', 'desktop-core-validation/rc33-v12-development', await archive(13)]);
+  if (suite === 13)
+    runs.push(['development', 'desktop-core-validation/rc34-v13-development', await archive(14)]);
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);
@@ -64,6 +66,7 @@ for (const suite of [9, 10, 11, 12, 13]) {
     const sizes = { ...correct };
     let unknown = 0;
     let reasoningWithBothInputs = 0;
+    let correctWithBothInputs = 0;
     for (const [i, row] of report.rows.entries()) {
       const { category, id } = cases[i];
       assert.equal(row.id, id);
@@ -75,8 +78,10 @@ for (const suite of [9, 10, 11, 12, 13]) {
       const ok = !row.writeFailed && !!row.answer && accept.test(row.answer);
       assert.equal(row.correct, ok);
       if (ok && accept.test('不知道')) unknown++;
-      if (category === 'reasoning' && cases[i].text.every((s) => row.evidence.includes(s)))
+      if (category === 'reasoning' && cases[i].text.every((s) => row.evidence.includes(s))) {
         reasoningWithBothInputs++;
+        correctWithBothInputs += Number(ok);
+      }
       sizes[category]++;
       correct[category] += Number(ok);
     }
@@ -90,6 +95,7 @@ for (const suite of [9, 10, 11, 12, 13]) {
       totalCorrect: report.correct,
       correctUnknown: unknown,
       reasoningWithBothInputs,
+      correctWithBothInputs,
     });
   }
 }
