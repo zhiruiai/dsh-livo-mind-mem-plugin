@@ -1,0 +1,6 @@
+{
+  "protocolSha256": "8466e21ae1b7cc896e73fb1c8a4b1a50cbc83eab5d8336f89f2035d89711c774",
+  "purpose": "Supplementary diagnostic decided after seeing Mem0 native extraction and reference answers. It does not replace or amend any locked primary trial.",
+  "writes": "Repeat the two writes for every case in isolated Mem0 OSS 3.3.1 storage using infer:false with the same BGE service. One query, topK 2, no clipping or reordering. No reader or extraction call during ingestion.",
+  "answers": "Use the primary DSH, adapter, short answer instruction, Qwen and scoring rules. Reuse the primary first answer only for a byte-identical evidence string. Otherwise take the first new DSH final answer. Never select a mode by item or discard a failure. Report counts separately."
+}
