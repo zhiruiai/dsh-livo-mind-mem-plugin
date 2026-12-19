@@ -1,5 +1,6 @@
 import type { AnswerContext } from './types.js';
 import type { Observation } from '../memory/types.js';
+export declare const physicalLength: RegExp;
 export declare function unsupportedField(text: string, source: string): string;
 export declare function asksPersonalFact(text: string): boolean;
 export declare function requestedMissingReply(text: string): string | null;

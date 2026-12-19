@@ -260,3 +260,21 @@ test('withdrawing a computed answer must also suppress partial operands and arch
     }
   }
 });
+
+test('a revised class start cannot stand in for the end time or survive a cancellation', async (t) => {
+  const q = '周五舞蹈课几点结束？';
+  for (const verb of ['', '改到']) {
+    const lines = ['周五舞蹈课' + verb + '晚上七点开始。', '舞蹈课每次上90分钟。'];
+    const { verify, put } = await ask(t, q, lines);
+    assert.equal(verify(), '20:30', verb);
+    assert.equal(verify({ at: 8 * 86400000 }), null, 'expired week');
+    put('这节课不上了。', 21);
+    assert.equal(verify({ at: 22 }), null);
+    const { result } = await ask(t, q, [...lines, '这节课不上了。']);
+    assert.equal(result.evidence.length, 0, result.reason);
+  }
+});
+test('an explicit finish can still answer a query with only one original record', async (t) => {
+  const { result } = await ask(t, '周五舞蹈课几点结束？', ['周五舞蹈课晚上八点结束。']);
+  assert.ok(result.evidence.some((e) => e.text.includes('八点')));
+});

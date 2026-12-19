@@ -1,4 +1,6 @@
 export declare const asksOverlap: (q: string) => boolean;
+export declare const asksEndTime: (text: string) => boolean;
+export declare const slotClock: (s: string) => number | undefined;
 export declare function durationPlan(query: string, lines: readonly [string, string]): {
     op: "overlap";
     left: number;

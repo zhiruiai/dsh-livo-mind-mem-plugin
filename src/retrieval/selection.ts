@@ -40,6 +40,7 @@ import { quotedDialogueSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { requiresPlan } from '../language/derived-answer.js';
+import { asksEndTime } from '../language/duration-plan.js';
 import { linkedQuestion, linkedRecall } from './linked-recall.js';
 import { withdrawnSchedule } from '../language/revision-chain.js';
 import { namedItem } from '../language/scoped-attributes.js';
@@ -207,6 +208,12 @@ export async function selectMemory({
       )
         return early(skipped);
       const local = engine.recall(query);
+      // A promoted start time can look like a direct answer to an end-time
+      // question. Keep an explicit finish, otherwise require both operands.
+      const needPlan =
+        linkQuestion &&
+        (requiresPlan(query.text) ||
+          (asksEndTime(query.text) && !local.evidence.some((e) => /结束|下课|散场/u.test(e.text))));
       // Consolidation can promote an item name to a direct field. Keep the
       // concise answer only when the original observation still agrees.
       const subject = namedItem(query.text);
@@ -217,7 +224,8 @@ export async function selectMemory({
         local.evidence.length === 1;
       if (
         linkQuestion &&
-        (local.reason === 'no_usable_evidence' ||
+        (needPlan ||
+          local.reason === 'no_usable_evidence' ||
           local.kind === 'episode' ||
           local.reason === 'ambiguous_topic' ||
           (local.reason === 'supported_memory' &&
@@ -239,7 +247,7 @@ export async function selectMemory({
       }
       // A failed multi-record calculation must not fall through to a
       // single receipt, window or old question in semantic recall.
-      if (linkQuestion && requiresPlan(query.text)) return early(skipped);
+      if (needPlan) return early(skipped);
       if (
         lookup &&
         ((local.action === 'skip' && local.reason === 'no_usable_evidence') ||

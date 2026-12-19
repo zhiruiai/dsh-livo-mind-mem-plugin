@@ -41,7 +41,7 @@ function currentPeriod(value: string, then: number, now: number, sameWeek = fals
 }
 
 export const linkedQuestion = (text: string) =>
-  /谁|哪|何处|何时|几|什么|多少|多久|多长时间|怎么称呼我|怎么叫我|怎么(?:去)?(?:上班|上学)/u.test(
+  /谁|哪|何处|何时|几|什么|多少|多久|多长的?时间|怎么称呼我|怎么叫我|怎么(?:去)?(?:上班|上学)/u.test(
     text,
   );
 

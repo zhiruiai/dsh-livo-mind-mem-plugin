@@ -34,6 +34,7 @@ import { chineseVersion, offScene, requestsVerbatim } from '../language/chinese.
 import { applyGroundedCandidate, groundedAnswerCandidate } from './grounded-answer.js';
 import {
   memoryOnlyMissingReply,
+  physicalLength,
   requestedMissingReply,
   unavailableAnswer,
 } from './answerability.js';
@@ -83,7 +84,7 @@ function fieldAppears(key: string, text: string): boolean {
 // number cannot answer how many windows the room has.
 const dimensions = [
   [
-    /哪天|哪一?年|哪一?月|几点|几号|何时|什么时候|星期几|周几|多久/u,
+    /哪天|哪一?年|哪一?月|几点|几号|何时|什么时候|星期几|周几|多久|多长的?时间/u,
     /日期|时间|时刻|日子|期限|生日|周期|时长|窗口|时区/u,
   ],
   [
@@ -93,7 +94,8 @@ const dimensions = [
   [/颜色|什么色/u, /颜色|色/u],
   [/品牌|牌子|厂商|厂家/u, /品牌|牌子|厂商|厂家/u],
   [/型号|版本|款式/u, /型号|版本|款式/u],
-  [/尺寸|多大|多高|多长|多重|重量/u, /尺寸|大小|身高|长度|重量|宽度|高度/u],
+  [physicalLength, /尺寸|大小|身高|长度|宽度|高度/u],
+  [/尺寸|多大|多重|重量/u, /尺寸|大小|身高|长度|重量|宽度|高度/u],
   [/在哪里|在哪儿|放在哪|放哪儿|收在哪|什么地方/u, /位置|地点|地址|住址|所在地|location/u],
 ];
 

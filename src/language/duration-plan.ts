@@ -86,8 +86,9 @@ const scheduleText = (s: string) =>
     .replace(/这周/gu, '本周');
 
 export const asksOverlap = (q: string) => askOverlap.test(scheduleText(q));
+export const asksEndTime = (text: string) => question.test(text.trim().replace(/[？?]$/u, ''));
 
-const slotClock = (s: string) =>
+export const slotClock = (s: string) =>
   clock(s.replace(/^([\p{Script=Han}]{2})(\d\d?):([0-5]\d)$/u, '$1$2点$3分'));
 
 function availability(line: string, who: string, date: string) {
