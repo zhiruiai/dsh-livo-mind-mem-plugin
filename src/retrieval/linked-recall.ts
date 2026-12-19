@@ -14,6 +14,9 @@ import { revisionChain } from '../language/revision-chain.js';
 import { joinedLookup, joinedRule } from '../language/joined-rules.js';
 import { explicitFact } from '../language/explicit-facts.js';
 import { usageBalance } from '../language/usage-balance.js';
+import { eventCalculation } from '../language/event-calculation.js';
+import { ownerEvidence } from '../language/owner-evidence.js';
+import { connectedFact } from '../language/connected-facts.js';
 import { quantityAnswer } from '../language/quantities.js';
 import { measurement } from '../language/measurement.js';
 import { aliasAssignment } from '../language/alias-assignments.js';
@@ -46,7 +49,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const text = read.text.trim();
   if (
     text.length > 150 ||
-    !/谁|哪|何处|何时|几|什么|多少|多久|怎么称呼我|怎么叫我/u.test(text) ||
+    !/谁|哪|何处|何时|几|什么|多少|多久|怎么称呼我|怎么叫我|怎么(?:去)?(?:上班|上学)/u.test(text) ||
     requestsVerbatim(text) ||
     read.speaker !== read.subject ||
     read.audience.length !== 1 ||
@@ -69,6 +72,8 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     changedField(text, visible) ??
     revisedFact(text, visible) ??
     joinedRule(text, visible) ??
+    ownerEvidence(text, visible) ??
+    connectedFact(text, visible) ??
     explicitFact(text, visible) ??
     scopedAttribute(text, visible) ??
     aliasAssignment(text, visible) ??
@@ -78,6 +83,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     roleAssignment(text, visible) ??
     labelRoute(text, visible) ??
     pairedBinding(text, visible) ??
+    eventCalculation(text, visible) ??
     usageBalance(text, visible) ??
     quantityAnswer(text, visible) ??
     measurement(text, visible);
@@ -87,8 +93,8 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     link.evidence.some((row) => !currentPeriod(row.value, row.at, read.at))
   )
     return 'unavailable' as const;
-  // Arithmetic needs a complete ledger. Scoping only to the quoted
-  // amounts could miss a withdrawal or a second set of rates.
+  // Arithmetic needs a complete ledger. For a scoped pair check every
+  // mention of its anchors and every row from the first premise onward.
   const archive = engine.completeLookupSources(
     read,
     link.anchors ? { anchors: link.anchors, includeSince: link.includeSince } : undefined,

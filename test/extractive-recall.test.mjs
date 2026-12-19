@@ -86,6 +86,37 @@ test('a fresh memory question can recover one verbatim span from the same model'
   assert.equal(await f.run(), '不知道。');
 });
 
+test('a quoted span needs the right owner and the right clause, including a named distractor', async () => {
+  const ask = '我自己的吉他是什么颜色？';
+  for (const sources of [
+    ['我正在练吉他。', '和我一起练习的小周用的是一把蓝色的吉他。'],
+    ['我的吉他是原木色，小周的吉他是蓝色。'],
+    ['我的吉他用了蓝色的背带。'],
+    ['我自己的吉他是深蓝色。'],
+    ['我的吉他是蓝色，后来漆成了红色。'],
+    ['小周借了我的吉他，她的琴盒是蓝色。'],
+    ['朋友的吉他是蓝色的。'],
+  ]) {
+    const f = fixture({ ask, sources, extract: '蓝色' });
+    assert.equal(await f.run(), '不知道。', sources.join('/'));
+  }
+  const plain = fixture({
+    ask,
+    sources: ['我自己的吉他是蓝色的。', '小周的吉他是绿色。'],
+    extract: '蓝色',
+  });
+  assert.equal(await plain.run(), '蓝色');
+});
+
+test('extractive recovery checks title delimiters and refuses a substring of a title', async () => {
+  const ask = '我的诗集最后用了什么标题？';
+  const sources = ['我把诗集的标题改成了《北方的河》。'];
+  for (const extract of ['《北方的河》', '北方的河。'])
+    assert.equal(await fixture({ ask, sources, extract }).run(), '北方的河');
+  for (const extract of ['北方', '河', '《北方》', '《诗集》', '北方的河和别的'])
+    assert.equal(await fixture({ ask, sources, extract }).run(), '不知道。');
+});
+
 test('a span alone cannot validate another person, an obsolete fact, a partial number or a negation', async () => {
   for (const [sources, extract] of [
     [['我去工坊乘二十一路。', '我朋友去工坊乘十六路。'], '十六路'],

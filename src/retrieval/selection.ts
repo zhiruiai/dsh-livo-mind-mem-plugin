@@ -173,7 +173,9 @@ export async function selectMemory({
     const linkQuestion =
       Boolean(reminderLookup(read.text)) ||
       joinedLookup(read.text) ||
-      (/谁|哪|何处|多少|什么|几|怎么称呼我|怎么叫我|\d.*何时/u.test(read.text) &&
+      (/谁|哪|何处|多少|什么|几|怎么称呼我|怎么叫我|怎么(?:去)?(?:上班|上学)|\d.*何时/u.test(
+        read.text,
+      ) &&
         factualQuestion(read.text, true));
     if (lookup || linkQuestion) {
       const query = live ? { ...read, at: Date.now() } : read;

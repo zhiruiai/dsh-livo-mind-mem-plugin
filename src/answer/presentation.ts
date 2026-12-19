@@ -14,6 +14,7 @@ import { chineseDay, personalRecord, timeField } from '../language/personal-reco
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import { usageBalance } from '../language/usage-balance.js';
+import { eventCalculation } from '../language/event-calculation.js';
 import { quantityAnswer } from '../language/quantities.js';
 import { measurement } from '../language/measurement.js';
 
@@ -249,7 +250,10 @@ export function renderMemoryContext(
     if (fact?.question !== text.trim()) return quotes;
     const rows = sources.map((e) => ({ value: e.quote!, at: Number(e.at) }));
     const computed =
-      usageBalance(text, rows) ?? quantityAnswer(text, rows) ?? measurement(text, rows);
+      eventCalculation(text, rows) ??
+      usageBalance(text, rows) ??
+      quantityAnswer(text, rows) ??
+      measurement(text, rows);
     if (computed && computed.answer === fact.answer) {
       const derived =
         quotes + '\n依据上述规则计算：' + computed.calculation + '，结果为' + literal(fact.answer);

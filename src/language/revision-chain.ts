@@ -117,6 +117,33 @@ function material(q: string): Field | undefined {
 }
 
 const weekday = '(?:周|星期|礼拜)[一二三四五六日天]';
+function correctedWeekday(q: string): Field | undefined {
+  const m = /^([\p{Script=Han}]{2,12}?)(?:定在|安排在|放在|是)(?:周|星期|礼拜)几$/u.exec(q);
+  if (!m || invalid.test(m[1]) || /同事|朋友|同学|室友|昨天|临时|可能|假设|原定/u.test(m[1]))
+    return;
+  const event = m[1];
+  const period = '(?:上午|下午|晚上|早上|中午)?';
+  return {
+    anchors: [event],
+    relevant: (s) => s.includes(event),
+    initial: exact(
+      '(?:我之前说|我原先说|我说|原本|原来)?' +
+        event +
+        '(?:原本|原来|最早)?(?:定在|安排在|放在|是)' +
+        weekday +
+        period,
+    ),
+    replacement: exact(
+      '(?:我(?:把)?(?:星期|日期|时间|日子)?(?:记岔|记错|说错)了[，,]|更正一下[，,])?' +
+        event +
+        '(?:其实是|实际是|改到|改成|调整到|最终定在)了?(' +
+        weekday +
+        ')' +
+        period +
+        '了?',
+    ),
+  };
+}
 function schedule(q: string): Field | undefined {
   const m = exact(
     '我(?:定|约|安排)?在?(?:周|星期|礼拜)几去给' +
@@ -169,19 +196,26 @@ export function revisionChain<T extends Source>(text: string, rows: T[]) {
   )
     return;
   const request = q.replace(/现在|最后|最终|目前|如今/u, '');
-  const field = meeting(request) ?? recount(request) ?? material(request) ?? schedule(request);
+  const dateChange = correctedWeekday(request);
+  const field =
+    meeting(request) ?? recount(request) ?? material(request) ?? schedule(request) ?? dateChange;
   if (!field) return;
   const relevant = rows
     .filter((r) => r.value.trim().replace(/[？?]$/u, '') !== q && field.relevant(r.value))
     .sort((a, b) => a.at - b.at);
   if (!relevant.length) return;
+  if (
+    field === dateChange &&
+    !relevant.some((r) => field.replacement.test(r.value.trim().replace(/[。.]$/u, '')))
+  )
+    return;
   // A cancellation can omit both the event and the venue. A newer
   // unqualified withdrawal invalidates the chain even across sessions.
   if (
     rows.some(
       (r) =>
         r.at >= relevant[0].at &&
-        /撤销|作废|撤回|别再提|不要再提|取消|另约|不算数|再改|又变|待定|还没定|未确定/u.test(
+        /撤销|作废|撤回|别再提|不要再提|取消|另约|不算数|再改|又变|待定|还没定|未确定|不对[，,。]|^(?:后来|其实|现在)?(?:改到|改为|改成|又改|是)(?:周|星期|礼拜)/u.test(
           r.value,
         ),
     )
