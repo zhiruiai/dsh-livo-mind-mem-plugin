@@ -21,7 +21,7 @@ import { scopedAttribute } from '../language/scoped-attributes.js';
 
 // Relative words in an observation expire on the local calendar, including
 // between selecting a source and delivering an answer after midnight.
-function currentPeriod(value: string, then: number, now: number) {
+function currentPeriod(value: string, then: number, now: number, sameWeek = false) {
   if (then > now) return false;
   const source = new Date(then),
     target = new Date(now);
@@ -32,7 +32,7 @@ function currentPeriod(value: string, then: number, now: number) {
     (source.getFullYear() !== target.getFullYear() || source.getMonth() !== target.getMonth())
   )
     return false;
-  if (/本周|这周|本星期|这个?星期|[本这]礼拜|^\s*我?周末/u.test(value)) {
+  if (sameWeek || /本周|这周|本星期|这个?星期|[本这]礼拜|^\s*我?周末/u.test(value)) {
     target.setHours(0, 0, 0, 0);
     target.setDate(target.getDate() - ((target.getDay() + 6) % 7));
     if (source < target) return false;
@@ -67,6 +67,8 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
         evidence: Observation[];
         anchors?: string[];
         calculation?: string;
+        scheduledMonth?: number;
+        sameWeek?: boolean;
         includeSince?: number;
       }
     | 'conflict'
@@ -90,7 +92,9 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   if (!link || link === 'conflict') return link;
   if (
     ('calculation' in link || link.includeSince !== undefined || joinedLookup(text)) &&
-    link.evidence.some((row) => !currentPeriod(row.value, row.at, read.at))
+    ((link.scheduledMonth !== undefined &&
+      new Date(read.at).getMonth() + 1 > link.scheduledMonth) ||
+      link.evidence.some((row) => !currentPeriod(row.value, row.at, read.at, link.sameWeek)))
   )
     return 'unavailable' as const;
   // Arithmetic needs a complete ledger. For a scoped pair check every

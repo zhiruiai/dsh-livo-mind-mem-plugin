@@ -19,18 +19,30 @@ const votes = [
 const query = '三份海报中，得票第二的是哪份？';
 
 async function ask(t, text, lines) {
+  const start = new Date(2024, 0, 3, 12).getTime();
   const engine = new MemoryEngine(':memory:');
   t.after(() => engine.close());
   const put = (value, at) =>
-    engine.write({ ...scope, text: value, at, id: String(at), captureEpisodes: 'conversation' });
+    engine.write({
+      ...scope,
+      text: value,
+      at: start + at,
+      id: String(at),
+      captureEpisodes: 'conversation',
+    });
   for (const [i, line] of lines.entries()) put(line, i + 1);
-  const read = { ...scope, text, at: 20 };
+  const read = { ...scope, text, at: start + 20 };
   const { result } = await selectMemory({ engine, read, mind: true, reasoner: false });
   return {
     result,
     put,
     verify: (extra) =>
-      verifyLinkedAnswer(engine, { ...read, ...extra }, result.evidence ?? [], 'question'),
+      verifyLinkedAnswer(
+        engine,
+        { ...read, ...extra, at: start + (extra?.at ?? 20) },
+        result.evidence ?? [],
+        'question',
+      ),
   };
 }
 
@@ -134,4 +146,91 @@ test('a recurring replacement needs the same device, part, period and year, incl
     assert.equal(derive(q, [line, lines[1]]), undefined, line);
   put('已经提前换了。', 21);
   assert.equal(verify({ at: 22 }), null);
+});
+
+test('all orders of a three-person comparison agree across statement order and direction', () => {
+  const names = ['小卫', '小白', '阿星'];
+  const roster = names.join('、') + '三人中，谁身高排第';
+  for (const a of names)
+    for (const b of names) {
+      if (a === b) continue;
+      const c = names.find((n) => n !== a && n !== b);
+      for (const x of [a + '比' + b + '高', b + '比' + a + '矮'])
+        for (const y of [b + '比' + c + '高', c + '比' + b + '矮']) {
+          for (const pair of [
+            [x, y],
+            [y, x],
+          ]) {
+            assert.deepEqual(
+              [1, 2, 3].map((rank) => derive(roster + rank + '？', pair)),
+              [a, b, c],
+            );
+          }
+        }
+    }
+});
+
+test('coincident, nested, disjoint and partially overlapping windows agree with counting minute slots', () => {
+  const stamp = (minutes) => new Date(minutes * 60000).toISOString().slice(11, 16);
+  const line = (owner, [l, r]) => '今天' + owner + stamp(l) + '到' + stamp(r) + '有空。';
+  const windows = [
+    [0, 30],
+    [10, 20],
+    [15, 45],
+    [30, 89],
+    [45, 90],
+    [1438, 1439],
+  ];
+  for (const a of windows)
+    for (const b of windows) {
+      const covered = Array.from({ length: a[1] - a[0] }, (_, i) => i + a[0]).filter(
+        (i) => i >= b[0] && i < b[1],
+      );
+      const rows = [line('我', a), line('阿松', b)];
+      assert.equal(
+        derive('今天我和阿松同时有空多久？', rows),
+        covered.length + '分钟',
+        rows.join(' '),
+      );
+    }
+});
+
+test('an unnamed override cannot leave a share or availability answer live', async (t) => {
+  for (const [q, lines, updates] of [
+    [
+      '本次团建的场地费我该出多少钱？',
+      ['本次团建，场地费共300元。', '本次团建的场地费我们三人平摊。'],
+      ['这笔钱我不用出。', '这笔钱由我全部承担。', '这笔钱由对方全包了。'],
+    ],
+    [
+      '周五我和阿岚同时有空多久？',
+      ['周五我下午一点到四点有空。', '周五阿岚14:30到16:15有空。'],
+      ['我当天不能参加了。', '那个时候我已经有安排了。'],
+    ],
+  ]) {
+    for (const update of updates) {
+      const { verify, put } = await ask(t, q, lines);
+      assert.ok(verify());
+      put(update, 21);
+      assert.equal(verify({ at: 22 }), null, update);
+      assert.equal(derive(q, [lines[0], update, lines[1]]), undefined, update);
+    }
+  }
+});
+test('a weekday without a week number cannot carry a window into next week', async (t) => {
+  const { verify } = await ask(t, '周五我和阿岚同时有空多久？', [
+    '周五我下午一点到四点有空。',
+    '周五阿岚14:30到16:15有空。',
+  ]);
+  assert.equal(verify(), '90分钟');
+  assert.equal(verify({ at: 8 * 86400000 }), null);
+});
+
+test('a past first replacement cannot be presented as an upcoming replacement', async (t) => {
+  const { verify } = await ask(t, '我下次几月换净水器滤芯？', [
+    '我家净水器今年一月换了滤芯。',
+    '净水器滤芯每两个月换一次。',
+  ]);
+  assert.equal(verify(), '3月');
+  assert.equal(verify({ at: 180 * 86400000 }), null);
 });

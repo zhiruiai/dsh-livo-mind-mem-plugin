@@ -80,16 +80,9 @@ function planned<T extends Source>(text: string, rows: T[]) {
     if (at === a.at || at === b.at || unsettled.test(value) || blocked(value)) return;
     if (op === 'subtract' && /损耗|损坏|丢|扔|送人|送给|借出|废弃|浪费|报废|坏了/u.test(value))
       return;
-    if (
-      op === 'overlap' &&
-      /没空|没时间|有事|走不开|不方便|去不了|来不了|不行了|不去了|不开了|不参加/u.test(value)
-    )
-      return;
-    if (
-      op === 'divide' &&
-      /分摊|平摊|均摊|均分|各付|加钱|多付|另付|免费|优惠|打折|退出|加入/u.test(value)
-    )
-      return;
+    // The payer, dates or schedule can be withdrawn without restating any
+    // anchor. Require an uninterrupted pair for these time-sensitive plans.
+    if (op === 'divide' || op === 'overlap' || op === 'month') return;
     // A short or empty package can be reported without repeating the item name.
     if (
       op === 'multiply' &&
@@ -104,6 +97,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
     return {
       ...proof,
       answer,
+      scheduledMonth: left + right,
       calculation: left + '月 + ' + right + '个月 = ' + (left + right > 12 ? '次年' : '') + answer,
     };
   }
@@ -113,6 +107,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
     return {
       ...proof,
       answer,
+      sameWeek: true,
       calculation: 'max(0, ' + clock(left) + ' − ' + clock(right) + ') = ' + answer,
     };
   }
