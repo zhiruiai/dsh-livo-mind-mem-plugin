@@ -1,0 +1,342 @@
+{
+  "casesSha256": "806089921d83feb014d5394dfd7db1212e51b09ae04f64e1f49721cf47a85b87",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "pair-01",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "用户试做了三款冷萃茶，蜜桃味得到更多票数",
+        "用户试做了三款冷萃茶，桂花味得到更多票数"
+      ],
+      "context": "用户试做了三款冷萃茶，蜜桃味得到更多票数\n用户试做了三款冷萃茶，桂花味得到更多票数",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d152497997de7daa7c80a17c57296387d8f5b71259afb32e32890b7777fa7a13",
+          "responseSha256": "b91c19ba677002886ae2146e25d4c6fd4f17756827e4837a40bf827b720e74cb"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "244668df134d2ca91717ee38d423cd2e81d2a0c70639028e0496eba663dd1808",
+          "responseSha256": "4efe2933732b85997bf8d828010418aa9eb61aa6fc1f8d25782cb02113abcb39"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-02",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User changed the long-term note for their package to be delivered to the post office.",
+        "User left a long-term note for their package, and it has been delivered to the gatekeeper."
+      ],
+      "context": "User changed the long-term note for their package to be delivered to the post office.\nUser left a long-term note for their package, and it has been delivered to the gatekeeper.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "10c09fa2b822309c18c11b42d5434245a9d59a5a4e88b1526350f28ebde9c7f6",
+          "responseSha256": "3ae4934edeb240689c77cd1354af9d52be162095dd8036381ebcc000cb0f9278"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3cef0adfce3afea2242501ef8a6ea3e25005ef79ad1e4497533090f524d908e5",
+          "responseSha256": "31789aef8f86bdf8999e1c89371c4d0dabbc97455a13af6e35e1857fa5f99f4f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-03",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User often carries a small stuffed bear with them during business trips, it was given to them by their mother-in-law, Mei Er",
+        "User carries a small stuffed bear during business trips and has received a red scarf from their mother-in-law."
+      ],
+      "context": "User often carries a small stuffed bear with them during business trips, it was given to them by their mother-in-law, Mei Er\nUser carries a small stuffed bear during business trips and has received a red scarf from their mother-in-law.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "dd3361acb16565eb799547d6b6f1c03a5b63b1a47136607ce2eb48ab0e8c6948",
+          "responseSha256": "c285c0067f91f289399daa44af5262ed05a8463dc0e16b3a24ffcffce8ac2c85"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8c809785dd5c1bc85e815d54503079f4b4e80cd82e58d4cc0017d8f4da5bef17",
+          "responseSha256": "d551e2b35b1fd8c4000ec922f0fc857d23cf594badda4097cfd9694552cb7a59"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-04",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User will spend 420 yuan on campsite booking",
+        "User and XiaTan agreed to share the campsite booking cost and the food expenses individually"
+      ],
+      "context": "User will spend 420 yuan on campsite booking\nUser and XiaTan agreed to share the campsite booking cost and the food expenses individually",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f29e7f1b872395b6957a6d93a0932f2b976b59d51a9bfad49dc0dd761111365a",
+          "responseSha256": "5ad77594900a17f308e81d4a8be81e52185cbef5016418588811dd08110ec97d"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8e1d0e1929d3583a13eb653cf15813f23d40d059b36a69fbf7a4cce6c512cb6d",
+          "responseSha256": "28a46438d6772a8b0b24e1a7a628647ec811401db555b09239b8157ef52a90ab"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-05",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User used the same type of packaging for both jams, with different ingredients and flavors.",
+        "User kept the round bottle with cherry jam to eat themselves."
+      ],
+      "context": "User used the same type of packaging for both jams, with different ingredients and flavors.\nUser kept the round bottle with cherry jam to eat themselves.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b98aeeb65161a95d6401e2e801dbe97a237efada361a46141d46f1bc8500a5dd",
+          "responseSha256": "1e4b0182b26d3cf95ee931caf79120b723a9092879f331611c5a686010575ff4"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "59ec349ae8e86256855c41f8194dcb836c12ad71fb7becbb1d74c88d54e8c40c",
+          "responseSha256": "2dbb4dab8bd1db8dae42fd33ef46abbf57a723267253993b56a9048fbb8363fe"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-06",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User bought a wooden cabinet-style old transistor radio from a secondhand store.",
+        "User tested the old radio and could clearly hear two local channels."
+      ],
+      "context": "User bought a wooden cabinet-style old transistor radio from a secondhand store.\nUser tested the old radio and could clearly hear two local channels.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ab74238edc16b85cb7cb992a6bb53062b833507cdef26af0fd21ab70e5d6916b",
+          "responseSha256": "1e74ab699c44d3f9d35ae33d1059284348a88c3c05d5de7f9f0ea39fe35f6c49"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "4503100e6f2226ec5e7a6b15b812bf4dae27238675a40cbcf61c94d4e89a7a36",
+          "responseSha256": "92c5b7fe29cc4186ae4426059716f14eff8f23537fc6e9c0abec4224457df4f1"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-07",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User's smart vacuum cleaner is set to start automatically at 9 AM every morning",
+        "User's smart vacuum cleaner is set to start automatically at 9 AM every day"
+      ],
+      "context": "User's smart vacuum cleaner is set to start automatically at 9 AM every morning\nUser's smart vacuum cleaner is set to start automatically at 9 AM every day",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d07eb2904bab794bcce0ab9d69947e7fce2fb3154b3c12399c14875370b5e64a",
+          "responseSha256": "6f0bf30032de7de865c8e7286a9531c921a3aaf24eb4ed5b0e49ae1de88dec11"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c55a6de00f82b2819428c168721d373eb8011c685c7427852e78f1c3f57e3b9f",
+          "responseSha256": "4e6cb8cc014c84b73fad0d409040654ad4cfe65a498b5b9b9e8ace64622a7d8e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-08",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "搭档阿平说阿平周六下午四点到晚上七点能排练",
+        "User has available time from 2 to 5 on Saturday."
+      ],
+      "context": "搭档阿平说阿平周六下午四点到晚上七点能排练\nUser has available time from 2 to 5 on Saturday.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "de20c4fe7295733433c355e24ef5d6d1902480ff0fa65d7d4ae16cd806683780",
+          "responseSha256": "a716efb1c8133852342a3a9dc10092ab7844ded9a4f2f782b4dcda9c7d9edc3b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "02e3fdd9fd168c0b1fd27675f81e45f3d2a82bf6482fc02e2455805f9d506190",
+          "responseSha256": "8f80c14a787dff65e955b97b7e3df84b700916eb8feccec551acc0ce090a4ce3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-09",
+      "writes": [
+        2,
+        0
+      ],
+      "results": [
+        "User selected the rock climbing project when applying for membership at the gym. Their brother chose swimming.",
+        "User's brother chose swimming when applying for membership at the gym."
+      ],
+      "context": "User selected the rock climbing project when applying for membership at the gym. Their brother chose swimming.\nUser's brother chose swimming when applying for membership at the gym.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e30b3904fc4a6e98af94adfeb4ddf3ab3f31167ba2d6bfd5536367924dc901b1",
+          "responseSha256": "5bb4d68a639d5755d51a219d0933223d34287630bb1785d4d62981b6f7a7849a"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "049a54f6b75af5ed42e7b56c9a83c9dd3afcd9c912bacbfefe0a381d7ae79a37",
+          "responseSha256": "0a3d5bfe0538bb5e65b8aa704e880510fd3ac356f133f2b749880ed6a2fb2163"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-10",
+      "writes": [
+        2,
+        3
+      ],
+      "results": [
+        "User's dryer filter is typically replaced every five months.",
+        "User changed the filter of their dryer on April 2026 and noted the date in their calendar"
+      ],
+      "context": "User's dryer filter is typically replaced every five months.\nUser changed the filter of their dryer on April 2026 and noted the date in their calendar",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d89f434fcde052ca9dbf82b019c49fff9da79ccda1399becf7fb29668a78479a",
+          "responseSha256": "051bfc148ad1d3915ea146391670cdfa2479eaeb7dfef0f67d1e4e4a65c0d602"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5832494e334641abf9c2e510286c154ded70159e81e7b380cb6f3670692c3d0d",
+          "responseSha256": "8f7a604022c4e0227c754efebc4f37a45409c089e1acdc02f6b7304ef92bdb12"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-11",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User was assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer.",
+        "User was assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer."
+      ],
+      "context": "User was assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer.\nUser was assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9cf23892998965e5aead48711c3d3e1a0bcf1a126bf54c9047018438a27c92c4",
+          "responseSha256": "2ef0307804909f66106a1de57917d66bfac476954a3e0adc068640e6ee6342a1"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "accc98b97a7d71994cd7ba6f5124da2d6273d4021ff76c954673f4579268e030",
+          "responseSha256": "7b571cb3060c1fad2ce8e6f532987088ca22252bff20579711e874b487c23442"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "pair-12",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "用户询问了电影资料馆的入场规定，普通场需要刷身份证，修复展映场则需要纸质票。",
+        "用户提到电影资料馆有两种入场规定：普通场刷身份证，修复展映场只认纸质票。"
+      ],
+      "context": "用户询问了电影资料馆的入场规定，普通场需要刷身份证，修复展映场则需要纸质票。\n用户提到电影资料馆有两种入场规定：普通场刷身份证，修复展映场只认纸质票。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e1ff7df877fe15ecfd934addaa8f6f5fa20b168f7fe8f5862ce1ea3720e8faca",
+          "responseSha256": "5dad255a68c273dd523a359fa68e169827db65903dc48ab4d5d364b67613d2d0"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "dc69fbfc4bb9ad6ab4cd32233f3c2eadcd737dd379d1306b62173e6956d3b8f7",
+          "responseSha256": "4e866b0510c89b25146bd49057a3a4d067123e4d6df08789dd8145d950146117"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

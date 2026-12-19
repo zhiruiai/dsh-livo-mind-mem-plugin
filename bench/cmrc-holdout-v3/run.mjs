@@ -33,7 +33,11 @@ globalThis.fetch=async function(input,init) {
   transport.requests++;
   let response;
   try { response=await nativeFetch(input,init); }
-  catch(e) { transport.fetchErrors++; throw e; }
+  catch(e) {
+    transport.fetchErrors++;
+    if (protocol.observePassages) console.error(e?.name, e?.cause?.code);
+    throw e;
+  }
   if (!response.ok) transport.non2xx++;
   try { await verifyEmbeddings(response,init.body,dims); }
   catch (error) { transport.bodyErrors++; throw error; }

@@ -13,7 +13,10 @@ root = Path(__file__).resolve().parent
 previous = root.parent / "perltqa-rc35"
 dist = root.parents[1] / "dist"
 runner = root.parent / "cmrc-holdout-v3" / "run.mjs"
-candidate_sha = "cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436"
+archives = {
+    36: "cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436",
+    37: "582cbefe917cf515e0658e62521e56c9e89aa4c894fcd828f5e48587e315f53e",
+}
 
 
 def encode(data):
@@ -85,10 +88,12 @@ if not __debug__:
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("mode", choices=("auto", "explicit"))
 parser.add_argument("archive", type=Path)
+parser.add_argument("--rc", type=int, choices=archives, default=36)
 parser.add_argument("--resume", action="store_true", help="Reuse fully validated batches for this exact build.")
 parser.add_argument("--workers", type=int, choices=(1, 2), default=2)
 args = parser.parse_args()
-assert digest(args.archive.read_bytes()) == candidate_sha, "Wrong RC36 archive"
+candidate_sha = archives[args.rc]
+assert digest(args.archive.read_bytes()) == candidate_sha, f"Wrong RC{args.rc} archive"
 base = (previous / "mixed.protocol.json").read_text(encoding="utf8").encode()
 protocol = json.loads(base)
 prior = json.loads((previous / "mixed.results.json").read_bytes())
@@ -103,9 +108,11 @@ mem0 = json.loads(baseline)
 assert mem0["inputs"] == digest(inputs)
 assert digest(encode(mem0["rows"])) == prior["arms"]["mem0"]["rows_sha256"]
 config = dict(protocol, candidate_sha256=candidate_sha, observePassages=True,
-              comparison=f"RC36 {args.mode} vs fixed RC35 Mem0 OSS 3.3.1 raw ranking",
+              comparison=f"RC{args.rc} {args.mode} vs fixed RC35 Mem0 OSS 3.3.1 raw ranking",
               importDialogueIds=dialogues if args.mode == "explicit" else [])
-work = dist / "perlt36" / args.mode
+work = dist / f"perlt{args.rc}" / args.mode
+report = root.parent / f"perltqa-rc{args.rc}"
+report.mkdir(exist_ok=True)
 work.mkdir(parents=True, exist_ok=True)
 with ThreadPoolExecutor(max_workers=args.workers) as pool:
     batches = list(pool.map(run_batch, range(0, 32, 4)))
@@ -128,5 +135,5 @@ result = json.loads((work / "mixed.results.json").read_bytes())
 assert result["arms"]["mem0"] == prior["arms"]["mem0"]
 result.update(mode=args.mode, inputs_sha256=digest(inputs), base_protocol_sha256=prior["protocol_sha256"],
               dialogue_sources=len(dialogues), dialogue_sources_observed=len(observed.intersection(dialogues)))
-(root / f"{args.mode}.results.json").write_bytes((json.dumps(result, indent=2) + "\n").encode())
+(report / f"{args.mode}.results.json").write_bytes((json.dumps(result, indent=2) + "\n").encode())
 print(result["overall"], "observed dialogues", result["dialogue_sources_observed"])

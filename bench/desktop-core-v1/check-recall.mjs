@@ -16,7 +16,8 @@ const archive = async (suite) => {
 
 const rc28 = '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f';
 const rc32 = 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32';
-for (const suite of [9, 10, 11, 12, 13, 14, 15]) {
+const receiptBuild = 'd2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b';
+for (const suite of [9, 10, 11, 12, 13, 14, 15, 16]) {
   const root = 'desktop-core-v' + suite + '/';
   const cases = await load(root + 'cases');
   const gold = await load(root + 'gold');
@@ -25,7 +26,13 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15]) {
   assert.equal(protocol.goldSha256, sha(await read(root + 'gold')));
   assert.equal(
     protocol.baselineSha256,
-    suite === 13 ? rc32 : suite === 11 || suite === 12 ? rc28 : await archive(suite - 1),
+    suite === 16
+      ? receiptBuild
+      : suite === 13
+        ? rc32
+        : suite === 11 || suite === 12
+          ? rc28
+          : await archive(suite - 1),
   );
   assert.equal(cases.length, protocol.cases);
   assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
@@ -60,6 +67,8 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15]) {
       'desktop-core-validation/rc36-v15-development',
       'cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436',
     ]);
+  if (suite === 15)
+    runs.push(['development', 'desktop-core-validation/rc37-v15-development', await archive(16)]);
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);
@@ -93,7 +102,8 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15]) {
       sizes[category]++;
       correct[category] += Number(ok);
     }
-    assert.ok(Object.values(sizes).every((n) => n === protocol.cases / 3));
+    if (suite === 16) assert.deepEqual(sizes, { updates: 3, reasoning: 6, stable: 3 });
+    else assert.ok(Object.values(sizes).every((n) => n === protocol.cases / 3));
     assert.equal(
       report.correct,
       Object.values(correct).reduce((n, v) => n + v, 0),

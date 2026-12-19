@@ -30,16 +30,21 @@ for (const mode of ['mixed', 'semantic']) {
   assert.equal(data.overall.questions, protocol.questions);
   verifyCounts(data);
 }
-const imported = load('../perltqa-rc36/explicit.results');
-const automatic = load('../perltqa-rc36/auto.results');
-for (const data of [automatic, imported]) {
+function chinese(rc, mode) {
+  const data = load('../perltqa-rc' + rc + '/' + mode + '.results');
+  assert.equal(data.mode, mode);
   assert.equal(data.base_protocol_sha256, zh.protocol_sha256);
   assert.equal(data.inputs_sha256, load('../perltqa-rc35/mixed.protocol').inputs_sha256);
   assert.equal(data.overall.questions, zh.overall.questions);
   assert.deepEqual(data.arms.mem0, zh.arms.mem0);
-  assert.equal(data.arms.candidate.artifact, load('../desktop-core-validation/rc36-matrix').sha256);
+  const archive = load('../desktop-core-validation/rc' + rc + '-matrix').sha256;
+  assert.equal(data.arms.candidate.artifact, archive);
   verifyCounts(data);
+  return data;
 }
+for (const rc of [36, 37]) chinese(rc, 'auto');
+chinese(36, 'explicit');
+const imported = chinese(37, 'explicit');
 function verifyCounts(data) {
   const sections = Object.values(data.sections);
   assert.equal(
@@ -98,7 +103,7 @@ const mint = '#56e1bf',
 const parts = [
   `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="536" viewBox="0 0 960 536" role="img" aria-labelledby="title desc">
 <title id="title">公开题集 · 证据检索</title>
-<desc id="desc">MindMem RC36 和 Mem0 OSS 3.3.1 在相同检索预算下的命中率。所有横条从零开始。</desc>
+<desc id="desc">MindMem RC37 和 Mem0 OSS 3.3.1 在相同检索预算下的命中率。所有横条从零开始。</desc>
 <rect width="960" height="536" rx="24" fill="#0d1a2b"/>
 <g font-family="Inter, Segoe UI, -apple-system, BlinkMacSystemFont, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#f3f7ff">
 <g transform="translate(32 25)" stroke="${mint}" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -106,7 +111,7 @@ const parts = [
 </g>
 <text x="87" y="52" font-size="26" font-weight="700">证据检索</text>
 <text x="214" y="51" font-size="16" fill="#b4c2d9" letter-spacing="2">RETRIEVAL</text>
-<circle cx="547" cy="43" r="6" fill="${mint}"/><text x="563" y="50" font-size="19" font-weight="600">MindMem RC36</text>
+<circle cx="547" cy="43" r="6" fill="${mint}"/><text x="563" y="50" font-size="19" font-weight="600">MindMem RC37</text>
 <circle cx="744" cy="43" r="6" fill="${lilac}"/><text x="760" y="50" font-size="19" font-weight="600">Mem0 OSS 3.3.1</text>`,
 ];
 for (const [i, [label, method, n, plugin, mem0]] of rows.entries()) {
@@ -128,7 +133,7 @@ for (const [i, [label, method, n, plugin, mem0]] of rows.entries()) {
 }
 parts.push('</g>', '</svg>', '');
 const svg = parts.join('\n');
-const target = '../../docs/benchmarks-rc36.svg';
+const target = '../../docs/benchmarks-rc37.svg';
 if (process.argv.includes('--write')) writeFileSync(file(target), svg);
 else assert.equal(read(target), svg, 'refresh with --write');
-console.log('RC36 retrieval figure and cross-checks OK');
+console.log('RC37 retrieval figure and cross-checks OK');

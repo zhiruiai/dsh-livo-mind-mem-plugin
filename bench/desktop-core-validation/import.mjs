@@ -1,4 +1,4 @@
-// node import.mjs DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json
+// node import.mjs DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json [--exchange]
 // Use the Chinese preset and a local Qwen reader. Each turn starts a new DSH process.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -11,7 +11,9 @@ import { promisify } from 'node:util';
 import { noEvidence } from '../../scripts/chinese-evidence-check.mjs';
 import { sessionEvidence } from '../../scripts/chinese-followup-smoke.mjs';
 
-const [bin, tgz, expected, output] = process.argv.slice(2);
+const [bin, tgz, expected, output, option] = process.argv.slice(2);
+assert(!option || option === '--exchange');
+const exchange = option === '--exchange';
 assert(bin && tgz && expected && output, 'Expected DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json');
 const cli = await realpath(bin);
 const archive = resolve(tgz);
@@ -82,16 +84,20 @@ try {
     turns.push(row);
     return row;
   }
-  const quote = '许青：我的画展下周在松风美术馆开幕。';
-  const question = '许青的画展在哪家美术馆开幕？';
-  const capture = await turn('import', '记忆导入对话\n2026-12-01\n' + quote + '\n沈明：我会去看你的画展。');
+  const quote = exchange
+    ? '许青：春展最后选定的场地是哪儿？\n沈明：松风美术馆。'
+    : '许青：我的画展下周在松风美术馆开幕。';
+  const question = exchange ? '春展最后选定的场地是哪儿？' : '许青的画展在哪家美术馆开幕？';
+  const text = exchange ? '2026年12月1日下午3点\n' + quote
+    : '2026-12-01\n' + quote + '\n沈明：我会去看你的画展。';
+  const capture = await turn('import', '记忆导入对话\n' + text);
   const recall = await turn('recall', question);
   const erased = await turn('erase', '/mindmem forget all');
   const again = await turn('after-erase', question);
   const checks = {
     acknowledged: capture.reply === '已记下。' && capture.observations === 1 && capture.states === 0,
     independentSessions: sessions.size === 3,
-    attributed: recall.memory.includes(quote),
+    attributed: quote.split('\n').every(line => recall.memory.includes(line)),
     answer: recall.reply.includes('松风美术馆') && !noEvidence(recall.reply),
     erased: /^Erased [1-9]/u.test(erased.reply) && erased.observations === 0 && erased.states === 0,
     noInjection: again.memory === '',

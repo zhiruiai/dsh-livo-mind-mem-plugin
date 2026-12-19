@@ -1,0 +1,122 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "d2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b",
+  "casesSha256": "806089921d83feb014d5394dfd7db1212e51b09ae04f64e1f49721cf47a85b87",
+  "protocolSha256": "d040c978320eb5a0f114c416498505a765600c5412cfb9be33fe5d8e057f803b",
+  "reader": "qwen-1.5b",
+  "correct": 4,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "pair-01",
+      "answer": "蜜桃味",
+      "evidence": "用户先后说过（按时间顺序）：\"社团试做了三款冷萃，大家投完票，蜜桃味的票数比桂花味多。\"\n\"刚看到完整的冷萃投票结果，桂花味的票数比柚子味多。\"\n根据所选来源回答这一事实。",
+      "contextChars": 86,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-02",
+      "answer": "快递应放在快递柜。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给快递留了个长期备注，包裹都送到门卫室。\"\n\"老赶不上门卫下班，我把快递备注改了，今后的包裹都放快递柜。\"\n根据所选来源回答这一事实。",
+      "contextChars": 83,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-03",
+      "answer": "梅姨",
+      "evidence": "用户先后说过（按时间顺序）：\"出差经常带着一只小布熊，那是梅姨亲手缝了送我的。\"\n\"我妈还给那只小熊织了件红毛衣，快比熊本身还厚了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 81,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "pair-04",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"这次露营订了三晚，营位费总共四百二十块钱。\"\n\"我和小谭说好了，这回露营的营位费我俩平摊，吃的各自带。\"\n根据所选来源回答这一事实。",
+      "contextChars": 81,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-05",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我周末做了两种果酱，桑葚的装在方瓶里，杏子的装在圆瓶里。\"\n\"给文静寄走的果酱装在方瓶里，圆瓶的那瓶留着自己吃。\"\n根据所选来源回答这一事实。",
+      "contextChars": 86,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-06",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我从二手店淘了台老式收音机，木头外壳，拧旋钮调台的。\"\n\"今天试了下那台老收音机，能清楚收到两个本地台。\"\n根据所选来源回答这一事实。",
+      "contextChars": 82,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "pair-07",
+      "answer": "不知道。",
+      "evidence": "",
+      "contextChars": 0,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-08",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"和我搭档的阿平说，这周六他只有下午四点到晚上七点能排练。\"\n根据所选来源回答这一事实。",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-09",
+      "answer": "攀岩这个项目。",
+      "evidence": "问：在运动中心办会员时我选了哪个项目？\n答：攀岩这个项目。",
+      "contextChars": 29,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "pair-10",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我家烘干机今年四月刚换过一次滤芯，换完我把日期记在了日历上。\"\n\"售后说烘干机滤芯每隔五个月换一次。我准备按这个间隔来换。\"\n根据所选来源回答这一事实。",
+      "contextChars": 91,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-11",
+      "answer": "我现在负责摄影。",
+      "evidence": "用户先后说过（按时间顺序）：\"班里登记晚会志愿分工，我先选了签到，阿湛选了摄影。\"\n\"我跟阿湛把晚会的活儿对调了。现在他负责签到，我负责摄影。\"\n根据所选来源回答这一事实。",
+      "contextChars": 86,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "pair-12",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"电影资料馆有两种入场规定，普通场刷身份证，修复展映场只认纸质票。\"\n\"我周五在电影资料馆订的那场属于修复展映，难得能在大银幕上看到。\"\n根据所选来源回答这一事实。",
+      "contextChars": 96,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

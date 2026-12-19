@@ -353,6 +353,10 @@ __pycache__/
 !/bench/perltqa-rc36/README.md
 !/bench/perltqa-rc36/run.py
 !/bench/perltqa-rc36/*.results.json
+!/bench/perltqa-rc37/
+/bench/perltqa-rc37/*
+!/bench/perltqa-rc37/README.md
+!/bench/perltqa-rc37/*.results.json
 !/bench/desktop-core-validation/
 /bench/desktop-core-validation/*
 !/bench/desktop-core-validation/*.py
@@ -369,5 +373,6 @@ __pycache__/
 !/bench/desktop-core-validation/RC34.md
 !/bench/desktop-core-validation/RC35.md
 !/bench/desktop-core-validation/RC36.md
+!/bench/desktop-core-validation/RC37.md
 !/bench/desktop-core-validation/import.mjs
 /bench/desktop-core-validation/*-owner-limited.json

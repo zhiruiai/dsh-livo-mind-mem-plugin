@@ -8,6 +8,8 @@
 
 **RC36 复测。** 使用 [RC36 冻结提交](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/commit/0b58a817287dc8cb3fe6957cdd58e244c2c4bd42) 的编译产物重建索引，插件 JavaScript 指纹为 `413d1da7bf0b848e86608f1ee708a31e4a3cf5b6a0f0000d9a1b755163cc6623`。LongMemEval-S 的 470 份和 LoCoMo 的 10 份输出与 RC35 逐文件一致，包括每题的原话 ID 与顺序。Mem0 沿用同一份检索输出。下文英文检索成绩对这两个版本都成立。100 题短答只在 RC35 提交给阅读器一次。
 
+**RC37 复测。** 按[冻结的 RC37 源码](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/commit/89071a183d823e7e896bb97303f20dae4265132c)重建空库，复用已校验的英文向量，重新运行两套题集的插件检索。95 个 JavaScript 文件的统一换行指纹为 `d4eb48dcb15ae91843a1bb55b030bfc1cd83212ef5eddde959dd912554a00870`。480 份输出和前两版逐字节一致。Mem0 排名与 100 道问答沿用本页首测记录。
+
 ## LongMemEval-S · 会话和发言
 
 [ICLR 2025 论文](https://arxiv.org/abs/2410.10813) · [数据版本](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/blob/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_s_cleaned.json) · [上游筛选](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/retrieval/run_retrieval.py) · [上游评分器](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/retrieval/eval_utils.py)
@@ -106,4 +108,4 @@ node bench/international-rc35/reader.mjs
 python bench/international-rc35/official.py
 ```
 
-要验证 RC36 检索，在另一个干净工作目录将上文 `git archive` 的提交替换为 `0b58a817287dc8cb3fe6957cdd58e244c2c4bd42`，运行到 `score.mjs` 为止。在两个目录分别计算 `dist/int29/{语料}/dsh/{代码指纹}/*.json` 的 SHA-256，按历史序号比对。不要将 RC36 目录输入限定为 RC35 的问答核分脚本。
+要验证 RC36 或 RC37 的检索，在另一个干净工作目录将上文 `git archive` 的提交替换为 `0b58a817287dc8cb3fe6957cdd58e244c2c4bd42` 或 `89071a183d823e7e896bb97303f20dae4265132c`，运行到 `score.mjs` 为止。在两个目录分别计算 `dist/int29/{语料}/dsh/{代码指纹}/*.json` 的 SHA-256，按历史序号比对。不要将复测目录输入限定为 RC35 的问答核分脚本。

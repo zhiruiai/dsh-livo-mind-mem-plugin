@@ -1,0 +1,121 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "806089921d83feb014d5394dfd7db1212e51b09ae04f64e1f49721cf47a85b87",
+  "protocolSha256": "d040c978320eb5a0f114c416498505a765600c5412cfb9be33fe5d8e057f803b",
+  "reader": "qwen-1.5b",
+  "correct": 1,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "pair-01",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户试做了三款冷萃茶，蜜桃味得到更多票数\n用户试做了三款冷萃茶，桂花味得到更多票数",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser changed the long-term note for their package to be delivered to the post office.\nUser left a long-term note for their package, and it has been delivered to the gatekeeper.",
+      "contextChars": 184,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-03",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser often carries a small stuffed bear with them during business trips, it was given to them by their mother-in-law, Mei Er\nUser carries a small stuffed bear during business trips and has received a red scarf from their mother-in-law.",
+      "contextChars": 243,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-04",
+      "answer": "420 yuan",
+      "evidence": "相关历史记录：\nUser will spend 420 yuan on campsite booking\nUser and XiaTan agreed to share the campsite booking cost and the food expenses individually",
+      "contextChars": 145,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser used the same type of packaging for both jams, with different ingredients and flavors.\nUser kept the round bottle with cherry jam to eat themselves.",
+      "contextChars": 161,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser bought a wooden cabinet-style old transistor radio from a secondhand store.\nUser tested the old radio and could clearly hear two local channels.",
+      "contextChars": 157,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "pair-07",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's smart vacuum cleaner is set to start automatically at 9 AM every morning\nUser's smart vacuum cleaner is set to start automatically at 9 AM every day",
+      "contextChars": 163,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-08",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\n搭档阿平说阿平周六下午四点到晚上七点能排练\nUser has available time from 2 to 5 on Saturday.",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-09",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser selected the rock climbing project when applying for membership at the gym. Their brother chose swimming.\nUser's brother chose swimming when applying for membership at the gym.",
+      "contextChars": 189,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-10",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's dryer filter is typically replaced every five months.\nUser changed the filter of their dryer on April 2026 and noted the date in their calendar",
+      "contextChars": 158,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-11",
+      "answer": "签到在班级聚会的任务。",
+      "evidence": "相关历史记录：\nUser was assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer.\nUser was assigned to sign in at the class party volunteer, and assigned to sign in at the class party volunteer.",
+      "contextChars": 287,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "pair-12",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户询问了电影资料馆的入场规定，普通场需要刷身份证，修复展映场则需要纸质票。\n用户提到电影资料馆有两种入场规定：普通场刷身份证，修复展映场只认纸质票。",
+      "contextChars": 83,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
