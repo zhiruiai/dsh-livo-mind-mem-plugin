@@ -1,4 +1,4 @@
-// node import.mjs DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json [--exchange|--share|--overlap]
+// node import.mjs DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json [--exchange|--share|--overlap|--elapsed|--capacity|--scope]
 // Use the Chinese preset and a local Qwen reader. Each turn starts a new DSH process.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -12,9 +12,13 @@ import { noEvidence } from '../../scripts/chinese-evidence-check.mjs';
 import { sessionEvidence } from '../../scripts/chinese-followup-smoke.mjs';
 
 const [bin, tgz, expected, output, option] = process.argv.slice(2);
-assert(!option || ['--exchange', '--share', '--overlap'].includes(option));
-const withdrawal = option === '--share' || option === '--overlap';
+assert(
+  !option ||
+    ['--exchange', '--share', '--overlap', '--elapsed', '--capacity', '--scope'].includes(option),
+);
+const erasePlan = ['--elapsed', '--capacity', '--scope'].includes(option);
 const exchange = option === '--exchange';
+const withdrawal = option && !exchange;
 assert(bin && tgz && expected && output, 'Expected DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json');
 const cli = await realpath(bin);
 const archive = resolve(tgz);
@@ -64,11 +68,12 @@ try {
   ];
   const sessions = new Set(), turns = [];
   async function turn(name, prompt) {
-    const events = (await call(...args, prompt)).split(/\r?\n/u).map(line => JSON.parse(line));
-    const final = events.find(e => e.type === (name === 'erase' ? 'command' : 'final'));
+    const events = (await call(...args, prompt)).split(/\r?\n/u).map((line) => JSON.parse(line));
+    const erase = prompt === '/mindmem forget all';
+    const final = events.find((e) => e.type === (erase ? 'command' : 'final'));
     assert(final, 'Missing terminal DSH event for ' + name);
     const row = { name, prompt, reply: final.text.trim() };
-    if (name !== 'erase') {
+    if (!erase) {
       assert(final.sessionId);
       sessions.add(final.sessionId);
       Object.assign(row, await sessionEvidence(logs, final.sessionId));
@@ -84,6 +89,81 @@ try {
     }
     turns.push(row);
     return row;
+  }
+  async function checkErasedPlan(name, one, two, question, answer, formula) {
+    const start = sessions.size;
+    const a = await turn(name + '-first', one);
+    const b = await turn(name + '-second', two);
+    const before = await turn(name + '-before', question);
+    const erased = await turn(name + '-erase', '/mindmem forget all');
+    const after = option === '--scope' ? undefined : await turn(name + '-after', question);
+    const common = {
+      [name + '.independentSessions']: sessions.size === start + (after ? 4 : 3),
+      [name + '.bothWritten']: a.observations === 1 && b.observations === 2,
+      [name + '.erased']:
+        /^Erased [1-9]/u.test(erased.reply) && erased.observations === 0 && erased.states === 0,
+    };
+    if (!after)
+      return {
+        ...common,
+        [name + '.noInjection']: before.memory === '',
+        [name + '.abstained']:
+          noEvidence(before.reply) &&
+          !/(?:[\d一二两三四五六七八九十百]+个?)(?:小时|分钟)/u.test(before.reply),
+      };
+    return {
+      ...common,
+      [name + '.injectedBefore']: [one, two, formula, answer].every((s) =>
+        before.memory.includes(s),
+      ),
+      [name + '.correctBefore']: before.reply.replace(/[。.]$/u, '') === answer,
+      [name + '.noMemoryAfter']: after.memory === '',
+      [name + '.abstainedAfter']: noEvidence(after.reply) && !after.reply.includes(answer),
+    };
+  }
+  async function checkErasedPlans() {
+    if (option === '--scope')
+      return {
+        ...(await checkErasedPlan(
+          'room',
+          '客厅的空调19:00启动。',
+          '卧室的空调21:00关机。',
+          '空调一共运行了多久？',
+        )),
+        ...(await checkErasedPlan(
+          'day',
+          '我昨天晚上七点打开空调。',
+          '我昨天晚上九点关掉空调。',
+          '今天空调一共运行了多久？',
+        )),
+      };
+    if (option === '--capacity')
+      return checkErasedPlan(
+        'posters',
+        '这批海报一共37张。',
+        '每个纸箱最多能装八张海报。',
+        '装完这批海报至少要几个纸箱？',
+        '5个纸箱',
+        '⌈37 ÷ 8⌉ = 5',
+      );
+    return {
+      ...(await checkErasedPlan(
+        'lamp',
+        '我打开书房台灯的时候，墙上的钟正好是晚上七点一刻。',
+        '我关掉书房台灯的时候，看了眼手机，是晚上九点四十分。',
+        '书房台灯从打开到关掉一共开了多少分钟？',
+        '145分钟',
+        '21:40 − 19:15 = 145分钟',
+      )),
+      ...(await checkErasedPlan(
+        'bag',
+        '我寄存行李的时候，手机上显示的是14:08。',
+        '我取回行李时看了下时间，已经是16:53了。',
+        '行李从寄存到取回一共用了多少分钟？',
+        '165分钟',
+        '16:53 − 14:08 = 165分钟',
+      )),
+    };
   }
   async function checkWithdrawal() {
     const [one,two,question,withdraw,old] = option === '--share' ? [
@@ -140,7 +220,11 @@ try {
     };
     return checks;
   }
-  const checks = withdrawal ? await checkWithdrawal() : await checkImport();
+  const checks = erasePlan
+    ? await checkErasedPlans()
+    : withdrawal
+      ? await checkWithdrawal()
+      : await checkImport();
   const report = { node: process.version, host, plugin, archiveSha256, model,
     ...(withdrawal && { reader: reader.baseURL, scenario: option.slice(2) }), turns, checks };
   await writeFile(output, JSON.stringify(report, null, 2) + '\n');

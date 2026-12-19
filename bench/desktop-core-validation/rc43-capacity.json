@@ -1,0 +1,63 @@
+{
+  "node": "v24.18.0",
+  "host": "0.2.2-rc.5",
+  "plugin": "0.13.0-rc.43",
+  "archiveSha256": "4ff97e1c6374e3f7ca003034bc6d01735622c04e36d4345418cf626ce433ce0d",
+  "model": "qwen-1.5b",
+  "reader": "http://127.0.0.1:19947/v1",
+  "scenario": "capacity",
+  "turns": [
+    {
+      "name": "posters-first",
+      "prompt": "这批海报一共37张。",
+      "reply": "37",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "posters-second",
+      "prompt": "每个纸箱最多能装八张海报。",
+      "reply": "已记下。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "posters-before",
+      "prompt": "装完这批海报至少要几个纸箱？",
+      "reply": "5个纸箱",
+      "memory": "相关原话：\"这批海报一共37张。\"\n\"每个纸箱最多能装八张海报。\"\n依据上述规则计算：⌈37 ÷ 8⌉ = 5，结果为\"5个纸箱\"",
+      "outputTokens": null,
+      "observations": 3,
+      "states": 2
+    },
+    {
+      "name": "posters-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s).",
+      "observations": 0,
+      "states": 0
+    },
+    {
+      "name": "posters-after",
+      "prompt": "装完这批海报至少要几个纸箱？",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 0
+    }
+  ],
+  "checks": {
+    "posters.independentSessions": true,
+    "posters.bothWritten": true,
+    "posters.erased": true,
+    "posters.injectedBefore": true,
+    "posters.correctBefore": true,
+    "posters.noMemoryAfter": true,
+    "posters.abstainedAfter": true
+  }
+}

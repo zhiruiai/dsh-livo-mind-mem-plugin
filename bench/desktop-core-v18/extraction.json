@@ -1,0 +1,342 @@
+{
+  "casesSha256": "fef29c84c60248b6a9cefda0c1ca6e67288027c6f6a86e70abc39b99f1ab9c68",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "dual-01",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "用户今天去图书馆办借书证，窗口到上午九点四十七分才叫到号",
+        "用户今天去图书馆办借书证，取号时看小票上面印着时间 09:18"
+      ],
+      "context": "用户今天去图书馆办借书证，窗口到上午九点四十七分才叫到号\n用户今天去图书馆办借书证，取号时看小票上面印着时间 09:18",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e86bedee77f060bf33e8abd2da865ba15c0c53734f6a3fe75f1909f2aad3de1b",
+          "responseSha256": "469c6aa6e1206ce4ebb9c110d0a384ba17559ae45bb8991ebd74dccfcefb776e"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0f7c061bdd3dbeb01053fa713cb6708f7af38065cc929f0744d6f0fcd11ec357",
+          "responseSha256": "9d1216aff268553d40a5aef153853a56c7ec72fc2497977abe303ccd746a0fcf"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-02",
+      "writes": [
+        4,
+        1
+      ],
+      "results": [
+        "User will be selling handmade book bookmarks in the market on weekends and will offer three packs of twenty bookmarks each",
+        "User will create a display for the market, featuring the handmade bookmarks"
+      ],
+      "context": "User will be selling handmade book bookmarks in the market on weekends and will offer three packs of twenty bookmarks each\nUser will create a display for the market, featuring the handmade bookmarks",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "f24218f562ed62842c3cfdc8329c4fcbeea39bf2952fffe561a251d140885050",
+          "responseSha256": "42a6df826e82c07e18238c5b675136eae7a3a358d6f2f155719faecf81c40b55"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3fb3eed1d95e5e4b16c13c2fc490f7a0cdc7faee86b9650c0e3fd5c32c561964",
+          "responseSha256": "131eae758b3ed9d3a886cb58cd843a6526929f0256f1d9fd41e9843fd3460410"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-03",
+      "writes": [
+        3,
+        3
+      ],
+      "results": [
+        "User mixed milk and yogurt cultures and pressed the start button on their yogurt machine around 9:25 PM yesterday, but didn't stop for the whole night.",
+        "User is currently in possession of a yogurt machine."
+      ],
+      "context": "User mixed milk and yogurt cultures and pressed the start button on their yogurt machine around 9:25 PM yesterday, but didn't stop for the whole night.\nUser is currently in possession of a yogurt machine.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3dceb87b4d81fc8af68ec76c6baa036ea9be35e7c050922119eac6a34c02b2e5",
+          "responseSha256": "98d41f994c94bf46b4aa66dbe0398660aecf19291d60394e9bda3baebe335c9d"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "0e0f35f627089d14383f5c9ea246721e49fadab2e57761b93bed759a22e48f72",
+          "responseSha256": "a799444741b1f66fcf2ac4f4a5e7eb3beb4500124706dbed10d4e017a0095040"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-04",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User has 27 paper flowers folded for the long corridor",
+        "User has already folded 27 paper flowers for the long corridor, and will do the remaining tomorrow"
+      ],
+      "context": "User has 27 paper flowers folded for the long corridor\nUser has already folded 27 paper flowers for the long corridor, and will do the remaining tomorrow",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7cdcc472f947141c10f08a7afc2bb3911668b59368693496fa6fe48d981f79f5",
+          "responseSha256": "1da83978c695ff20b850fd36ab86184f8dc823be253aa542cbbcd94ccb8384ad"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c981f7edcce9771e1e843f5e41c1a7d78ec6a0334195cfa4e0805721626d6b0b",
+          "responseSha256": "6a3d7cac885d6f1bc2c97838b9ff1d05a0dd47526d6cb33f4787d01340643454"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-05",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "User chose to have six inch photos of the selected landscape taken, including 35 photos and each one is to be printed separately.",
+        "User was informed by the photo shop about the cost of six inch photos per sheet being eight yuan per sheet, without any other fees."
+      ],
+      "context": "User chose to have six inch photos of the selected landscape taken, including 35 photos and each one is to be printed separately.\nUser was informed by the photo shop about the cost of six inch photos per sheet being eight yuan per sheet, without any other fees.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9af9d86874b211f205494be3dfae21e10326979a9fb7a5c3410e53e0c1c423c6",
+          "responseSha256": "1b169a96308992319251d478d95e543e489c264ee2ec8b601bbba79abd02e003"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "00b0fc1cc11d93b21717f51161403730b29e687499f4faaf10dfa8ba1b39a804",
+          "responseSha256": "5fe36f49e1158fe04477a1706002175229e710b899f29bb345a25223ee7ec2e8"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-06",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User has painted a wall mural in the community center around December 15, 2026, starting at 1:00 PM.",
+        "User completed the last color block of the mural at 16:55, which aligns with the scheduled completion time of 16:55 on December 16, 2026."
+      ],
+      "context": "User has painted a wall mural in the community center around December 15, 2026, starting at 1:00 PM.\nUser completed the last color block of the mural at 16:55, which aligns with the scheduled completion time of 16:55 on December 16, 2026.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d23d2eac8b186ef79189ee3ad72fa1109d355329c495d14c78266774b648a5f5",
+          "responseSha256": "0d6f9899ec9a2d56c219614cbe68b341a72ebeed330c800cd9c5355216ea8b83"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6d915c38f3d4fc809e7b4bce72deb6e61b5ef3f821f6e53a783b693b28d31666",
+          "responseSha256": "2f143c7dee263d447e961f494826edd2e7b648279fc81d3518c8c9071ce80fc4"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-07",
+      "writes": [
+        2,
+        4
+      ],
+      "results": [
+        "User started taking a time-lapse sequence of the night sky using a high-resolution camera at 23:48 yesterday.",
+        "User mentioned that they were taking a time-lapse sequence of the night sky using a high-resolution camera."
+      ],
+      "context": "User started taking a time-lapse sequence of the night sky using a high-resolution camera at 23:48 yesterday.\nUser mentioned that they were taking a time-lapse sequence of the night sky using a high-resolution camera.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "fdd817a43c8b628c4d0bc3dc7f88161f72539c0ff50d1b74a190d97046e1e427",
+          "responseSha256": "ead292e9cb82e77862a35b6de681bc68f7c035884ff90f6e77734e5b9f95f7ea"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b488b2a3a39391bca4b4bd42b15757065dbcc8ddb93e31a622933cf51487141f",
+          "responseSha256": "5bacf2dc0ba07a95402154e07a08aaff66941efe717d38cf163ebc687e4a5b5f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-08",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User bought dry hay for two rabbits in three kilograms, divided into six bags",
+        "User sent the divided hay to the pet store, with four bags, while the rest were left at home"
+      ],
+      "context": "User bought dry hay for two rabbits in three kilograms, divided into six bags\nUser sent the divided hay to the pet store, with four bags, while the rest were left at home",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "78af8ba738c6e11bddc7034b0c9ec362c7f923ddc0a9b324662d69a082ae8254",
+          "responseSha256": "ce55f3748a1823060dd6adf028bd78b760316d3a79814db9de5816e2c20b5fae"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "ca8c0a3559b6a00d7e35a9f4452ac02cc989b32cb86ccd33b648af9d1f1b9562",
+          "responseSha256": "3f12abe434340b4712ca0e72b7bffdcb29261cd29e4b6bbfbc7f075f33d69cf3"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-09",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "用户清点食材，烤盘烤完55串蔬菜",
+        "用户提到野餐只有一只烤盘，一轮最多能烤十二串蔬菜"
+      ],
+      "context": "用户清点食材，烤盘烤完55串蔬菜\n用户提到野餐只有一只烤盘，一轮最多能烤十二串蔬菜",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5ee685939d0cc89972f7b03094a5f7bb834d78912ad688e609d8b2453485cc6f",
+          "responseSha256": "095f657a3966f51aafde91aa8c36a8056d0b7de1b0ab589495c973d49894b24b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "8b62eea8b743645f9a4a6194eb5b5a18d57f6e1e51c6a80581ea06d1fb1b35ee",
+          "responseSha256": "25f5af7aa05f3d6e0703c88abbdf08804170dd911f6357b4f1699e80bdc8159d"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-10",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User checked the会展中心's baggage claim at 10:30 AM",
+        "User encountered the会展中心's baggage claim at 2:00 PM"
+      ],
+      "context": "User checked the会展中心's baggage claim at 10:30 AM\nUser encountered the会展中心's baggage claim at 2:00 PM",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "452e90437f476e8cde59b0a4d46bb821c027f743f4d383b2f4b8d8475eeb15e2",
+          "responseSha256": "ca083f686fef2c0d3a4fa84c3faeb7e7e6b3ec6a9e78241c5e79453eaafcbe98"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5acde476a2e8e3ed89d5657d09d2a64d85b2bb4f02ac4b8cb9061bf3a7aa94f7",
+          "responseSha256": "2ec43c2ab8ccd01688ebf345be234e29f3aae7a722e023b23c5293ef5036491e"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-11",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "用户今天结账时用了一张抵用券，修自行车的费用减少了九元，没有其他优惠。",
+        "用户今天缴纳了自行车修理的两笔费用，其中更换内胎花费32元，调整刹车花费18元。"
+      ],
+      "context": "用户今天结账时用了一张抵用券，修自行车的费用减少了九元，没有其他优惠。\n用户今天缴纳了自行车修理的两笔费用，其中更换内胎花费32元，调整刹车花费18元。",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a41fa6523f7b82714dcc883a712dc7c5ac961c8820132c2d748e632210cd58d6",
+          "responseSha256": "f36b2febd715aded5329b88adf25dc42961e1968cb074e3eb911444f6976f677"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "7c01a5f382bd0f1add9e54ac9d4c96146d509905d2b4291252dfab67e4d4c6ff",
+          "responseSha256": "973b44d8d10223635ee19df3b13874ff759aa92599d0ed2e3712329019f6ba1f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "dual-12",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "小区停水时间是2026年12月19日，水管将进行检修",
+        "小区周二晚上十一点半开始停水，水管要检修"
+      ],
+      "context": "小区停水时间是2026年12月19日，水管将进行检修\n小区周二晚上十一点半开始停水，水管要检修",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "b086a9d66aeaa82aae3591371dbc601d59795aa800b781f37712103f1c6523a7",
+          "responseSha256": "b02f9c8a5e81882b5f01c2e0a9fa9abefec131a71d417b535eb6ba184aaaa539"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "942e0f492635ef4e37f9c017ae6a94d9074231ddf34c5ecd68e4957e467d9041",
+          "responseSha256": "cd514fd81418a254445d958c7d19854af3dc39f3a01a404a85c35aec74afa2c8"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

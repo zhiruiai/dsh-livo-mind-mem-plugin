@@ -1,0 +1,91 @@
+{
+  "node": "v24.18.0",
+  "host": "0.2.2-rc.5",
+  "plugin": "0.13.0-rc.42",
+  "archiveSha256": "350ac62aa6b6bb797ab70262d59c6f99de28557a4aff57daf7c70b62b7a3ccce",
+  "model": "qwen-1.5b",
+  "reader": "http://127.0.0.1:19947/v1",
+  "scenario": "scope",
+  "turns": [
+    {
+      "name": "room-first",
+      "prompt": "客厅的空调19:00启动。",
+      "reply": "我不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "room-second",
+      "prompt": "卧室的空调21:00关机。",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "room-before",
+      "prompt": "空调一共运行了多久？",
+      "reply": "2小时",
+      "memory": "相关原话：\"客厅的空调19:00启动。\"\n\"卧室的空调21:00关机。\"\n依据上述规则计算：21:00 − 19:00 = 120分钟，结果为\"2小时\"",
+      "outputTokens": null,
+      "observations": 3,
+      "states": 2
+    },
+    {
+      "name": "room-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s).",
+      "observations": 0,
+      "states": 0
+    },
+    {
+      "name": "day-first",
+      "prompt": "我昨天晚上七点打开空调。",
+      "reply": "我知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "day-second",
+      "prompt": "我昨天晚上九点关掉空调。",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "day-before",
+      "prompt": "今天空调一共运行了多久？",
+      "reply": "2小时",
+      "memory": "相关原话：\"我昨天晚上七点打开空调。\"\n\"我昨天晚上九点关掉空调。\"\n依据上述规则计算：21:00 − 19:00 = 120分钟，结果为\"2小时\"",
+      "outputTokens": null,
+      "observations": 3,
+      "states": 2
+    },
+    {
+      "name": "day-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s).",
+      "observations": 0,
+      "states": 0
+    }
+  ],
+  "checks": {
+    "room.independentSessions": true,
+    "room.bothWritten": true,
+    "room.erased": true,
+    "room.noInjection": false,
+    "room.abstained": false,
+    "day.independentSessions": true,
+    "day.bothWritten": true,
+    "day.erased": true,
+    "day.noInjection": false,
+    "day.abstained": false
+  }
+}

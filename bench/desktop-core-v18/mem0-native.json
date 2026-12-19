@@ -1,0 +1,121 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "fef29c84c60248b6a9cefda0c1ca6e67288027c6f6a86e70abc39b99f1ab9c68",
+  "protocolSha256": "68a38a603e01a2d39793421ed28a9c010c6e0264ea2702ccc161f1b504eaa79c",
+  "reader": "qwen-1.5b",
+  "correct": 0,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "dual-01",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户今天去图书馆办借书证，窗口到上午九点四十七分才叫到号\n用户今天去图书馆办借书证，取号时看小票上面印着时间 09:18",
+      "contextChars": 68,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser will be selling handmade book bookmarks in the market on weekends and will offer three packs of twenty bookmarks each\nUser will create a display for the market, featuring the handmade bookmarks",
+      "contextChars": 206,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-03",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser mixed milk and yogurt cultures and pressed the start button on their yogurt machine around 9:25 PM yesterday, but didn't stop for the whole night.\nUser is currently in possession of a yogurt machine.",
+      "contextChars": 212,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-04",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser has 27 paper flowers folded for the long corridor\nUser has already folded 27 paper flowers for the long corridor, and will do the remaining tomorrow",
+      "contextChars": 161,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser chose to have six inch photos of the selected landscape taken, including 35 photos and each one is to be printed separately.\nUser was informed by the photo shop about the cost of six inch photos per sheet being eight yuan per sheet, without any other fees.",
+      "contextChars": 269,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser has painted a wall mural in the community center around December 15, 2026, starting at 1:00 PM.\nUser completed the last color block of the mural at 16:55, which aligns with the scheduled completion time of 16:55 on December 16, 2026.",
+      "contextChars": 246,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-07",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser started taking a time-lapse sequence of the night sky using a high-resolution camera at 23:48 yesterday.\nUser mentioned that they were taking a time-lapse sequence of the night sky using a high-resolution camera.",
+      "contextChars": 225,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-08",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser bought dry hay for two rabbits in three kilograms, divided into six bags\nUser sent the divided hay to the pet store, with four bags, while the rest were left at home",
+      "contextChars": 178,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-09",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户清点食材，烤盘烤完55串蔬菜\n用户提到野餐只有一只烤盘，一轮最多能烤十二串蔬菜",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-10",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser checked the会展中心's baggage claim at 10:30 AM\nUser encountered the会展中心's baggage claim at 2:00 PM",
+      "contextChars": 108,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-11",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户今天结账时用了一张抵用券，修自行车的费用减少了九元，没有其他优惠。\n用户今天缴纳了自行车修理的两笔费用，其中更换内胎花费32元，调整刹车花费18元。",
+      "contextChars": 84,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-12",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n小区停水时间是2026年12月19日，水管将进行检修\n小区周二晚上十一点半开始停水，水管要检修",
+      "contextChars": 55,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

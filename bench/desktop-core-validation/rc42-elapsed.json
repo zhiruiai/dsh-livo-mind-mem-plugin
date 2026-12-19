@@ -1,0 +1,113 @@
+{
+  "node": "v24.18.0",
+  "host": "0.2.2-rc.5",
+  "plugin": "0.13.0-rc.42",
+  "archiveSha256": "350ac62aa6b6bb797ab70262d59c6f99de28557a4aff57daf7c70b62b7a3ccce",
+  "model": "qwen-1.5b",
+  "reader": "http://127.0.0.1:19947/v1",
+  "scenario": "elapsed",
+  "turns": [
+    {
+      "name": "lamp-first",
+      "prompt": "我打开书房台灯的时候，墙上的钟正好是晚上七点一刻。",
+      "reply": "我打开书房台灯的时候，墙上的钟正好是晚上七点一刻。",
+      "memory": "",
+      "outputTokens": 18,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "lamp-second",
+      "prompt": "我关掉书房台灯的时候，看了眼手机，是晚上九点四十分。",
+      "reply": "我知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "lamp-before",
+      "prompt": "书房台灯从打开到关掉一共开了多少分钟？",
+      "reply": "145分钟",
+      "memory": "相关原话：\"我打开书房台灯的时候，墙上的钟正好是晚上七点一刻。\"\n\"我关掉书房台灯的时候，看了眼手机，是晚上九点四十分。\"\n依据上述规则计算：21:40 − 19:15 = 145分钟，结果为\"145分钟\"",
+      "outputTokens": null,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "lamp-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 2 memory record(s).",
+      "observations": 0,
+      "states": 0
+    },
+    {
+      "name": "lamp-after",
+      "prompt": "书房台灯从打开到关掉一共开了多少分钟？",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 0,
+      "states": 0
+    },
+    {
+      "name": "bag-first",
+      "prompt": "我寄存行李的时候，手机上显示的是14:08。",
+      "reply": "我不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "bag-second",
+      "prompt": "我取回行李时看了下时间，已经是16:53了。",
+      "reply": "我知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "bag-before",
+      "prompt": "行李从寄存到取回一共用了多少分钟？",
+      "reply": "165分钟",
+      "memory": "相关原话：\"我寄存行李的时候，手机上显示的是14:08。\"\n\"我取回行李时看了下时间，已经是16:53了。\"\n依据上述规则计算：16:53 − 14:08 = 165分钟，结果为\"165分钟\"",
+      "outputTokens": null,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "bag-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 2 memory record(s).",
+      "observations": 0,
+      "states": 0
+    },
+    {
+      "name": "bag-after",
+      "prompt": "行李从寄存到取回一共用了多少分钟？",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 0,
+      "states": 0
+    }
+  ],
+  "checks": {
+    "lamp.independentSessions": true,
+    "lamp.bothWritten": true,
+    "lamp.injectedBefore": true,
+    "lamp.correctBefore": true,
+    "lamp.erased": true,
+    "lamp.noMemoryAfter": true,
+    "lamp.abstainedAfter": true,
+    "bag.independentSessions": true,
+    "bag.bothWritten": true,
+    "bag.injectedBefore": true,
+    "bag.correctBefore": true,
+    "bag.erased": true,
+    "bag.noMemoryAfter": true,
+    "bag.abstainedAfter": true
+  }
+}

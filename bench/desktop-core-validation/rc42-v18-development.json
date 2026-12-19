@@ -1,0 +1,122 @@
+{
+  "arm": "development",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "350ac62aa6b6bb797ab70262d59c6f99de28557a4aff57daf7c70b62b7a3ccce",
+  "casesSha256": "fef29c84c60248b6a9cefda0c1ca6e67288027c6f6a86e70abc39b99f1ab9c68",
+  "protocolSha256": "68a38a603e01a2d39793421ed28a9c010c6e0264ea2702ccc161f1b504eaa79c",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "dual-01",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"今天去图书馆办借书证，我取号时看了眼小票，上面印着 09:18。\"\n\"办证窗口到今天上午九点四十七分才叫到我的号，等得我翻完了两本杂志。\"\n根据所选来源回答这一事实。",
+      "contextChars": 98,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-02",
+      "answer": "十四枚",
+      "evidence": "用户曾说：\"收摊时数了数，没卖掉的手工书签还有十四枚。这回没送人，也没丢。\"\n根据所选来源回答这一事实。",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-03",
+      "answer": "不知道。",
+      "evidence": "",
+      "contextChars": 0,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-04",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"给长廊做装饰的纸花我已经折好二十七朵了，剩下的留到明天做。\"\n\"长廊的布置方案定了，要挂十三串纸花，每串正好四朵。\"\n根据所选来源回答这一事实。",
+      "contextChars": 87,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-05",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"照相馆报给我的六寸照片冲印价是每张八角钱，按张算，不收其他费用。\"",
+      "contextChars": 40,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-06",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"墙绘最后一块颜色填完的时候，我看了下手机，今天的完工时间是 16:55。\"",
+      "contextChars": 44,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-07",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"昨夜 23:48 我在山顶架好相机，开始连续拍摄星空。\"",
+      "contextChars": 35,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-08",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"给家里两只兔子买了三公斤干草，我把这些草平均分装在六个袋子里。\"\n\"送兔子去寄养时，我把分好的干草拿了四袋交给宠物店，余下的放在家里。\"\n根据所选来源回答这一事实。",
+      "contextChars": 97,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-09",
+      "answer": "5轮",
+      "evidence": "相关原话：\"这回野餐只有一只烤盘，一轮最多能烤十二串蔬菜。\"\n\"出发前清点食材，大家串好的蔬菜一共有 55 串，都要用那只烤盘烤完。\"\n依据上述规则计算：⌈55 ÷ 12⌉ = 5，结果为\"5轮\"",
+      "contextChars": 98,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "dual-10",
+      "answer": "3小时30分钟",
+      "evidence": "相关原话：\"今天从会展中心的寄存处取出行李时，正好是下午两点整。\"\n\"刚翻到会展中心的寄存单，上面记着我今天存入行李的时间是 10:30。\"\n依据上述规则计算：14:00 − 10:30 = 210分钟，结果为\"3小时30分钟\"",
+      "contextChars": 114,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "dual-11",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"今天修自行车的账单就两项，换内胎三十二块，调刹车十八块。\"\n\"我在车行结账时用了一张抵用券，这次修车费减了九元，没有别的优惠。\"\n根据所选来源回答这一事实。",
+      "contextChars": 93,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "dual-12",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"周二晚上十一点半，小区开始停水，水管要检修。\"\n\"隔天是周三，早上六点一刻水龙头才又出水，群里也通知恢复供水了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 86,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
