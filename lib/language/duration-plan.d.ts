@@ -1,4 +1,10 @@
 export declare function durationPlan(query: string, lines: readonly [string, string]): {
+    op: "overlap";
+    left: number;
+    right: number;
+    unit: "分钟";
+    anchors: string[];
+} | {
     op: "endTime";
     left: number;
     right: number;

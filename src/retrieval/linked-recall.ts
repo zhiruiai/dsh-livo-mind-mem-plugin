@@ -25,19 +25,25 @@ function currentPeriod(value: string, then: number, now: number) {
   if (then > now) return false;
   const source = new Date(then),
     target = new Date(now);
+  if (value.includes('今年') && source.getFullYear() !== target.getFullYear()) return false;
   if (/今天|^下次/u.test(value) && source.toDateString() !== target.toDateString()) return false;
   if (
     /本月|这个?月/u.test(value) &&
     (source.getFullYear() !== target.getFullYear() || source.getMonth() !== target.getMonth())
   )
     return false;
-  if (/本周|这周|本星期|这个星期|^\s*我?周末/u.test(value)) {
+  if (/本周|这周|本星期|这个?星期|[本这]礼拜|^\s*我?周末/u.test(value)) {
     target.setHours(0, 0, 0, 0);
     target.setDate(target.getDate() - ((target.getDay() + 6) % 7));
     if (source < target) return false;
   }
   return true;
 }
+
+export const linkedQuestion = (text: string) =>
+  /谁|哪|何处|何时|几|什么|多少|多久|多长时间|怎么称呼我|怎么叫我|怎么(?:去)?(?:上班|上学)/u.test(
+    text,
+  );
 
 // Consider all visible rows for ambiguous projects and competing assignments.
 // A second, scoped database check vetoes a match if a required source was
@@ -46,7 +52,7 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   const text = read.text.trim();
   if (
     text.length > 150 ||
-    !/谁|哪|何处|何时|几|什么|多少|多久|怎么称呼我|怎么叫我|怎么(?:去)?(?:上班|上学)/u.test(text) ||
+    !linkedQuestion(text) ||
     requestsVerbatim(text) ||
     read.speaker !== read.subject ||
     read.audience.length !== 1 ||

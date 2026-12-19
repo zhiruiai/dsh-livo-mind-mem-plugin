@@ -1,4 +1,5 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { choiceRoute } from './choice-routing.js';
 
 // A storage policy describes where something belongs, not where it was
 // last seen. Require a named context and an actual storage question.
@@ -41,13 +42,11 @@ function locations(body: string) {
   return map;
 }
 
-export function labelRoute<Row extends { value: string; at: number }>(
-  text: string,
-  rows: Row[],
-): { answer: string; evidence: Row[]; anchors: string[] } | 'conflict' | undefined {
+export function labelRoute<Row extends { value: string; at: number }>(text: string, rows: Row[]) {
   if (text.length > 120) return;
   const q = question.exec(text.trim());
-  if (!q || unsafe(text) || changed.test(text)) return;
+  if (!q) return choiceRoute(text, rows, unsafe);
+  if (unsafe(text) || changed.test(text)) return;
   const scope = q[1] || q[2],
     item = q[3];
   let policy: { row: Row; kind: string; places: Map<string, string> } | undefined;

@@ -3,8 +3,8 @@ export declare function eventCalculation<T extends {
     at: number;
 }>(text: string, rows: T[]): {
     evidence: T[];
-    anchors: string[];
     includeSince: number;
     answer: string;
+    anchors: string[];
     calculation: string;
 } | undefined;

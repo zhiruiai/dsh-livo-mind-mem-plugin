@@ -67,11 +67,90 @@ function lengthOf(value: string) {
   return hours * 60 + minutes;
 }
 
+const dateTag = '(今天|本?周[一二三四五六日])';
+const person = '(我|[\\p{Script=Han}]{2,4}?)';
+const amount = '(?:多少分钟|几分钟|多久|多长时间)';
+const shared = '(?:共同|同时|都(?:能)?)(?:有空|空闲|空着)';
+const activity = '([\\p{Script=Han}]{2,6}?)';
+const askOverlap = new RegExp(
+  `^${dateTag}?${person}(?:和|与|跟)${person}${dateTag}?的?` +
+    `(?:(?:${shared}(?:的?时间)?|(?:空闲时间|空档)重叠了?)[有是]?${amount}` +
+    `|有?${amount}${shared}|(?:最多)?(?:能|可以)?一起${activity}${amount})$`,
+  'u',
+);
+const scheduleText = (s: string) =>
+  s
+    .normalize('NFKC')
+    .replace(/星期|礼拜/gu, '周')
+    .replace(/周天/gu, '周日')
+    .replace(/这周/gu, '本周');
+
+const slotClock = (s: string) =>
+  clock(s.replace(/^([\p{Script=Han}]{2})(\d\d?):([0-5]\d)$/u, '$1$2点$3分'));
+
+function availability(line: string, who: string, date: string) {
+  // Bind the person and the day to this window before parsing either clock.
+  if (who !== '我') {
+    const speaker = '(?:(?:和|跟|与)我(?:搭档|合作|组队)的|我的?(?:搭档|队友|同事))?';
+    const report = new RegExp(`^${speaker}${who}(?:说|表示|告诉我)[,:]${date}(?:他|她|自己)`, 'u');
+    line = line.replace(report, who + date);
+  }
+  const label = '的?(?:空闲时间|空闲时段|空档|有空的时间段?)[是为:]?';
+  const statement = new RegExp(
+    `^(?:(?:${who}${date}|${date}${who})(${label})?|${who}(${label})${date})` +
+      '(?:只有|只在|从)?(.{2,14}?)(?:到|至|[-~—–])(.{2,14}?)' +
+      `(都?(?:有空|空闲|空着)|(?:能|可以)${activity})?` +
+      '(?:,(?:其他|其余)时间都?(?:排满了?|没空|有安排了?))?$',
+    'u',
+  ).exec(line);
+  if (!statement || !(statement[1] || statement[2] || statement[5])) return;
+  const first = statement[3].trim(),
+    last = statement[4].trim();
+  const period = /^(?:凌晨|上午|早上|中午|下午|晚上)/u.exec(first)?.[0];
+  const start = slotClock(first);
+  const end = slotClock(last) ?? (period ? slotClock(period + last) : undefined);
+  if (start === undefined || end === undefined || end <= start) return;
+  return { who, start, end, activity: statement[6] };
+}
+
+function overlap(query: string, lines: readonly [string, string]) {
+  const match = askOverlap.exec(scheduleText(query));
+  if (!match) return;
+  const [, before, first, second, after, action] = match;
+  if (Boolean(before) === Boolean(after) || first === second) return;
+  if (action && (unsafe.test(action) || invalidEvent.test(action))) return;
+  const date = before || after;
+  const people = [first, second];
+  const ambiguous = /[我跟的谁]|大家|某人|对方|双方|[两三多]人|周[一二三四五六日]/u;
+  if (people.some((p) => p !== '我' && (unsafe.test(p) || ambiguous.test(p)))) return;
+  const [a, b] = lines.map((s) => {
+    const line = scheduleText(s);
+    return availability(line, first, date) ?? availability(line, second, date);
+  });
+  if (!a || !b || a.who === b.who) return;
+  const activities = [a.activity, b.activity].filter(Boolean);
+  if (activities.some((v) => v !== action) || (action && !activities.length)) return;
+  // The archive accepts two literal anchors. A bare 我 would match unrelated records.
+  const owner = lines[a.who === '我' ? 0 : 1];
+  const stamp = /今天|[本这]?(?:周|星期|礼拜)[一二三四五六日天]/u.exec(owner)?.[0];
+  if (!stamp) return;
+  const anchors = people.map((p) => (p === '我' ? (action ?? stamp) : p));
+  if (anchors.some((term) => !lines.some((line) => line.includes(term)))) return;
+  return {
+    op: 'overlap' as const,
+    left: Math.min(a.end, b.end),
+    right: Math.max(a.start, b.start),
+    unit: '分钟' as const,
+    anchors,
+  };
+}
+
 // The question contributes the event label, never either numerical premise.
 export function durationPlan(query: string, lines: readonly [string, string]) {
-  if (query.length > 64 || lines.some((s) => s.length > 100 || unsafe.test(s))) return;
+  if (query.length > 64 || lines.some((s) => s.length > 100)) return;
   const q = question.exec(query);
-  if (!q) return;
+  if (!q) return overlap(query, lines);
+  if (lines.some((s) => unsafe.test(s))) return;
   const [, date, event] = q;
   if (unsafe.test(query) || invalidEvent.test(event)) return;
   // Interpolate only the bounded Han label. In particular, a longer

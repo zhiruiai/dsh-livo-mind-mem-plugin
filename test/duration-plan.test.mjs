@@ -2,6 +2,160 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { durationPlan } from '../lib/language/duration-plan.js';
 
+test('shared availability uses the later start and earlier end, independent of record order', () => {
+  for (const [q, a, b, end, start] of [
+    [
+      '周三我和小罗共同有空多少分钟',
+      '我周三14:10到16:30有空',
+      '小罗星期三15:05到17:00有空',
+      990,
+      905,
+    ],
+    [
+      '许青和林宁周五的空闲时间重叠多久',
+      '周五许青从下午两点到五点有空',
+      '林宁周五下午三点一刻到四点半空闲',
+      990,
+      915,
+    ],
+    [
+      '本周日小唐跟我有多少分钟都空闲',
+      '我的空闲时间是这周天09:15至11:00',
+      '小唐本周日的空档是10:30-12:00',
+      660,
+      630,
+    ],
+    [
+      '我和小周今天同时有空多长时间',
+      '今天我上午9点半到11点有空',
+      '小周今天10:15至11:45有空',
+      660,
+      615,
+    ],
+    [
+      '周一小吴与陈静共同空闲几分钟',
+      '陈静周一上午十点至十一点空闲',
+      '小吴周一11:00到12:30有空',
+      660,
+      660,
+    ],
+    [
+      '周二小吴与陈静都能有空多久',
+      '陈静周二的空闲时段是09:30到10:00',
+      '小吴周二11:00至12:00有空',
+      600,
+      660,
+    ],
+    [
+      '周四我和文静的共同空闲时间是多少分钟',
+      '周四我下午2:15到4:30都有空',
+      '文静周四的空档：15:20 至 17:00',
+      990,
+      920,
+    ],
+    [
+      '刘莉和小郭周六的空档重叠了多久',
+      '刘莉周六晚上7:30到9:00有空',
+      '小郭周六19:45～20:00空闲',
+      1200,
+      1185,
+    ],
+  ]) {
+    for (const lines of [
+      [a, b],
+      [b, a],
+    ]) {
+      const plan = durationPlan(q, lines);
+      assert.equal(plan?.op, 'overlap', q);
+      assert.equal(plan.left, end);
+      assert.equal(plan.right, start);
+      assert.equal(plan.unit, '分钟');
+      assert.equal(plan.anchors.length, 2);
+      for (const term of plan.anchors) {
+        assert.ok(term !== '我' && lines.some((s) => s.includes(term)), term);
+      }
+    }
+  }
+});
+
+test('an overlap needs two distinct people, one shared day and two definite free windows', () => {
+  const q = '周三我和小罗共同有空多少分钟';
+  const a = '我周三14:10到16:30有空';
+  const b = '小罗周三15:05到17:00有空';
+  for (const other of [
+    a,
+    '小罗周四15:05到17:00有空',
+    '小罗下周三15:05到17:00有空',
+    '小罗15:05到17:00有空',
+    '小罗周三三点到五点有空',
+    '小罗周三23:00到01:00有空',
+    '小罗周三15:00到15:00有空',
+    '小罗周三下午三点到上午五点有空',
+    '小罗周三13:65到17:00有空',
+    '小罗周三15:05到17:00没空',
+    '小罗周三15:05到17:00可能有空',
+    '小罗周三15:05到17:00开会',
+    '小罗周三15:05到17:00和18:00到20:00有空',
+    '小罗周三下午2:30到05:30有空',
+    '小罗周三晚上2:30到5:00有空',
+    '小罗周三上午9:00到下午2:60有空',
+    '小罗周三9:15到16:00有空',
+    '小罗周三15:05到17:00有空，后来取消了',
+    '如果' + b,
+    '朋友' + b,
+  ])
+    assert.equal(durationPlan(q, [a, other]), undefined, other);
+  for (const other of [
+    '周三我和小罗分别有空多少分钟',
+    '周三我和小罗共同有空几小时',
+    '周三我和小罗与小吴有空多久',
+    '周三我和别人共同空闲多久',
+    '周三我和我共同有空几分钟',
+    '周三我和小刘共同有空几分钟',
+    '周四我和小罗共同空闲多久',
+    '周三我和小罗最早几点有空',
+  ])
+    assert.equal(durationPlan(other, [a, b]), undefined, other);
+  for (const ambiguous of ['大家', '某人', '对方', '两人']) {
+    assert.equal(
+      durationPlan(q.replace('小罗', ambiguous), [a, b.replace('小罗', ambiguous)]),
+      undefined,
+    );
+  }
+});
+
+test('a named report can narrow a shared activity only for that speaker and activity', () => {
+  const q = '这周四我和方敏最多能一起拍摄多久';
+  const mine = '本周四我只有下午一点半到五点有空，其他时间都排满了';
+  const report = '跟我合作的方敏说，这周四她只有下午四点一刻到晚上六点能拍摄';
+  for (const lines of [
+    [mine, report],
+    [report, mine],
+  ]) {
+    assert.deepEqual(durationPlan(q, lines), {
+      op: 'overlap',
+      left: 1020,
+      right: 975,
+      unit: '分钟',
+      anchors: ['拍摄', '方敏'],
+    });
+  }
+  for (const changed of [
+    report.replace('拍摄', '开会'),
+    report.replace('方敏', '陈兰'),
+    report.replace('她', '小孙'),
+    report.replace('她', '我'),
+    report.replace('这周', '下周'),
+    report.replace('她', '她可能'),
+    report.replace('能拍摄', '有空'),
+    report.replace('能拍摄', '不能拍摄'),
+  ])
+    assert.equal(durationPlan(q, [mine, changed]), undefined, changed);
+  assert.equal(durationPlan(q, [mine.replace('有空', '能看电影'), report]), undefined);
+  assert.equal(durationPlan(q, [mine.replace('排满了', '也有空'), report]), undefined);
+  assert.equal(durationPlan(q.replace('拍摄', '看电影'), [mine, report]), undefined);
+});
+
 test('a changed weekday class start combines with its per-session duration', () => {
   const lines = [
     '我在社区报了篆刻课，每节课都要上一个半小时',

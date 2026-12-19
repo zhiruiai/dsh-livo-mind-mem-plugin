@@ -44,6 +44,7 @@ function remainder(m: RegExpExecArray, first: string, second: string) {
   if (!removed || removed >= initial) return;
   return {
     answer: initial - removed + unit,
+    anchors: [place, item],
     calculation: initial + ' − ' + removed + ' = ' + (initial - removed),
   };
 }
@@ -69,17 +70,101 @@ function weekday(m: RegExpExecArray, first: string, second: string) {
   const delta = follow[2].endsWith('天后') ? integer(follow[2][0]) : 1;
   const week = '一二三四五六日';
   const answer = prefix + week[(week.indexOf(day) + delta) % 7];
-  return { answer, calculation: prefix + day + ' + ' + delta + '天 = ' + answer };
+  return {
+    answer,
+    anchors: [object, event],
+    calculation: prefix + day + ' + ' + delta + '天 = ' + answer,
+  };
+}
+
+// In a closed set of three, two strict comparisons prove a rank only
+// if the lower end of one is the upper end of the other.
+const rankQuery =
+  /^(?:这)?(?:三|3)[种款项组个位张份件支家本幅辆座双套]([\p{Script=Han}]{2,10}?)(?:里|中|之中)[，,]?(得票数?|票数|得分|分数|评分|销量)(?:排在?|排名)?第([一二三123])的?是?(?:谁|哪[\p{Script=Han}]{0,6})$/u;
+const comparison =
+  /(?:^|[，,。])([\p{Script=Han}A-Za-z]{1,10}?)的?(票数|得票数?|分数|得分|评分|销量)比([\p{Script=Han}A-Za-z]{1,10}?)(?:的?\2)?(多|少|高|低)$/u;
+const metric = (s: string) => s.replace(/得票数?/u, '票数').replace('得分', '分数');
+
+const rosterQuery =
+  /^([\p{Script=Han}]{2,4})、([\p{Script=Han}]{2,4})[、和与]([\p{Script=Han}]{2,4}?)(?:三人|三个人)?(?:中|里|之中)[，,]?谁(?:最([高矮轻重])|(身高|体重)(?:排在?)?第([一二三123]))$/u;
+
+function rankOf(edges: string[][], rank: number, field: string, topic?: string) {
+  const [x, y] = edges;
+  const order = x[1] === y[0] ? [x[0], ...y] : y[1] === x[0] ? [y[0], ...x] : [];
+  if (new Set(order).size !== 3) return;
+  const answer = order[rank - 1];
+  return {
+    answer,
+    calculation: field + ' ' + order.join(' > '),
+    anchors: topic ? [topic, answer] : order.slice(0, 2),
+  };
+}
+
+function rosterOrder(m: RegExpExecArray, lines: string[]) {
+  const names = m.slice(1, 4);
+  if (new Set(names).size !== 3 || names.some((s) => invalid.test(s))) return;
+  const field = m[5] || (/[高矮]/u.test(m[4]) ? '身高' : '体重');
+  const rank = m[6] ? integer(m[6]) : /[矮轻]/u.test(m[4]) ? 3 : 1;
+  const edges = [];
+  for (const line of lines) {
+    const pair = /^([\p{Script=Han}]{2,4})比([\p{Script=Han}]{2,4})([高矮轻重])$/u.exec(line);
+    if (
+      !pair ||
+      !names.includes(pair[1]) ||
+      !names.includes(pair[2]) ||
+      (field === '身高') !== /[高矮]/u.test(pair[3])
+    )
+      return;
+    const [, a, b, dir] = pair;
+    edges.push(/[高重]/u.test(dir) ? [a, b] : [b, a]);
+  }
+  return rankOf(edges, rank, field);
+}
+
+function relativeOrder(query: RegExpExecArray, lines: string[]) {
+  const [, topic, field, rank] = query;
+  const edges = [];
+  const counts = lines.flatMap((line) => [
+    ...line.matchAll(/([零一二两三四五六七八九十百千\d]+)[种款项组个位张份件支家本幅辆座双套]/gu),
+  ]);
+  if (
+    !counts.some((m) => m.input.startsWith(topic, m.index + m[0].length)) ||
+    counts.some((m) => integer(m[1]) !== 3)
+  )
+    return;
+  for (const line of lines) {
+    const m = comparison.exec(line);
+    if (!m || metric(m[2]) !== metric(field) || !line.slice(0, m.index).includes(topic)) return;
+    if (
+      /[?？]|并列|同分|相同|一样|其他|另有|反过来|另一个|别的|[去今明]年|[昨今明]天|上次|原来|曾经|前天|还在|[初复决预]赛|[冬春夏秋]季|重新|作废|据说|好像|应该|据传|猜|举例|比如|例如|假如|暂时|第.{1,3}[轮届场]/u.test(
+        line,
+      )
+    )
+      return;
+    const [, a, , b, direction] = m;
+    if (
+      [a, b].some((name) =>
+        /和|及|与|的|或|我|你|他们|我们|只有|大约|肯定|说|票数|得票|分数|得分|销量|评分|比|同样|稍微|其实|仍然|更|也|还/u.test(
+          name,
+        ),
+      )
+    )
+      return;
+    edges.push(/[高多]/u.test(direction) ? [a, b] : [b, a]);
+  }
+  return rankOf(edges, integer(rank), metric(field), topic);
 }
 
 export function eventCalculation<T extends { value: string; at: number }>(text: string, rows: T[]) {
   const clean = (s: string) => s.trim().replace(/[？?]$/u, '');
   const q = clean(text);
   const count = stockQuery.exec(q),
-    date = weekdayQuery.exec(q);
-  if ((!count && !date) || blocked(text)) return;
+    date = weekdayQuery.exec(q),
+    rank = rankQuery.exec(q),
+    roster = rosterQuery.exec(q);
+  if ((!count && !date && !rank && !roster) || blocked(text)) return;
   // The latest pair must be contiguous. Older history can be ignored only
-  // if it contains neither the named stock nor either event. Include all
+  // if it contains none of the proof's anchors. Include all
   // rows since the first premise in the live database completeness check.
   const history = rows.filter((r) => clean(r.value) !== q).sort((a, b) => a.at - b.at);
   const evidence = history.slice(-2);
@@ -90,9 +175,13 @@ export function eventCalculation<T extends { value: string; at: number }>(text: 
     return;
   if (evidence[0].at === evidence[1].at) return;
   const [first, second] = evidence.map((r) => r.value.trim().replace(/。$/u, ''));
-  const result = count ? remainder(count, first, second) : weekday(date!, first, second);
+  const result =
+    (count && remainder(count, first, second)) ??
+    (date && weekday(date, first, second)) ??
+    (rank && relativeOrder(rank, [first, second])) ??
+    (roster && rosterOrder(roster, [first, second]));
   if (!result) return;
-  const anchors = count ? [count[1], count[3]] : [datedEvent.exec(first)![4], date![1] || date![4]];
+  const { anchors } = result;
   const includeSince = evidence[0].at;
   if (
     history
@@ -105,5 +194,5 @@ export function eventCalculation<T extends { value: string; at: number }>(text: 
       )
   )
     return;
-  return { ...result, evidence, anchors, includeSince };
+  return { ...result, evidence, includeSince };
 }
