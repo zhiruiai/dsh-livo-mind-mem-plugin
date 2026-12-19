@@ -15,17 +15,19 @@
 
 `dsh-mind-mem-plugin` 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 保存个人事实、经历和约定。数据放在本机 SQLite，默认无需另起向量数据库。项目独立实现了 [Livo 团队 MindMem 论文](https://arxiv.org/abs/2611.16223) 中按当前问题选择状态、再回查原话的思路。[论文作者仓库](https://github.com/jiazhicheng7-ctrl/MindMem)
 
-> **导入一段对话**　许青问「春展最后选定的场地是哪儿？」沈明答「松风美术馆。」<br>
-> **换一个会话**　春展最后选定的场地是哪儿？　→　**松风美术馆**<br>
-> **清空记忆后再问**　→　**不知道。**
+> **试试跨会话推理**　第一次说「这次露营订了三晚，营位费总共四百二十块钱。」<br>
+> **另一次聊天**　「我和小谭说好了，这回露营的营位费我俩平摊，吃的各自带。」<br>
+> **再开新会话**　这次露营的营位费我该出多少钱？　→　**210元**
 
-[查看真实 DSH 的输入、引用和回答](bench/desktop-core-validation/rc37-exchange.json)　·　[在本机试一遍](#导入一段有署名的对话)
+[查看这次 DSH 回放](bench/desktop-core-validation/RC38.md)　·　[试用署名对话导入](#导入一段有署名的对话)　·　[查看清空后的实际回答](bench/desktop-core-validation/rc38-exchange.json)
 
 建议先在个人桌面的独立 profile 试用。涉及金额、授权或实际操作时，请核对原始记录。[部署与恢复](OPERATIONS.md)
 
 ## 公开测评
 
-[PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 覆盖 32 人的 8,593 道中文题，本次全部计分。显式导入对话后，RC37 第一条检索结果命中参考来源 **5,291 次（61.57%）**，允许看前两条时命中 **6,188 次（72.01%）**。这里衡量能否找到原始记录，回答质量见[下方首答实测](#真实问答表现)。
+[PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 覆盖 32 人的 8,593 道中文题，本次全部计分。显式导入对话后，RC38 第一条检索结果命中参考来源 **5,291 次（61.57%）**，允许看前两条时命中 **6,188 次（72.01%）**。这里衡量能否找到原始记录，回答质量见[下方首答实测](#真实问答表现)。
+
+[RC38 显式导入复测](bench/perltqa-rc38/README.md)与下图 RC37 中文结果逐题一致。自动写入和英文检索沿用 RC37 实测。
 
 ![MindMem RC37 与 Mem0 OSS 检索对比，中文采用显式导入，英文按原话写入](docs/benchmarks-rc37.svg)
 
@@ -33,7 +35,7 @@
 
 普通聊天沿用自动写入。显式导入时，插件根据原始文件中的对话标记保留带署名的记录。支持中文时间标题后，671 段非空对话中可保存的数量从 **408 段增至 546 段**。检索只接收问题正文，未入库的来源对应题目仍计入分母。
 
-| 中文记忆检索 | 题量 | RC37 自动写入 | RC37 显式导入 | Mem0 OSS |
+| 中文记忆检索 | 题量 | RC37 自动写入 | RC38 显式导入 | Mem0 OSS |
 | --- | ---: | ---: | ---: | ---: |
 | 全部 · 首条命中 | 8,593 | 4,436 · 51.62% | 5,291 · 61.57% | 4,330 · 50.39% |
 | 全部 · 前两条命中 | 8,593 | 4,770 · 55.51% | 6,188 · 72.01% | 6,068 · 70.62% |
@@ -68,19 +70,23 @@
 
 **公开问答**　从 LoCoMo 每段对话固定抽取 10 题，共 100 题。双方都由同一个本地 Qwen2.5-1.5B 阅读检索出的原话。使用[作者的评分函数](https://github.com/snap-research/locomo/blob/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/task_eval/evaluation.py)，MindMem 的 **F1 为 22.57**，Mem0 为 **20.67**，满分 100。F1 衡量答案的词项重合度。差值的 95% 区间为 −4.09 至 +7.65 分，尚不能确认有稳定优势。问答生成使用 RC35，RC36 和 RC37 复测的每一条英文检索结果均与 RC35 相同。
 
-**真实 DSH 首答**　12 道项目自建新题。每题写入两条记录，再开一个会话提问。最终回答均来自 DSH `0.2.2-rc.5` 和本地 Qwen2.5-1.5B。这里的 Mem0 使用自动抽取（`infer: true`）。按首次最终回答完整匹配，规则预先冻结。
+**真实 DSH 首答**　每题将两条中文记录分别写入，再开新会话提问。三组共用 DSH `0.2.2-rc.5`、本地 Qwen2.5-1.5B 和相同的简答指令。只看第一次最终回答，按提前冻结的完整匹配规则评分。
 
-| 系统 | 更正 | 跨记录推理 | 稳定与未知 | 首答得分 |
+| 第十七轮 · 12 道新题 | 关系匹配 | 排序比较 | 时间与数量 | 首答 |
 | --- | ---: | ---: | ---: | ---: |
-| MindMem RC37 | 2/3 | 0/6 | 3/3 | **5/12** |
-| MindMem RC36 | 1/3 | 0/6 | 3/3 | 4/12 |
-| Mem0 OSS 3.3.1 | 0/3 | 0/6 | 1/3 | 1/12 |
+| MindMem RC38 | 2/6 | 2/3 | 0/3 | **4/12** |
+| MindMem RC37 | 2/6 | 2/3 | 0/3 | 4/12 |
+| Mem0 OSS 3.3.1 自动抽取 | 0/6 | 0/3 | 0/3 | 0/12 |
 
-**一分之差来自措辞。** RC36 回答“快递应放在快递柜”，RC37 回答“快递该放快递柜”。两者地点都对，规则只接受了后一种说法。六道推理题中，插件有五道已找到两条完整原文，仍未答对。样本小，RC37 与 Mem0 的差异也未达到统计显著性（配对 p = 0.125）。[逐题结果、执行顺序与评分限制](bench/desktop-core-v16/README.md)
+**新问法仍是难点。** 两版插件逐题注入的证据完全相同。RC38 能从施工安排和通行规定推断要走西门，遇到“我刚修好的是谁的伞”却只说出了伞的种类。与 Mem0 相比，4 道题仅插件答对，双侧配对检验 p = 0.125，样本不足以证明稳定领先。[逐题首答与误差分析](bench/desktop-core-v17/README.md)
 
-**已知题回放**　另有 24 道开发时看过的题。RC37 从 11/24 提高到 **13/24**，跨记录推理从 0/8 提高到 2/8。两道新增答对的题分别是按桌数准备铅笔和计算拼接板消耗量。[原话、算式与实测](bench/desktop-core-validation/RC37.md)
+**换一种写法或读法会怎样？** Mem0 额外用原文写入，12 题都取回两条完整记录，首答仍为 0/12。去掉宿主流程，只让同一小模型用短提示读主测证据，RC38 为 5/12，Mem0 为 4/12。这两项诊断均单独计分。[原文写入](bench/desktop-core-v17/mem0-raw.json) · [共享读者](bench/desktop-core-v17/matched-reader.json)
 
-**宿主兼容性**　DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 通过 [12/12 组集成检查](bench/desktop-core-validation/rc37-matrix.json)。104 个预设对话步骤全部通过，另有 [8 项跨进程导入与删除检查](bench/desktop-core-validation/rc37-exchange.json)。这些检查验证指定功能，问答质量请看上表。
+**已知题回放**　用开发时见过的 [第十六轮](bench/desktop-core-v16/README.md) 重测，RC37 为 5/12，RC38 为 **10/12**。跨记录推理从 0/6 提高到 6/6，更正从 2/3 降到 1/3。[六个例子和两道错题](bench/desktop-core-validation/RC38.md)
+
+以上两轮都是项目自建题。题目和难度不同，不能将两轮分数合并或据此推算公开排名。
+
+**宿主验收**　[RC38 首测](bench/desktop-core-validation/RC38.md)有两次追问缺少引用，102/104 步通过。[RC39](bench/desktop-core-validation/RC39.md)针对临时约定撤回和日期过期增加了交付检查。
 
 ## 快速上手
 
@@ -112,7 +118,7 @@ dsh headless --patch ./headless-admin.patch.yml "/mindmem get 排练室"
 <details>
 <summary><strong>从作者索引安装，或打包到另一台机器</strong></summary>
 
-在 DSH 的「插件」中开启「自定义插件索引」，在「发现」页添加下面的地址，搜索 `MindMem`。安装前核对卡片上的版本与提交。索引中的版本可能早于主分支。要使用下文的中文时间标题和问答引用，请核对版本为 RC37 或更高，或采用上面的源码安装。
+在 DSH 的「插件」中开启「自定义插件索引」，在「发现」页添加下面的地址，搜索 `MindMem`。安装前核对卡片上的版本与提交。索引中的版本可能早于主分支。要使用下文的跨记录计算和失效检查，请核对版本为 RC39 或更高，或采用上面的源码安装。
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
@@ -151,6 +157,8 @@ dsh headless --patch ./chinese-local.patch.yml "春展最后选定的场地是�
 ## 工作原理
 
 [Livo 论文第 3 节](https://arxiv.org/html/2611.16223v4#S3) 将长期状态与原始经历分开，回答时再按当前需要回查出处。上面的例子里，许青在提问，沈明在回答。插件按发言匹配，引用时能带上相邻的回答，保留双方的署名。它不会给当前用户增加“正在办画展”这个属性。原文检索遵守与个人记忆相同的身份、时间和删除限制。
+
+遇到分摊问题，插件先找同一次活动、同一费用的总额和人数。交付前再核对两条原话，发现中间有其他记录或后来有补充，就放弃这次自动计算。这样可以挡住“这笔钱我不用出”一类没重复费用名称的变更，也会漏掉被闲聊隔开的有效记录。[计算与失效边界](bench/desktop-core-validation/RC39.md)
 
 插件沿用宿主模型，没有复现论文专门训练的 Mind 推理器和全部 40 个状态维度。
 
@@ -212,9 +220,9 @@ dsh headless --patch ./chinese-local.patch.yml "谁是沈砚的校对搭档？"
 
 | 想检查的内容 | 入口 |
 | --- | --- |
-| 中文全量、四类分项和按人物重采样的区间 | [RC37 对照](bench/perltqa-rc37/README.md) · [RC36 基线](bench/perltqa-rc36/README.md) |
+| 中文全量、四类分项和按人物重采样的区间 | [RC38 显式导入](bench/perltqa-rc38/README.md) · [RC37 两种写入](bench/perltqa-rc37/README.md) |
 | 英文检索、官方评分代码版本和问答抽样 | [LongMemEval-S 与 LoCoMo](bench/international-rc35/README.md) |
-| 首答、失败案例与宿主安装 | [中文新题](bench/desktop-core-v16/README.md) · [宿主验收](bench/desktop-core-validation/RC37.md) |
+| 首答、失败案例与宿主安装 | [中文新题](bench/desktop-core-v17/README.md) · [RC38 回放](bench/desktop-core-validation/RC38.md) · [RC39 宿主验收](bench/desktop-core-validation/RC39.md) |
 | 历史版本和更早的公开测试 | [评测档案](BENCHMARKS.md) · [最初设计](DESIGN.md) |
 
 以下命令可在仓库根目录运行。后两条离线校验已发布的分数和图表，不会调用模型。

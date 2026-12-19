@@ -16,6 +16,7 @@ runner = root.parent / "cmrc-holdout-v3" / "run.mjs"
 archives = {
     36: "cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436",
     37: "582cbefe917cf515e0658e62521e56c9e89aa4c894fcd828f5e48587e315f53e",
+    38: "547089c70a7c4f7b4cf29efeb36b112679e2b0f51386c09bef6c221cfe3696a8",
 }
 
 

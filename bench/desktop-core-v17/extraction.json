@@ -1,0 +1,341 @@
+{
+  "casesSha256": "86017be71849755f0026424030cdcb8455d50d6ecb7834c453e577f514584184",
+  "version": "3.3.1",
+  "rows": [
+    {
+      "id": "fresh-01",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User gave the diffuser crystals a fresh oil and placed a cloud-shaped one with sweet orange oil and a moon-shaped one with pine oil.",
+        "User has placed a moon-shaped diffuser crystal on the bedside table and a cloud-shaped one on the desk."
+      ],
+      "context": "User gave the diffuser crystals a fresh oil and placed a cloud-shaped one with sweet orange oil and a moon-shaped one with pine oil.\nUser has placed a moon-shaped diffuser crystal on the bedside table and a cloud-shaped one on the desk.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "68158f87116df8da1a153903e3ab1db4b18fb967dfe8efb50e66d1868ca89002",
+          "responseSha256": "e80bbca0b9f0777c608e0792a911a9337a256cb69a5f846d4ebef486f918da1b"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3eac68bdb1dd59a9e57208d1f518cc61012ed3ec3c5996407cc6b18bb4cf7def",
+          "responseSha256": "ddf32364b464ad350c579eb4b919b864ac0adb468a4873e06cbea4d4b69aad1c"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-02",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User ordered two standard decks of poker for $45 each and one pocket deck for $30 from Decktopia, without additional shipping fees",
+        "User bought two standard decks and one pocket deck of poker for $75 on December 19, 2026"
+      ],
+      "context": "User ordered two standard decks of poker for $45 each and one pocket deck for $30 from Decktopia, without additional shipping fees\nUser bought two standard decks and one pocket deck of poker for $75 on December 19, 2026",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e3fed73274ea2eaa2002a6f0c5ef46e8add820b557a2e5603a079f6ef4af04a5",
+          "responseSha256": "639e0a63ff172daea8ee633d816812b9751efa58ff679dca009d5aa7ecac31ff"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d36d758984298b35d29902913178dac0fd8276fe85329d3017e322ab9fc7222f",
+          "responseSha256": "c97b65e6c5a46cf446d1dedc3dc68a7a5f2c78b8378929296fc90d5c2a5ed004"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-03",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "从街上看，书店橱窗里三本杂志横着排成一行，摄影杂志在自然杂志的左边",
+        "用户描述了一书店橱窗内三本杂志的排列顺序：摄影杂志在自然杂志的左边，音乐杂志在自然杂志的右边"
+      ],
+      "context": "从街上看，书店橱窗里三本杂志横着排成一行，摄影杂志在自然杂志的左边\n用户描述了一书店橱窗内三本杂志的排列顺序：摄影杂志在自然杂志的左边，音乐杂志在自然杂志的右边",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "9c6cc5eb67596ab98d7884556f598184e89c91d3e8c5934eb2fff70846ebce3d",
+          "responseSha256": "e0a1041051436932e204a94443ca42c034ed3602477a94c3f34fbaac7925ee47"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "17d551813af187937bc19fcab8512d49c3d7d1ece20aae11489b273526eda447",
+          "responseSha256": "c8e3a8b0fd00d7ba5546dfd59deb25ed512e4c740705e6549711edf9d285c7fa"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-04",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's planned interview is on radio program '周日来信', scheduled for next week.",
+        "User's planned interview is with host on radio program '纸上散步', scheduled for next week"
+      ],
+      "context": "User's planned interview is on radio program '周日来信', scheduled for next week.\nUser's planned interview is with host on radio program '纸上散步', scheduled for next week",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "99db4761bdb38b1cc034098ca720cdceded6427b8aa6a6fdfba7dad197aa9a84",
+          "responseSha256": "3ee12b87e0f33bab5c48f4f1303e1a575b8cb91278ab6644be405e9a779697a1"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "e59f503113ba40a0e5ec09f0b3c1bee9640bbf610addc532eb25b9a92ededa68",
+          "responseSha256": "d38bd2dd8c4e8a0aef9f380d788dc8818eb9086cfdf5b3266fd15d494c5320a4"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-05",
+      "writes": [
+        1,
+        0
+      ],
+      "results": [
+        "User received notice from the property management regarding the exterior wall renovation in the neighborhood. The renovation will take place on the day of North side repair from the east gate, and the day of South side repair from the west gate."
+      ],
+      "context": "User received notice from the property management regarding the exterior wall renovation in the neighborhood. The renovation will take place on the day of North side repair from the east gate, and the day of South side repair from the west gate.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c8cd1a13a91193703b9ea55689f03643c283e9ef75a7ca277097e48659859a01",
+          "responseSha256": "f56b20f1c5bc1169e559222ed882cd9e583652847f84f76e9d3cb8ba54bdaa3c"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3cce831c5efa13d9e1cd48b5f72ef85070abe572cfd17f408e395d20aa5afe4f",
+          "responseSha256": "63fa41798deeec030d02774c12c46d9b922864ee8fa9c252a55a397190d05d13"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-06",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "裁缝店寄来了三款布样，标签上标明棉麻每米重160克、灯芯绒每米重230克，第三款牛仔布标签掉了，得知每米重200克",
+        "裁缝店寄来了三款布样，标签上标明每米重分别为棉麻160克、灯芯绒230克"
+      ],
+      "context": "裁缝店寄来了三款布样，标签上标明棉麻每米重160克、灯芯绒每米重230克，第三款牛仔布标签掉了，得知每米重200克\n裁缝店寄来了三款布样，标签上标明每米重分别为棉麻160克、灯芯绒230克",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "c8f42ae21396ad0ca6624e38cd7f603c19dab112b31efe85869ec1db7965b079",
+          "responseSha256": "754c276abbb2dd1ad04c70c74b89649aba196711b0f3667f5d2e3c50415765f9"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "db9eb5250b6cba2c9ac832cbe1dd6150168c5a64e2f3482a5c807d9faa6463b3",
+          "responseSha256": "3cc9584e0ccea100067c302ea5dd6ad4bc6db5d1a7cd3aaf244765fb76d1b13f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-07",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "User's night shift bus leaves at 10:40 PM and they check the clock at the station",
+        "User's night shift bus reaches the terminal at 6:10 AM the next day, they wake up just before the door opens"
+      ],
+      "context": "User's night shift bus leaves at 10:40 PM and they check the clock at the station\nUser's night shift bus reaches the terminal at 6:10 AM the next day, they wake up just before the door opens",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "98bf7d466b08d9f959c6d9fc33628dec4b0ee1ba4458f68fb973bb724bda9a63",
+          "responseSha256": "c55d76b763cdf048c158bf11c32124426bc5f972e1055f887e7ba48b860344cd"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "2f14661cb363b2f2d3d819a6a8d3edc12a77a270637b4663f9613d7ef905fbc9",
+          "responseSha256": "18dd81356701628648dffae272802aca06617699b7b6df8e4f22abe88799f51a"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-08",
+      "writes": [
+        2,
+        1
+      ],
+      "results": [
+        "User's aunt lived in Sichuan and moved to Hubei last year, and is still living in Guangdong. User plans to visit her in the Guangdong province during the summer vacation first.",
+        "User's aunt used to live in Sichuan, moved to Hubei last year, and still lives in Guangdong"
+      ],
+      "context": "User's aunt lived in Sichuan and moved to Hubei last year, and is still living in Guangdong. User plans to visit her in the Guangdong province during the summer vacation first.\nUser's aunt used to live in Sichuan, moved to Hubei last year, and still lives in Guangdong",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "da2db41f2fa0097a4c0a09dc161f1b03378ad06cfc3e220ec994bbc8c36318e8",
+          "responseSha256": "639a573c314cf217e92f11668932016f5d7a5acb11f10c470bd37ea5acf4d1c8"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "d84bd8719081b7208bf0d74ce070b1de226a560129dabd66849886c46382c4e2",
+          "responseSha256": "9a37e64b715c8053769af7a5b6f2ac7e06a685b1c07a30a0a1fd70a1c6895e99"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-09",
+      "writes": [
+        2,
+        2
+      ],
+      "results": [
+        "用户新书桌选了和一块榉木试色板一样的涂料",
+        "用户新书桌选了与一块榉木试色板一样颜色的涂料"
+      ],
+      "context": "用户新书桌选了和一块榉木试色板一样的涂料\n用户新书桌选了与一块榉木试色板一样颜色的涂料",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "725ae76371ee2d6e00c66955d43a574acd344380eb37706225e1f8b231cf95f9",
+          "responseSha256": "d9db6fadd057b200fdd38209ad4664eed5542d19ae82f456f1bc4a4c08331921"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "456fc5298767329bbf09d931d451edefe6bc2c3d9096fb206b771d4c7ca742d2",
+          "responseSha256": "7e5cceec6604b054ffe9b625a8799d5d69168348e2ee5667f7544aa69c27f594"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-10",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "师傅要查三家燃气安检，我家排在楼下吴家后面",
+        "师傅刚打来电话，说等我家查完才会上楼去查孙家"
+      ],
+      "context": "师傅要查三家燃气安检，我家排在楼下吴家后面\n师傅刚打来电话，说等我家查完才会上楼去查孙家",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a2beab22ec8add59a4ead135c8dd13d4341ecffd00aeddecdc676d5d4ca91bab",
+          "responseSha256": "06b80f1af0d4be60ecd8ad1af041fd526f88218d67aa8da267429939a2864fc9"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "3bb5428ca6b063a7ea6136f936255f82d76da14fa7976e5cf2d1e66ce9ccd04f",
+          "responseSha256": "44a968ea1092ed1ff8ae3d551bb39585982211186fc2a00e50352e4a1307d197"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-11",
+      "writes": [
+        1,
+        2
+      ],
+      "results": [
+        "The folding umbrella was broken and I just fixed it.",
+        "The long-handled umbrella is in good condition."
+      ],
+      "context": "The folding umbrella was broken and I just fixed it.\nThe long-handled umbrella is in good condition.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "6bddd9dad46961b3e2a3aa268d6fa61a1e7a75a3827811db5748d592d40bb6be",
+          "responseSha256": "a5a8a83aa984096095bd239f748041f81981eca01a23bd70823265bb5c96d748"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "21c3ea74b0c36d03d99afe5d4632a1f38ae8726e73de50aee0530d6fb41e80b6",
+          "responseSha256": "051bde705c892ac5fe535a89ee950f916aa09d573492b132472a143c470a1009"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    },
+    {
+      "id": "fresh-12",
+      "writes": [
+        1,
+        1
+      ],
+      "results": [
+        "User set a writing practice plan, starting from the first page and writing six pages a day for a total of ninety pages in the entire book.",
+        "User completed their writing practice tasks today, having written through the first eighteen pages of the entire calligraphy book."
+      ],
+      "context": "User set a writing practice plan, starting from the first page and writing six pages a day for a total of ninety pages in the entire book.\nUser completed their writing practice tasks today, having written through the first eighteen pages of the entire calligraphy book.",
+      "audit": [
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "a869fc11dd6e2235243083667f5333db18d0fbb4d80ccb1d1b3a1bb5dce9a888",
+          "responseSha256": "5bd74ad03c8f0d57bb9d15033697665406c37fbf87b881e7824330f0a2bceae8"
+        },
+        {
+          "status": 200,
+          "finish": "stop",
+          "requestSha256": "5103939fbecb8fd2c90291bc9d57cb61a89446d02cf04bd82f1fa362cdab5d65",
+          "responseSha256": "1262a6a5031c4f67df0c9b0483c8a17101bb13affc31e99dcc78fa2bad7e391f"
+        }
+      ],
+      "sdkErrors": [],
+      "writeFailed": false
+    }
+  ]
+}

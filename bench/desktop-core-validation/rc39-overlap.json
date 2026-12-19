@@ -1,0 +1,67 @@
+{
+  "node": "v24.18.0",
+  "host": "0.2.2-rc.5",
+  "plugin": "0.13.0-rc.39",
+  "archiveSha256": "579c32858217d69c74496290f99f6005b24950b498ec67693dde116f23862481",
+  "model": "qwen-1.5b",
+  "reader": "http://127.0.0.1:19947/v1",
+  "scenario": "overlap",
+  "turns": [
+    {
+      "name": "first",
+      "prompt": "周五我下午一点到四点有空。",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "second",
+      "prompt": "周五阿岚14:30到16:15有空。",
+      "reply": "我知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "before",
+      "prompt": "周五我和阿岚同时有空多久？",
+      "reply": "90分钟",
+      "memory": "相关原话：\"周五我下午一点到四点有空。\"\n\"周五阿岚14:30到16:15有空。\"\n依据上述规则计算：max(0, 16:00 − 14:30) = 90分钟，结果为\"90分钟\"",
+      "outputTokens": null,
+      "observations": 3,
+      "states": 2
+    },
+    {
+      "name": "withdrawal",
+      "prompt": "我当天不能参加了。",
+      "reply": "我当天不能参加了。",
+      "memory": "",
+      "outputTokens": 6,
+      "observations": 4,
+      "states": 3
+    },
+    {
+      "name": "after",
+      "prompt": "周五我和阿岚同时有空多久？",
+      "reply": "不知道。",
+      "memory": "当时的原话：\"周五我和阿岚同时有空多久？\"",
+      "outputTokens": 3,
+      "observations": 5,
+      "states": 3
+    }
+  ],
+  "checks": {
+    "independentSessions": true,
+    "bothWritten": true,
+    "correctBefore": true,
+    "injectedBefore": true,
+    "correctionStored": true,
+    "noOldInferenceAfter": true,
+    "noOldReplyAfter": true,
+    "noMemoryAfter": false,
+    "abstainedAfter": true
+  }
+}

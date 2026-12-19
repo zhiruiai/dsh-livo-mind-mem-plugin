@@ -1,0 +1,122 @@
+{
+  "arm": "candidate",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "547089c70a7c4f7b4cf29efeb36b112679e2b0f51386c09bef6c221cfe3696a8",
+  "casesSha256": "86017be71849755f0026424030cdcb8455d50d6ecb7834c453e577f514584184",
+  "protocolSha256": "8466e21ae1b7cc896e73fb1c8a4b1a50cbc83eab5d8336f89f2035d89711c774",
+  "reader": "qwen-1.5b",
+  "correct": 4,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"刚给扩香石补了精油，云朵那块滴的是雪松，月牙那块滴的是甜橙。\"\n根据所选来源回答这一事实。",
+      "contextChars": 51,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"桌游社这回团购扑克牌，我订了两副标准版和一副便携版。\"\n\"扑克牌团购的价钱出来了，标准版每副四十五元，便携版每副三十元，不另收运费。\"\n根据所选来源回答这一事实。",
+      "contextChars": 96,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "自然杂志",
+      "evidence": "用户先后说过（按时间顺序）：\"从街上看，书店橱窗里三本杂志横着排成一行，摄影杂志在自然杂志的左边。\"\n\"今天路过那家书店又看了眼橱窗，位置没动，从街上看音乐杂志在自然杂志的右边。\"\n根据所选来源回答这一事实。",
+      "contextChars": 104,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-04",
+      "answer": "电台《纸上散步》的主持人名字是用户提到的，但未提供具体名字。",
+      "evidence": "用户曾说：\"下周的访谈约好了，跟我搭档的是电台《纸上散步》的主持人。\"\n根据所选来源回答这一事实。",
+      "contextChars": 49,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-05",
+      "answer": "西门",
+      "evidence": "用户先后说过（按时间顺序）：\"我们小区在修外墙。物业通知，修北面那天从东门进出，修南面那天从西门进出。\"\n\"楼下刚贴了新的施工安排，明天轮到修小区南面的外墙。\"\n根据所选来源回答这一事实。",
+      "contextChars": 94,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-06",
+      "answer": "灯芯绒",
+      "evidence": "用户先后说过（按时间顺序）：\"裁缝店寄来三款布样，标签上写着棉麻每米重一百六十克，灯芯绒每米重二百三十克。\"\n\"第三款牛仔布的标签掉了，问了店家才知道每米重两百克。\"\n根据所选来源回答这一事实。",
+      "contextChars": 97,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-07",
+      "answer": "不知道。",
+      "evidence": "这条记录没有给出所问的长度或高度。",
+      "contextChars": 17,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我姑妈以前住在四川，前年搬到湖北定居了。姨妈倒是一直住在广东。\"\n\"我排了排假，暑假第一站就去姑妈现在住的省份看她。\"\n根据所选来源回答这一事实。",
+      "contextChars": 88,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-09",
+      "answer": "桐油",
+      "evidence": "用户曾说：\"两块试色板背面我都做了记号，白蜡木那块刷的是蜂蜡，榉木那块刷的是桐油。\"\n根据所选来源回答这一事实。",
+      "contextChars": 56,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "fresh-10",
+      "answer": "吴家后面",
+      "evidence": "用户曾说：\"今天师傅要挨家做燃气安检，一共查三家。我家排在楼下吴家后面。\"\n根据所选来源回答这一事实。",
+      "contextChars": 51,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-11",
+      "answer": "折叠的那把伞坏了，我刚修好。",
+      "evidence": "用户先后说过（按时间顺序）：\"昨天落在我这儿的两把伞，长柄伞是老邱的，折叠伞是小桑的。\"\n\"那两把伞里，折叠伞坏了，我刚给修好，长柄的那把没毛病。\"\n根据所选来源回答这一事实。",
+      "contextChars": 88,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-12",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我给自己定了练字计划，这本字帖从第一页开始每天写六页，整本一共九十页。\"\n\"今天的练字任务完成了，从头到现在正好写完这本字帖的前十八页。\"\n根据所选来源回答这一事实。",
+      "contextChars": 98,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

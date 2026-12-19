@@ -1,0 +1,121 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "86017be71849755f0026424030cdcb8455d50d6ecb7834c453e577f514584184",
+  "protocolSha256": "8466e21ae1b7cc896e73fb1c8a4b1a50cbc83eab5d8336f89f2035d89711c774",
+  "reader": "qwen-1.5b",
+  "correct": 0,
+  "total": 12,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "fresh-01",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser gave the diffuser crystals a fresh oil and placed a cloud-shaped one with sweet orange oil and a moon-shaped one with pine oil.\nUser has placed a moon-shaped diffuser crystal on the bedside table and a cloud-shaped one on the desk.",
+      "contextChars": 244,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-02",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser ordered two standard decks of poker for $45 each and one pocket deck for $30 from Decktopia, without additional shipping fees\nUser bought two standard decks and one pocket deck of poker for $75 on December 19, 2026",
+      "contextChars": 227,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-03",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n从街上看，书店橱窗里三本杂志横着排成一行，摄影杂志在自然杂志的左边\n用户描述了一书店橱窗内三本杂志的排列顺序：摄影杂志在自然杂志的左边，音乐杂志在自然杂志的右边",
+      "contextChars": 88,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-04",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's planned interview is on radio program '周日来信', scheduled for next week.\nUser's planned interview is with host on radio program '纸上散步', scheduled for next week",
+      "contextChars": 172,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-05",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser received notice from the property management regarding the exterior wall renovation in the neighborhood. The renovation will take place on the day of North side repair from the east gate, and the day of South side repair from the west gate.",
+      "contextChars": 253,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n裁缝店寄来了三款布样，标签上标明棉麻每米重160克、灯芯绒每米重230克，第三款牛仔布标签掉了，得知每米重200克\n裁缝店寄来了三款布样，标签上标明每米重分别为棉麻160克、灯芯绒230克",
+      "contextChars": 102,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-07",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's night shift bus leaves at 10:40 PM and they check the clock at the station\nUser's night shift bus reaches the terminal at 6:10 AM the next day, they wake up just before the door opens",
+      "contextChars": 198,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-08",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's aunt lived in Sichuan and moved to Hubei last year, and is still living in Guangdong. User plans to visit her in the Guangdong province during the summer vacation first.\nUser's aunt used to live in Sichuan, moved to Hubei last year, and still lives in Guangdong",
+      "contextChars": 276,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-09",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n用户新书桌选了和一块榉木试色板一样的涂料\n用户新书桌选了与一块榉木试色板一样颜色的涂料",
+      "contextChars": 51,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-10",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n师傅要查三家燃气安检，我家排在楼下吴家后面\n师傅刚打来电话，说等我家查完才会上楼去查孙家",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nThe folding umbrella was broken and I just fixed it.\nThe long-handled umbrella is in good condition.",
+      "contextChars": 108,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "fresh-12",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser set a writing practice plan, starting from the first page and writing six pages a day for a total of ninety pages in the entire book.\nUser completed their writing practice tasks today, having written through the first eighteen pages of the entire calligraphy book.",
+      "contextChars": 277,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
