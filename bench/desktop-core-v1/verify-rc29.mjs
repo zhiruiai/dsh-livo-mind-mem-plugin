@@ -26,11 +26,16 @@ try {
   const rc35 = load(folder(15), 'candidate-lock').candidateSha256;
   const rc36 = 'cf38c7d4fca2268122194090ec6a7046980c3c4f60f1f8c8e1a166009db6a436';
   const receiptBuild = 'd2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b';
+  const rc40 = 'ea5f804d912aaaf720de2511746b29ac8bb08f79da7705824cac71ee18665ee7';
+  const rc39 = '579c32858217d69c74496290f99f6005b24950b498ec67693dde116f23862481';
+  const rc38 = load(folder(17), 'candidate-lock').candidateSha256;
+  assert.equal(rc38, '547089c70a7c4f7b4cf29efeb36b112679e2b0f51386c09bef6c221cfe3696a8');
   const rc37 = load(folder(16), 'candidate-lock').candidateSha256;
   assert.equal(rc37, '582cbefe917cf515e0658e62521e56c9e89aa4c894fcd828f5e48587e315f53e');
   for (const [file, archive] of [
     ['rc36-import', receiptBuild],
     ['rc37-exchange', rc37],
+    ['rc38-exchange', rc38],
   ]) {
     const imports = load(cli, file);
     assert.equal(imports.archiveSha256, archive);
@@ -42,7 +47,7 @@ try {
     assert.equal(capture.reply, '已记下。');
     const lines = capture.prompt.split('\n').slice(2);
     assert.ok(recall.memory.includes(lines[0]));
-    if (archive === rc37) assert.ok(recall.memory.includes(lines[1]));
+    if (archive === rc37 || archive === rc38) assert.ok(recall.memory.includes(lines[1]));
     assert.equal(recall.reply.replace(/。$/u, ''), '松风美术馆');
     assert.equal(erase.observations + erase.states, 0);
     assert.equal(after.prompt, recall.prompt);
@@ -56,7 +61,7 @@ try {
   run(12, 'check-recall');
   run(11, 'blind-review', old, 'score', file(work, 'review'));
   assert.deepEqual(load(old, 'review'), load(work, 'review'));
-  for (const suite of [12, 13, 14, 15, 16]) {
+  for (const suite of [12, 13, 14, 15, 16, 17]) {
     const dir = folder(suite);
     run(
       suite,
@@ -114,6 +119,19 @@ try {
     answers.filter((r, i) => r.correct !== previousAnswers[i].correct).map((r) => r.id),
     ['pair-02'],
   );
+  const replay38 = load(cli, 'rc38-v16-development');
+  assert.equal(replay38.correct, 10);
+  assert.deepEqual(replay38.rows.filter((r) => !r.correct).map((r) => r.id), ['pair-07', 'pair-11']);
+  for (const [index, item] of load(folder(16), 'cases').entries()) {
+    if (item.category !== 'reasoning') continue;
+    const row = replay38.rows[index];
+    assert.ok(!answers[index].correct && row.correct);
+    assert.ok(item.text.every((quote) => row.evidence.includes(quote)));
+  }
+  const first = load(folder(17), 'candidate').rows;
+  const replay40 = load(cli, 'rc40-v17-development').rows;
+  assert.deepEqual(replay40.map(r => r.evidence), first.map(r => r.evidence));
+  assert.deepEqual(replay40.filter((r, i) => r.correct !== first[i].correct).map(r => r.id), ['fresh-08']);
   const interruptedIds = new Set();
   for (const [arm, stage, expectedId] of [
     ['baseline', 'input-0', 'probe-12'],
@@ -168,12 +186,30 @@ try {
     [36, rc36],
     ['36-ack', receiptBuild],
     [37, rc37],
+    [38, rc38],
+    [39, rc39],
+    [40, rc40],
   ]) {
     const matrix = load(cli, 'rc' + rc + '-matrix');
     assert.equal(matrix.sha256, expected);
     assert.equal(matrix.matrix.length, 12);
-    if ([rc36, receiptBuild, rc37].includes(expected))
+    if ([rc36, receiptBuild, rc37, rc39, rc40].includes(expected))
       assert.ok(matrix.matrix.every((r) => r.ok && r.exitCode === 0));
+    if (rc === 38) {
+      // Keep the original missed citations even though the isolated rerun passed.
+      const missed = matrix.matrix.flatMap((group) =>
+        (group.turns ?? []).filter((turn) => turn.evidenceOk === false)
+          .map((turn) => [group.cli, group.test, turn.name]));
+      assert.deepEqual(missed, [
+        ['0.2.2-rc.1', 'followups', 'saturday-inference'],
+        ['0.2.2-rc.5', 'followups', 'mint-elliptical-followup'],
+      ]);
+      const rerun = load(cli, 'rc38-followups-recheck');
+      assert.equal(rerun.sha256, expected);
+      const initial = matrix.matrix.find((r) => r.cli === rerun.cli && r.test === 'followups');
+      assert.deepEqual(rerun.turns.map(t => t.prompt), initial.turns.map(t => t.prompt));
+      assert.ok(rerun.turns.every(t => t.evidenceOk && t.answerOk));
+    }
     for (const version of ['0.2.2-rc.1', '0.2.2-rc.5']) {
       const entries = matrix.matrix.filter((r) => r.cli === version);
       assert.deepEqual(entries.map((r) => r.test).sort(), [
@@ -206,6 +242,26 @@ try {
       matrix.matrix.filter((r) => r.ok).length + '/12 groups',
       matrix.matrix.reduce((n, r) => n + (r.passed ?? 0), 0) + '/104 turns',
     );
+  }
+  for (const [scenario, expected] of [['share', '270元'], ['overlap', '90分钟']]) {
+    const initial = load(cli, 'rc39-' + scenario);
+    const fixed = load(cli, 'rc40-' + scenario);
+    assert.equal(initial.archiveSha256, rc39);
+    assert.equal(fixed.archiveSha256, rc40);
+    for (const report of [initial, fixed]) {
+      assert.equal(report.host, '0.2.2-rc.5');
+      assert.equal(report.scenario, scenario);
+      assert.equal(report.turns.length, 5);
+      const [, , before, update, after] = report.turns;
+      assert.equal(before.prompt, after.prompt);
+      assert.ok(before.memory.includes(expected) && before.reply.includes(expected));
+      assert.ok(update.observations > before.observations);
+      assert.ok(!after.reply.includes(expected));
+    }
+    assert.deepEqual(initial.turns.map(t => t.prompt), fixed.turns.map(t => t.prompt));
+    assert.ok(initial.turns[4].memory.length);
+    assert.equal(fixed.turns[4].memory, '');
+    assert.deepEqual(Object.values(fixed.checks), Array(9).fill(true));
   }
   const linked = load(cli, 'rc29-linked-rc5');
   assert.equal(linked.packageSha256, sha);

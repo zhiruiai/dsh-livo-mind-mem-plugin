@@ -17,7 +17,7 @@ const archive = async (suite) => {
 const rc28 = '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f';
 const rc32 = 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32';
 const receiptBuild = 'd2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b';
-for (const suite of [9, 10, 11, 12, 13, 14, 15, 16]) {
+for (const suite of [9, 10, 11, 12, 13, 14, 15, 16, 17]) {
   const root = 'desktop-core-v' + suite + '/';
   const cases = await load(root + 'cases');
   const gold = await load(root + 'gold');
@@ -69,6 +69,36 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15, 16]) {
     ]);
   if (suite === 15)
     runs.push(['development', 'desktop-core-validation/rc37-v15-development', await archive(16)]);
+  if (suite === 16)
+    runs.push(['development', 'desktop-core-validation/rc38-v16-development', await archive(17)]);
+  if (suite === 17) {
+    runs.push(['development', 'desktop-core-validation/rc39-v17-development',
+      '579c32858217d69c74496290f99f6005b24950b498ec67693dde116f23862481']);
+    runs.push(['development', 'desktop-core-validation/rc40-v17-development',
+      'ea5f804d912aaaf720de2511746b29ac8bb08f79da7705824cac71ee18665ee7']);
+    runs.push(['mem0-raw', root + 'mem0-raw', undefined]);
+    const raw = await load(root + 'extraction-raw');
+    const control = await load(root + 'mem0-raw');
+    const native = await load(root + 'mem0-native');
+    assert.equal((await load(root + 'control-protocol')).protocolSha256, native.protocolSha256);
+    assert.equal(control.controlProtocolSha256, sha(await read(root + 'control-protocol')));
+    assert.equal(raw.casesSha256, protocol.casesSha256);
+    assert.equal(raw.version, '3.3.1');
+    assert.equal(raw.verbatim, true);
+    assert.equal(raw.rows.length, cases.length);
+    for (const [i, source] of raw.rows.entries()) {
+      const row = control.rows[i];
+      assert.equal(row.id, source.id);
+      assert.deepEqual(source.audit, []);
+      assert.deepEqual(source.writes, [1, 1]);
+      assert.equal(source.writeFailed, row.writeFailed);
+      assert.deepEqual([...source.results].sort(), [...cases[i].text].sort());
+      assert.equal(source.context, source.results.join('\n'));
+      assert.equal(row.evidence, '相关历史记录：\n' + source.context);
+      assert.equal(row.reused, row.evidence === native.rows[i].evidence);
+      if (row.reused) assert.equal(row.answer, native.rows[i].answer);
+    }
+  }
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);
@@ -79,7 +109,9 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15, 16]) {
     assert.equal(report.cli, protocol.cli);
     assert.equal(report.total, cases.length);
     assert.equal(report.rows.length, cases.length);
-    const correct = { updates: 0, reasoning: 0, stable: 0 };
+    const correct = suite === 17
+      ? { mapping: 0, comparison: 0, time_quantity: 0 }
+      : { updates: 0, reasoning: 0, stable: 0 };
     const sizes = { ...correct };
     let unknown = 0;
     let reasoningWithBothInputs = 0;
@@ -95,7 +127,7 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15, 16]) {
       const ok = !row.writeFailed && !!row.answer && accept.test(row.answer);
       assert.equal(row.correct, ok);
       if (ok && accept.test('不知道')) unknown++;
-      if (category === 'reasoning' && cases[i].text.every((s) => row.evidence.includes(s))) {
+      if ((suite === 17 || category === 'reasoning') && cases[i].text.every((s) => row.evidence.includes(s))) {
         reasoningWithBothInputs++;
         correctWithBothInputs += Number(ok);
       }
@@ -103,6 +135,7 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15, 16]) {
       correct[category] += Number(ok);
     }
     if (suite === 16) assert.deepEqual(sizes, { updates: 3, reasoning: 6, stable: 3 });
+    else if (suite === 17) assert.deepEqual(sizes, { mapping: 6, comparison: 3, time_quantity: 3 });
     else assert.ok(Object.values(sizes).every((n) => n === protocol.cases / 3));
     assert.equal(
       report.correct,

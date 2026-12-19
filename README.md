@@ -84,9 +84,11 @@
 
 **已知题回放**　用开发时见过的 [第十六轮](bench/desktop-core-v16/README.md) 重测，RC37 为 5/12，RC38 为 **10/12**。跨记录推理从 0/6 提高到 6/6，更正从 2/3 降到 1/3。[六个例子和两道错题](bench/desktop-core-validation/RC38.md)
 
-以上两轮都是项目自建题。题目和难度不同，不能将两轮分数合并或据此推算公开排名。
+[RC40 再答第十七轮](bench/desktop-core-validation/RC39.md)为 5/12，注入的证据和 RC38 逐题相同。多答对的 1 题不能归因于检索改进。以上两轮都是项目自建题。题目和难度不同，不能将两轮分数合并或据此推算公开排名。
 
-**宿主验收**　[RC38 首测](bench/desktop-core-validation/RC38.md)有两次追问缺少引用，102/104 步通过。[RC39](bench/desktop-core-validation/RC39.md)针对临时约定撤回和日期过期增加了交付检查。
+**撤回后的回答**　总价 540 元、两人平摊，第一次回答 270 元。补充“这笔钱我不用出”后，RC39 仍给出了总价。RC40 重新核对原话，停止给模型提供旧金额，回答“我不知道”。[查看两版的实际对话](bench/desktop-core-validation/RC39.md)
+
+**宿主验收**　RC40 在 DSH `0.2.2-rc.1` 与 `0.2.2-rc.5` 共通过 [12/12 组检查和 104/104 个对话步骤](bench/desktop-core-validation/rc40-matrix.json)。另外两项撤回专项共用 10 个独立会话。验收按预先指定的行为检查，不能换算成开放问答准确率。
 
 ## 快速上手
 
@@ -118,7 +120,7 @@ dsh headless --patch ./headless-admin.patch.yml "/mindmem get 排练室"
 <details>
 <summary><strong>从作者索引安装，或打包到另一台机器</strong></summary>
 
-在 DSH 的「插件」中开启「自定义插件索引」，在「发现」页添加下面的地址，搜索 `MindMem`。安装前核对卡片上的版本与提交。索引中的版本可能早于主分支。要使用下文的跨记录计算和失效检查，请核对版本为 RC39 或更高，或采用上面的源码安装。
+在 DSH 的「插件」中开启「自定义插件索引」，在「发现」页添加下面的地址，搜索 `MindMem`。安装前核对卡片上的版本与提交。索引中的版本可能早于主分支。要使用跨记录计算和撤回保护，请核对版本为 RC40 或更高，或采用上面的源码安装。
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
@@ -222,7 +224,7 @@ dsh headless --patch ./chinese-local.patch.yml "谁是沈砚的校对搭档？"
 | --- | --- |
 | 中文全量、四类分项和按人物重采样的区间 | [RC38 显式导入](bench/perltqa-rc38/README.md) · [RC37 两种写入](bench/perltqa-rc37/README.md) |
 | 英文检索、官方评分代码版本和问答抽样 | [LongMemEval-S 与 LoCoMo](bench/international-rc35/README.md) |
-| 首答、失败案例与宿主安装 | [中文新题](bench/desktop-core-v17/README.md) · [RC38 回放](bench/desktop-core-validation/RC38.md) · [RC39 宿主验收](bench/desktop-core-validation/RC39.md) |
+| 首答、失败案例与宿主安装 | [中文新题](bench/desktop-core-v17/README.md) · [RC38 回放](bench/desktop-core-validation/RC38.md) · [RC39 与 RC40 验收](bench/desktop-core-validation/RC39.md) |
 | 历史版本和更早的公开测试 | [评测档案](BENCHMARKS.md) · [最初设计](DESIGN.md) |
 
 以下命令可在仓库根目录运行。后两条离线校验已发布的分数和图表，不会调用模型。

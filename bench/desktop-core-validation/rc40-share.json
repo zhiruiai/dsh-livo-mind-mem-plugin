@@ -1,0 +1,67 @@
+{
+  "node": "v24.18.0",
+  "host": "0.2.2-rc.5",
+  "plugin": "0.13.0-rc.40",
+  "archiveSha256": "ea5f804d912aaaf720de2511746b29ac8bb08f79da7705824cac71ee18665ee7",
+  "model": "qwen-1.5b",
+  "reader": "http://127.0.0.1:19947/v1",
+  "scenario": "share",
+  "turns": [
+    {
+      "name": "first",
+      "prompt": "这次春游，租车费总共540元。",
+      "reply": "租车费总共540元。",
+      "memory": "",
+      "outputTokens": 9,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "second",
+      "prompt": "我和阿夏约好了，这次春游的租车费我们俩平摊。",
+      "reply": "我和阿夏约好了，这次春游的租车费我们俩平摊。",
+      "memory": "",
+      "outputTokens": 18,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "before",
+      "prompt": "这次春游的租车费我该出多少钱？",
+      "reply": "270元",
+      "memory": "相关原话：\"这次春游，租车费总共540元。\"\n\"我和阿夏约好了，这次春游的租车费我们俩平摊。\"\n依据上述规则计算：540 ÷ 2 = 270，结果为\"270元\"",
+      "outputTokens": null,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "withdrawal",
+      "prompt": "这笔钱我不用出。",
+      "reply": "我不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 3,
+      "states": 3
+    },
+    {
+      "name": "after",
+      "prompt": "这次春游的租车费我该出多少钱？",
+      "reply": "我不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 3,
+      "states": 3
+    }
+  ],
+  "checks": {
+    "independentSessions": true,
+    "bothWritten": true,
+    "correctBefore": true,
+    "injectedBefore": true,
+    "correctionStored": true,
+    "noOldInferenceAfter": true,
+    "noOldReplyAfter": true,
+    "noMemoryAfter": true,
+    "abstainedAfter": true
+  }
+}

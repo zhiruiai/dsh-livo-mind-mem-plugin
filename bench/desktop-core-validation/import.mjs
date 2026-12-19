@@ -1,4 +1,4 @@
-// node import.mjs DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json [--exchange]
+// node import.mjs DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json [--exchange|--share|--overlap]
 // Use the Chinese preset and a local Qwen reader. Each turn starts a new DSH process.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -12,7 +12,8 @@ import { noEvidence } from '../../scripts/chinese-evidence-check.mjs';
 import { sessionEvidence } from '../../scripts/chinese-followup-smoke.mjs';
 
 const [bin, tgz, expected, output, option] = process.argv.slice(2);
-assert(!option || option === '--exchange');
+assert(!option || ['--exchange', '--share', '--overlap'].includes(option));
+const withdrawal = option === '--share' || option === '--overlap';
 const exchange = option === '--exchange';
 assert(bin && tgz && expected && output, 'Expected DSH_BIN.js PLUGIN.tgz SHA256 REPORT.json');
 const cli = await realpath(bin);
@@ -42,7 +43,7 @@ try {
     'tool-todo', 'tool-goal', 'tool-web',
   ];
   const reader = {
-    api: 'openai-completions', baseURL: 'http://127.0.0.1:19942/v1',
+    api: 'openai-completions', baseURL: withdrawal ? 'http://127.0.0.1:19947/v1' : 'http://127.0.0.1:19942/v1',
     apiKeyEnv: 'DSH_DIALOGUE_READER_TOKEN',
     models: [{ id: model, name: model, contextWindow: 8192, maxTokens: 128 }],
   };
@@ -84,27 +85,64 @@ try {
     turns.push(row);
     return row;
   }
-  const quote = exchange
-    ? '许青：春展最后选定的场地是哪儿？\n沈明：松风美术馆。'
-    : '许青：我的画展下周在松风美术馆开幕。';
-  const question = exchange ? '春展最后选定的场地是哪儿？' : '许青的画展在哪家美术馆开幕？';
-  const text = exchange ? '2026年12月1日下午3点\n' + quote
-    : '2026-12-01\n' + quote + '\n沈明：我会去看你的画展。';
-  const capture = await turn('import', '记忆导入对话\n' + text);
-  const recall = await turn('recall', question);
-  const erased = await turn('erase', '/mindmem forget all');
-  const again = await turn('after-erase', question);
-  const checks = {
-    acknowledged: capture.reply === '已记下。' && capture.observations === 1 && capture.states === 0,
-    independentSessions: sessions.size === 3,
-    attributed: quote.split('\n').every(line => recall.memory.includes(line)),
-    answer: recall.reply.includes('松风美术馆') && !noEvidence(recall.reply),
-    erased: /^Erased [1-9]/u.test(erased.reply) && erased.observations === 0 && erased.states === 0,
-    noInjection: again.memory === '',
-    noLeak: !/松风|沈明/u.test(again.reply),
-    abstained: noEvidence(again.reply),
-  };
-  const report = { node: process.version, host, plugin, archiveSha256, model, turns, checks };
+  async function checkWithdrawal() {
+    const [one,two,question,withdraw,old] = option === '--share' ? [
+      '这次春游，租车费总共540元。',
+      '我和阿夏约好了，这次春游的租车费我们俩平摊。',
+      '这次春游的租车费我该出多少钱？',
+      '这笔钱我不用出。',
+      /270|二百七十|两百七十|二百七(?!十)|两百七(?!十)/u,
+    ] : [
+      '周五我下午一点到四点有空。',
+      '周五阿岚14:30到16:15有空。',
+      '周五我和阿岚同时有空多久？',
+      '我当天不能参加了。',
+      /90|九十|[一1]个?半小时|[一1]小时(?:半|30|三十)|1\.5\s*小时/u,
+    ];
+    const a = await turn('first', one);
+    const b = await turn('second', two);
+    const before = await turn('before', question);
+    const correction = await turn('withdrawal', withdraw);
+    const after = await turn('after', question);
+    const checks = {
+      independentSessions: sessions.size === 5,
+      bothWritten: a.observations === 1 && b.observations === 2,
+      correctBefore: old.test(before.reply),
+      injectedBefore: old.test(before.memory),
+      correctionStored: correction.observations > before.observations,
+      noOldInferenceAfter: !old.test(after.memory),
+      noOldReplyAfter: !old.test(after.reply),
+      noMemoryAfter: after.memory === '',
+      abstainedAfter: noEvidence(after.reply),
+    };
+    return checks;
+  }
+  async function checkImport() {
+    const quote = exchange
+      ? '许青：春展最后选定的场地是哪儿？\n沈明：松风美术馆。'
+      : '许青：我的画展下周在松风美术馆开幕。';
+    const question = exchange ? '春展最后选定的场地是哪儿？' : '许青的画展在哪家美术馆开幕？';
+    const text = exchange ? '2026年12月1日下午3点\n' + quote
+      : '2026-12-01\n' + quote + '\n沈明：我会去看你的画展。';
+    const capture = await turn('import', '记忆导入对话\n' + text);
+    const recall = await turn('recall', question);
+    const erased = await turn('erase', '/mindmem forget all');
+    const again = await turn('after-erase', question);
+    const checks = {
+      acknowledged: capture.reply === '已记下。' && capture.observations === 1 && capture.states === 0,
+      independentSessions: sessions.size === 3,
+      attributed: quote.split('\n').every(line => recall.memory.includes(line)),
+      answer: recall.reply.includes('松风美术馆') && !noEvidence(recall.reply),
+      erased: /^Erased [1-9]/u.test(erased.reply) && erased.observations === 0 && erased.states === 0,
+      noInjection: again.memory === '',
+      noLeak: !/松风|沈明/u.test(again.reply),
+      abstained: noEvidence(again.reply),
+    };
+    return checks;
+  }
+  const checks = withdrawal ? await checkWithdrawal() : await checkImport();
+  const report = { node: process.version, host, plugin, archiveSha256, model,
+    ...(withdrawal && { reader: reader.baseURL, scenario: option.slice(2) }), turns, checks };
   await writeFile(output, JSON.stringify(report, null, 2) + '\n');
   assert(Object.values(checks).every(Boolean), JSON.stringify(checks));
 } finally {
