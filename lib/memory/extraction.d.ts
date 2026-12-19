@@ -3,7 +3,7 @@ export declare function normal(text: string): string;
 export declare const aliasGroups: Record<string, string[]>;
 export declare function keyFor(field: string): string;
 export declare function quotedDialogueSource(text: string): boolean;
-export declare const dialogueTurn: RegExp;
+export declare function isDialogueTurn(line: string): boolean;
 export declare function validDialogue(text: string): boolean;
 export declare function isConversationSource(text: unknown): boolean;
 export declare function isConversationStatement(text: unknown): boolean;

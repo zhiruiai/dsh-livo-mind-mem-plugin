@@ -37,9 +37,59 @@ const materialQuestion = exact(
 );
 const category = '([个份盘张件套杯碗盆锅炉批本块盒只袋台串瓶包])';
 
+// A standing allocation belongs to a named event. Bind its rate to the
+// same occurrence and group type as the confirmed headcount or layout.
+const provision = '(?:要|需要|得)?(?:准备|备)';
+const supplies = exact(
+  '(这次|下次|本次|今天)' + noun + total + provision + '(?:多少|几)' + unit + noun,
+);
+function allocation(q: RegExpExecArray, rate: string, order: string) {
+  const [, when, event, measure, item] = q;
+  const purpose = '(?:[，,](?:供|方便)大家[\\p{Script=Han}]{2,6})?';
+  const each = exact(
+    `(?:我们)?${event}每([桌组班排队人])${provision}${n}${measure}${item}${purpose}`,
+  ).exec(rate);
+  if (!each || event.length < 2 || /[又再另多减少]|例外|除外|共用|合着用/u.test(rate)) return;
+  const setup = '(?:的?(?:场地|分组|座位|人数|安排)(?:确定|定好|定下来)了[，,](?:这次|这回)?)?';
+  const count = exact(`${when}${event}${setup}${total}(?:摆|设|分|有|安排)了?${n}${each[1]}`).exec(
+    order,
+  );
+  if (count) return plan(each[2], count[1], measure, each[1], event, item);
+}
+
+// A purchase and the remaining stock describe consumption only for the
+// same completed job. Match the site, operation, object and material.
+const used = exact(
+  '我[给为]' + noun + '(贴|铺|装|刷|做)' + noun + total + '用(?:掉)?了(?:多少|几)' + unit + noun,
+);
+function consumption(q: RegExpExecArray, first: string, second: string) {
+  const [, site, verb, object, measure, item] = q;
+  if ([site, object, item].some((s) => s.length < 2 || invalid.test(s))) return;
+  const purchase = '[，,]买(?:回来|来)?的' + item;
+  const initial = exact(
+    `(?:我想?|想)[给为]${site}${verb}[木纸布竹]?${object}${purchase}(?:刚好|正好)?${total}有?${n}${measure}`,
+  ).exec(first);
+  const remaining = exact(
+    `(?:今天)?我?把${site}${object}${verb}完了${purchase}还?剩下?${n}${measure}`,
+  ).exec(second);
+  if (!initial || !remaining) return;
+  const left = positiveInteger(initial[1]),
+    right = positiveInteger(remaining[1]);
+  if (right && left > right)
+    return { op: 'subtract' as const, left, right, unit: measure, anchors: [site, item] };
+}
+
 export function scalingPlan(query: string, lines: readonly [string, string]) {
-  if ([query, ...lines].some(blocked)) return;
   const [rate, order] = lines;
+  const job = used.exec(query);
+  if (job) {
+    const balance = order.replace(/[，,]没[切剪裁丢扔]也没[丢扔]$/u, '');
+    if (![query, rate, balance].some(blocked)) return consumption(job, rate, balance);
+    return;
+  }
+  if ([query, ...lines].some(blocked)) return;
+  const event = supplies.exec(query);
+  if (event) return allocation(event, rate, order);
   const [, , when] = prefix.exec(query)!;
   const [, first, time] = prefix.exec(order)!;
   if (when && (!time || period(when) !== period(time))) return;

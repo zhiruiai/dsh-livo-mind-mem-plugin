@@ -11,6 +11,83 @@ const cost = '这周买菜钱已经用掉一百八十元了。';
 const ask = '按我的预算，这周买菜最多还能花多少钱？';
 const records = (...lines) => lines.map((value, at) => ({ value, at }));
 const read = (q, ...lines) => calculateEvidence(q, records(...lines));
+
+test('event supplies and material use keep both sources until the answer is delivered', async (t) => {
+  for (const [rate, order, text, answer] of [
+    [
+      '我们研讨会每组要准备四本手册，方便大家查阅。',
+      '下次研讨会的分组定好了，总共分六组。',
+      '下次研讨会一共要准备几本手册？',
+      '24本',
+    ],
+    [
+      '想给书房贴墙纸，买回来的贴纸一共有36张。',
+      '今天把书房墙纸贴完了，买的贴纸还剩8张，没丢也没扔。',
+      '我给书房贴墙纸一共用了多少张贴纸？',
+      '28张',
+    ],
+  ]) {
+    const engine = new MemoryEngine(':memory:');
+    t.after(() => engine.close());
+    const scope = { role: 'test', speaker: 'me', subject: 'me', audience: ['me'] };
+    const put = (value, at) =>
+      engine.write({ ...scope, id: String(at), at, text: value, captureEpisodes: 'conversation' });
+    put(rate, 1);
+    put(order, 2);
+    const read = { ...scope, text, at: 3 };
+    const { result } = await selectMemory({ engine, read, mind: true, reasoner: false });
+    assert.equal(result.reason, 'linked_recall', text);
+    assert.deepEqual(
+      result.evidence.map((e) => e.text),
+      [rate, order],
+    );
+    const verify = (extra) =>
+      verifyLinkedAnswer(engine, { ...read, ...extra }, result.evidence, 'q');
+    assert.equal(verify(), answer);
+    assert.equal(verify({ audience: ['me', 'guest'] }), null);
+    assert.equal(verify({ at: 86_400_003 }), null);
+    put('刚才说的数量有误。', 4);
+    assert.equal(verify({ at: 5 }), null);
+  }
+});
+
+test('incompatible scopes, units, partial allocations and losses do not yield totals', () => {
+  const rate = '我们培训班每桌要备三支毛笔。';
+  const count = '这次培训班总共摆5桌。';
+  const ask = '这次培训班一共要备多少支毛笔？';
+  assert.equal(read(ask, rate, count)?.answer, '15支');
+  for (const [a, b] of [
+    [rate.replace('我们', '朋友的'), count],
+    [rate.replace('毛笔', '钢笔'), count],
+    [rate.replace('要备', '发'), count],
+    [rate, count.replace('这次', '下次')],
+    [rate, count.replace('培训班', '体验班')],
+    [rate, count.replace('桌', '组')],
+    [rate, count.replace('5', '约5')],
+    [rate, count + '另有一桌不用。'],
+    [rate, count + '其中两桌合用。'],
+  ])
+    assert.equal(read(ask, a, b), undefined);
+  assert.equal(read(ask, rate, count, '其中有桌不用准备。'), undefined);
+  const stock = '我为展厅铺地毯，买来的方毯共18块。';
+  const left = '我把展厅地毯铺完了，买来的方毯剩下四块。';
+  const used = '我为展厅铺地毯总共用了几块方毯？';
+  assert.equal(read(used, stock, left)?.answer, '14块');
+  for (const note of [
+    left.replace('展厅', '走廊'),
+    left.replace('四块', '四张'),
+    left.replace('四块', '二十块'),
+    left.replace('方毯', '挂毯'),
+    left.replace('我', '朋友'),
+    left + '其中坏了两块。',
+    left + '送给同事一块。',
+    left.replace('铺完', '还没铺完'),
+  ])
+    assert.equal(read(used, stock, note), undefined);
+  assert.equal(read(used, stock, '中间也有损耗。', left), undefined);
+  assert.equal(read(used, stock, left, '有些是送人的。'), undefined);
+});
+
 test('an incomplete package or correction invalidates the calculation without naming the product', () => {
   const q = '我一共买了多少支铅笔？';
   const order = ['这种铅笔每盒装十二支。', '我买了三盒铅笔。'];

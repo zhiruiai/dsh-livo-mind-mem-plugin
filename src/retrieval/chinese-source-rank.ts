@@ -1,6 +1,7 @@
 interface Source {
   value: string;
   at: number;
+  dialogue?: boolean;
 }
 
 interface Match {
@@ -54,7 +55,8 @@ export function rankChineseSources<T extends Match>(
   const entries = [...sources];
   const speaker = /^[\p{Script=Han}·]{1,12}[：:]/u;
   if (
-    entries.filter(([, r]) => r.value.length >= 16 && !speaker.test(r.value)).length <
+    entries.filter(([, r]) => r.dialogue || (r.value.length >= 16 && !speaker.test(r.value)))
+      .length <
     entries.length / 2
   )
     return;
@@ -82,7 +84,12 @@ export function rankChineseSources<T extends Match>(
     let neighbour = row.denseScore;
     for (const j of [i - 1, i + 1]) {
       const other = entries[j];
-      if (other && Math.abs(other[1].at - source.at) <= 120_000) {
+      if (
+        other &&
+        !source.dialogue &&
+        !other[1].dialogue &&
+        Math.abs(other[1].at - source.at) <= 120_000
+      ) {
         neighbour = Math.max(neighbour, dense.get(other[0]) ?? row.denseScore);
       }
     }

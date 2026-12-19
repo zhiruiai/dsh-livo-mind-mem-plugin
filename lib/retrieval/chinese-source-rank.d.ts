@@ -1,6 +1,7 @@
 interface Source {
     value: string;
     at: number;
+    dialogue?: boolean;
 }
 interface Match {
     key: string;

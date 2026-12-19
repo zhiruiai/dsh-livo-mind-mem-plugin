@@ -25,7 +25,7 @@ function currentPeriod(value: string, then: number, now: number) {
   if (then > now) return false;
   const source = new Date(then),
     target = new Date(now);
-  if (/今天/u.test(value) && source.toDateString() !== target.toDateString()) return false;
+  if (/今天|^下次/u.test(value) && source.toDateString() !== target.toDateString()) return false;
   if (
     /本月|这个?月/u.test(value) &&
     (source.getFullYear() !== target.getFullYear() || source.getMonth() !== target.getMonth())

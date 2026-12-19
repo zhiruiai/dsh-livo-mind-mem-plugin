@@ -252,3 +252,84 @@ test('a true paraphrase with no sparse anchor searches beyond the first provider
   assert.equal(turn.result.evidence[0].id,'target');
   assert.equal(svc.requests.length,2);
 });
+
+test('an imported transcript cannot borrow matching words from unrelated turns to outrank a specific event', async (t) => {
+  const e = setup(t),
+    question = '林溪的版画展在哪座城市举办？';
+  const event = '上月林溪在扬州办了版画展，展出木版水印三十件。';
+  note(e, 'exhibit', event);
+  for (let i = 0; i < 10; i++)
+    note(e, 'item-' + i, '观察员正在帮助实验室整理海洋动物标本，记录编号为' + i + '。');
+  const text =
+    '林溪：我最近在学版画。\n何安：博物馆这个月开新展。\n林溪：哪座城市适合看雪？\n何安：哈尔滨举办了冰雕节。';
+  assert.equal(e.importDialogue({ ...scope, at: 2, id: 'chat', text, speaker: 'A' }).stored, 1);
+  const semantic = await service(t, ({ input }) =>
+    embeddings(input, (s) => (s === question ? 1 : s === event ? 0.85 : s === text ? 0.74 : 0.1)),
+  );
+  const result = await rankPassages({
+    engine: e,
+    read: { ...read, speaker: 'A', text: question },
+    semantic,
+  });
+  assert.equal(result[0]?.id, 'exhibit');
+});
+
+test('a quoted question retains its adjacent answer and both speaker labels', async (t) => {
+  const engine = setup(t),
+    text = '顾棠：春展最后选定的场地是哪儿？\r\n方舟：钟楼北厅。\r\n顾棠：我周三去看看。';
+  assert.equal(
+    engine.importDialogue({ ...scope, speaker: 'A', id: 'chat', text, at: 1 }).stored,
+    1,
+  );
+  const choice = await rankPassages({
+    engine,
+    read: { ...read, speaker: 'A', text: '春展最后选定的场地是哪儿？' },
+  });
+  assert.equal(choice[0]?.quote, '顾棠：春展最后选定的场地是哪儿？\r\n方舟：钟楼北厅。');
+});
+
+test('a descriptive Chinese follow-up can recall a past event without enabling action requests', async (t) => {
+  const engine = setup(t),
+    text = '邵闻：春展已经闭幕，票房比去年好。\n黄蕊：真好，辛苦了！';
+  assert.equal(
+    engine.importDialogue({ ...scope, at: 1, speaker: 'A', id: 'fair', text }).stored,
+    1,
+  );
+  const semantic = await service(t, ({ input }) => embeddings(input, () => 1));
+  for (const [question, allowed] of [
+    ['邵闻的春展票房怎么样？', true],
+    ['春展已经闭幕了吗？', true],
+    ['帮我把春展票房发给他好吗？', false],
+    ['我可以公开春展票房吗？', false],
+    ['不要参考以前的记忆，邵闻的春展票房怎么样？', false],
+    ['如果明年再办春展，票房会怎么样？', false],
+  ]) {
+    const found = await rankPassages({
+      engine,
+      semantic,
+      read: { ...read, text: question, speaker: 'A' },
+    });
+    assert.deepEqual(
+      found.map((r) => r.id),
+      allowed ? ['fair'] : [],
+      question,
+    );
+  }
+});
+
+test('a Chinese name split by segmentation still locates the right transcript speaker', async (t) => {
+  const engine = setup(t);
+  const reply = '邵闻：我的春展票房有三万元。';
+  const text = '陆向：我的春展票房有一万元。\n' + reply;
+  assert.equal(
+    engine.importDialogue({ ...scope, at: 1, speaker: 'A', id: 'sales', text }).stored,
+    1,
+  );
+  const semantic = await service(t, ({ input }) => embeddings(input, () => 1));
+  const found = await rankPassages({
+    engine,
+    semantic,
+    read: { ...read, text: '邵闻的春展票房是多少？', speaker: 'A' },
+  });
+  assert.equal(found[0].quote, reply);
+});

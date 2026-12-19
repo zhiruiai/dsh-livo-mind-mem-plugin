@@ -45,11 +45,13 @@ function planned<T extends Source>(text: string, rows: T[]) {
     if (anchors.some((term) => value.includes(term))) return;
     if (at < a.at) continue;
     if (at === a.at || at === b.at || unsettled.test(value) || blocked(value)) return;
+    if (op === 'subtract' && /损耗|损坏|丢|扔|送人|送给|借出|废弃|浪费|报废|坏了/u.test(value))
+      return;
     // A short or empty package can be reported without repeating the item name.
     if (
       op === 'multiply' &&
       (value.includes(plan.group) || value.includes(unit)) &&
-      /空|缺|破损|只有|不足|短装|除外|丢失/u.test(value)
+      /空|缺|破损|只有|不足|短装|除外|丢失|不用|无需|合用|共用/u.test(value)
     )
       return;
   }

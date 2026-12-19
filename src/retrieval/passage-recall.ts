@@ -1,10 +1,11 @@
 import type { MemoryEngine } from '../memory/engine.js';
-import { dialogueTurn } from '../memory/extraction.js';
+import { isDialogueTurn } from '../memory/extraction.js';
 import type { Observation } from '../memory/types.js';
 import type { SemanticConfig, TurnRead } from './types.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import { contentWords } from '../language/chinese.js';
 import { speechReference, utteranceSummary } from '../language/dialogue.js';
+import { declinesHistory, externalAction } from './turn-intent.js';
 import { rankStates } from './semantic.js';
 import { rankEnglishSources } from './english-recall.js';
 import { rankChinesePassages } from './chinese-passage-rank.js';
@@ -98,6 +99,16 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
     !/(?:原话|说过什么|当时.{0,12}说的|约定的内容)/u.test(text)
   )
     return false;
+  if (
+    /[？?]$/u.test(text) &&
+    /怎么样|怎样|怎么.+的|为何|有何|哪方|有没有|[了过的]吗|关系是[？?]/u.test(text)
+  ) {
+    return (
+      !declinesHistory(text) &&
+      !externalAction(text) &&
+      !/可以|能否|可否|能不能|该不该|应该|要不要|帮我|替我|授权|允许|许可|公开/u.test(text)
+    );
+  }
   if (dialogueQuestion && /[?？]$/u.test(text)) return true;
   if (dialogueQuestion && utteranceSummary(text)) return true;
   if (speechReference(text)) return true;
@@ -192,9 +203,12 @@ interface LexicalScore {
   dateMatch: number;
 }
 
-function lexicalScores(rows: Observation[], text: string): Map<string, LexicalScore> {
-  const words = queryTerms(text);
-  const terms = sparseTerms(text, words);
+function lexicalScores(
+  rows: Observation[],
+  text: string,
+  words: string[],
+  terms: [string, number][],
+): Map<string, LexicalScore> {
   const records = rows.map((row) => personalRecord(row.value));
   const corpus = rows.map((row, i) => normalize(records[i] ? recordIndex(records[i]) : row.value));
   const anchor = calendarAnchor(text);
@@ -415,7 +429,19 @@ export async function rankPassages({
       }));
     }
   }
-  const lexical = english ? new Map<string, LexicalScore>() : lexicalScores(rows, read.text);
+  // Score an imported conversation on the passage we can actually cite.
+  // The original authorized row remains the unit of semantic search.
+  const words = queryTerms(read.text);
+  const terms = sparseTerms(read.text, words);
+  const excerpts = new Map(
+    rows.filter((r) => r.dialogue).map((r) => [r.key, dialogueLine(r.value, terms)]),
+  );
+  const passages = excerpts.size
+    ? rows.map((r) => (r.dialogue ? { ...r, value: excerpts.get(r.key)?.line ?? '' } : r))
+    : rows;
+  const lexical = english
+    ? new Map<string, LexicalScore>()
+    : lexicalScores(passages, read.text, words, terms);
   const nominees = english ? rows : shortlist(rows, lexical, semantic);
   const ranked = await rankStates({
     states: nominees,
@@ -460,6 +486,9 @@ export async function rankPassages({
   if (english) {
     ordered = rankEnglishSources([...available.values()], read.text, ranked, floor);
   } else if (broad.length) {
+    const indexed = excerpts.size
+      ? new Map(passages.filter((row) => available.has(row.key)).map((row) => [row.key, row]))
+      : available;
     const strongest = broad[0];
     // A date specifically named by the speaker can disambiguate two similar
     // events, but only when the dated record also matches the topic.
@@ -470,7 +499,7 @@ export async function rankPassages({
       .sort((a, b) => support(b) - support(a))[0];
     const first = dated && support(dated) > support(strongest) ? dated : strongest;
     ordered = (!broad.some((r) => r.titleScore || r.dateMatch) &&
-      (rankChineseSources(read.text, broad, available) ??
+      (rankChineseSources(read.text, broad, indexed) ??
         rankChinesePassages(broad, available, maxSparse))) || [
       first,
       ...broad.filter((r) => r !== first).sort((a, b) => support(b) - support(a)),
@@ -524,7 +553,7 @@ export async function rankPassages({
     const row = final.get(candidate.key);
     if (!row || seenIds.has(row.id) || seenTexts.has(normalize(row.value))) continue;
     const quote = row.dialogue
-      ? dialogueLine(row.value, read.text)
+      ? excerpts.get(row.key)?.quote
       : english
         ? row.value
         : excerpt(row.value, candidate.matchedTerms);
@@ -545,13 +574,25 @@ export async function rankPassages({
   return result;
 }
 
-// Never start an imported citation in mid-sentence and lose its speaker.
-function dialogueLine(text: string, query: string) {
-  const terms = contentWords(query);
-  const score = (line: string) => terms.reduce((n, t) => n + (line.includes(t) ? t.length : 0), 0);
-  return text
-    .split(/[\r\n]+/u)
-    .map((s) => s.trim())
-    .filter((s) => s.length <= 160 && dialogueTurn.test(s))
-    .sort((a, b) => score(b) - score(a))[0];
+// A question can carry its immediate reply, but the extra line cannot
+// boost its ranking. Preserve both speaker labels and original whitespace.
+function dialogueLine(text: string, terms: [string, number][]) {
+  const lines = [...text.matchAll(/[^\r\n]+/gu)];
+  let top = -1;
+  let best: { line: string; quote: string } | undefined;
+  for (const [i, turn] of lines.entries()) {
+    const line = turn[0].trim();
+    if (line.length > 160 || !isDialogueTurn(line)) continue;
+    const body = normalize(line);
+    const score = terms.reduce((n, [term, weight]) => n + (body.includes(term) ? weight : 0), 0);
+    if (score <= top) continue;
+    top = score;
+    best = { line, quote: line };
+    const next = lines[i + 1];
+    if (/[?？]$/u.test(line) && next && isDialogueTurn(next[0].trim())) {
+      const pair = text.slice(turn.index, next.index + next[0].length).trim();
+      if (pair.length <= 160 && !/[?？]$/u.test(pair)) best.quote = pair;
+    }
+  }
+  return best;
 }

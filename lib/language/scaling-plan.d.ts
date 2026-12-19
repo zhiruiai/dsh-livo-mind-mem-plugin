@@ -5,4 +5,10 @@ export declare function scalingPlan(query: string, lines: readonly [string, stri
     unit: string;
     group: string;
     anchors: string[];
+} | {
+    op: "subtract";
+    left: number;
+    right: number;
+    unit: string;
+    anchors: string[];
 } | undefined;
