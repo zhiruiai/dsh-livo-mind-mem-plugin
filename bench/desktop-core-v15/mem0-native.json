@@ -1,0 +1,229 @@
+{
+  "arm": "mem0",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "casesSha256": "4eb935ba7e4846aa3f2f3c22d725afe41942df34200ad9d8076aa6b6aa6692d3",
+  "protocolSha256": "0f805b99096fd7501fa57d63ebeb5734ca63c4a78131ab3dbf423d17e30f7eee",
+  "reader": "qwen-1.5b",
+  "correct": 2,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "novel-01",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nuser has fear about mixing up keys and has taken action by replacing the mailbox key with a blue rubber band and the storage room key with a green one\nuser has replaced the bicycle lock with a red rubber band, while the keys for the mailbox and storage room are replaced with green and blue ones",
+      "contextChars": 303,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-02",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser plans to attend a live music event on Saturday at 8:00 PM, with a meet-up at the ticket booth 40 minutes before the show begins.\nUser plans to attend a live music event on Saturday at 8:00 PM.",
+      "contextChars": 205,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-03",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser is giving a mint plant on the balcony a name 'Mole'.\nUser gave the mint plant on the balcony a name 'Mole'.",
+      "contextChars": 120,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-04",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser moved the folding ladder to the garage and now stores it there\nUser has a folding ladder that they store in the kitchen behind the door, and they rarely use it",
+      "contextChars": 172,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-05",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser bought his father a green保温杯, which he likes and plans to use for drinking tea at work.\nUser tried the green保温cup he bought for his father and found that it didn't leak even when placed upside down in a bag.",
+      "contextChars": 220,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-06",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser is interested in two craft classes, one for tie-dyeing and one for woodblock printing.\nUser is interested in craft classes on two days: one for tie-dyeing and one for woodblock printing.",
+      "contextChars": 199,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-07",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser confirmed the new meeting time with the pet store.\nUser has arranged to meet with a pet store to pick up their cat at 3 PM on Thursday.",
+      "contextChars": 148,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-08",
+      "answer": "6支",
+      "evidence": "相关历史记录：\nuser: 我们读书会每桌要备六支铅笔，方便大家做批注。\n读书会的场地定下来了，一共摆七桌",
+      "contextChars": 53,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-09",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's roommate asked if the茴香（cilantro）is suitable for dumplings\nUser likes carrots, dislikes celery, but his roommate prefers to buy vegetables independently",
+      "contextChars": 167,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-10",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser was given a乘车安排 for the company's Friday hiking trip. They were assigned to the Red team, which would be traveling on the second vehicle, and the Blue team, which would travel on the third vehicle.\nUser received a group flag for the hiking trip. The Blue team's pattern is a small whale.",
+      "contextChars": 300,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-11",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's childhood hobby was learning the erhu and recently practiced the long笛 with the table sister.\nUser recently practiced the long笛 with the table sister, having learned the erhu as a child and can't help much.",
+      "contextChars": 221,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-12",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser opened a savings account with a name '演唱会' to save for concerts.\nUser's savings account is named '演唱会' (ticket for the concert).",
+      "contextChars": 141,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-13",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser ordered a chestnut cake at a store for their birthday in the past\nUser now plans to order an apple cake for their birthday instead of a chestnut cake because the chestnut cake is out of stock",
+      "contextChars": 204,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-14",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser has a flight to Dalian from their first time traveling, taken around December 19, 2026\nUser has a photo of a flight to Dalian from their first time traveling, which was taken around December 19, 2026.",
+      "contextChars": 213,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-15",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nUser's community sale is scheduled for June 18th.\nUser is planning to be present at the community sale on June 18th.",
+      "contextChars": 124,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-16",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\n新换的舞蹈老师姓陶，教我们跳爵士舞\n陶老师这周教的那段节奏好快，我在家练了好几遍",
+      "contextChars": 48,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-17",
+      "answer": "我不知道。",
+      "evidence": "相关历史记录：\n用户想为阳台铺木地板，目前买回来的拼接板刚好有四十块\n用户今天为阳台铺好了木地板，剩下的拼接板有6块，没有切也没有扔",
+      "contextChars": 66,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-18",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser prefers Pu-erh tea as their daily drink and occasionally has a green tea like Lapsang Souchong\nUser bought a bag of jasmine tea to give to their aunt. The aunt likes this tea and has started drinking it recently",
+      "contextChars": 224,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-19",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser's cousin is coming to the family gathering and the restaurant has moved the booking to the Rain Hall for the family gathering\nUser's family will have a meal at Sogang Hall on the weekend with 8 people and the booking has been moved to the Rain Hall for the family gathering",
+      "contextChars": 286,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-20",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nuser: 我们合唱团排在魔术表演的下一个\nuser: 我们合唱团排在魔术表演的下一个。",
+      "contextChars": 52,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-21",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser mentions two cats: '豆包' and '糯米'. '豆包' loves to crawl into the paper box, while '糯米' prefers to sleep on the washing machine.\nUser mentions that '土豆' arrived and the sofa became its territory",
+      "contextChars": 204,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-22",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nXiao Yu will pay the other half of the net fee.\nUser will pay half of the net fee to Xiao Yu.",
+      "contextChars": 101,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-23",
+      "answer": "不知道",
+      "evidence": "相关历史记录：\nUser plans to run twice a week, each time three kilometers\nUser plans to run four times a week, each time three kilometers, and will start with one month of this to see if it sticks",
+      "contextChars": 189,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-24",
+      "answer": "不知道。",
+      "evidence": "相关历史记录：\nThe courier box in the community is on the east side of the flower bed, walking along the gravel path leads to it.\nThe courier box is on the north side of the flower bed, springtime often sees people photographing it.",
+      "contextChars": 225,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "dataset": "LoCoMo-10",
+  "sha256": {
+    "locomo10.json": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+    "bge.onnx": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "benchLockLf": "ae88ab3a1fae75cf2d591856a1dc2032846351c9b92e332e8e4e5d5449522432",
+    "mem0OssEsmLf": "0344af33887153828c572e7e74c59081976b6f769e516fbb66ef3ebdd8a8bbd7",
+    "libJsLf": "caf0050715719380b4e6b4c32f273bd8b1d0956aa664c2a4d2c8bd1d539f7af3"
+  },
+  "node": "v24.18.0",
+  "mem0ai": "3.3.1",
+  "histories": 10,
+  "offeredPerSystem": 5882,
+  "counts": {
+    "dsh": {
+      "writes": 5657,
+      "embeddings": 8740,
+      "returned": [
+        0,
+        2,
+        1525
+      ]
+    },
+    "mem0": {
+      "writes": 5882,
+      "embeddings": 18926,
+      "returned": [
+        0,
+        0,
+        1527
+      ]
+    }
+  },
+  "evidenceAtOnePerSpeaker": {
+    "n": 1527,
+    "reachableAll": 1161,
+    "dsh": {
+      "any": 689,
+      "all": 541,
+      "meanRecall": 0.393576
+    },
+    "mem0": {
+      "any": 644,
+      "all": 515,
+      "meanRecall": 0.37203
+    },
+    "pairedAny": {
+      "dshOnly": 121,
+      "mem0Only": 76,
+      "both": 568,
+      "neither": 762,
+      "delta": 0.02947,
+      "paired95": [
+        0.003504,
+        0.050493
+      ]
+    },
+    "pairedAll": {
+      "dshOnly": 78,
+      "mem0Only": 52,
+      "both": 463,
+      "neither": 934,
+      "delta": 0.017027,
+      "paired95": [
+        -0.001421,
+        0.032688
+      ]
+    },
+    "byType": {
+      "1": {
+        "n": 278,
+        "reachableAll": 24,
+        "dsh": {
+          "any": 99,
+          "all": 0,
+          "meanRecall": 0.13486
+        },
+        "mem0": {
+          "any": 79,
+          "all": 1,
+          "meanRecall": 0.109135
+        }
+      },
+      "2": {
+        "n": 320,
+        "reachableAll": 285,
+        "dsh": {
+          "any": 159,
+          "all": 143,
+          "meanRecall": 0.469531
+        },
+        "mem0": {
+          "any": 161,
+          "all": 144,
+          "meanRecall": 0.475
+        }
+      },
+      "3": {
+        "n": 89,
+        "reachableAll": 46,
+        "dsh": {
+          "any": 18,
+          "all": 11,
+          "meanRecall": 0.15824
+        },
+        "mem0": {
+          "any": 21,
+          "all": 13,
+          "meanRecall": 0.18633
+        }
+      },
+      "4": {
+        "n": 840,
+        "reachableAll": 806,
+        "dsh": {
+          "any": 413,
+          "all": 387,
+          "meanRecall": 0.475198
+        },
+        "mem0": {
+          "any": 383,
+          "all": 357,
+          "meanRecall": 0.439484
+        }
+      }
+    }
+  }
+}

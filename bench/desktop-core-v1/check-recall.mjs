@@ -16,7 +16,7 @@ const archive = async (suite) => {
 
 const rc28 = '014a479b8f8867cd7926ec7cd20490a073f836827b4c6f6e0d46a38078cac13f';
 const rc32 = 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32';
-for (const suite of [9, 10, 11, 12, 13, 14]) {
+for (const suite of [9, 10, 11, 12, 13, 14, 15]) {
   const root = 'desktop-core-v' + suite + '/';
   const cases = await load(root + 'cases');
   const gold = await load(root + 'gold');
@@ -52,6 +52,8 @@ for (const suite of [9, 10, 11, 12, 13, 14]) {
     runs.push(['development', 'desktop-core-validation/rc33-v12-development', await archive(13)]);
   if (suite === 13)
     runs.push(['development', 'desktop-core-validation/rc34-v13-development', await archive(14)]);
+  if (suite === 14)
+    runs.push(['development', 'desktop-core-validation/rc35-v14-development', await archive(15)]);
   for (const [arm, name, expected] of runs) {
     const report = await load(name);
     assert.equal(report.arm, arm);

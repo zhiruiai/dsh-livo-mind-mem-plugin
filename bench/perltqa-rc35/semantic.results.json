@@ -1,0 +1,109 @@
+{
+  "protocol_sha256": "a9f3ac2ed5881144c61b5635ffd1b8e8de1dd1ae4bb56834b3ff0ef8d64502a3",
+  "arms": {
+    "candidate": {
+      "artifact": "c4bc990bd10aee9dceb4a703fa2933cab40d4117630a610d32daabdd39038ebd",
+      "transport": {
+        "requests": 526,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "stored": 763,
+      "empty_returns": 34,
+      "rows_sha256": "a0a42269b76ab177a2dc2935c53621314dc477859088e0ef536149287480fbdf"
+    },
+    "mem0": {
+      "artifact": "mem0ai/oss@3.3.1",
+      "transport": {
+        "requests": 2018,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "stored": 763,
+      "empty_returns": 0,
+      "rows_sha256": "8252ec684ae59edcffaacee576d2b85e5d6008afce754b095171255c2eb10113"
+    }
+  },
+  "overall": {
+    "questions": 1254,
+    "candidate_observed_reference": 1254,
+    "hit_at_1": {
+      "candidate": 1147,
+      "mem0": 1091,
+      "candidate_only": 105,
+      "mem0_only": 49,
+      "delta_pp": 4.466,
+      "ci95_person_bootstrap_pp": [
+        2.5,
+        6.637
+      ]
+    },
+    "hit_at_2": {
+      "candidate": 1169,
+      "mem0": 1157,
+      "candidate_only": 59,
+      "mem0_only": 47,
+      "delta_pp": 0.957,
+      "ci95_person_bootstrap_pp": [
+        -1.358,
+        3.804
+      ]
+    }
+  },
+  "sections": {
+    "profile": {
+      "questions": 357,
+      "candidate_observed_reference": 357,
+      "hit_at_1": {
+        "candidate": 334,
+        "mem0": 308,
+        "candidate_only": 30,
+        "mem0_only": 4,
+        "delta_pp": 7.283,
+        "ci95_person_bootstrap_pp": [
+          4.819,
+          9.538
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 339,
+        "mem0": 321,
+        "candidate_only": 20,
+        "mem0_only": 2,
+        "delta_pp": 5.042,
+        "ci95_person_bootstrap_pp": [
+          2.907,
+          7.034
+        ]
+      }
+    },
+    "social": {
+      "questions": 897,
+      "candidate_observed_reference": 897,
+      "hit_at_1": {
+        "candidate": 813,
+        "mem0": 783,
+        "candidate_only": 75,
+        "mem0_only": 45,
+        "delta_pp": 3.344,
+        "ci95_person_bootstrap_pp": [
+          0.635,
+          6.322
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 830,
+        "mem0": 836,
+        "candidate_only": 39,
+        "mem0_only": 45,
+        "delta_pp": -0.669,
+        "ci95_person_bootstrap_pp": [
+          -3.687,
+          3.012
+        ]
+      }
+    }
+  }
+}

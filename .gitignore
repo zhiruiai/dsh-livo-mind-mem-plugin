@@ -340,8 +340,15 @@ __pycache__/
 !/bench/perltqa-rc35/README.md
 !/bench/perltqa-rc35/prepare.py
 !/bench/perltqa-rc35/score.py
+!/bench/perltqa-rc35/replay.py
+!/bench/perltqa-rc35/audit.mjs
 !/bench/perltqa-rc35/*.protocol.json
 !/bench/perltqa-rc35/*.results.json
+!/bench/perltqa-rc36/
+/bench/perltqa-rc36/*
+!/bench/perltqa-rc36/README.md
+!/bench/perltqa-rc36/run.py
+!/bench/perltqa-rc36/*.results.json
 !/bench/desktop-core-validation/
 /bench/desktop-core-validation/*
 !/bench/desktop-core-validation/*.py

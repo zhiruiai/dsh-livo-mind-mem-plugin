@@ -23,13 +23,15 @@ try {
   const sha = load(folder(12), 'candidate-lock').candidateSha256;
   const rc33 = load(folder(13), 'candidate-lock').candidateSha256;
   const rc34 = load(folder(14), 'candidate-lock').candidateSha256;
+  const rc35 = load(folder(15), 'candidate-lock').candidateSha256;
+  assert.equal(rc35, 'c4bc990bd10aee9dceb4a703fa2933cab40d4117630a610d32daabdd39038ebd');
   assert.equal(rc34, '19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889');
   assert.equal(rc33, '7bd17fa937aab474123d1cf09fdcca0b5a680ecb6f9ca9a655978a8c46741d36');
   assert.equal(load(old, 'candidate-lock').candidateSha256, sha);
   run(12, 'check-recall');
   run(11, 'blind-review', old, 'score', file(work, 'review'));
   assert.deepEqual(load(old, 'review'), load(work, 'review'));
-  for (const suite of [12, 13, 14]) {
+  for (const suite of [12, 13, 14, 15]) {
     const dir = folder(suite);
     run(
       suite,
@@ -124,6 +126,7 @@ try {
     [32, 'a34e631ab2d6d63770ea0843669a34ccd7c58c908aa5b5444cd6604b8bd6bb32'],
     [33, rc33],
     [34, rc34],
+    [35, rc35],
   ]) {
     const matrix = load(cli, 'rc' + rc + '-matrix');
     assert.equal(matrix.sha256, expected);

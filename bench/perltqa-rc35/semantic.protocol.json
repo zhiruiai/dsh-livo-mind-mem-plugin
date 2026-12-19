@@ -1,0 +1,23 @@
+{
+  "url": "https://raw.githubusercontent.com/Elvin-Yiming-Du/PerLTQA/8d9e19868e239740ef701e603ec205cd581f221b/Dataset/zh/",
+  "revision": "8d9e19868e239740ef701e603ec205cd581f221b",
+  "language": "zh",
+  "raw_sha256": {
+    "perltmem": "5869ee39e944cf835af5c163c5213723bd2d30c44eb6705271031a644ee0ab7b",
+    "perltqa": "aa19a0623312b5ffe1153ee5d04e20e0d054ba27eccc4f35baa9710a6e8ca9bd"
+  },
+  "mode": "semantic",
+  "people": 32,
+  "selection": "All 32 people with questions, ordered by SHA256(dsh-perltqa-semantic-v1|name).",
+  "scope": "Profile and social only, same as the RC7 protocol expanded to all people.",
+  "primary": "Official Reference Memory at rank one across all questions",
+  "secondary": "Official Reference Memory within top two across all questions",
+  "comparison": "Frozen RC35 and Mem0 OSS 3.3.1 raw, same Chinese BGE, paired by person.",
+  "candidate_sha256": "c4bc990bd10aee9dceb4a703fa2933cab40d4117630a610d32daabdd39038ebd",
+  "records": 763,
+  "questions": 1254,
+  "empty_sources": 0,
+  "unanswerable": 0,
+  "inputs_sha256": "94ee4e66ff9902c912056fd248b16df5c389a107a8fa056a2ebc3ba79df5bf7a",
+  "gold_sha256": "8d22b6900015ea759a1eec027403ec302d431bd0ada18b8867a3080611da725b"
+}

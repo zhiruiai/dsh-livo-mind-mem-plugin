@@ -1,0 +1,189 @@
+{
+  "upstream": {
+    "evaluation.py": "8e3be5d57ff2ff9ec5cd05939592f468c5f3f1fd95d13e431932bdf6bf0fd6fd",
+    "eval_utils.py": "c98b8d1096877a15aa755c9de44fe33c195298466a2eb6f3c0f9f6bde8c72349"
+  },
+  "systems": {
+    "dsh": "caf0050715719380b4e6b4c32f273bd8b1d0956aa664c2a4d2c8bd1d539f7af3",
+    "mem0": "3.3.1"
+  },
+  "rankingSha256": {
+    "locomo": {
+      "dsh": "785300d03526f0f1dbbc7f66e80b01ac08e4164b0c1112d0be5cb67b66414dfd",
+      "mem0": "b97ff815a57aa12a8d606a1a308ea30f3ba124d30dc0d9cee36cb711b7c6b806"
+    },
+    "longmem": {
+      "dsh": "34656daedcafd84c6c6d9a01dfac5e901b42380a5c0304253427cdb2b004be4c",
+      "mem0": "351604bebc95a6d3465fd25907c1b93e469b82d9e7e8a5a870f4ff4899221b73"
+    }
+  },
+  "longmemSessionAtTwo": {
+    "allAnswerSessions": {
+      "n": 470,
+      "any": {
+        "dsh": 0.904255,
+        "mem0": 0.93617,
+        "delta": -0.031915,
+        "paired95": [
+          -0.055319,
+          -0.008511
+        ]
+      },
+      "all": {
+        "dsh": 0.644681,
+        "mem0": 0.597872,
+        "delta": 0.046809,
+        "paired95": [
+          0.008511,
+          0.085106
+        ]
+      },
+      "ndcg": {
+        "dsh": 0.832979,
+        "mem0": 0.808511,
+        "delta": 0.024468,
+        "paired95": [
+          -0.004255,
+          0.053191
+        ]
+      }
+    },
+    "userTargets": {
+      "n": 419,
+      "sessionAny@1": {
+        "dsh": 0.873508,
+        "mem0": 0.854415,
+        "delta": 0.019093,
+        "paired95": [
+          -0.00716,
+          0.047733
+        ]
+      },
+      "sessionAll@1": {
+        "dsh": 0.236277,
+        "mem0": 0.224344,
+        "delta": 0.011933,
+        "paired95": [
+          -0.009547,
+          0.033413
+        ]
+      },
+      "sessionNdcg@1": {
+        "dsh": 0.873508,
+        "mem0": 0.854415,
+        "delta": 0.019093,
+        "paired95": [
+          -0.00716,
+          0.047733
+        ]
+      },
+      "turnAny@1": {
+        "dsh": 0.615752,
+        "mem0": 0.599045,
+        "delta": 0.016706,
+        "paired95": [
+          -0.023866,
+          0.057279
+        ]
+      },
+      "sessionAny@2": {
+        "dsh": 0.918854,
+        "mem0": 0.923628,
+        "delta": -0.004773,
+        "paired95": [
+          -0.02864,
+          0.019093
+        ]
+      },
+      "sessionAll@2": {
+        "dsh": 0.665871,
+        "mem0": 0.572792,
+        "delta": 0.093079,
+        "paired95": [
+          0.052506,
+          0.133652
+        ]
+      },
+      "sessionNdcg@2": {
+        "dsh": 0.842482,
+        "mem0": 0.781623,
+        "delta": 0.060859,
+        "paired95": [
+          0.03222,
+          0.089499
+        ]
+      },
+      "turnAny@2": {
+        "dsh": 0.787589,
+        "mem0": 0.787589,
+        "delta": 0.0,
+        "paired95": [
+          -0.038186,
+          0.038186
+        ]
+      }
+    }
+  },
+  "locomoOnePerSpeaker": {
+    "n": 1527,
+    "evidenceRecall": {
+      "dsh": 0.393686,
+      "mem0": 0.372139
+    },
+    "qaSample": {
+      "n": 100,
+      "f1": {
+        "dsh": 0.225742,
+        "mem0": 0.206662,
+        "delta": 0.019079,
+        "paired95": [
+          -0.040851,
+          0.076513
+        ]
+      },
+      "byCategory": {
+        "1": {
+          "n": 22,
+          "dsh": 0.212696,
+          "mem0": 0.106019
+        },
+        "2": {
+          "n": 26,
+          "dsh": 0.096154,
+          "mem0": 0.057692
+        },
+        "3": {
+          "n": 7,
+          "dsh": 0.161905,
+          "mem0": 0.161905
+        },
+        "4": {
+          "n": 45,
+          "dsh": 0.316923,
+          "mem0": 0.3489
+        }
+      },
+      "truncated": {
+        "dsh": 0,
+        "mem0": 4
+      },
+      "reader": {
+        "systems": {
+          "dsh": "caf0050715719380b4e6b4c32f273bd8b1d0956aa664c2a4d2c8bd1d539f7af3",
+          "mem0": "3.3.1"
+        },
+        "params": {
+          "model": "qwen-1.5b",
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 32,
+          "stream": false
+        },
+        "instruction": "Answer the question using only the dated conversation excerpts. Give just the shortest answer, with no explanation. Use commas for lists. For relative dates give the date when known. If unsupported, respond Unknown.",
+        "requests": "344fed022f18a145b11259b7667e8794b540125dd2f2e0968f4ad5fdde090469"
+      },
+      "answersSha256": "b145ef2f4d5bff3d5a20558e664439ca3e48c162240dbd145efcf45cc9d14fb9",
+      "expectedGgufSha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c"
+    }
+  }
+}

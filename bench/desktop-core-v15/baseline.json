@@ -1,0 +1,230 @@
+{
+  "arm": "baseline",
+  "cli": "0.2.2-rc.5",
+  "node": "v24.18.0",
+  "packageSha256": "19ec70ad422fc33338b7b669e2420113b667898f13b0ab16aac054697aa43889",
+  "casesSha256": "4eb935ba7e4846aa3f2f3c22d725afe41942df34200ad9d8076aa6b6aa6692d3",
+  "protocolSha256": "0f805b99096fd7501fa57d63ebeb5734ca63c4a78131ab3dbf423d17e30f7eee",
+  "reader": "qwen-1.5b",
+  "correct": 12,
+  "total": 24,
+  "invalid": 0,
+  "rows": [
+    {
+      "id": "novel-01",
+      "answer": "不知道。",
+      "evidence": "当时的原话：\"我怕把钥匙弄混，给信箱钥匙套了个蓝色的胶圈，储藏室那把套了个绿色的。\"",
+      "contextChars": 42,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-02",
+      "answer": "不知道。",
+      "evidence": "用户曾说：\"跟小乔说好了，在音乐会开演前四十分钟到检票口碰头。\"\n根据所选来源回答这一事实。",
+      "contextChars": 46,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-03",
+      "answer": "小满",
+      "evidence": "用户先后说过（按时间顺序）：\"我给窗台那盆薄荷起了个名字，叫毛球。\"\n\"今天给薄荷换了个盆，顺便也给它改了名字，以后就叫小满。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-04",
+      "answer": "车库",
+      "evidence": "用户先后说过（按时间顺序）：\"家里的折叠梯我一直收在厨房门后，平时也用不着。\"\n\"最近做饭老碰着折叠梯，我把它挪到车库去了，往后都收那儿。\"\n根据所选来源回答这一事实。",
+      "contextChars": 84,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-05",
+      "answer": "不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"给我爸买了个保温杯，他挑的墨绿色，上班能泡点茶喝。\"\n\"今天试了试给我爸买的保温杯，倒过来放在包里也没漏。\"\n根据所选来源回答这一事实。",
+      "contextChars": 83,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-06",
+      "answer": "下午",
+      "evidence": "用户曾说：\"市集的手作课我只报了下午那场，上午得帮朋友看摊。\"\n根据所选来源回答这一事实。",
+      "contextChars": 45,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-07",
+      "answer": "周日上午",
+      "evidence": "用户先后说过（按时间顺序）：\"我跟猫舍约好了周四去接猫，下午三点过去就行。\"\n\"接猫这事临时挪到周日上午了，跟猫舍确认过了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 77,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-08",
+      "answer": "6支",
+      "evidence": "用户先后说过（按时间顺序）：\"我们读书会每桌要备六支铅笔，方便大家做批注。\"\n\"下次读书会的场地定下来了，这回一共摆七桌。\"\n根据所选来源回答这一事实。",
+      "contextChars": 76,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-09",
+      "answer": "芹菜",
+      "evidence": "用户先后说过（按时间顺序）：\"我和室友买菜经常各挑各的，她最不爱吃香菜，我最不爱吃芹菜。\"\n\"今天包饺子，室友还特意问了我茴香行不行，我说可以。\"\n根据所选来源回答这一事实。",
+      "contextChars": 87,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-10",
+      "answer": "三号车",
+      "evidence": "用户曾说：\"周五公司组织徒步，群里发了乘车安排，红队上二号车，蓝队上三号车。\"\n根据所选来源回答这一事实。",
+      "contextChars": 53,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-11",
+      "answer": "二胡",
+      "evidence": "用户曾说：\"最近陪表妹练长笛，我小时候学的是二胡，帮不上她多少忙。\"\n根据所选来源回答这一事实。",
+      "contextChars": 48,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-12",
+      "answer": "五百块了",
+      "evidence": "已核对的记录中，\"这个月起我把每月为看演唱会存的钱\"是\"五百块了\"。用户原话为\"这个月起我把每月为看演唱会存的钱改成五百块了\"。",
+      "contextChars": 64,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-13",
+      "answer": "生日那天准备吃栗子蛋糕，店里已经接单了。",
+      "evidence": "用户曾说：\"生日那天准备吃栗子蛋糕，店里已经接单了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 41,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-14",
+      "answer": "大连",
+      "evidence": "用户先后说过（按时间顺序）：\"周末翻到我第一次坐飞机时拍的合影，那趟是去大连玩。\"\n\"后来去厦门那趟我坐的是高铁，去珠海才又坐了一次飞机。\"\n根据所选来源回答这一事实。",
+      "contextChars": 84,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-15",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"今年社区义卖定在六月十八号，我报了个摊位。\"\n\"摊主证得在义卖前三天去领，通知上说就那一天能办。\"\n根据所选来源回答这一事实。",
+      "contextChars": 78,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-16",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"新换的舞蹈老师姓陶，教我们跳爵士舞。\"\n\"陶老师这周教的那段节奏好快，我在家练了好几遍。\"\n根据所选来源回答这一事实。",
+      "contextChars": 74,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-17",
+      "answer": "40",
+      "evidence": "用户先后说过（按时间顺序）：\"想给阳台铺木地板，买回来的拼接板刚好有四十块。\"\n\"今天把阳台地板铺完了，买的拼接板还剩六块，没切也没扔。\"\n根据所选来源回答这一事实。",
+      "contextChars": 83,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-18",
+      "answer": "普洱",
+      "evidence": "用户先后说过（按时间顺序）：\"给阿姨带了袋茉莉花茶，她最近爱喝这个。\"\n\"我自己平时喝得最多的还是普洱，偶尔也会泡点龙井。\"\n根据所选来源回答这一事实。",
+      "contextChars": 76,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-19",
+      "answer": "听雨厅",
+      "evidence": "用户先后说过（按时间顺序）：\"我给周末的家庭聚餐订了松风厅，正好能坐八个人。\"\n\"表哥一家也要来，饭店给我们把聚餐包间调到听雨厅了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 81,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-20",
+      "answer": "下一个",
+      "evidence": "用户先后说过（按时间顺序）：\"这次小剧场演出，我们合唱团排在魔术表演的下一个。\"\n\"今天彩排才知道，魔术是整场的第四个节目，各节目的次序已经定了。\"\n根据所选来源回答这一事实。",
+      "contextChars": 88,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-21",
+      "answer": "糯米",
+      "evidence": "用户曾说：\"家里这两只猫，豆包爱钻纸箱，糯米最爱睡在洗衣机上。\"\n根据所选来源回答这一事实。",
+      "contextChars": 46,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": true
+    },
+    {
+      "id": "novel-22",
+      "answer": "不知道",
+      "evidence": "用户先后说过（按时间顺序）：\"我跟小余合租，网费一向是我先付，再找她收一半。\"\n\"这个月起合租的网费换小余先垫，我再转一半给她。\"\n根据所选来源回答这一事实。",
+      "contextChars": 79,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-23",
+      "answer": "我不知道。",
+      "evidence": "用户先后说过（按时间顺序）：\"我打算每周跑四次，每回三公里，先坚持一个月看看。\"\n\"每周两次了\"\n根据所选来源回答这一事实。",
+      "contextChars": 62,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    },
+    {
+      "id": "novel-24",
+      "answer": "正东",
+      "evidence": "用户先后说过（按时间顺序）：\"小区里的快递柜在花坛的正东边，沿着石子路一直走就是。\"\n\"我家单元门的正北边就是那个花坛，春天常有人去拍照。\"\n根据所选来源回答这一事实。",
+      "contextChars": 84,
+      "writes": 2,
+      "writeFailed": false,
+      "correct": false
+    }
+  ]
+}
