@@ -1,0 +1,24 @@
+{
+  "suite": "desktop-core-v18",
+  "casesSha256": "fef29c84c60248b6a9cefda0c1ca6e67288027c6f6a86e70abc39b99f1ab9c68",
+  "goldSha256": "47ee53c35bd00cd5209d2fa39490761f87d10eca5fa638f7ebb0ef45bbd534f5",
+  "baselineSha256": "ea5f804d912aaaf720de2511746b29ac8bb08f79da7705824cac71ee18665ee7",
+  "cases": 12,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "Twelve fresh Chinese open questions target time and quantity reasoning, selected after observing the weaknesses of earlier releases on v17. Every answer requires two records in separate sessions. Six questions ask for elapsed time within one day or across midnight (elapsed), and six ask for an everyday count, progress or price (quantity). Use the fixed mixed order. The author previously worked on earlier releases and created these items without reading RC41 code, tests or predictions. Independently check each calculation and test equivalent answers and plausible errors before freezing cases, gold and protocol together.",
+  "locking": "After the input freeze, Mem0 ingestion and both reference arms may start before the candidate lock. Withhold prompts, answers, item-level logs, predictions and scores from the candidate developer until a committed candidate-lock.json binds the frozen RC41 package SHA-256 and protocol SHA-256. Start the candidate only after that lock. Record actual run order, retain every first result and do not retry.",
+  "writes": "Use isolated DSH workspaces for each case and plugin arm (RC40 baseline, RC41 candidate), the Chinese local preset, two independent input sessions and a fresh question session per case. For Mem0 OSS 3.3.1 use one isolated user per case, two Memory.add calls with infer:true, and a single Memory.search using only the question. Use local Qwen for extraction at 16384 context and 2048 output tokens. Inject the top two results in native order without clipping.",
+  "answers": "Use real DSH 0.2.2-rc.5 for all three arms, local Qwen2.5-1.5B-Instruct Q5_K_M with 8192 context and 64 generation limit, and BGE-small-zh-v1.5. Apply the same short answer instruction with no options or examples. Allow native plugin response paths. Record actual injected evidence and the first final text.",
+  "scoring": "Count correct first answers out of 12 per arm. Trim surrounding whitespace and require a complete match to the frozen Unicode regular expression. Blank answers and failed writes count as wrong. Keep empty retrievals. Report by category and give paired exact two-sided McNemar results comparing RC41 with each reference. Do not revise labels after freeze or pool with other suites. Any lead applies to this targeted sample only.",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+  "diagnostic": "After primary trials, apply the existing shared Qwen reader once per actual evidence string from Mem0 and RC41. Alternate arm order by row. Report this separately and retain all original first-answer scores."
+}
