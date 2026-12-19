@@ -1,0 +1,23 @@
+{
+  "suite": "desktop-core-v16",
+  "casesSha256": "806089921d83feb014d5394dfd7db1212e51b09ae04f64e1f49721cf47a85b87",
+  "goldSha256": "1ae24119ad233ba99b1b90b86684bccaef6aa6297c74cbb27228a182a804fb6b",
+  "baselineSha256": "d2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b",
+  "cases": 12,
+  "writesEach": 2,
+  "cli": "0.2.2-rc.5",
+  "model": "qwen-1.5b",
+  "embeddings": "bge-small-zh-v1.5",
+  "arms": [
+    "mem0",
+    "baseline",
+    "candidate"
+  ],
+  "fullNativeResults": true,
+  "enrollment": "Twelve fresh Chinese open questions in fixed mixed order. Six require facts from both input sessions, three test a personal update, and three test a stable fact or lack of evidence (two answerable, one unknown). The author had worked on earlier releases, and wrote these questions without consulting RC37 implementation, tests, or predictions. Freeze cases, labels and this protocol before revealing any item to the candidate developer. Commit a separate lock binding the RC37 archive SHA-256 to the protocol SHA-256 before inference or inspection of the inputs by the developer.",
+  "writes": "Use isolated real DSH workspaces per case and plugin arm for RC36 (receipt fix) and RC37. Two separate input sessions and one fresh question session per case with the Chinese local preset. Mem0 OSS 3.3.1 gets two Memory.add calls with infer:true per isolated user using Qwen at 16384 context and 2048 output tokens. Make one Memory.search with the question alone. Inject both top results in original order without clipping.",
+  "answers": "Run native Mem0, RC36 and RC37 through the same DSH 0.2.2-rc.5 first-final interface in the listed arm order. Use local Qwen2.5-1.5B-Instruct Q5_K_M with 8192 context and 64 output tokens, BGE-small-zh-v1.5, and the identical short answer instruction. Allow native plugin responses. Record actual injected evidence and the first final text. No result-based retries.",
+  "scoring": "The primary endpoint is the number of correct first answers out of 12 for each arm. Match the trimmed full reply with its frozen Unicode regular expression. Empty replies and failed writes count as wrong. Keep empty retrievals. Report category counts and paired exact two-sided McNemar values for RC37 versus each reference. A higher count only establishes a lead on this small set. Do not change labels after freezing or pool these results with earlier suites.",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+  "diagnostic": "After the primary trials, run the existing shared Qwen reader once per recorded Mem0 and RC37 evidence string in alternating arm order. Report separately and never replace a primary answer."
+}

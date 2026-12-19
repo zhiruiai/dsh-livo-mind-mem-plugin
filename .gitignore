@@ -319,6 +319,10 @@ __pycache__/
 /bench/desktop-core-v15/*
 !/bench/desktop-core-v15/*.json
 !/bench/desktop-core-v15/README.md
+!/bench/desktop-core-v16/
+/bench/desktop-core-v16/*
+!/bench/desktop-core-v16/*.json
+!/bench/desktop-core-v16/README.md
 !/bench/international-rc29/
 /bench/international-rc29/*
 !/bench/international-rc29/*.json
