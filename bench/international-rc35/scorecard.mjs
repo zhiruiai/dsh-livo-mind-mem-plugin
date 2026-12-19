@@ -45,10 +45,12 @@ function chinese(rc, mode) {
 for (const rc of [36, 37]) chinese(rc, 'auto');
 chinese(36, 'explicit');
 const imported = chinese(37, 'explicit');
-const retest = chinese(38, 'explicit');
-assert.equal(retest.arms.candidate.rows_sha256, imported.arms.candidate.rows_sha256);
-assert.deepEqual(retest.overall, imported.overall);
-assert.deepEqual(retest.sections, imported.sections);
+for (const rc of [38, 42, 43]) {
+  const retest = chinese(rc, 'explicit');
+  assert.equal(retest.arms.candidate.rows_sha256, imported.arms.candidate.rows_sha256);
+  assert.deepEqual(retest.overall, imported.overall);
+  assert.deepEqual(retest.sections, imported.sections);
+}
 function verifyCounts(data) {
   const sections = Object.values(data.sections);
   assert.equal(
