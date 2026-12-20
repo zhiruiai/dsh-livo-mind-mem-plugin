@@ -350,3 +350,18 @@ test('derive sold units only from the same stock and an explicitly closed sale',
     assert.equal(failed.result.evidence.length, 0, lines.join(' '));
   }
 });
+
+test('a stated sale is sufficient on its own but an old receipt cannot survive a correction', async (t) => {
+  const q = '这次在义卖会上我卖出了多少张明信片？';
+  const sale = '这次在义卖会上我卖出了51张明信片。';
+  const { result, put, verify } = await ask(t, q, ['天气很好。', sale]);
+  assert.equal(verify(), '51张');
+  assert.deepEqual(result.evidence.map((r) => r.text), [sale]);
+  assert.equal((await ask(t, q, [sale, q])).verify(), '51张');
+  assert.equal((await ask(t, q, [sale.replace('51', '52'), sale])).verify(), null);
+  put('记错了，应该是十二张。', 21);
+  assert.equal(verify({ at: 22 }), null);
+  for (const v of ['一百五张', '51盒', '约51张', '51张旧']) {
+    assert.equal((await ask(t, q, [sale.replace('51张', v)])).verify(), null, v);
+  }
+});

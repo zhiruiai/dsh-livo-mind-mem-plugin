@@ -132,6 +132,8 @@ test('counts only the explicitly stored remainder of a single event', () => {
 
 test('applies one signed offset to an identified event on the same day', () => {
   verify(when, bus, offset, '18:50', '19:05 − 15分钟 = 18:50');
+  verify(when, bus.replace('19:05', '晚上7：05'), offset, '18:50', '19:05 − 15分钟 = 18:50');
+  verify(when, bus.replace('19:05', '晚上七点两分'), offset, '18:47', '19:02 − 15分钟 = 18:47');
   verify(
     '攀岩课我应该几点集合？',
     '攀岩课上午八点半开始。',

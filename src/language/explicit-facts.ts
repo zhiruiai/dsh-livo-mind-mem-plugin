@@ -1,4 +1,5 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { statedSale } from './quantities.js';
 
 type Row = { at: number; value: string };
 type Request = {
@@ -138,7 +139,7 @@ export function explicitFact<T extends Row>(text: string, rows: T[]) {
   if (unsafe.test(query) || sensitiveBoundaryInput(query) || parseBoundaries(query).length) return;
   const event = roster(query);
   const request = event ?? personal(query);
-  if (!request) return;
+  if (!request) return statedSale(query, rows);
   const hits: { answer: string; row: T }[] = [];
   let ambiguous = false;
   for (const row of rows) {

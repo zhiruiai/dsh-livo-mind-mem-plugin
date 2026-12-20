@@ -2,6 +2,15 @@ export declare function groupBalance(n: string, size: string, part: string, meas
     answer: string;
     calculation: string;
 } | undefined;
+export declare function statedSale<T extends {
+    value: string;
+    at: number;
+}>(q: string, rows: T[]): {
+    answer: string;
+    anchors: string[];
+    evidence: T[];
+    includeSince: number;
+} | undefined;
 declare function sold(q: RegExpExecArray, [a, b]: readonly [string, string]): {
     anchors: string[];
     answer: string;

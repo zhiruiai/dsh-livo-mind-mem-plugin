@@ -34,7 +34,7 @@ function clock(value: string) {
   const digital = /^([01]\d|2[0-3])[:：]([0-5]\d)$/u.exec(value);
   if (digital) return Number(digital[1]) * 60 + Number(digital[2]);
   const m =
-    /^(凌晨|上午|早上|中午|下午|晚上)?([零一二两三四五六七八九十\d]{1,3})[点时](?:(一刻|三刻|半)|([零一二三四五六七八九十\d]{1,3})分)?$/u.exec(
+    /^(凌晨|上午|早上|中午|下午|晚上)?([零一二两三四五六七八九十\d]{1,3})[点时](?:(一刻|三刻|半)|([零一二两三四五六七八九十\d]{1,3})分)?$/u.exec(
       value,
     );
   if (!m) return;
@@ -87,7 +87,7 @@ export const asksOverlap = (q: string) => askOverlap.test(scheduleText(q));
 export const asksEndTime = (text: string) => question.test(text.trim().replace(/[？?]$/u, ''));
 
 export const slotClock = (s: string) =>
-  clock(s.replace(/^([\p{Script=Han}]{2})(\d\d?):([0-5]\d)$/u, '$1$2点$3分'));
+  clock(s.replace(/^([\p{Script=Han}]{2})(\d\d?)[:：]([0-5]\d)$/u, '$1$2点$3分'));
 
 function availability(line: string, who: string, date: string) {
   // Bind the person and the day to this window before parsing either clock.
