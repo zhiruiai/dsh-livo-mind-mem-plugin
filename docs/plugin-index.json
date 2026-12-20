@@ -26,6 +26,16 @@
       },
       "versions": [
         {
+          "version": "0.13.0-rc.44",
+          "publishTimestamp": 1797740224,
+          "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0" },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
+            "commit": "bfd6682fb01775d46e67689d0d48d8e7e3aa4c14"
+          }
+        },
+        {
           "version": "0.13.0-rc.43",
           "publishTimestamp": 1797694622,
           "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0" },
