@@ -20,11 +20,22 @@
         "zh": "把事实和偏好存入本地 SQLite，跨会话找回有出处的原话。支持中文和英文。"
       },
       "author": "zhiruiai",
+      "icon": "./mindmem.png",
       "repository": { "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin" },
       "metadata": {
         "keywords": ["中文记忆", "long-term memory", "SQLite", "MindMem", "MIT"]
       },
       "versions": [
+        {
+          "version": "0.13.0-rc.45",
+          "publishTimestamp": 1797779604,
+          "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0" },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
+            "commit": "4102a3e1d343ba3ef5ef52797edd4ca4093e6dd9"
+          }
+        },
         {
           "version": "0.13.0-rc.44",
           "publishTimestamp": 1797740224,

@@ -1,0 +1,570 @@
+{
+  "version": "0.13.0-rc.45",
+  "commit": "4102a3e1d343ba3ef5ef52797edd4ca4093e6dd9",
+  "testedPackageSha256": "df21e270c6b6078f1a0b5fc3a045eea0bb804fc90710b6566e365f9fd6ef7843",
+  "perltqa": {
+    "auto": {
+      "protocol_sha256": "497869be770a50145b8b3ff709a81e496fcbe7a290319b3186c68cc2551847aa",
+      "arms": {
+        "candidate": {
+          "artifact": "df21e270c6b6078f1a0b5fc3a045eea0bb804fc90710b6566e365f9fd6ef7843",
+          "transport": {
+            "requests": 7966,
+            "non2xx": 0,
+            "fetchErrors": 0,
+            "bodyErrors": 0
+          },
+          "stored": 1996,
+          "empty_returns": 454,
+          "rows_sha256": "e59a01b4645f6322d2255e72d089142bfd914ed2a92d4a40338f19c427fd1705"
+        },
+        "mem0": {
+          "artifact": "mem0ai/oss@3.3.1",
+          "transport": {
+            "requests": 10988,
+            "non2xx": 0,
+            "fetchErrors": 0,
+            "bodyErrors": 0
+          },
+          "stored": 2155,
+          "empty_returns": 0,
+          "rows_sha256": "dc3ff0a6970a4c576fc6323a7a19a0003d4c2bbb9af9d6d97577685cce1260d8"
+        }
+      },
+      "overall": {
+        "questions": 8593,
+        "candidate_observed_reference": 7803,
+        "hit_at_1": {
+          "candidate": 5420,
+          "mem0": 4330,
+          "candidate_only": 1967,
+          "mem0_only": 877,
+          "delta_pp": 12.685,
+          "ci95_person_bootstrap_pp": [
+            8.98,
+            15.617
+          ]
+        },
+        "hit_at_2": {
+          "candidate": 6305,
+          "mem0": 6068,
+          "candidate_only": 1307,
+          "mem0_only": 1070,
+          "delta_pp": 2.758,
+          "ci95_person_bootstrap_pp": [
+            -1.27,
+            5.912
+          ]
+        }
+      },
+      "sections": {
+        "profile": {
+          "questions": 357,
+          "candidate_observed_reference": 357,
+          "hit_at_1": {
+            "candidate": 321,
+            "mem0": 305,
+            "candidate_only": 31,
+            "mem0_only": 15,
+            "delta_pp": 4.482,
+            "ci95_person_bootstrap_pp": [
+              0.888,
+              7.769
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 330,
+            "mem0": 320,
+            "candidate_only": 20,
+            "mem0_only": 10,
+            "delta_pp": 2.801,
+            "ci95_person_bootstrap_pp": [
+              -0.301,
+              5.66
+            ]
+          }
+        },
+        "social": {
+          "questions": 897,
+          "candidate_observed_reference": 897,
+          "hit_at_1": {
+            "candidate": 676,
+            "mem0": 635,
+            "candidate_only": 159,
+            "mem0_only": 118,
+            "delta_pp": 4.571,
+            "ci95_person_bootstrap_pp": [
+              -1.299,
+              10.658
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 758,
+            "mem0": 786,
+            "candidate_only": 69,
+            "mem0_only": 97,
+            "delta_pp": -3.122,
+            "ci95_person_bootstrap_pp": [
+              -7.745,
+              2.021
+            ]
+          }
+        },
+        "events": {
+          "questions": 4501,
+          "candidate_observed_reference": 4388,
+          "hit_at_1": {
+            "candidate": 3395,
+            "mem0": 2392,
+            "candidate_only": 1269,
+            "mem0_only": 266,
+            "delta_pp": 22.284,
+            "ci95_person_bootstrap_pp": [
+              17.462,
+              25.956
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 3687,
+            "mem0": 3212,
+            "candidate_only": 810,
+            "mem0_only": 335,
+            "delta_pp": 10.553,
+            "ci95_person_bootstrap_pp": [
+              5.856,
+              14.253
+            ]
+          }
+        },
+        "dialogues": {
+          "questions": 2838,
+          "candidate_observed_reference": 2161,
+          "hit_at_1": {
+            "candidate": 1028,
+            "mem0": 998,
+            "candidate_only": 508,
+            "mem0_only": 478,
+            "delta_pp": 1.057,
+            "ci95_person_bootstrap_pp": [
+              -2.372,
+              4.346
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 1530,
+            "mem0": 1750,
+            "candidate_only": 408,
+            "mem0_only": 628,
+            "delta_pp": -7.752,
+            "ci95_person_bootstrap_pp": [
+              -12.91,
+              -3.021
+            ]
+          }
+        }
+      },
+      "mode": "auto",
+      "inputs_sha256": "02956b427efe1916372b211dcfe7ff85180e81f20b1a9aa114ac72cefc79fec3",
+      "base_protocol_sha256": "6ece158940262874753d86cbe92b0161bcb4a903ddab50603f55ccd900b7480e",
+      "dialogue_sources": 671,
+      "dialogue_sources_observed": 524
+    },
+    "explicit": {
+      "protocol_sha256": "ce49a369c829ded77e2945ca066bbf37837c70452ad9c9c90df1bae065464bf3",
+      "arms": {
+        "candidate": {
+          "artifact": "df21e270c6b6078f1a0b5fc3a045eea0bb804fc90710b6566e365f9fd6ef7843",
+          "transport": {
+            "requests": 7965,
+            "non2xx": 0,
+            "fetchErrors": 0,
+            "bodyErrors": 0
+          },
+          "stored": 2018,
+          "empty_returns": 452,
+          "rows_sha256": "f467d1c06cd02b13cedc0b996b51a09d8536d925868791128683a660fe0bf1db"
+        },
+        "mem0": {
+          "artifact": "mem0ai/oss@3.3.1",
+          "transport": {
+            "requests": 10988,
+            "non2xx": 0,
+            "fetchErrors": 0,
+            "bodyErrors": 0
+          },
+          "stored": 2155,
+          "empty_returns": 0,
+          "rows_sha256": "dc3ff0a6970a4c576fc6323a7a19a0003d4c2bbb9af9d6d97577685cce1260d8"
+        }
+      },
+      "overall": {
+        "questions": 8593,
+        "candidate_observed_reference": 7890,
+        "hit_at_1": {
+          "candidate": 5454,
+          "mem0": 4330,
+          "candidate_only": 1988,
+          "mem0_only": 864,
+          "delta_pp": 13.08,
+          "ci95_person_bootstrap_pp": [
+            9.358,
+            16.017
+          ]
+        },
+        "hit_at_2": {
+          "candidate": 6370,
+          "mem0": 6068,
+          "candidate_only": 1320,
+          "mem0_only": 1018,
+          "delta_pp": 3.514,
+          "ci95_person_bootstrap_pp": [
+            -0.616,
+            6.783
+          ]
+        }
+      },
+      "sections": {
+        "profile": {
+          "questions": 357,
+          "candidate_observed_reference": 357,
+          "hit_at_1": {
+            "candidate": 321,
+            "mem0": 305,
+            "candidate_only": 31,
+            "mem0_only": 15,
+            "delta_pp": 4.482,
+            "ci95_person_bootstrap_pp": [
+              0.888,
+              7.769
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 329,
+            "mem0": 320,
+            "candidate_only": 20,
+            "mem0_only": 11,
+            "delta_pp": 2.521,
+            "ci95_person_bootstrap_pp": [
+              -1.067,
+              5.57
+            ]
+          }
+        },
+        "social": {
+          "questions": 897,
+          "candidate_observed_reference": 897,
+          "hit_at_1": {
+            "candidate": 676,
+            "mem0": 635,
+            "candidate_only": 159,
+            "mem0_only": 118,
+            "delta_pp": 4.571,
+            "ci95_person_bootstrap_pp": [
+              -1.299,
+              10.658
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 758,
+            "mem0": 786,
+            "candidate_only": 69,
+            "mem0_only": 97,
+            "delta_pp": -3.122,
+            "ci95_person_bootstrap_pp": [
+              -7.745,
+              2.021
+            ]
+          }
+        },
+        "events": {
+          "questions": 4501,
+          "candidate_observed_reference": 4388,
+          "hit_at_1": {
+            "candidate": 3385,
+            "mem0": 2392,
+            "candidate_only": 1260,
+            "mem0_only": 267,
+            "delta_pp": 22.062,
+            "ci95_person_bootstrap_pp": [
+              17.251,
+              25.763
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 3682,
+            "mem0": 3212,
+            "candidate_only": 807,
+            "mem0_only": 337,
+            "delta_pp": 10.442,
+            "ci95_person_bootstrap_pp": [
+              5.759,
+              14.129
+            ]
+          }
+        },
+        "dialogues": {
+          "questions": 2838,
+          "candidate_observed_reference": 2248,
+          "hit_at_1": {
+            "candidate": 1072,
+            "mem0": 998,
+            "candidate_only": 538,
+            "mem0_only": 464,
+            "delta_pp": 2.607,
+            "ci95_person_bootstrap_pp": [
+              -0.972,
+              6.019
+            ]
+          },
+          "hit_at_2": {
+            "candidate": 1601,
+            "mem0": 1750,
+            "candidate_only": 424,
+            "mem0_only": 573,
+            "delta_pp": -5.25,
+            "ci95_person_bootstrap_pp": [
+              -10.693,
+              -0.229
+            ]
+          }
+        }
+      },
+      "mode": "explicit",
+      "inputs_sha256": "02956b427efe1916372b211dcfe7ff85180e81f20b1a9aa114ac72cefc79fec3",
+      "base_protocol_sha256": "6ece158940262874753d86cbe92b0161bcb4a903ddab50603f55ccd900b7480e",
+      "dialogue_sources": 671,
+      "dialogue_sources_observed": 546
+    },
+    "liveSubset": {
+      "auto": {
+        "h1": 581,
+        "h2": 701,
+        "n": 958,
+        "byType": {
+          "profile": {
+            "n": 51,
+            "h1": 50,
+            "h2": 50
+          },
+          "social": {
+            "n": 92,
+            "h1": 66,
+            "h2": 76
+          },
+          "events": {
+            "n": 454,
+            "h1": 323,
+            "h2": 364
+          },
+          "dialogues": {
+            "n": 361,
+            "h1": 142,
+            "h2": 211
+          }
+        },
+        "stored": 269,
+        "empty": 19,
+        "writeMs": 133.5,
+        "searchMs": 32671.8,
+        "p50Ms": 18.02,
+        "p95Ms": 30.54,
+        "totalMs": 32805.3,
+        "calls": 873,
+        "texts": 1198,
+        "paired1": {
+          "won": 218,
+          "lost": 73
+        },
+        "paired2": {
+          "won": 161,
+          "lost": 96
+        }
+      },
+      "explicit": {
+        "h1": 585,
+        "h2": 707,
+        "n": 958,
+        "byType": {
+          "profile": {
+            "n": 51,
+            "h1": 50,
+            "h2": 50
+          },
+          "social": {
+            "n": 92,
+            "h1": 66,
+            "h2": 76
+          },
+          "events": {
+            "n": 454,
+            "h1": 322,
+            "h2": 363
+          },
+          "dialogues": {
+            "n": 361,
+            "h1": 147,
+            "h2": 218
+          }
+        },
+        "stored": 271,
+        "empty": 19,
+        "writeMs": 103.6,
+        "searchMs": 32119.4,
+        "p50Ms": 16.17,
+        "p95Ms": 30.14,
+        "totalMs": 32223,
+        "calls": 873,
+        "texts": 1200,
+        "paired1": {
+          "won": 220,
+          "lost": 71
+        },
+        "paired2": {
+          "won": 162,
+          "lost": 91
+        }
+      },
+      "mem0": {
+        "h1": 436,
+        "h2": 636,
+        "n": 958,
+        "byType": {
+          "profile": {
+            "n": 51,
+            "h1": 44,
+            "h2": 45
+          },
+          "social": {
+            "n": 92,
+            "h1": 43,
+            "h2": 62
+          },
+          "events": {
+            "n": 454,
+            "h1": 217,
+            "h2": 316
+          },
+          "dialogues": {
+            "n": 361,
+            "h1": 132,
+            "h2": 213
+          }
+        },
+        "stored": 284,
+        "empty": 0,
+        "writeMs": 7061.8,
+        "searchMs": 9184.9,
+        "p50Ms": 8.98,
+        "p95Ms": 13.1,
+        "totalMs": 16246.7,
+        "calls": 1255,
+        "texts": 1255
+      }
+    }
+  },
+  "dsh": {
+    "model": "Qwen2.5-1.5B-Instruct Q5_K_M",
+    "mem0": "mem0ai/oss@3.3.1 infer=false topK=2",
+    "fresh": {
+      "n": 36,
+      "correct": 13,
+      "mem0": 12,
+      "groups": {
+        "reasoning": {
+          "n": 12,
+          "correct": 0,
+          "mem0": 0,
+          "bothSources": 10
+        },
+        "people": {
+          "n": 12,
+          "correct": 1,
+          "mem0": 0,
+          "bothSources": 11
+        },
+        "abstention": {
+          "n": 12,
+          "correct": 12,
+          "mem0": 12,
+          "bothSources": 10
+        }
+      },
+      "win": 1,
+      "loss": 0,
+      "p": 1
+    },
+    "replays": [
+      {
+        "n": 36,
+        "correct": 19,
+        "mem0": 11,
+        "previous": 11,
+        "groups": {
+          "people": {
+            "n": 12,
+            "correct": 4,
+            "mem0": 1,
+            "previous": 0,
+            "bothSources": 7
+          },
+          "abstention": {
+            "n": 12,
+            "correct": 11,
+            "mem0": 10,
+            "previous": 11,
+            "bothSources": 6
+          },
+          "reasoning": {
+            "n": 12,
+            "correct": 4,
+            "mem0": 0,
+            "previous": 0,
+            "bothSources": 11
+          }
+        },
+        "win": 8,
+        "loss": 0,
+        "p": 0.0078125
+      },
+      {
+        "n": 120,
+        "correct": 52,
+        "mem0": 39,
+        "previous": 48,
+        "groups": {
+          "people": {
+            "n": 30,
+            "correct": 6,
+            "mem0": 5,
+            "previous": 7,
+            "bothSources": 25
+          },
+          "general": {
+            "n": 30,
+            "correct": 7,
+            "mem0": 5,
+            "previous": 9,
+            "bothSources": 15
+          },
+          "reasoning": {
+            "n": 30,
+            "correct": 10,
+            "mem0": 3,
+            "previous": 3,
+            "bothSources": 24
+          },
+          "abstention": {
+            "n": 30,
+            "correct": 29,
+            "mem0": 26,
+            "previous": 29,
+            "bothSources": 19
+          }
+        },
+        "win": 21,
+        "loss": 8,
+        "p": 0.0241195447742939
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280" role="img" aria-labelledby="title description">
+  <title id="title">PerLTQA Chinese retrieval · 8,593 questions</title>
+  <desc id="description">Top 1 hit rate, MindMem RC45 automatic 63.07%, Mem0 OSS 3.3.1 raw 50.39%. Top 2 hit rate, 73.37% and 70.62%. Each track spans 0 to 100 percent.</desc>
+  <defs>
+    <linearGradient id="mint"><stop stop-color="#11cdc0"/><stop offset="1" stop-color="#9df7d8"/></linearGradient>
+  </defs>
+  <rect width="900" height="280" rx="22" fill="#0a1e2c"/>
+  <g font-family="Inter, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="20" fill="#f4fcff">
+    <circle cx="41" cy="40" r="7" fill="#ffad58"/>
+    <text x="60" y="47" font-weight="700" font-size="22">PerLTQA · ZH</text>
+    <text x="227" y="47" fill="#b4cdd6">8,593 queries</text>
+    <rect x="472" y="32" width="16" height="16" rx="4" fill="#62e7c8"/>
+    <text x="497" y="47">MindMem RC45</text>
+    <rect x="680" y="32" width="16" height="16" rx="4" fill="#a4b6e0"/>
+    <text x="705" y="47">Mem0 OSS</text>
+    <path d="M34 71H866" stroke="#314553"/>
+    <g font-size="23" font-weight="600">
+      <text x="36" y="130">Hit@1</text>
+      <text x="36" y="219">Hit@2</text>
+    </g>
+    <g transform="translate(144 0)">
+      <g fill="#1e3645">
+        <rect y="94" width="500" height="21" rx="5"/>
+        <rect y="131" width="500" height="21" rx="5"/>
+        <rect y="183" width="500" height="21" rx="5"/>
+        <rect y="220" width="500" height="21" rx="5"/>
+      </g>
+      <rect y="94" width="315.37" height="21" rx="5" fill="url(#mint)"/>
+      <rect y="131" width="251.95" height="21" rx="5" fill="#a4b6e0"/>
+      <rect y="183" width="366.87" height="21" rx="5" fill="url(#mint)"/>
+      <rect y="220" width="353.08" height="21" rx="5" fill="#a4b6e0"/>
+    </g>
+    <g text-anchor="end" font-weight="700" font-size="23">
+      <text x="751" y="113" fill="#94f6d6">63.07%</text>
+      <text x="751" y="150" fill="#c3cfee">50.39%</text>
+      <text x="751" y="202" fill="#94f6d6">73.37%</text>
+      <text x="751" y="239" fill="#c3cfee">70.62%</text>
+    </g>
+    <g text-anchor="end" fill="#b4cdd6">
+      <text x="855" y="112">5,420</text>
+      <text x="855" y="149">4,330</text>
+      <text x="855" y="201">6,305</text>
+      <text x="855" y="238">6,068</text>
+    </g>
+  </g>
+</svg>
