@@ -316,3 +316,37 @@ test('an elapsed-time proof cannot drop a device qualifier or an explicit day', 
   ])
     assert.equal((await ask(t, askText, lines)).verify(), '2小时', askText);
 });
+
+test('derive sold units only from the same stock and an explicitly closed sale', async (t) => {
+  const q = '这次在义卖会上我卖出了多少张明信片？';
+  const stock = '周末去义卖会摆摊，我带了四盒明信片，每盒十五张。';
+  const close = '收摊时，没卖出的明信片还剩九张。没有赠送，也没有损耗。';
+  const { result, verify, put } = await ask(t, q, [stock, close]);
+  assert.equal(verify(), '51张');
+  assert.equal(result.reason, 'linked_recall');
+  assert.deepEqual(
+    result.evidence.map((r) => r.text),
+    [stock, close],
+  );
+  assert.equal(verify({ audience: ['u', 'other'] }), null);
+  put('刚想起来还送了两张。', 21);
+  assert.equal(verify({ at: 22 }), null);
+  for (const lines of [
+    [close],
+    [stock],
+    [close, stock],
+    [stock, close, '又补了两盒。'],
+    [stock.replace('义卖会', '展销会'), close],
+    [stock.replace('每盒', '每包'), close],
+    [stock, close.replace('九张', '九盒')],
+    [stock, close.replace('九张', '七十张')],
+    [stock, close.replace('明信片', '贺卡')],
+    [stock, close.split('。')[0]],
+    [stock, close.replace('没有赠送', '送了两张')],
+    [stock, close.replace('没有损耗', '有三张破损')],
+  ]) {
+    const failed = await ask(t, q, lines);
+    assert.equal(failed.verify(), null, lines.join(' '));
+    assert.equal(failed.result.evidence.length, 0, lines.join(' '));
+  }
+});

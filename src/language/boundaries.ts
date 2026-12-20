@@ -754,3 +754,13 @@ export function boundaryReply(question: string, safeFact: BoundaryState): string
   if (!matchBoundary(question, safeFact)) return null;
   return '你记录的规则是：' + safeFact.value;
 }
+
+// Arithmetic has its own grammar and size limit per domain. Never use a
+// privacy instruction, credential or permission change as a premise.
+export function premiseGuard(limit: number, excluded: RegExp) {
+  return (s: string) =>
+    s.length > limit ||
+    excluded.test(s) ||
+    sensitiveBoundaryInput(s) ||
+    parseBoundaries(s).length > 0;
+}

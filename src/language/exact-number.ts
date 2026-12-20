@@ -1,3 +1,7 @@
+// Capture a bounded numeral, then reject ambiguous or incomplete place values.
+export const exact = (body: string) => new RegExp('^' + body + '$', 'u');
+export const numeral = '([零一二两三四五六七八九十百千\\d]{1,7})';
+
 // Exact non-zero integer operands only. Do not silently resolve shorthand
 // such as 一百二 or quantities with a missing zero between place values.
 export function positiveInteger(token: string): number {

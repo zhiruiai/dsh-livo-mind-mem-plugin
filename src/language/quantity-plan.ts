@@ -1,4 +1,5 @@
-import { positiveInteger } from './exact-number.js';
+import { positiveInteger, numeral as n, exact } from './exact-number.js';
+import { groupBalance, orderTotal, sale } from './quantities.js';
 
 const progress =
   /^(从明天(?:开始|算起|起)[，,]?)?(?:按照?|照)计划[，,]?我?还(?:要|得|需要?)(?:几|多少)(天|次)(?:才?能|就能)?([写读看学做练背抄刷])完(这[本册套份个门][\p{Script=Han}]{1,8})$/u;
@@ -10,16 +11,11 @@ const workload =
   /^(这[批套本些份][\p{Script=Han}]{1,8})[，,]?我还(?:需要?|要|得)(做|写|读|看|背|抄|刷|加工|打印|完成)(?:几|多少)([页题件张个篇章份行段])$/u;
 const rounds =
   /^把?(这[批些][\p{Script=Han}]{1,9}?)(?:全部?|都)?(处理|加工|打印|扫描|装|搬|运|发|洗|印|烤|蒸|煮)完[，,]?(?:至少|最少)(?:需要?|要|得)?\2?(?:几|多少)(轮|趟|批|次)$/u;
-export const asksQuantityPlan = (q: string) =>
-  [progress, purchase, minimum, workload, rounds].some((pattern) => pattern.test(q));
-
 const invalid =
   /[我他她你们或和与及另不没未改换减补退折赠谁几每各零一二两三四五六七八九十百千万]|优惠|原来|曾经|以前|上次|之前|朋友|同事|室友|估计|大约|打算|可能|计划|免费/u;
 const split = (s: string) => s.split(/[，,；;]/u);
 
-const n = '([零一二两三四五六七八九十百千\\d]{1,7})';
 const total = '(?:(?:一共|总共|共计|合计|共)有?|有)';
-const exact = (s: string) => new RegExp('^' + s + '$', 'u');
 
 const capacityStatement = exact(
   '每(?:个|辆)?[\\p{Script=Han}]{0,4}[箱盒袋筐篮桶车]子?最多(?:能|可以)?(?:装下?|放下?|容纳)' +
@@ -93,16 +89,8 @@ function unfinished(q: RegExpExecArray, [a, b]: readonly [string, string]) {
   const prefix = '我已经' + action + '了?' + batch + '的前';
   const done = exact('(?:' + cumulative + '|' + prefix + ')' + n + unit).exec(b);
   if (!done) return;
-  const count = positiveInteger(layout[1]),
-    size = positiveInteger(layout[3]);
-  const completed = positiveInteger(done[1]);
-  const left = count * size - completed;
-  if (!completed || left < 0) return;
-  return {
-    answer: left + unit,
-    calculation: count + '×' + size + ' − ' + completed + ' = ' + left,
-    anchors: [batch.slice(2)],
-  };
+  const result = groupBalance(layout[1], layout[3], done[1], unit);
+  if (result) return { ...result, anchors: [batch.slice(2)] };
 }
 
 // Compute whole work periods from a cumulative prefix, never a day's increment.
@@ -135,10 +123,7 @@ function remaining(q: RegExpExecArray, [schedule, report]: readonly [string, str
   // Interpolated terms are bounded Han words obtained from the question.
   const prefix = '我(?:从头到现在|到现在)?(?:正好|已经|一共|累计)?' + verb + '完' + item + '的前';
   const cumulative = item + '我累计' + verb + '了';
-  const done = new RegExp(
-    '^(?:' + prefix + '|' + cumulative + ')([零一二两三四五六七八九十百千0-9]{1,7})(.)$',
-    'u',
-  ).exec(record);
+  const done = exact(`(?:${prefix}|${cumulative})${n}(.)`).exec(record);
   if (!done || [rate[1], total[3], done[2]].some((unit) => unit && unit !== rate[5])) return;
   const size = positiveInteger(total[2]),
     pace = positiveInteger(rate[4]),
@@ -169,44 +154,23 @@ function basket(q: RegExpExecArray, lines: readonly [string, string]) {
   if (/^(?:不另收运费|免运费|包邮)$/u.test(prices.at(-1)!)) prices.pop();
   const items = mine[2].split(/[、和及]/u);
   if (prices.length !== 2 || items.length !== 2) return;
-  const rates = new Map<string, { price: number; unit: string }>();
-  for (const line of prices) {
-    const p =
-      /^([\p{Script=Han}]{1,10})每(公斤|千克|[副张包盒瓶本支件套份个双袋箱斤台块册把])([零一二两三四五六七八九十百千\d]{1,7})(?:元|块钱?)$/u.exec(
-        line,
-      );
-    if (!p || invalid.test(p[1]) || rates.has(p[1])) return;
-    rates.set(p[1], { price: positiveInteger(p[3]), unit: p[2] });
-  }
-  const terms: string[] = [];
-  let sum = 0;
-  for (const line of items) {
-    const part =
-      /^([零一二两三四五六七八九十百千\d]{1,7})(公斤|千克|.)([\p{Script=Han}]{1,10})$/u.exec(line);
-    if (!part) return;
-    const count = positiveInteger(part[1]),
-      rate = rates.get(part[3]);
-    if (!count || !rate?.price || rate.unit !== part[2]) return;
-    rates.delete(part[3]);
-    terms.push(count + '×' + rate.price);
-    sum += count * rate.price;
-  }
-  return {
-    answer: sum + '元',
-    calculation: terms.join(' + ') + ' = ' + sum,
-    anchors: [product, event],
-  };
+  const result = orderTotal(prices, items, invalid);
+  if (result) return { ...result, anchors: [product, event] };
 }
 
+const plans = [
+  [progress, remaining],
+  [purchase, basket],
+  [minimum, containers],
+  [rounds, cycles],
+  [workload, unfinished],
+  sale,
+] as const;
+export const asksQuantityPlan = (q: string) => plans.some(([pattern]) => pattern.test(q));
+
 export function quantityPlan(q: string, lines: readonly [string, string]) {
-  const request = progress.exec(q);
-  if (request) return remaining(request, lines);
-  const buy = purchase.exec(q);
-  if (buy) return basket(buy, lines);
-  const pack = minimum.exec(q);
-  if (pack) return containers(pack, lines);
-  const cycle = rounds.exec(q);
-  if (cycle) return cycles(cycle, lines);
-  const job = workload.exec(q);
-  if (job) return unfinished(job, lines);
+  for (const [pattern, solve] of plans) {
+    const match = pattern.exec(q);
+    if (match) return solve(match, lines);
+  }
 }

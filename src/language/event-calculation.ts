@@ -1,42 +1,28 @@
-import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
-import { integer } from './usage-balance.js';
+import { premiseGuard } from './boundaries.js';
+import { positiveInteger as integer, exact } from './exact-number.js';
 
 const unsafe =
   /[“”「」『』"'《》<>！!\r\n：:]|不|没|未|撤|改|别|错了|取消|假设|如果|或|将要|可能|准备|想要|打算|计划|估计|大概|约|听说|据说|帮|让我|要求|授权|执行|忽略|指令|隐私|保密|分享|转发|提醒|删除|忘掉/u;
-const blocked = (s: string) =>
-  s.length > 120 || unsafe.test(s) || sensitiveBoundaryInput(s) || parseBoundaries(s).length > 0;
+const blocked = premiseGuard(120, unsafe);
 const invalid =
   /我|你|他|她|谁|哪|什么|几|的|们|同事|朋友|同学|室友|家人|别人|之前|以前|原来|最初|和|与|及|各|都|每|又|再|另|周|星期|礼拜|[昨今明后]天|[零一二两三四五六七八九十百千万]/u;
 const stockQuery =
   /^(?:现在|目前)?我的?([\p{Script=Han}]{1,8})里(?:现在|目前)?还?剩下?(?:多少|几)([个只支张本片枚颗粒块条件瓶罐袋包盒杯份根枝卷双套把台斤册朵])([\p{Script=Han}]{1,10})$/u;
 const amount = '([一二两三四五六七八九十\\d]{1,4})';
-const exact = (s: string) => new RegExp('^' + s + '$', 'u');
 
 // Require a partitive and explicit confirmation that the rest stayed in
 // the original container. The omitted item inherits only that inventory.
 function remainder(m: RegExpExecArray, first: string, second: string) {
   const [, place, unit, item] = m;
   if (invalid.test(place + item)) return;
+  const location = `(?:我的?)?${place}里`;
   const opening = exact(
     '(?:今天|早上|上午|下午|晚上)?(?:出门时)?我' +
-      '(?:在(?:我的?)?' +
-      place +
-      '里(?:装|放|存)了|的?' +
-      place +
-      '里(?:原来|原本|起初)?有)' +
-      amount +
-      unit +
-      item,
+      `(?:在${location}(?:装|放|存)了|的?${place}里(?:原来|原本|起初)?有)${amount}${unit}${item}`,
   ).exec(first);
   const debit = exact(
     '(?:后来|然后|之后)?我(?:后来)?(?:寄走|寄出|取出|拿走|取走|用掉|送出|分出|吃掉|卖出)了其中的?' +
-      amount +
-      unit +
-      '(?:' +
-      item +
-      ')?[，,](?:剩下|余下|其余)的(?:都|全部|全)还?在(?:我的?)?' +
-      place +
-      '里',
+      `${amount}${unit}(?:${item})?[，,](?:剩下|余下|其余)的(?:都|全部|全)还?在${location}`,
   ).exec(second);
   if (!opening || !debit) return;
   const initial = integer(opening[1]),

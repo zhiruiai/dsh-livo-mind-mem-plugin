@@ -1,11 +1,9 @@
-import { integer } from './usage-balance.js';
+import { positiveInteger as integer } from './exact-number.js';
 
 const day = '(?:星期|礼拜|周)[一二三四五六日天]';
 const sessionDay = '(?:(' + day + ')(?:那节|那场|的)?)?';
 const question = new RegExp(
-  '^(?:我的)?(?:(' +
-    day +
-    ')的?)?([\\p{Script=Han}]{2,12}?)(?:几点|何时|什么时候)(?:结束|下课|散场)$',
+  `^(?:我的)?(?:(${day})的?)?([\\p{Script=Han}]{2,12}?)(?:几点|何时|什么时候)(?:结束|下课|散场)$`,
   'u',
 );
 const weekday = (s?: string) => s?.slice(-1).replace('天', '日');
@@ -20,9 +18,18 @@ const periods: Record<string, [number, number]> = {
   下午: [13, 18],
   晚上: [18, 23],
 };
-const digits = (s: string) =>
-  /^(?:零|0)[一二三四五六七八九\d]$/u.test(s) ? integer(s[1]) : integer(s);
+export function fitsPeriod(period: string | undefined, hour: number) {
+  if (!period) return true;
+  const range = periods[period];
+  return !!range && range[0] <= hour && hour <= range[1];
+}
 
+function digits(s: string) {
+  if (/^(?:零|00?)$/u.test(s)) return 0;
+  return integer(s.replace(/^[零0](?=[一二三四五六七八九\d]$)/u, '')) || NaN;
+}
+
+const fractions: Record<string, number> = { 一刻: 15, 半: 30, 三刻: 45 };
 function clock(value: string) {
   const digital = /^([01]\d|2[0-3])[:：]([0-5]\d)$/u.exec(value);
   if (digital) return Number(digital[1]) * 60 + Number(digital[2]);
@@ -33,34 +40,25 @@ function clock(value: string) {
   if (!m) return;
   const [, period, h, fraction, minute] = m;
   let hour = digits(h);
-  if (!hour && !/^(?:零|00?)$/u.test(h)) return;
-  if (period) {
-    if ((period === '下午' || period === '晚上') && hour > 0 && hour < 12) hour += 12;
-    const [first, last] = periods[period];
-    if (hour < first || hour > last) return;
-  } else if (hour > 23 || (hour > 0 && hour <= 12)) return;
-  let minutes = 0;
-  if (fraction) minutes = fraction === '半' ? 30 : fraction === '一刻' ? 15 : 45;
-  if (minute) {
-    minutes = digits(minute);
-    if (minutes >= 60 || (!minutes && !/^(?:零|00?)$/u.test(minute))) return;
-  }
-  return hour * 60 + minutes;
+  if ((period === '下午' || period === '晚上') && hour > 0 && hour < 12) hour += 12;
+  if (period ? !fitsPeriod(period, hour) : hour > 0 && hour <= 12) return;
+  const minutes = minute ? digits(minute) : (fractions[fraction] ?? 0);
+  if (hour < 24 && minutes < 60) return hour * 60 + minutes;
 }
 
-function lengthOf(value: string) {
+export function lengthOf(value: string) {
   if (/^半个?小时$/u.test(value)) return 30;
   const quarters = /^([一二两三])刻钟$/u.exec(value);
   if (quarters) return integer(quarters[1]) * 15;
+  const whole = value.replace(
+    /^([一二两三四五六七八九十\d]{1,3})(?:个半小时|个?小时半)$/u,
+    '$1小时30分钟',
+  );
   const m =
-    /^(?:([一二两三四五六七八九十\d]{1,3})个?小时)?(?:([一二两三四五六七八九十\d]{1,3})分钟)?$/u.exec(
-      value,
+    /^(?:([一二两三四五六七八九十\d]{1,3})个?小时)?(?:([一二两三四五六七八九十\d]{1,4})分钟)?$/u.exec(
+      whole,
     );
-  if (!m) {
-    const half = /^([一二两三四五六七八九十\d]{1,3})(?:个半小时|个?小时半)$/u.exec(value);
-    const hours = half && integer(half[1]);
-    return hours ? hours * 60 + 30 : undefined;
-  }
+  if (!m) return;
   const hours = m[1] ? integer(m[1]) : 0,
     minutes = m[2] ? integer(m[2]) : 0;
   if ((m[1] && !hours) || (m[2] && !minutes) || (hours && minutes >= 60)) return;
@@ -159,19 +157,14 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
   // Interpolate only the bounded Han label. In particular, a longer
   // event whose name ends in the same characters must not supply times.
   const schedule = new RegExp(
-    '^(我把|我的)?' +
-      sessionDay +
-      event +
-      '(?:(改到|改为|调整到|安排在|定在|从|在)?(.{2,12})开始了?|(?:的)?开始时间(?:是|为)(.{2,12}))$',
+    `^(我把|我的)?${sessionDay}${event}` +
+      '(?:(改到|改为|调整到|安排在|定在|从|在)?(.{2,12})开始了?|的?开始时间(?:是|为)(.{2,12}))$',
     'u',
   );
   const length = new RegExp(
-    '^(?:(?:我的)?' +
-      sessionDay +
-      event +
-      '(?:的?时长(?:是|为)?|持续|每(?:次|场|节课?)(?:都)?(?:要)?(?:上|持续|时长(?:是|为)?)?)|我(?:在[\\p{Script=Han}]{2,8})?报了' +
-      event +
-      '[，,]每节课(?:都)?(?:要)?上)(.{2,14})$',
+    `^(?:(?:我的)?${sessionDay}${event}` +
+      '(?:的?时长(?:是|为)?|持续|每(?:次|场|节课?)都?要?(?:上|持续|时长(?:是|为)?)?)' +
+      `|我(?:在[\\p{Script=Han}]{2,8})?报了${event}[，,]每节课都?要?上)(.{2,14})$`,
     'u',
   );
   const [a, b] = lines;

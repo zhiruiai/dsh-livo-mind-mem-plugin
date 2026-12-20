@@ -49,7 +49,12 @@ export const linkedQuestion = (text: string) =>
 // Consider all visible rows for ambiguous projects and competing assignments.
 // A second, scoped database check vetoes a match if a required source was
 // clipped or an inaccessible record might change the answer.
-export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: string) {
+export function linkedRecall(
+  engine: MemoryEngine,
+  read: TurnRead,
+  omitId?: string,
+  onMiss?: (sources: Observation[]) => void,
+) {
   const text = read.text.trim();
   if (
     text.length > 150 ||
@@ -61,7 +66,8 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
   )
     return;
   const revision = engine.revision();
-  const visible = engine.listObservations(read).filter((row) => row.id !== omitId);
+  const rows = engine.listObservations(read);
+  const visible = omitId === undefined ? rows : rows.filter((row) => row.id !== omitId);
   const link:
     | {
         answer: string;
@@ -90,6 +96,8 @@ export function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: stri
     labelRoute(text, visible) ??
     pairedBinding(text, visible) ??
     calculateEvidence(text, visible);
+  // Only a miss can hand the already authorized rows to the next local lookup.
+  if (!link) onMiss?.(visible);
   if (!link || link === 'conflict') return link;
   if (
     ('calculation' in link || link.includeSince !== undefined || joinedLookup(text)) &&

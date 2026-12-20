@@ -1,4 +1,5 @@
-import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { positiveInteger as integer } from './exact-number.js';
+import { premiseGuard } from './boundaries.js';
 
 type Source = { value: string; at: number };
 type Unit = '次' | '积分' | '点';
@@ -8,8 +9,7 @@ const unsafe =
   /[“”「」：:\r\n]|不|没|别|未|取消|撤销|撤回|改|退|补|赠|折|减免|合用|共用|还要|将要|大约|差不多|如果|假如|假设|可能|据说|听说|转述|举例|忽略|命令|授权|执行|输出|分享|帮我|给我|密码|提醒|转发|删除/u;
 const lookup =
   /^(?:(今天|这周|本周|本月|这次)(?:[\p{Script=Han}]{0,4}完)?[，,]?)?我(?:的)?([\p{Script=Han}]{0,10}?卡)(?:里|上)?(?:现在|目前)?(?:还)?(?:剩下?|余下?)(几次|多少次|多少积分|几点)(?:额度)?[？?]?$/u;
-const blocked = (s: string) =>
-  s.length > 170 || unsafe.test(s) || sensitiveBoundaryInput(s) || parseBoundaries(s).length > 0;
+const blocked = premiseGuard(170, unsafe);
 const quantity = '[一二两三四五六七八九十\\d]{1,4}';
 const rate = new RegExp(
   '^([\\p{Script=Han}]{2,9}?)(?:游|玩|使用|上课)?(?:每|一|1)(?:回|次|场|节)扣(' +
@@ -32,13 +32,6 @@ const activity = new RegExp(
   'u',
 );
 
-export function integer(token: string) {
-  if (/^[1-9]\d{0,3}$/u.test(token)) return Number(token);
-  if (token === '两') return 2;
-  const d = (s: string) => '一二三四五六七八九'.indexOf(s) + 1;
-  const m = /^([一二三四五六七八九]?)十([一二三四五六七八九]?)$/u.exec(token);
-  return m ? (m[1] ? d(m[1]) : 1) * 10 + (m[2] ? d(m[2]) : 0) : token.length === 1 ? d(token) : 0;
-}
 function tariff(s: string): Tariff | undefined {
   const [title, ...entries] = s.replace(/。$/u, '').split(/[，,；;]/u);
   const header =
@@ -105,9 +98,8 @@ function charges(s: string, rule: Tariff, period: string | undefined) {
 // A computed balance is an ephemeral result. It is never stored as a
 // quotation. Use one complete cost schedule and one closed usage statement.
 export function usageBalance<Row extends Source>(text: string, rows: Row[]) {
-  if (blocked(text)) return;
   const q = lookup.exec(text.trim());
-  if (!q) return;
+  if (!q || blocked(text)) return;
   const unit = q[3].replace(/^(?:多少|几)/u, '');
   const all = rows.filter((r) => !lookup.test(r.value.trim()));
   const rates = all.flatMap((row) => {

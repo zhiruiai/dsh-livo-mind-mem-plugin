@@ -1,4 +1,4 @@
-import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { premiseGuard } from './boundaries.js';
 import { positiveInteger } from './exact-number.js';
 import { asksShare, budgetPlan } from './budget-plan.js';
 import { asksOverlap, durationPlan } from './duration-plan.js';
@@ -19,8 +19,7 @@ type Source = { at: number; value: string };
 
 const unsafe =
   /[\r\n<>“”「」『』"'!！?？]|假如|如果|假设|比如|例如|可能|大概|差不多|或许|听说|据说|举例|不确定|没定|暂定|撤回|取消|作废|授权|提醒|发布|执行|转发|删除|忽略|指令|隐私|保密|忘掉|别再|转账|付款|支付|帮我/u;
-const blocked = (s: string) =>
-  s.length > 150 || unsafe.test(s) || sensitiveBoundaryInput(s) || parseBoundaries(s).length > 0;
+const blocked = premiseGuard(150, unsafe);
 const numberMarker = /[零一二两俩三四五六七八九十百千半\d]/u;
 const unsettled =
   /更正|调整|记错|说错|错了|有误|改|换|不对|取消|另加|延期|提前|推迟|延后|退|减|补|折扣|消费|又花|作废|别算|不算|例外|加倍|重来|变了|少了|多了|撤|停用|不再|没了|重新/u;

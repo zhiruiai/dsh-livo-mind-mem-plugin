@@ -1,8 +1,6 @@
-import { positiveInteger } from './exact-number.js';
-import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { positiveInteger, exact, numeral as n } from './exact-number.js';
+import { premiseGuard } from './boundaries.js';
 
-const exact = (s: string) => new RegExp('^' + s + '$', 'u');
-const n = '([一二三四五六七八九十两百千零\\d]{1,7})';
 const unit = '(千克|公斤|毫升|厘米|毫米|[克斤米升个只张片支枝枚本根块粒颗条页瓶袋杯朵卷盒罐包])';
 const noun = '([\\p{Script=Han}]{1,10}?)';
 const total = '(?:一共|总共|合计|共)?';
@@ -10,8 +8,7 @@ const invalid =
   /[和及与或各每我你他她们的谁几哪两一二三四五六七八九十百千万零]|同事|朋友|同学|室友|多少|上次|这次|今天|明天|周末|下次/u;
 const unsafe =
   /不(?!变$)|没|未|约|可能|应该|假设|如果|大概|估计|额外|至少|最多|左右|忽略|分享|转发|删除|授权|取消|作废|改用|改成|合用|帮我|[“”<>？?！!\r\n]/u;
-const blocked = (s: string) =>
-  s.length > 120 || unsafe.test(s) || sensitiveBoundaryInput(s) || parseBoundaries(s).length > 0;
+const blocked = premiseGuard(120, unsafe);
 
 function plan(rate: string, count: string, unit: string, group: string, ...anchors: string[]) {
   const left = positiveInteger(rate),

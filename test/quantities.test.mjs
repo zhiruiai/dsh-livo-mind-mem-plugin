@@ -83,3 +83,11 @@ test('ambiguous prices, partial orders and adjustments cannot yield a bill', () 
     assert.equal(quantityAnswer(q, rows(prices, mine)), undefined, q);
   }
 });
+
+test('the same invoice accepts exact Chinese amounts without guessing missing place values', () => {
+  const order = '我买了三本画册和两支钢笔。';
+  const price = '画册每本一百零五元，钢笔每支二十五元。';
+  assert.equal(quantityAnswer(total, rows(price, order))?.answer, '365元');
+  for (const token of ['一百五', '一百零', '十几', '一百来', '一两百'])
+    assert.equal(quantityAnswer(total, rows(price.replace('一百零五', token), order)), undefined);
+});

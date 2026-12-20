@@ -186,3 +186,10 @@ test('deducts only cumulative uses of one named pass', () => {
     assert.equal(measurement(remaining, rows(...inputs)), undefined, inputs.join('|'));
   }
 });
+
+test('a relative appointment accepts the same quarter-hour clock as an elapsed-time question', () => {
+  const q = '我的讲座应该几点签到？';
+  const rule = '这场讲座要求提前一刻钟签到。';
+  assert.equal(measurement(q, rows('我的讲座定在下午三点一刻开始。', rule))?.answer, '15:00');
+  assert.equal(measurement(q, rows('我的讲座定在下午三点四刻开始。', rule)), undefined);
+});

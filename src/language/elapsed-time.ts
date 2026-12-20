@@ -13,6 +13,12 @@ const ambiguous =
 const moment =
   /(?:凌晨|早上|上午|中午|下午|晚上)?(?:\d{1,2}:\d{2}|[零一二两三四五六七八九十\d]{1,3}[点时](?:(?:[零一二两三四五六七八九十\d]{1,3}分)|半|[一三]刻)?)/gu;
 const matches = (word: string, choices: string) => choices.split('|').includes(word);
+const endMatches = (word: string, choices: string) =>
+  matches(word, choices) || matches('到' + word, choices);
+const receipt = /^(?:昨[天日]|今[天日]|次日|第二天|翌日)?(?:(?:凭条|小票|手表|手机)显示)?@$/u;
+const lead =
+  /^(?:上面记着)?(?:我|把|在|于|才|刚|就|已经|@|[今昨][天日]|次日|第二天|翌日)*?(?:[在从]([\p{Script=Han}]{1,12}))?$/u;
+
 // Time can live in an adjacent clause (for example on a receipt). Join
 // only when both records bind the action to the object from the question.
 const pairs = [
@@ -27,22 +33,22 @@ const pairs = [
     /取回|取出|取走|拿回|拿出|领回/u,
   ],
 ] as const;
-function binding(m: RegExpExecArray) {
+function binding([, label, from, to]: RegExpExecArray) {
   const site =
-    /^(今天)?在([\p{Script=Han}]{2,8})寄存([\p{Script=Han}]{2,8})(?:一共|总共)存了$/u.exec(m[1]);
+    /^(今天)?在([\p{Script=Han}]{2,8})寄存([\p{Script=Han}]{2,8})(?:一共|总共)存了$/u.exec(label);
   if (site) {
     const [, today, place, item] = site;
     if (!/[他你她们和与或哪谁的]/u.test(place + item))
       return { item, place, today: Boolean(today), open: pairs[1][1], close: pairs[1][2] };
   }
   for (const [ask, open, close] of pairs) {
-    if (m[2] ? !open.test(m[2]) || !close.test(m[3]) : !ask.test(m[1])) continue;
-    const item = m[1]
+    if (from ? !open.test(from) || !close.test(to) : !ask.test(label)) continue;
+    const item = label
       .replace(ask, '')
       .replace(/^(?:今天|这次)?(?:我)?(?:把)?/u, '')
       .replace(/(?:一共|总共|连续)$/u, '');
     if (/^[\p{Script=Han}]{2,10}$/u.test(item) && !/[他你她们和与或哪谁的]/u.test(item))
-      return { item, open, close, today: m[1].startsWith('今天') };
+      return { item, open, close, today: label.startsWith('今天') };
   }
 }
 
@@ -76,28 +82,30 @@ export function declaresTimedAction(line: string) {
   return pairs.some(([, open, close]) => verb.search(open) === 0 || verb.search(close) === 0);
 }
 
-function boundTime(record: string, spec: NonNullable<ReturnType<typeof binding>>) {
+type Point = {
+  time: number;
+  starts: boolean;
+  day?: 'yesterday' | 'today' | 'next';
+  location?: string;
+  kind?: number;
+};
+
+type Binding = NonNullable<ReturnType<typeof binding>>;
+function boundTime(record: string, spec: Binding): Point | undefined {
   const stamp = clockRecord(record);
   if (!stamp || /[他她你]|月|星期|周[一二三四五六日]/u.test(record)) return;
   const { marked: line, time } = stamp;
   const { item, open, close, place, today } = spec;
   if ((place && !line.includes(place + '的寄存')) || (today && !line.includes('今天'))) return;
-  const starts = open.test(line),
-    ends = close.test(line);
-  if (starts === ends || line.split(item).length !== 2) return;
+  const starts = open.test(line);
+  if (starts === close.test(line) || line.split(item).length !== 2) return;
   const parts = line.split(',');
   const action = starts ? open : close;
   if (line.split(action).length !== 2) return;
   const clock = parts.findIndex((p) => p.includes('@'));
   const i = parts.findIndex((p) => p.includes(item) && action.test(p));
   if (i < 0 || parts.length > 3 || Math.abs(i - clock) > 1) return;
-  if (
-    clock !== i &&
-    !/^(?:昨[天日]|今[天日]|次日|第二天|翌日)?(?:(?:凭条|小票|手表|手机)显示)?@$/u.test(
-      parts[clock],
-    )
-  )
-    return;
+  if (clock !== i && !receipt.test(parts[clock])) return;
   const clause = parts[i];
   const [before, after] = clause.split(item);
   if (/之后|之前|然后|后来|左右|过了|才去/u.test(clause)) return;
@@ -109,52 +117,36 @@ function boundTime(record: string, spec: NonNullable<ReturnType<typeof binding>>
     return;
   // A bare noun must not silently absorb an owner or room qualifier.
   const [prefix, adjacent] = before.split(action);
-  const context =
-    /^(?:上面记着)?(?:我|把|在|于|才|刚|就|已经|@|[今昨][天日]|次日|第二天|翌日)*?(?:[在从]([\p{Script=Han}]{1,12}))?$/u.exec(
-      prefix,
-    );
-  if (!context || (context[1] && adjacent === undefined)) return;
-  if (
-    adjacent !== undefined
-      ? !/^(?:了|好|过)?$/u.test(adjacent) ||
-        !/^(?:(?:的时间是)?(?:次日|第二天|翌日)?@)?$/u.test(after)
-      : !/^(?:在|于|是|才|刚|就|已经|@|了|被|我|把)*$/u.test(after.split(action)[0]) ||
-        !/^(?:了|好)?(?:柜子|柜中|柜里)?(?:次日|第二天|翌日)?@?$/u.test(after.split(action)[1])
-  )
-    return;
-  const days = [/昨[天晚夜日]/u, /今[天晚早日]/u, /次日|第二天|翌日/u].map((re) => re.test(line));
-  if (days.filter(Boolean).length > 1) return;
-  return { time, starts, day: days.indexOf(true), location: context[1] };
-}
-
-function boundInterval(
-  spec: NonNullable<ReturnType<typeof binding>>,
-  lines: readonly [string, string],
-) {
-  const [a, b] = lines.map((line) => boundTime(line, spec));
-  if (!a || !b || a.starts === b.starts) return;
-  if (a.location && b.location && a.location !== b.location) return;
-  const [start, end] = a.starts ? [a, b] : [b, a];
-  const overnight = end.day === 2 || (start.day === 0 && end.day === 1);
-  if (start.day === 2 || (!overnight && start.day !== end.day)) return;
-  return { from: start.time, to: end.time + (overnight ? 1440 : 0), event: spec.item };
+  const context = lead.exec(prefix);
+  if (!context) return;
+  if (adjacent !== undefined) {
+    if (
+      !/^[了好过]?$/u.test(adjacent) ||
+      !/^(?:(?:的时间是)?(?:次日|第二天|翌日)?@)?$/u.test(after)
+    )
+      return;
+  } else {
+    const [gap, tail] = after.split(action);
+    if (context[1] || !/^(?:在|于|是|才|刚|就|已经|@|了|被|我|把)*$/u.test(gap)) return;
+    if (!/^[了好]?(?:柜子|柜中|柜里)?(?:次日|第二天|翌日)?@?$/u.test(tail)) return;
+  }
+  const yesterday = /昨[天晚夜日]/u.test(line);
+  const current = /今[天晚早日]/u.test(line);
+  const next = /次日|第二天|翌日/u.test(line);
+  if ([yesterday, current, next].filter(Boolean).length > 1) return;
+  const day = yesterday ? 'yesterday' : current ? 'today' : next ? 'next' : undefined;
+  return { time, starts, day, location: context[1] };
 }
 
 export function asksElapsed(q: string) {
   const m = request.exec(q);
-  return (
-    Boolean(m && binding(m)) ||
-    Boolean(
-      m?.[2] &&
-        endpoints.some(
-          ([begin, end]) =>
-            matches(m[2], begin) && (matches(m[3], end) || matches('到' + m[3], end)),
-        ),
-    )
-  );
+  if (!m) return false;
+  if (binding(m)) return true;
+  const [, , from, to] = m;
+  return !!from && endpoints.some(([a, b]) => matches(from, a) && endMatches(to, b));
 }
 
-function endpoint(text: string, event: string) {
+function endpoint(text: string, [, event, from, to]: RegExpExecArray): Point | undefined {
   const stamp = clockRecord(text);
   if (!stamp || /[昨今][天晚早夜]/u.test(text)) return;
   const { time, marked } = stamp;
@@ -180,33 +172,28 @@ function endpoint(text: string, event: string) {
     .replace(/^的|了|的$/gu, '')
     .replace(/^(?:抵达|到达)(?=终点|目的地)/u, '到');
   for (const [kind, [start, end]] of endpoints.entries()) {
-    if (matches(action, start) && !day.test(rest)) return { time, kind, action, start: true };
-    if (matches(action, end))
-      return { time: time + (day.test(rest) ? 1440 : 0), kind, action, start: false };
+    const starts = matches(action, start);
+    if (!starts && !matches(action, end)) continue;
+    if (from && (starts ? from !== action : !endMatches(to, action))) return;
+    return { time, kind, starts, day: day.test(rest) ? 'next' : undefined };
   }
 }
 
 export const wallTime = (n: number) =>
   [Math.floor(n / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
 
-function strictInterval(m: RegExpExecArray, lines: readonly [string, string]) {
-  const [, event, from, to] = m;
-  const [a, b] = lines.map((line) => endpoint(line, event));
-  if (!a || !b || a.kind !== b.kind || a.start === b.start) return;
-  const [start, end] = a.start ? [a, b] : [b, a];
-  if (from && (from !== start.action || (to !== end.action && '到' + to !== end.action))) return;
-  return { from: start.time, to: end.time, event };
-}
-
 export function elapsedPlan(q: string, lines: readonly [string, string]) {
   const m = request.exec(q);
   if (!m || ambiguous.test(q)) return;
   const unit = m[4];
   const spec = binding(m);
-  const interval = spec ? boundInterval(spec, lines) : strictInterval(m, lines);
-  if (!interval) return;
-  const { from, to, event } = interval;
-  const minutes = to - from;
+  const [a, b] = lines.map((line) => (spec ? boundTime(line, spec) : endpoint(line, m)));
+  if (!a || !b || a.kind !== b.kind || a.starts === b.starts) return;
+  if (a.location && b.location && a.location !== b.location) return;
+  const [start, end] = a.starts ? [a, b] : [b, a];
+  const overnight = end.day === 'next' || (start.day === 'yesterday' && end.day === 'today');
+  if (start.day === 'next' || (!overnight && start.day !== end.day)) return;
+  const minutes = end.time - start.time + (overnight ? 1440 : 0);
   if (minutes <= 0) return;
   const hours = Math.floor(minutes / 60),
     rest = minutes % 60;
@@ -216,14 +203,7 @@ export function elapsedPlan(q: string, lines: readonly [string, string]) {
       : hours + '小时' + (rest ? rest + '分钟' : '');
   return {
     answer,
-    calculation:
-      (to >= 1440 ? '次日' : '') +
-      wallTime(to % 1440) +
-      ' − ' +
-      wallTime(from) +
-      ' = ' +
-      minutes +
-      '分钟',
-    anchors: [event],
+    calculation: `${overnight ? '次日' : ''}${wallTime(end.time)} − ${wallTime(start.time)} = ${minutes}分钟`,
+    anchors: [spec?.item ?? m[1]],
   };
 }

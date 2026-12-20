@@ -19,4 +19,5 @@ export declare function safeBoundaryRemainder(text: string): string | null;
 export declare function matchBoundary(question: string, safeFact: BoundaryState): boolean;
 export declare function supersededByBoundary(sourceText: string, safeFact: BoundaryState): boolean;
 export declare function boundaryReply(question: string, safeFact: BoundaryState): string | null;
+export declare function premiseGuard(limit: number, excluded: RegExp): (s: string) => boolean;
 export {};
