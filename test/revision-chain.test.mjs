@@ -169,3 +169,127 @@ test('a recount must match the project, action, item and unit before replacing a
     assert.equal((await memory(t, [before, bad]).ask(q)).answer, null, bad);
   }
 });
+
+test('a recurring class can change weekday without changing owner or frequency', async (t) => {
+  const q = '我的舞蹈课现在是每周几？';
+  const first = '我的舞蹈课定在每周一下午。';
+  const moved = '老师把我的舞蹈课改到每周四上午了。';
+  const current = memory(t, [first, moved]);
+  const hit = await current.ask(q);
+  assert.equal(hit.answer, '周四');
+  assert.equal(hit.result.evidence[0].text, moved);
+  current.write('刚才的调整取消了。');
+  assert.equal(hit.verify(), null);
+  for (const update of [
+    moved.replace('我的', '同学的'),
+    moved.replace('每周', '本周'),
+    moved.replace('改到', '可能改到'),
+    moved.replace('舞蹈', '美术'),
+  ])
+    assert.equal((await memory(t, [first, update]).ask(q)).answer, null, update);
+});
+
+test('a change of color must match both the article and its part', async (t) => {
+  const q = '我的旅行背包最后选了什么颜色的肩带？';
+  const first = '我给旅行背包选了灰色肩带。';
+  const next = '我刚跟店家确认了，旅行背包的肩带改用深蓝色。';
+  const current = memory(t, [first, next]);
+  assert.equal((await current.ask(q)).answer, '深蓝色');
+  for (const bad of [
+    next.replace('肩带', '拉链'),
+    next.replace('深蓝色', '深蓝色或红色'),
+    next.replace('改用', '想改用'),
+  ])
+    assert.equal((await memory(t, [first, bad]).ask(q)).answer, null, bad);
+});
+
+test('a group event binds the venue and entrance across a notice', async (t) => {
+  const q = '春季研学现在约在植物园哪个门集合？';
+  const old = '春季研学，大家约好在植物园北门集合。';
+  const moved = '收到老师通知，春季研学的集合地点改成了植物园西门。';
+  const current = memory(t, [old, moved]);
+  assert.equal((await current.ask(q)).answer, '西门');
+  for (const bad of [
+    moved.replace('春季研学', '春季郊游'),
+    moved.replace('植物园', '博物馆'),
+    moved.replace('改成了', '拟改成'),
+  ])
+    assert.equal((await memory(t, [old, bad]).ask(q)).answer, null, bad);
+});
+
+test('a routine mention does not rename a pet or establish a second name', async (t) => {
+  const q = '我家的小猫叫什么名字？';
+  const first = '我家那只小猫叫雪团。';
+  const s = memory(t, [first, '早上我常带小猫去院子晒太阳。']);
+  const hit = await s.ask(q);
+  assert.equal(hit.answer, '雪团');
+  s.write('我家另一只小猫叫松子。');
+  assert.equal(hit.verify(), null);
+  assert.equal((await memory(t, [first, '现在不叫这个名字了。']).ask(q)).answer, null);
+  assert.equal((await memory(t, ['朋友家那只小猫叫雪团。']).ask(q)).answer, null);
+});
+
+test('the last completed move determines the entrance for collecting an item', async (t) => {
+  const old = '我把手推车停在北门那排车架上了，挨着便利店。';
+  const next = '北门维修不让停车，我就把手推车推到西门锁好了。';
+  const q = '这会儿我该去哪个门找手推车？';
+  const s = memory(t, [old, next]);
+  const hit = await s.ask(q);
+  assert.equal(hit.answer, '西门');
+  assert.equal(hit.result.evidence[0].text, next);
+  s.write('我把手推车挪到一号门了。');
+  assert.equal(hit.verify(), null);
+  assert.equal((await s.ask('我现在去哪个门取手推车？')).answer, '一号门');
+  s.write('我又把它推到二号门了。');
+  assert.equal((await s.ask(q)).answer, null);
+  for (const other of [
+    next.replace('我就把', '朋友把'),
+    next.replace('我就把', '我打算把'),
+    next.replace('手推车', '手推车的轮子'),
+    next.replace('西门', '西门或南门'),
+    next.replace('手推车', '另一辆手推车'),
+  ])
+    assert.equal((await memory(t, [old, other]).ask(q)).answer, null, other);
+  assert.equal((await s.ask('我原来去哪个门取手推车？')).answer, null);
+});
+
+test('a later implicit change prevents replay of a previously verified visit or location', async (t) => {
+  for (const [q, previous, changes] of [
+    ['师傅约的什么时候来修窗户？', ['修窗户的师傅说周四下午过来。','师傅刚来电话，修窗户改到周六上午了。'],
+      ['周六不来了。', '时间改到周日。', '我又换了时间。', '我刚接到通知，周六不来了。']],
+    ['我去哪个门找自行车？', ['我把自行车停在东门。','我把自行车推到南门了。'],
+      ['我已经把它搬回东门了。', '我把那辆车搬到西门了。']],
+  ]) {
+    for (const change of changes) {
+      const s = memory(t, previous);
+      const hit = await s.ask(q);
+      assert.ok(hit.answer);
+      s.write(change);
+      assert.equal(hit.verify(), null, change);
+      assert.equal((await s.ask(q)).answer, null, change);
+    }
+  }
+});
+
+test('a revised visit binds the same person and task and preserves the full time slot', async (t) => {
+  const old = '装窗帘的师傅说周一上午过来，到时候得留个人在家。';
+  const next = '师傅刚来电，装窗帘改到周三下午了。';
+  const q = '师傅最后定的什么时候来装窗帘？';
+  const s = memory(t, [old, next]);
+  const hit = await s.ask(q);
+  assert.equal(hit.answer, '周三下午');
+  assert.equal((await memory(t, [old, next.replace('来电', '来电话')]).ask(q)).answer, '周三下午');
+  assert.equal(hit.result.evidence[0].text, next);
+  s.write('这次预约取消了。');
+  assert.equal(hit.verify(), null);
+  for (const other of [
+    next.replace('师傅', '同事'),
+    next.replace('装窗帘', '修窗帘'),
+    next.replace('改到', '有可能改到'),
+    next.replace('周三下午', '周三下午或晚上'),
+  ])
+    assert.equal((await memory(t, [old, other]).ask(q)).answer, null, other);
+  const tied = memory(t, [old]);
+  tied.write(next, 1);
+  assert.equal((await tied.ask(q)).answer, null);
+});

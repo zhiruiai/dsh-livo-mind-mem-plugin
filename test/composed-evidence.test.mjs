@@ -18,8 +18,7 @@ const votes = [
 ];
 const query = '三份海报中，得票第二的是哪份？';
 
-async function ask(t, text, lines) {
-  const start = new Date(2024, 0, 3, 12).getTime();
+async function ask(t, text, lines, start = new Date(2024, 0, 3, 12).getTime()) {
   const engine = new MemoryEngine(':memory:');
   t.after(() => engine.close());
   const put = (value, at) =>
@@ -36,6 +35,15 @@ async function ask(t, text, lines) {
   return {
     result,
     put,
+    later: async (at) =>
+      (
+        await selectMemory({
+          engine,
+          read: { ...read, at: start + at },
+          mind: true,
+          reasoner: false,
+        })
+      ).result,
     verify: (extra) =>
       verifyLinkedAnswer(
         engine,
@@ -356,12 +364,340 @@ test('a stated sale is sufficient on its own but an old receipt cannot survive a
   const sale = '这次在义卖会上我卖出了51张明信片。';
   const { result, put, verify } = await ask(t, q, ['天气很好。', sale]);
   assert.equal(verify(), '51张');
-  assert.deepEqual(result.evidence.map((r) => r.text), [sale]);
+  assert.deepEqual(
+    result.evidence.map((r) => r.text),
+    [sale],
+  );
   assert.equal((await ask(t, q, [sale, q])).verify(), '51张');
   assert.equal((await ask(t, q, [sale.replace('51', '52'), sale])).verify(), null);
   put('记错了，应该是十二张。', 21);
   assert.equal(verify({ at: 22 }), null);
   for (const v of ['一百五张', '51盒', '约51张', '51张旧']) {
     assert.equal((await ask(t, q, [sale.replace('51张', v)])).verify(), null, v);
+  }
+});
+
+test('unrelated property identifiers do not displace a complete conversation proof', async (t) => {
+  const rows = [
+    [
+      '这次在义卖会上我卖出了多少张明信片？',
+      ['这次在义卖会上我卖出了51张明信片。'],
+      '51张',
+      ['明信片编号', 'C98'],
+    ],
+    [
+      '这次在乡村集市上我卖出了多少个杯垫？',
+      [
+        '周末去乡村集市摆摊，我带了六箱杯垫，每箱十六个。',
+        '收摊时，没卖出的杯垫还剩十一个。没有赠送，也没有损耗。',
+      ],
+      '85个',
+      ['行李编号', 'Z29', { text: '我的行李编号是Z29。刚才说的有误。' }],
+    ],
+    [
+      '我需要几点检票乘坐夜班车？',
+      ['夜班车定在晚上七点两分发车。', '夜班车要求乘客提前一刻钟检票。'],
+      '18:47',
+      ['行李编号', 'Z29', { audience: ['u', 'other'] }],
+    ],
+  ];
+  for (const [text, lines, answer, veto] of rows) {
+    const db = new MemoryEngine(':memory:');
+    t.after(() => db.close());
+    lines.forEach((line, i) =>
+      db.write({ ...scope, text: line, at: i + 1, id: String(i), captureEpisodes: 'conversation' }),
+    );
+    const read = { ...scope, text, at: 100 };
+    const field = (key, value, extra = {}) => {
+      const quote = '我的' + key + '是' + value + '。';
+      assert.equal(
+        db.write({
+          ...scope,
+          id: key,
+          at: 10,
+          text: quote,
+          facts: [{ key, value, quote }],
+          ...extra,
+        }).stored,
+        1,
+      );
+    };
+    for (let i = 0; i < 72; i++) field('设备编号' + i, 'BX' + i);
+    const { result } = await selectMemory({ engine: db, read, mind: true, reasoner: false });
+    const verify = () => verifyLinkedAnswer(db, read, result.evidence, 'q');
+    assert.equal(verify(), answer);
+    assert.deepEqual(
+      result.evidence.map((r) => r.text),
+      lines,
+    );
+    field(...veto);
+    assert.equal(verify(), null);
+  }
+});
+
+test('named event offsets use calendar days, with the stated year and a matching milestone', async (t) => {
+  const q = '这次晨星联赛的报名截止日是几月几号？';
+  const event = '晨星联赛定在2024年3月2日开赛。';
+  const rule = '晨星联赛的报名截止日是开赛日往前推两天。';
+  const pair = await ask(t, q, [event, rule]);
+  assert.equal(pair.verify(), '2月29日');
+  pair.put('联赛赛期有变。', 9);
+  assert.equal(pair.verify(), null);
+  assert.equal(derive(q, [rule, event.replace('2024', '2100')]), '2月28日');
+  assert.equal(derive(q, [event.replace('3月2', '1月1'), rule]), '12月30日');
+  assert.equal(derive(q, [event, rule.replace('前', '后')]), '3月4日');
+  for (const bad of [
+    [event.replace('2024年', ''), rule],
+    [event.replace('3月2', '2月31'), rule],
+    [event, rule.replace('两天', '两个工作日')],
+    [event, rule.replace('开赛', '开幕')],
+    [event, rule.replace('晨星', '晨星杯')],
+    [event, rule.replace('报名', '交稿')],
+    [event, rule, '日程有误。'],
+  ])
+    assert.equal(derive(q, bad), undefined, bad.join('/'));
+});
+
+async function checkTime(t, question, lines, answer, invalid, expires) {
+  const { result, verify, put } = await ask(t, question, lines);
+  assert.equal(verify(), answer, question);
+  assert.equal(result.reason, 'linked_recall');
+  assert.deepEqual(
+    result.evidence.map((e) => e.text),
+    lines,
+  );
+  assert.equal(verify({ audience: ['u', 'guest'] }), null);
+  if (expires) assert.equal(verify({ at: expires * 86400000 }), null);
+  put('刚才说的时间记错了。', 21);
+  assert.equal(verify({ at: 22 }), null);
+  for (const rows of [[lines[0]], [lines[1]], ...invalid]) {
+    const bad = await ask(t, question, rows);
+    assert.equal(bad.verify(), null, rows.join(' '));
+    assert.equal(bad.result.evidence.length, 0, rows.join(' '));
+  }
+}
+
+test('a short event reference still needs matching full names on the date and rule', async (t) => {
+  const q = '那场联赛的报名截止日期是几月几日？';
+  const date = '秋季联赛定在二〇二八年三月一日开赛。';
+  const rule = '秋季联赛的报名截止日期是开赛日往前推一个自然日。';
+  await checkTime(t, q, [rule, date], '2月29日', [
+    [date, rule.replace('秋季', '冬季')],
+    [date, rule.replace('秋季', '')],
+    [date, rule.replace('开赛', '开幕')],
+    [date.replace('二〇二八年', ''), rule],
+    [date.replace('三月一日', '十三月一日'), rule],
+  ]);
+});
+
+test('an exact day or week interval without a year must hold in every calendar', async (t) => {
+  const q = '合唱团下一次排练是几月几号？';
+  const last = '我们合唱团上一次排练是12月29日。';
+  const rule = '合唱团固定每两周排练一次。';
+  await checkTime(t, q, [last, rule], '1月12日', [
+    [last, rule.replace('排练', '演出')],
+    [last, rule.replace('两周', '两个工作日')],
+    [last, rule.replace('合唱团', '青年合唱团')],
+    [last.replace('12月29日', '2月24日'), rule],
+    [last.replace('12月29日', '2月29日'), rule],
+  ]);
+  assert.equal(derive(q, [rule.replace('两周', '七天'), last]), '1月5日');
+});
+
+test('the first recurrence expires on the local day after it is due', async (t) => {
+  const q = '读书社下一次聚会是几月几日？';
+  const rule = '读书社每三天聚会一次。';
+  const written = new Date(2026, 4, 1, 12).getTime();
+  const expires = new Date(2026, 4, 5).getTime() - written;
+  for (const date of ['2026年5月1日', '5月1日']) {
+    const last = '读书社上次聚会是' + date + '。';
+    for (const pair of [
+      [last, rule],
+      [rule, last],
+    ]) {
+      const { verify, later } = await ask(t, q, pair, written);
+      assert.equal(verify(), '5月4日');
+      assert.equal(verify({ at: expires - 1 }), '5月4日');
+      assert.equal(verify({ at: expires }), null);
+      assert.equal((await later(9 * 86400000)).evidence.length, 0);
+      assert.equal(verify({ at: 365 * 86400000 }), null);
+    }
+  }
+  for (const date of ['2026年5月2日', '2025年5月1日', '5月2日']) {
+    const { result } = await ask(t, q, ['读书社上次聚会是' + date + '。', rule], written);
+    assert.equal(result.evidence.length, 0, date);
+  }
+});
+
+test('the date of the last meeting binds the year, independent of when the rule was stored', async (t) => {
+  const q = '合唱团下次排练是几月几日？';
+  const start = new Date(2025, 11, 31, 12).getTime();
+  const offset = (day) => new Date(2026, 0, day).getTime() - start;
+  const { put, later } = await ask(t, q, ['合唱团每两天排练一次。'], start);
+  put('合唱团上次排练是1月1日。', offset(1));
+  assert.equal((await later(offset(3))).reason, 'linked_recall');
+  assert.equal((await later(offset(4))).evidence.length, 0);
+  const crossing = await ask(t, q, ['合唱团上次排练是12月31日。', '合唱团每两天排练一次。'], start);
+  assert.equal(crossing.verify({ at: offset(2) }), '1月2日');
+  assert.equal(crossing.verify({ at: offset(3) }), null);
+});
+
+test('inclusive calendar validity counts the stated first day exactly once', async (t) => {
+  const q = '参观卡最后可以用到几月几号？';
+  const issued = '我在二〇二〇年二月二十八日领到了参观卡。';
+  const rule = '参观卡从领卡当天算第一天，我一共能用三天。';
+  await checkTime(t, q, [issued, rule], '3月1日', [
+    [issued, rule.replace('领卡', '激活')],
+    [issued, rule.replace('参观卡', '游泳卡')],
+    [issued, rule.replace('三天', '三个工作日')],
+    [issued, rule.replace('第一天', '第二天')],
+    [issued.replace('二十八日', '三十日'), rule],
+  ]);
+  assert.equal(derive(q, [issued, rule.replace('三天', '一天')]), '2月28日');
+});
+
+test('a reschedule within the week needs the matching original weekday and shift', async (t) => {
+  const q = '我本周改到周几上围棋课？';
+  const original = '我这周的围棋课原定在星期五。';
+  const shift = '本周围棋课比原计划往前推两天。';
+  await checkTime(
+    t,
+    q,
+    [shift, original],
+    '周三',
+    [
+      [original, shift.replace('两天', '两个工作日')],
+      [original, shift.replace('围棋', '象棋')],
+      [original, shift.replace('本周', '下周')],
+      [original, shift.replace('两天', '五天')],
+    ],
+    8,
+  );
+});
+
+test('scheduled arrival requires the same day, event, authority, and reference clock', async (t) => {
+  const q = '教练要求我明天几点到场？';
+  const start = '明天训练定在下午三点开始。';
+  const rule = '教练要求我们在明天训练开始前40分钟到场。';
+  await checkTime(
+    t,
+    q,
+    [start, rule],
+    '14:20',
+    [
+      [start, rule.replace('教练', '老师')],
+      [start, rule.replace('明天', '今天')],
+      [start, rule.replace('开始', '结束')],
+      [start, rule.replace('训练', '比赛')],
+      [start, rule.replace('分钟', '秒')],
+      [start.replace('下午', ''), rule],
+    ],
+    1,
+  );
+});
+
+test('both the arrival rule and event clock must name the same team', async (t) => {
+  const q = '张教练要求我今天几点签到？';
+  const rule = '张教练要求我在今天训练开始前十分钟签到。';
+  const start = '今天客队的训练定在下午两点开始。';
+  const named = rule.replace('训练', '客队的训练');
+  await checkTime(
+    t,
+    q,
+    [named, start],
+    '13:50',
+    [
+      [rule, start],
+      [named, start.replace('客队的', '')],
+      [start, named.replace('客队', '主队')],
+      [start.replace('客队的', '主队的'), rule],
+    ],
+    1,
+  );
+});
+
+test('opening hours require the same place, weekday and continuous service', async (t) => {
+  const q = '展览馆周二全天开放多久？';
+  const start = '展览馆星期二上午九点开馆。';
+  const end = '展览馆周二中午不休息，下午四点半闭馆。';
+  await checkTime(
+    t,
+    q,
+    [start, end],
+    '7小时30分钟',
+    [
+      [start, end.replace('周二', '周三')],
+      [start, end.replace('展览馆', '新展览馆')],
+      [start, end.replace('不休息', '休息')],
+      [start, end.replace('中午不休息，', '')],
+      [start, end.replace('下午四点半', '四点半')],
+    ],
+    8,
+  );
+});
+
+test('deduct an included break only once, using the requested units', async (t) => {
+  const q = '扣除休息，今天摄影课实际上了几分钟？';
+  const span = '今天摄影课一共是一个半小时，包含了休息。';
+  const pause = '今天摄影课只休息了一次，休息了十五分钟。';
+  await checkTime(
+    t,
+    q,
+    [pause, span],
+    '75分钟',
+    [
+      [span, pause.replace('一次', '两次')],
+      [span, pause.replace('摄影', '书法')],
+      [span, pause.replace('今天', '昨天')],
+      [span, pause.replace('十五分钟', '两小时')],
+      [span.replace('包含', '不包含'), pause],
+    ],
+    1,
+  );
+  assert.equal(derive(q.replace('几分钟', '多久'), [span, pause]), '1小时15分钟');
+});
+
+test('a complete show duration must belong to the same performance', async (t) => {
+  const q = '话剧几点结束的？';
+  const start = '我订的这场话剧傍晚五点二十分开演。';
+  const span = '整场话剧一共两小时零五分钟。';
+  await checkTime(t, q, [start, span], '19:25', [
+    [start, span.replace('话剧', '歌剧')],
+    [start, span.replace('整场', '上半场')],
+    [start.replace('傍晚', ''), span],
+    [start, span.replace('分钟', '秒')],
+  ]);
+});
+
+test('an overnight sleep interval needs sleep onset and waking rather than an alarm alone', async (t) => {
+  const q = '我这一觉睡了几分钟？';
+  const night = '昨晚我十一点半睡着了，半夜没醒。';
+  const morning = '今早闹钟在七点一刻响起，我立刻醒了。';
+  await checkTime(
+    t,
+    q,
+    [night, morning],
+    '465分钟',
+    [
+      [night, morning.split('，')[0] + '。'],
+      [night, morning.replace('我立刻', '过了十分钟才')],
+      [night.replace('睡着', '上床'), morning],
+      [night.replace('没醒', '醒了两次'), morning],
+      [night, morning.replace('今早', '昨早')],
+    ],
+    1,
+  );
+});
+
+test('a single statement can give the requested date or time directly', async (t) => {
+  for (const [q, line] of [
+    ['这次联赛的报名截止日是几月几号？', '这次联赛的报名截止日是6月18日。'],
+    ['合唱团下一次排练是几月几号？', '合唱团下一次排练是6月18日。'],
+    ['我本周改到周几上围棋课？', '我本周改到周二上围棋课。'],
+    ['教练要求我明天几点到场？', '教练要求我明天下午三点到场。'],
+    ['参观卡最后可以用到几月几号？', '参观卡最后可以用到6月18日。'],
+  ]) {
+    const { result } = await ask(t, q, [line]);
+    assert.equal(result.evidence[0]?.text, line, q);
   }
 });

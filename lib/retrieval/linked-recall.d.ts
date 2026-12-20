@@ -1,6 +1,7 @@
 import type { MemoryEngine } from '../memory/engine.js';
 import type { Observation } from '../memory/types.js';
 import type { RecallDecision, TurnRead } from './types.js';
+import type { Recurrence } from '../language/duration-plan.js';
 export declare const linkedQuestion: (text: string) => boolean;
 export declare function linkedRecall(engine: MemoryEngine, read: TurnRead, omitId?: string, onMiss?: (sources: Observation[]) => void): "unavailable" | "conflict" | {
     answer: string;
@@ -8,6 +9,7 @@ export declare function linkedRecall(engine: MemoryEngine, read: TurnRead, omitI
     anchors?: string[];
     calculation?: string;
     scheduledMonth?: number;
+    recurrence?: Recurrence;
     sameWeek?: boolean;
     includeSince?: number;
 } | undefined;

@@ -33,7 +33,7 @@ export declare class MemoryEngine {
     } | {
         anchors: string[];
         includeSince?: number;
-    }): Observation[] | null;
+    }, evidence?: readonly Observation[]): Observation[] | null;
     extractFacts(input: MemoryRead & {
         text: string;
     }): MemoryFact[];

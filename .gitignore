@@ -29,6 +29,7 @@ __pycache__/
 /bench/reliability/*
 !/bench/reliability/worker.mjs
 !/bench/reliability/load.mjs
+!/bench/reliability/recall.mjs
 !/bench/reliability/rc4-latency.json
 !/bench/reliability/rc5-latency.json
 !/bench/compat-0112/

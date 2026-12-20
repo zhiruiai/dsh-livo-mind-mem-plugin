@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 
@@ -131,4 +132,113 @@ test('independent processes racing one event produce a single insertion', async 
   });
   const counts = await Promise.all(Array.from({length:4},run));
   assert.equal(counts.reduce((a,b) => a+b,0),1);
+});
+
+test('private reads share one state scan only until the next change in time or ownership', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'mind-view-'));
+  const file = join(dir, 'data.sqlite');
+  const reader = new MemoryEngine(file),
+    writer = new MemoryEngine(file);
+  t.after(() => {
+    writer.close();
+    reader.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const facts = Array.from({ length: 18 }, (_, i) => ({ key: 'desk' + i, value: 'north' }));
+  assert.equal(reader.write(event('batch', 'north', 1, { facts })).stored, facts.length);
+  reader.write(event('old', 'My timezone is Paris.', 2));
+  reader.write(
+    event('scheduled', 'London', 3, {
+      facts: [{ key: 'timezone', value: 'London', effectiveAt: 20, until: 30 }],
+    }),
+  );
+  reader.write(event('late', 'My timezone is Tokyo.', 40));
+  const prepared = t.mock.method(DatabaseSync.prototype, 'prepare');
+  const read = (at, options) => reader.recall(query('我的时区？', { at, ...options })).value;
+  assert.equal(read(10), 'Paris');
+  assert.equal(read(15, { selection: { keys: ['时区'] } }), 'Paris');
+  assert.equal(reader.listStates(query('timezone', { at: 19, limit: 1 }))[0].value, 'Paris');
+  const scans = prepared.mock.calls.filter((c) =>
+    /FROM mem_states s\s+LEFT JOIN mem_observations/u.test(c.arguments[0]),
+  );
+  assert.equal(scans.length, 1);
+  assert.equal(read(20), 'London');
+  assert.equal(read(21, { audience: ['u', 'b'] }), null);
+  assert.equal(read(22, { conversationStart: { at: 12 } }), null);
+  assert.equal(read(23, { asOf: 10 }), 'Paris');
+  assert.equal(read(30), null);
+  assert.equal(read(40), 'Tokyo');
+  assert.equal(read(15), 'Paris');
+  assert.equal(read(41, { role: 'other' }), null);
+  assert.equal(read(42), 'Tokyo');
+  writer.write(event('update', 'My timezone is Berlin.', 43));
+  assert.equal(read(44), 'Berlin');
+  writer.forget({ ...scope, speaker: 'u', id: 'forget', key: 'timezone', at: 45 });
+  assert.equal(read(46, { selection: { keys: ['时区'] } }), null);
+  assert.equal(read(47), null);
+  reader.write(event('restore', 'My timezone is Lima.', 48));
+  assert.equal(read(49), 'Lima');
+});
+
+test('different prompts on a private view rank labels, cues and quotes like a fresh read', t => {
+  const e = memory(t);
+  const facts = Array.from({ length: 12 }, (_, i) => ({ key: 'desk' + i, value: 'north' }));
+  e.write(event('batch', 'north', 1, { facts }));
+  e.write(event('old', 'My timezone is Paris.', 2));
+  e.write(event('studio', '周末去工作室整理摄影器材。', 3, {
+    facts: [{ key: 'plans', cue: '周末安排', value: '工作室' }],
+  }));
+  e.write(event('tied', 'I plan a bike trip.', 3, {
+    facts: [{ key: 'plans', cue: 'cycling', value: 'bike trip' }],
+  }));
+  const ranked = read => e.listStates(read).map(state => [state, state.lexicalScore]);
+  for (const text of ['我的时区？', '周末安排', '摄影器材放在工作室吗？', 'bike trip', 'cycling', 'time zone']) {
+    const read = query(text, { includeEvidence: true });
+    assert.deepEqual(ranked(read), ranked({ ...read, asOf: read.at }));
+    assert.deepEqual(e.recall(read), e.recall({ ...read, asOf: read.at }));
+  }
+  const selected = query('lookup', { selection: { keys: ['时区', 'plans', 'missing', 'desk1'] } });
+  assert.deepEqual(e.recall(selected), e.recall({ ...selected, asOf: selected.at }));
+});
+
+test('private archive reads share immutable sources only while their scope and lifetime hold', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-archive-'));
+  const path = join(dir, 'view.sqlite');
+  const e = new MemoryEngine(path, { observationDays: 1 });
+  const writer = new MemoryEngine(path);
+  t.after(() => { writer.close(); e.close(); rmSync(dir, {recursive:true, force:true}); });
+  const facts = Array.from({length:16}, (_,i) => ({key:'desk'+i, value:'north'}));
+  e.write(event('batch', 'north', 1, {facts}));
+  const chat = '方宁：我的讲座在小礼堂。\n郑云：我也去听。';
+  e.importDialogue(event('early', chat, 10));
+  e.importDialogue(event('later', chat, 30));
+  const archive = (at, extra={}) => e.listObservations(query('讲座在哪？', {at,speaker:'u',...extra}), 'passage');
+  const rows = archive(10);
+  assert.deepEqual(rows.map(r=>r.id), ['early']);
+  const original = rows.pop();
+  assert.ok(Object.isFrozen(original));
+  assert.strictEqual(archive(11)[0], original);
+  assert.deepEqual(e.listObservations(query('', {at:11,speaker:'u'})), []);
+  for (const extra of [{speaker:undefined},{speaker:'guest'},{audience:['u','guest']},{role:'other'},{asOf:9},{conversationStart:{at:12}}])
+    assert.deepEqual(archive(15,extra), []);
+  assert.deepEqual(archive(29).map(r=>r.id), ['early']);
+  assert.deepEqual(archive(30).map(r=>r.id), ['later','early']);
+  assert.deepEqual(archive(86400010).map(r=>r.id), ['later']);
+  assert.deepEqual(archive(86400030), []);
+  assert.equal(archive(40).length, 2);
+  writer.forget({...scope, speaker:'u', at:50,id:'drop'});
+  assert.deepEqual(archive(51), []);
+});
+
+test('a selected generic key still yields to a hidden or expired scoped override', (t) => {
+  const e = memory(t);
+  const audience = ['u', 'b'];
+  e.write(event('public', 'Vim', 1, { audience, facts: [{ key: 'editor', value: 'Vim' }] }));
+  e.write(
+    event('office', 'Nova', 2, { facts: [{ key: 'scope/work/editor', value: 'Nova', until: 10 }] }),
+  );
+  const selection = { keys: ['编辑器'] };
+  assert.equal(e.recall(query('editor', { at: 5, audience, selection })).value, 'Vim');
+  assert.equal(e.recall(query('work editor', { at: 5, audience, selection })).action, 'skip');
+  assert.equal(e.recall(query('work editor', { at: 10, selection })).action, 'skip');
 });

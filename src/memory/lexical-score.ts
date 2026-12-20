@@ -17,44 +17,126 @@ export function terms(text: string) {
   }
   return out;
 }
-export function overlap(query: Set<string>, label: string, original: string) {
-  if (!label) return 0;
-  const haystack = normal(original);
-  const needle = normal(label);
-  const target = terms(needle);
-  if (!target.size) return 0;
-  // Do not match "name" inside "filename" or a lone common English word.
-  if (needle.length >= 2 && haystack.includes(needle) && /\p{Script=Han}/u.test(needle)) return 1;
-  let hits = 0;
-  for (const t of target) if (query.has(t)) hits++;
-  return hits / target.size;
+// A standalone identifier binding (e.g. 我的设备编号是BX47。) has no
+// numerical operand. Never excuse a substring, a unit, or a shared topic.
+export function independentId(source: unknown, context: unknown) {
+  if (typeof source !== 'string' || typeof context !== 'string') return false;
+  const match =
+    /^我的([\p{Script=Han}a-z]{1,20})\d{0,12}是([\p{Script=Han}a-z]{1,20})\d{0,12}。$/iu.exec(
+      source,
+    );
+  if (!match || !/[a-z]\d/iu.test(source)) return false;
+  const [, field, label] = match;
+  if (!/(?:编号|编码|型号)$/u.test(field) && !/[a-z]\d+是/iu.test(source)) return false;
+  if (
+    /取消|更正|提前|推迟|作废|时间|金额|数量|余额|[改撤错不没补退另换零一两二三四五六七八九十百千万]/u.test(
+      source,
+    )
+  )
+    return false;
+  for (const part of [field, label]) {
+    if (context.includes(normal(part))) return false;
+    for (const word of terms(part)) if (context.includes(word)) return false;
+  }
+  return true;
 }
 
-export function relevance(rows: StateRow[], text: string, query: Set<string>) {
-  const { key } = rows[0];
-  const aliases = Object.hasOwn(aliasGroups, key) ? aliasGroups[key] : [];
-  const labels = rows[0].kind === 'episode' ? [] : [key, ...aliases, ...rows.map((r) => r.cue)];
-  let score = Math.max(0, ...labels.map((label) => overlap(query, label, text)));
-  // Matching a promised action in isolation is insufficient to establish the
-  // trigger. Use quote overlap only for nonconditional state.
-  if (rows.every((r) => r.kind !== 'commitment')) {
-    for (const r of rows) {
-      const source = terms(r.quote);
-      const hits = [...query].filter((t) => source.has(t)).length;
-      if (hits >= 2) score = Math.max(score, (0.85 * hits) / query.size);
-    }
+export const fieldNames = (key: string) =>
+  Object.hasOwn(aliasGroups, key) ? [key, ...aliasGroups[key]] : [key];
+
+function hits(a: Set<string>, b: Set<string>) {
+  let count = 0;
+  for (const word of a) if (b.has(word)) count++;
+  return count;
+}
+
+// Compile each field once when checking it against several earlier episodes.
+function labelScore(label: string) {
+  const needle = normal(label),
+    target = terms(needle);
+  const literal = needle.length >= 2 && /\p{Script=Han}/u.test(needle);
+  return (query: Set<string>, text: string) => {
+    if (!target.size) return 0;
+    if (literal && text.includes(needle)) return 1;
+    return hits(target, query) / target.size;
+  };
+}
+
+export function episodeVisibility(versions: StateRow[]) {
+  const labels = new Map<string, ReturnType<typeof labelScore>[]>();
+  return (r: StateRow) => {
+    const words = terms(r.value),
+      text = normal(r.value);
+    return !versions.some((v) => {
+      if (v.effective < r.effective) return false;
+      let field = labels.get(v.key);
+      if (!field) {
+        field = fieldNames(v.key).map(labelScore);
+        labels.set(v.key, field);
+      }
+      return field.some((score) => score(words, text) === 1);
+    });
+  };
+}
+
+// Share only features of visible source text. Queries are always tokenized
+// separately, and the whole index expires with its owning state view.
+export function viewLexicon() {
+  let remaining = 512 * 1024;
+  function cached<T>(compile: (text: string) => T) {
+    const entries = new Map<string, T>();
+    return (text: string) => {
+      const found = entries.get(text);
+      if (found !== undefined) return found;
+      const value = compile(text);
+      if (text.length < remaining) {
+        remaining -= text.length + 1;
+        entries.set(text, value);
+      }
+      return value;
+    };
   }
-  if (rows[0].kind !== 'commitment') {
-    const focus = new Set(contentWords(text));
-    if (focus.size >= 2) {
-      for (const r of rows) {
-        const words = new Set(contentWords(r.quote));
-        const matched = [...focus].filter((w) => words.has(w)).length;
-        if (matched >= 2) score = Math.max(score, (0.9 * matched) / focus.size);
+  return { label: cached(labelScore), quote: cached(terms) };
+}
+
+export function relevance(text: string, { label, quote } = { label: labelScore, quote: terms }) {
+  const query = terms(text),
+    normalized = normal(text),
+    focus = new Set(contentWords(text));
+  return (rows: StateRow[]) => {
+    const { key, kind } = rows[0];
+    let score = 0;
+    if (kind !== 'episode') {
+      const fields = fieldNames(key);
+      for (const { cue } of rows) if (cue && cue !== key) fields.push(cue);
+      for (const field of fields) {
+        score = Math.max(score, label(field)(query, normalized));
+        if (score === 1) return 1;
       }
     }
-  }
-  return score;
+    // A promised action alone cannot establish its trigger.
+    if (query.size >= 2 && score <= 0.85 && rows.every((r) => r.kind !== 'commitment')) {
+      for (const r of rows) {
+        const count = hits(query, quote(r.quote));
+        if (count >= 2) score = Math.max(score, (0.85 * count) / query.size);
+      }
+    }
+    if (kind !== 'commitment' && focus.size >= 2 && score <= 0.9) {
+      for (const r of rows) {
+        // Substrings can disprove a two-word match, never establish one.
+        // For long prompts go straight to segmentation rather than scanning per word.
+        if (focus.size <= 12) {
+          const quote = r.quote.normalize('NFKC').toLowerCase();
+          let possible = 0;
+          for (const word of focus) if (quote.includes(word) && ++possible === 2) break;
+          if (possible < 2) continue;
+        }
+        const count = hits(focus, new Set(contentWords(r.quote)));
+        if (count >= 2) score = Math.max(score, (0.9 * count) / focus.size);
+      }
+    }
+    return score;
+  };
 }
 
 export function reportsOrNegatesCue(text: string, rows: StateRow[]) {

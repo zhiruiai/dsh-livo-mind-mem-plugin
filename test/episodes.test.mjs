@@ -115,3 +115,24 @@ test('opt-in private conversation captures ordinary statements only as sourced, 
   assert.deepEqual(e.listStates(query('',8)),[]);
   assert.equal(write(e,'late',statement,2,capture).stored,0);
 });
+
+test('a Chinese question is segmented once per ranking, with exact words required for quote credit', t => {
+  const e = using(t);
+  const text = '摄影 ABC';
+  const put = (key, value, at) =>
+    write(e, key, value, at, { facts: [{ key, value }] });
+  put('positive', '摄影 ＡＢＣ 展览', 1);
+  put('substring', '摄影 abcdef', 2);
+  put('unrelated', '陶艺展览', 3);
+  const segment = Intl.Segmenter.prototype.segment;
+  let calls = 0;
+  t.mock.method(Intl.Segmenter.prototype, 'segment', function (input) {
+    if (input === text.toLowerCase()) calls++;
+    return segment.call(this, input);
+  });
+  const scores = e.listStates(query(text)).map(s => [s.key, s.lexicalScore]);
+  assert.deepEqual(scores, [['positive', 0.9], ['unrelated', 0], ['substring', 0]]);
+  assert.equal(calls, 1);
+  assert.equal(e.recall(query(text)).key, 'positive');
+  assert.equal(calls, 2);
+});

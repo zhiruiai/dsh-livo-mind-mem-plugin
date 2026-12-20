@@ -371,8 +371,10 @@ export async function* checkStream(
         stillCurrent() &&
         buffer.filter((c) => c.type === 'block-end').length === 1 &&
         buffer.filter((c) => c.type === 'block-start').length === 1
-      )
-        replacement = (await extract()) ?? text;
+      ) {
+        const span = await extract();
+        if (span && !check.unavailable?.matches(span)) replacement = span;
+      }
       if (replacement === text || !stillCurrent()) {
         yield* buffer;
         buffer = null;

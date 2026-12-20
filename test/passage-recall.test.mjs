@@ -241,6 +241,47 @@ test('production selection distinguishes an earlier transaction from a new reque
   assert.equal(svc.requests.length,1);
 });
 
+test('fixed-time collection selection reads each scope and ranks local facts just once',async t=>{
+  const engine=setup(t);
+  const read={...scope,at:10,speaker:'A',text:'上周我给陶器用了哪种颜料？'};
+  note(engine,'paint','上周我给陶器用了青金石颜料。');
+  for(let i=0;i<12;i++) note(engine,'book-'+i,'我去图书馆找了编号为'+i+'的乐谱。');
+  const semantic={model:'fixture',url:'https://example.invalid/v1'};
+  t.mock.method(globalThis,'fetch',async (_,init)=>{
+    const {input}=JSON.parse(init.body);
+    return Response.json(embeddings(input,s=>s===read.text||s.includes('青金石')?1:0));
+  });
+  const views=t.mock.method(engine,'listObservations');
+  const recalls=t.mock.method(engine,'recall');
+  const {result}=await selectMemory({engine,read,semantic,reasoner:false,mind:true});
+  assert.equal(result.reason,'passage_recall');
+  assert.equal(result.evidence[0].id,'paint');
+  assert.deepEqual(views.mock.calls.map(c=>c.arguments[1]??'personal'),['personal','passage']);
+  assert.equal(recalls.mock.callCount(),1);
+});
+
+test('collection selection rechecks live expiry and discards a fixed snapshot erased in flight',async t=>{
+  let now=Date.now();
+  t.mock.method(Date,'now',()=>now);
+  for(const live of [true,false]) {
+    const engine=setup(t,{observationDays:1});
+    const read={...scope,at:now,speaker:'A',text:'上周我给陶器用了哪种颜料？'};
+    const text='阿秋：上周我给陶器用了青金石颜料。\n苏晨：我也想试试。';
+    assert.equal(engine.importDialogue({...scope,at:now-500,id:'paint',speaker:'A',text}).stored,1);
+    const semantic={model:'fixture',url:'https://example.invalid/v1'};
+    const fetch=t.mock.method(globalThis,'fetch',async (_,init)=>{
+      const {input}=JSON.parse(init.body);
+      if(live) now+=86400000;
+      else engine.forget({...scope,id:'erase',speaker:'A',at:now});
+      return Response.json(embeddings(input,()=>1));
+    });
+    const {result}=await selectMemory({engine,read,semantic,reasoner:false,mind:true,live});
+    assert.equal(fetch.mock.callCount(),1);
+    assert.deepEqual(result.evidence,[]);
+    fetch.mock.restore();
+  }
+});
+
 test('a true paraphrase with no sparse anchor searches beyond the first provider batch',async t=>{
   const e=setup(t);
   note(e,'target','昨天我收下了一顶竹编斗笠。');
@@ -332,4 +373,17 @@ test('a Chinese name split by segmentation still locates the right transcript sp
     read: { ...read, text: '邵闻的春展票房是多少？', speaker: 'A' },
   });
   assert.equal(found[0].quote, reply);
+});
+
+test('an explicit relationship outranks working together without implying a role', async t => {
+  const db = setup(t);
+  const question = '沈月和黎秋是什么关系？';
+  note(db, 'tie', '我是黎秋，沈月是我的室友。她喜欢早起锻炼。');
+  note(db, 'trip', '沈月和黎秋是一起参加徒步活动的，两人的关系一直都很融洽。');
+  for (let i = 0; i < 12; i++) note(db, 'note'+i, '周末小组在礼堂排练舞蹈，安排新一期演出。'+i);
+  const semantic = await service(t, ({input}) => embeddings(input, s =>
+    s === question ? 1 : s.includes('徒步') ? .87 : s.includes('室友') ? .74 : .1
+  ));
+  const found = await rankPassages({ engine: db, read: {...scope,at:10,text:question}, semantic });
+  assert.deepEqual(found.map(e => e.id), ['tie','trip']);
 });

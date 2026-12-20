@@ -99,6 +99,77 @@ export function unavailableAnswer(
   text: string,
   data: AnswerContext | null,
 ): { field: string; matches: (answer: string) => boolean } | null {
+  if (
+    data?.tentative &&
+    data.selectedSources &&
+    data.evidence?.length &&
+    /我|那次|这次/u.test(text)
+  ) {
+    // Only reject a short, dimensionally incompatible reply. A numeric
+    // distractor must not override explicit attendance in another source.
+    if (/(?:多久|几个小时|多长时间|(?:多少|几)(?:分钟|天|晚|夜|周|个月))[？?]?$/u.test(text)) {
+      return {
+        field: '时长',
+        matches: (answer) =>
+          /^[\d零〇一二三四五六七八九十百千两半点.]+(?:公里|千米|米|元|块钱|楼|层)[。.!！]?$/u.test(
+            answer.trim(),
+          ),
+      };
+    }
+    const clauses = data.evidence.flatMap((e) => e.quote?.split(/[。；，,]/u) ?? []);
+    // Reject a copied disjunction for a question about one settled choice.
+    if (/(?:最终|最后)(?:决定|选择|选|定|确定).{0,12}哪(?:一)?[种个款家座条]/u.test(text)) {
+      return {
+        field: '最终选择',
+        matches(answer) {
+          const value = answer.trim().replace(/[。.！!]$/u, '');
+          return (
+            /^[\p{Script=Han}]{1,12}或(?:者|是)?[\p{Script=Han}]{1,12}$/u.test(value) &&
+            clauses.some((s) => s.includes(value) && /想|考虑|犹豫|打算|备选|可能/u.test(s))
+          );
+        },
+      };
+    }
+    const mine = /^我的([\p{Script=Han}]{2,8}?)(?:在哪[里儿]?|是什么|叫什么)[？?]?$/u.exec(text);
+    if (mine && !mine[1].includes('的')) {
+      const foreign = new RegExp(
+        '^(?:她|他|我?(?:同事|同学|室友|朋友|邻居))的' + mine[1] + '(?:在|是|叫)',
+        'u',
+      );
+      if (
+        clauses.some((s) => foreign.test(s)) &&
+        !clauses.some((s) => /同一个|一样|相同|也是|和我|我们|我俩|同乡/u.test(s))
+      )
+        return {
+          field: mine[1],
+          matches(answer) {
+            const value = answer.trim().replace(/[。.!！]$/u, '');
+            if (!/^[\p{Script=Han}]{2,12}$/u.test(value)) return false;
+            const mentions = clauses.filter((s) => s.includes(value));
+            return (
+              mentions.length === 1 &&
+              foreign.test(mentions[0]) &&
+              mentions[0].replace(foreign, '') === value
+            );
+          },
+        };
+    }
+    if (/实际(?:到场|出席|参加|来|到)了?(?:几|多少)个?人/u.test(text)) {
+      const capacity =
+        /(?:容纳|能坐|可坐|限坐|最多坐|座位有|限额为)\s*([\d零〇一二三四五六七八九十百千两]+)个?人/u;
+      const limit = clauses.map((s) => capacity.exec(s)?.[1]).find(Boolean);
+      if (
+        limit &&
+        !clauses.some((s) =>
+          /[\d零〇一二三四五六七八九十百千两]个?人/u.test(s.replace(capacity, '')),
+        )
+      )
+        return {
+          field: '到场人数',
+          matches: (answer) => answer.trim().replace(/个?人[。.!！]?$/u, '') === limit,
+        };
+    }
+  }
   if (!askedField(text) || !asksPersonalFact(text)) return null;
   if (data?.selectedSources && (data.evidence?.length ?? 0) > 1) return null;
   const empty = !data || data.action === 'missing';

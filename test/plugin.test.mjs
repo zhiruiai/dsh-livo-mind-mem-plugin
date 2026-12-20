@@ -10,7 +10,7 @@ import {MemoryEngine} from '../lib/memory/engine.js';
 
 // Exercise the two actual Cordis boundaries: the pre-step waterfall and
 // committed session events. The corresponding host boot smoke uses DSH itself.
-function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, llm, semantic, captureEpisodes } = {}) {
+function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, llm, semantic, captureEpisodes, mind, extractiveRecall } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'dsh-mind-mem-test-'));
   const listeners = new Map();
   const streamMiddleware = [];
@@ -21,7 +21,7 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
     inject: (_, fn) => fn({commands:{register: def => listeners.set('/mindmem',def.handler)}}),
     effect: init => cleanups.push(init()),
   };
-  apply(ctx, {reasoner, semantic, captureEpisodes});
+  apply(ctx, {reasoner, semantic, captureEpisodes, mind, extractiveRecall});
   t.after(() => {
     cleanups.reverse().forEach(dispose => dispose());
     rmSync(dir, {recursive: true, force: true});
@@ -52,11 +52,11 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
   });
   run.command = (session,rawInput) => listeners.get('/mindmem')({agent:{session},rawInput,
     commandId:randomUUID(),signal:new AbortController().signal});
-  run.reply = async (session,messages,extra={}) => {
+  run.reply = async (session,messages,extra={},native) => {
     const request={sessionId:session.id,messages,...extra};
     const next=(index)=>index<streamMiddleware.length
       ? streamMiddleware[index](request,()=>next(index+1))
-      : [{type:'text-delta',index:0,text:'reader passthrough'}];
+      : native ?? [{type:'text-delta',index:0,text:'reader passthrough'}];
     const stream=next(0);
     return (await Array.fromAsync(stream)).filter(c=>c.type==='text-delta').map(c=>c.text).join('');
   };
@@ -64,6 +64,33 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 }
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
+
+test('an ordinary question can recheck an intact personal quote without being an eligible write', async t => {
+  const reply = text => [
+    {type:'block-start', index:0, blockType:'text'},
+    {type:'text-delta', index:0, text},
+    {type:'block-end', index:0, block:{type:'text',text}},
+    {type:'finish', reason:{kind:'stop'}},
+  ];
+  for (const extractiveRecall of [false,true]) {
+    const calls = [];
+    const llm = {stream(req) {
+      if (req.maxTokens === 32) {
+        calls.push(req);
+        return reply('松木');
+      }
+      return reply('{"intent":"fact","ids":[1]}');
+    }};
+    const run = host(t,{mind:true, captureEpisodes:'conversation', extractiveRecall, llm});
+    await run(session('write'), [human('周末我在阳台做了一个花架，用的材料是松木。')]);
+    const current = session('read');
+    const {messages} = await run.step(current, [human('我做花架用的是什么材料？')]);
+    assert.match(messages[0].content[0].text,/松木/);
+    const result = await run.reply(current,messages,{provider:'test',model:'route'},reply('不知道。'));
+    assert.equal(result, extractiveRecall ? '松木' : '不知道。');
+    assert.equal(calls.length, Number(extractiveRecall));
+  }
+});
 
 test('a corrected value is repeatable across sessions and an altered receipt cannot trigger it', async t => {
   const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
@@ -364,6 +391,24 @@ test('durable memory reflects the admitted message even when preparation and del
   run.admit(current, {...erase, content: [...erase.content, {type: 'image', url: 'fixture'}]});
   const [kept] = await run(current, [human('memory get ribbon')]);
   assert.equal(kept.items[0].value, 'blue');
+});
+
+test('automatic dialogue capture requires an unchanged, private, text-only admission', async t => {
+  const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
+  const record = '2026年3月12日\n许青：我的画展下周在松风美术馆开幕。\n沈明：画展有版画吗？\n许青：有两幅。';
+  const lookup = async () => JSON.stringify(await run(session(randomUUID()), [human('许青的画展在哪家美术馆开幕？')]));
+  const writer = session('writer');
+  for (const change of [
+    {source:{kind:'user', rpcId:'other'}},
+    {content:[{type:'text', text:record}, {type:'image', url:'fixture'}]},
+  ]) {
+    const prepared = human(record);
+    await run(writer, [prepared], {commit:false});
+    run.admit(writer, {...prepared, ...change});
+  }
+  assert.doesNotMatch(await lookup(), /松风美术馆/);
+  await run(writer, [human(record)]);
+  assert.match(await lookup(), /许青：我的画展下周在松风美术馆开幕/);
 });
 
 test('headless commits keep the original speaker on private questions and preserve the owner’s setting', async t => {

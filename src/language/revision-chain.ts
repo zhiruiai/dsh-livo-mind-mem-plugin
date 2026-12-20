@@ -1,9 +1,11 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
+import { asksEventPurchase } from './scaling-plan.js';
 
 type Source = { at: number; value: string };
 type Field = {
   anchors: string[];
   relevant: (s: string) => boolean;
+  implicitChange?: RegExp;
   initial?: RegExp;
   replacement: RegExp;
 };
@@ -20,21 +22,54 @@ const invalid =
 const change = '(?:改为|改成|改到|换成|换到|变更为|调整为|移到|挪到)了?';
 const exact = (pattern: string) => new RegExp('^' + pattern + '$', 'u');
 const label = '([\\p{Script=Han}]{2,14}?)';
+const gate = '([东南西北]{1,2}门|[一二三四五六七八九十\\d]{1,2}号门)';
+const closure = gate.replace('(', '(?:') + '(?:附近|那边)?(?:在|正在)?(?:施工|修路|维修|封闭|检修)';
+
+function movedItem(q: string): Field | undefined {
+  const item = exact('(?:这会儿)?我[该要得]?去哪一?个门(?:找|取|拿)' + label).exec(q)?.[1];
+  if (!item || invalid.test(item)) return;
+  const move = '(?:推|移|挪|搬|放|转移)到(?:了)?';
+  const reason = '(?:' + closure + '(?:(?:不能|不让|禁止)(?:通行|停车))?[，,])?';
+  return {
+    anchors: [item],
+    relevant: (s) => s.includes(item),
+    implicitChange:
+      /(?:它|又|后来|那[辆台个件只].{0,5})(?:推|移|挪|搬|放|转移|停|锁)(?:到|回|去|在)|(?:移|挪|搬|放|停)(?:到|回|在)了?.{0,3}门/u,
+    initial: exact(
+      `我把${item}(?:停|放|锁|寄存)在${gate}` +
+        '(?:那[排个边]?[\\p{Script=Han}]{1,6})?了?(?:[，,](?:挨着|靠近)' +
+        label +
+        ')?',
+    ),
+    replacement: exact(
+      reason + '我(?:就|又|后来|已经)?把' + item + move + gate + '(?:锁好|放好|停好)?了?',
+    ),
+  };
+}
 
 function meeting(q: string): Field | undefined {
+  const pair = q.startsWith('我和');
   const m = exact(
-    '我和' + label + '(?:约|约好|说好)?在' + label + '哪一?个?门(碰头|见面|集合|会合|汇合)',
+    (pair ? '我和' : '') +
+      label +
+      '(?:约|约好|说好)?在' +
+      label +
+      '哪一?个?门(碰头|见面|集合|会合|汇合)',
   ).exec(q);
   if (!m) return;
   const [, party, place, event] = m;
   if (invalid.test(place) || /我|你|他|她|哪|谁|[或及和与]|之前|原来|现在/u.test(party)) return;
-  const gate = '([东南西北]{1,2}门|[一二三四五六七八九十\\d]{1,2}号门)';
-  const reason =
-    '(?:' +
-    party +
-    '说' +
-    gate.replace('(', '(?:') +
-    '(?:附近)?(?:在|正在)?(?:施工|修路|维修|封闭|检修)[，,])?';
+  if (!pair) {
+    if (invalid.test(party)) return;
+    const notice = '(?:刚?收到[\\p{Script=Han}]{2,6}通知[，,])?';
+    return {
+      anchors: [party, place],
+      relevant: (s) => s.includes(party) || s.includes(place),
+      initial: exact(party + '[，,](?:大家|我们)(?:约好|约|说好)?在' + place + gate + event),
+      replacement: exact(notice + party + '的?' + event + '(?:地点|位置)' + change + place + gate),
+    };
+  }
+  const reason = '(?:' + party + '说' + closure + '[，,])?';
   return {
     anchors: [place, event],
     relevant: (s) => s.includes(place) || s.includes(event),
@@ -97,6 +132,22 @@ function recount(q: string): Field | undefined {
   };
 }
 
+function finishColor(q: string): Field | undefined {
+  const m = exact('我的' + label + '(?:选了|选择了|用了)(?:什么|哪种)颜色的' + label).exec(q);
+  if (!m || invalid.test(m[1] + m[2])) return;
+  const [, item, part] = m;
+  const color = '([\\p{Script=Han}]{1,4}色)';
+  const confirmed = '(?:我刚刚?[跟和][\\p{Script=Han}]{2,6}确认了[，,])?';
+  return {
+    anchors: [item, part],
+    relevant: (s) => s.includes(item) || s.includes(part),
+    initial: exact('我[给为]' + item + '(?:选了|选择了|用了)' + color + '的?' + part),
+    replacement: exact(
+      confirmed + '(?:我把)?' + item + '的' + part + '(?:改用|换用|' + change + ')' + color,
+    ),
+  };
+}
+
 function material(q: string): Field | undefined {
   const m = exact(
     '我(?:选了|选择了|用)(?:哪种|什么)(木材|材料|材质)(?:来)?(?:做|制作)' + label,
@@ -117,26 +168,53 @@ function material(q: string): Field | undefined {
 }
 
 const weekday = '(?:周|星期|礼拜)[一二三四五六日天]';
+const period = '(?:上午|下午|晚上|早上|中午)?';
+
+function visit(q: string): Field | undefined {
+  const m = exact(label + '(?:定的|约的|定在|约在)?(?:什么时候|何时)来' + label).exec(q);
+  if (!m || invalid.test(m[1] + m[2])) return;
+  const [, visitor, task] = m;
+  const slot = weekday + period;
+  const notice = visitor + '(?:刚[刚才]?)?(?:来电(?:话)?|发来消息|通知我)[，,]';
+  return {
+    anchors: [visitor, task],
+    relevant: (s) => s.includes(visitor) || s.includes(task),
+    implicitChange:
+      /不来|来不了|不(?:能|再)来|推迟|延期|改期|(?:改|换|调整).{0,5}(?:时间|日期|周|星期|礼拜)|(?:时间|日期).{0,3}(?:改|换|调整)/u,
+    initial: exact(
+      `${task}的${visitor}说${slot}(?:过来|来|上门)` +
+        '(?:[，,]到时(?:候)?(?:得|要|需要)[\\p{Script=Han}]{2,12})?',
+    ),
+    replacement: exact(notice + task + '的?(?:时间)?' + change + '(' + slot + ')了?'),
+  };
+}
+
 function correctedWeekday(q: string): Field | undefined {
-  const m = /^([\p{Script=Han}]{2,12}?)(?:定在|安排在|放在|是)(?:周|星期|礼拜)几$/u.exec(q);
-  if (!m || invalid.test(m[1]) || /同事|朋友|同学|室友|昨天|临时|可能|假设|原定/u.test(m[1]))
+  const m =
+    /^(我的)?([\p{Script=Han}]{2,12}?)(?:定在|安排在|放在|是)(每)?(?:周|星期|礼拜)几$/u.exec(q);
+  if (!m || invalid.test(m[2]) || /同事|朋友|同学|室友|昨天|临时|可能|假设|原定/u.test(m[2]))
     return;
-  const event = m[1];
-  const period = '(?:上午|下午|晚上|早上|中午)?';
+  const [, owner = '', event, repeat = ''] = m;
+  const subject = owner + event;
+  const revise = owner ? '(?:(?:教练|老师|主办方|学校|教务处)把)?' : '';
   return {
     anchors: [event],
     relevant: (s) => s.includes(event),
     initial: exact(
       '(?:我之前说|我原先说|我说|原本|原来)?' +
-        event +
+        subject +
         '(?:原本|原来|最早)?(?:定在|安排在|放在|是)' +
+        repeat +
         weekday +
         period,
     ),
     replacement: exact(
       '(?:我(?:把)?(?:星期|日期|时间|日子)?(?:记岔|记错|说错)了[，,]|更正一下[，,])?' +
-        event +
-        '(?:其实是|实际是|改到|改成|调整到|最终定在)了?(' +
+        revise +
+        subject +
+        '(?:其实是|实际是|改到|改成|调整到|最终定在)了?' +
+        repeat +
+        '(' +
         weekday +
         ')' +
         period +
@@ -197,15 +275,24 @@ export function revisionChain<T extends Source>(text: string, rows: T[]) {
     return;
   const request = q.replace(/现在|最后|最终|目前|如今/u, '');
   const dateChange = correctedWeekday(request);
+  const count = recount(request);
   const field =
-    meeting(request) ?? recount(request) ?? material(request) ?? schedule(request) ?? dateChange;
+    meeting(request) ??
+    movedItem(request) ??
+    count ??
+    finishColor(request) ??
+    material(request) ??
+    schedule(request) ??
+    visit(request) ??
+    dateChange;
   if (!field) return;
   const relevant = rows
     .filter((r) => r.value.trim().replace(/[？?]$/u, '') !== q && field.relevant(r.value))
     .sort((a, b) => a.at - b.at);
   if (!relevant.length) return;
+  // A pack size complements a purchase. Only a replacement is a recount.
   if (
-    field === dateChange &&
+    (field === dateChange || (field === count && asksEventPurchase(request))) &&
     !relevant.some((r) => field.replacement.test(r.value.trim().replace(/[。.]$/u, '')))
   )
     return;
@@ -237,11 +324,20 @@ export function revisionChain<T extends Source>(text: string, rows: T[]) {
       return 'conflict' as const;
     previous = row;
   }
-  if (latest && previous)
-    return {
-      answer: latest,
-      evidence: [previous],
-      anchors: field.anchors,
-      includeSince: relevant[0].at,
-    };
+  if (!latest || !previous) return;
+  // A later notice may omit the task or object. It can invalidate an old
+  // answer, but cannot itself establish which appointment or item changed.
+  const last = previous;
+  const { implicitChange } = field;
+  if (
+    implicitChange &&
+    rows.some((r) => r !== last && r.at >= last.at && implicitChange.test(r.value))
+  )
+    return 'conflict' as const;
+  return {
+    answer: latest,
+    evidence: [last],
+    anchors: field.anchors,
+    includeSince: relevant[0].at,
+  };
 }

@@ -45,6 +45,24 @@ test('a named item belongs to the speaker, not the last person mentioned', () =>
   assert.equal(answer(q, own, '我给我的平板电脑取名叫春风。'), '山竹');
 });
 
+test('a routine or accessory change preserves a name, a rename or second pet invalidates it', () => {
+  const q = '我家猫叫什么？';
+  const first = '我家的小猫叫汤圆，每天都要去阳台晒太阳。';
+  const supplies = '周末我给它换了猫砂盆。';
+  assert.equal(answer(q, first, supplies), '汤圆');
+  for (const change of [
+    '我给它换了个新名字。',
+    '我给它取了新名字。',
+    '以后都叫芝麻。',
+    '以后叫小秋了。',
+    '我又养了一只猫，叫点点。',
+    '其实刚才说错了。',
+  ]) assert.equal(answer(q, first, supplies, change), undefined, change);
+  assert.equal(answer(q, '我家的小猫叫汤圆，每天都要叫它小贝。'), undefined);
+  assert.equal(answer(q, '我家的小猫叫汤圆，每天都要去玩，后来改叫小秋。'), undefined);
+  assert.equal(answer(q, '邻居家的小猫叫汤圆，每天都要去阳台晒太阳。'), undefined);
+});
+
 test('implicit changes of commuting mode invalidate the old answer', () => {
   for (const change of ['现在坐地铁了。', '改为骑自行车。', '后来换了交通方式。'])
     assert.equal(

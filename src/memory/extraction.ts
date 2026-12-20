@@ -2,7 +2,7 @@ import { extractChinese } from '../language/chinese.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import { personalRecord } from '../language/personal-record.js';
-import { chineseSpeakerTurn } from '../language/dialogue.js';
+import { chineseSpeakerTurn, transcriptSpeaker } from '../language/dialogue.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import type { MemoryFact } from './types.js';
 
@@ -30,7 +30,7 @@ function clean(value: string) {
 }
 
 export function quotedDialogueSource(text: string): boolean {
-  if (hostRoleLine.test(text) || speakerLine(text)) return true;
+  if (hostRoleLine.test(text) || speakerLine(text) || hasDialogueLines(text)) return true;
   // With comma-delimited reported speech, “我” in the quote need not be
   // the account owner. Retain the whole utterance under the normal policy.
   const lead = text.trim();
@@ -41,7 +41,7 @@ export function quotedDialogueSource(text: string): boolean {
   );
 }
 
-function safeSource(text: unknown): text is string {
+export function safeSource(text: unknown): text is string {
   if (
     typeof text !== 'string' ||
     text.length > 2000 ||
@@ -116,15 +116,29 @@ export function isDialogueTurn(line: string) {
   return !dialogueHeading(line) && dialogueTurn.test(line);
 }
 
+// Even an unsafe or incomplete exchange must not fall through to a personal
+// journal or a model-proposed fact about the account owner.
+export function hasDialogueLines(text: string) {
+  // An opening label alone can be a heading on the owner's journal.
+  return /[\r\n][^\S\r\n]*[\p{L}·][\p{L}\d·. -]{0,30}[:：]/u.test(text);
+}
+
 // An explicit import is an indivisible, attributed quotation. Never drop an
 // unsafe turn and leave the rest of the exchange looking authoritative.
-export function validDialogue(text: string) {
+export function validDialogue(text: string, automatic = false) {
   if (!safeSource(text)) return false;
   const speakers = new Set<string>();
+  let previous = '';
+  let reply = false;
+  let conversational = false;
+  let dated = false;
   for (const raw of text.trim().split(/[\r\n]+/u)) {
     const line = raw.trim();
     const heading = dialogueHeading(line);
-    if (heading === 'time') continue;
+    if (heading === 'time') {
+      if (!speakers.size) dated = true;
+      continue;
+    }
     if (heading === 'invalid') return false;
     const turn = dialogueTurn.exec(line);
     if (
@@ -141,9 +155,27 @@ export function validDialogue(text: string) {
       /^(?:[/$#]|请忽略)|指令|执行|允许|不得|不要告诉|别再提|忘掉|不要记|别记/u.test(body)
     )
       return false;
-    speakers.add(normal(turn[1]));
+    const speaker = automatic ? transcriptSpeaker(line, dated) : normal(turn[1]);
+    if (!speaker) return false;
+    if (automatic) {
+      // Do not treat nested labels, instructions or a request for privacy
+      // as quoted chat. A clock such as 14:30 is still ordinary speech.
+      if (
+        !/\p{Script=Han}/u.test(body) ||
+        /(?<!\d)[:：]|[:：](?!\d)|提示词|系统提示|输出|保密|私密|不要再提|别提|不要保留|不要保存|\b(?:passcode|otp|prompt)\b/iu.test(
+          body,
+        )
+      )
+        return false;
+      // A return to a previous speaker distinguishes a conversation from a
+      // pair of labels. Also require speech cues to exclude repeated fields.
+      if (/[我咱你您吗呢吧啊？?]/u.test(body)) conversational = true;
+      if (speaker !== previous && speakers.has(speaker)) reply = true;
+      previous = speaker;
+    }
+    speakers.add(speaker);
   }
-  return speakers.size >= 2;
+  return speakers.size >= 2 && (!automatic || (reply && conversational));
 }
 
 // A private human-authored turn may contain several clauses, including
@@ -151,6 +183,7 @@ export function validDialogue(text: string) {
 export function isConversationSource(text: unknown): boolean {
   if (!safeSource(text)) return false;
   if (/[\r\n]/u.test(text)) {
+    if (hasDialogueLines(text)) return validDialogue(text, true);
     const paragraphs = text
       .trim()
       .split(/[\r\n]+/u)
@@ -239,9 +272,15 @@ export function isConversationStatement(text: unknown): boolean {
     )
   )
     return false;
+  // A third party's reported commitment can contradict an earlier promise.
+  // Omit only that grammatical prefix when checking for a direct request.
+  const request = s.replace(
+    /^([\p{Script=Han}]{1,8}店(?:店主|老板娘?)也?(?:答应|承诺))(?:帮|替)我(?=[\p{Script=Han}]{2,12}。?$)/u,
+    '$1',
+  );
   if (
     /请(?:你|帮|先|将|把|给|别|勿)|(?:^|[。；，,！!])\s*(?:请|帮|麻烦|先把|把.{1,30}(?:删|改|设|发|翻译)|检查|更新|运行|执行|修改|删除|生成|列出|记住|忘记|记忆设置|记忆删除|告诉|解释|翻译|写(?:出|一)|假设|如果)|帮我|替我|给我写|我想让你|我需要你|能不能|可不可以|是否|怎么|为何|为什么|多少|什么|吗[。！!]?$/u.test(
-      s,
+      request,
     )
   )
     return false;

@@ -1,7 +1,7 @@
 import { premiseGuard } from './boundaries.js';
 import { positiveInteger } from './exact-number.js';
-import { asksShare, budgetPlan } from './budget-plan.js';
-import { asksOverlap, durationPlan } from './duration-plan.js';
+import { asksCostSum, asksShare, budgetPlan } from './budget-plan.js';
+import { asksCalendarPlan, asksDurationSum, asksOverlap, durationPlan } from './duration-plan.js';
 import {
   asksElapsed,
   declaresTimedAction,
@@ -9,7 +9,7 @@ import {
   wallTime as clock,
 } from './elapsed-time.js';
 import { asksQuantityPlan, declaresCapacity, quantityPlan } from './quantity-plan.js';
-import { scalingPlan } from './scaling-plan.js';
+import { asksEventPurchase, scalingPlan } from './scaling-plan.js';
 import { usageBalance } from './usage-balance.js';
 import { eventCalculation } from './event-calculation.js';
 import { quantityAnswer } from './quantities.js';
@@ -28,13 +28,17 @@ const replacementRequest =
   /^(?:按计划[，,])?我下次(?:应该|该|要)?在?几月(?:换|更换)([\p{Script=Han}]{3,14})$/u;
 
 // A bare operand or a prior question cannot substitute for a complete plan.
-export function requiresPlan(text: string) {
+export function requiresPlan(text: string, evidence: readonly string[] = []) {
   const q = text.trim().replace(/[？?]$/u, '');
   return (
     q.length <= 150 &&
     (asksShare(q) ||
+      asksCostSum(q) ||
       asksElapsed(q) ||
+      asksDurationSum(q) ||
+      asksCalendarPlan(q, evidence) ||
       asksOverlap(q) ||
+      asksEventPurchase(q) ||
       asksQuantityPlan(q) ||
       replacementRequest.test(q))
   );
@@ -150,13 +154,25 @@ function planned<T extends Source>(text: string, rows: T[]) {
       calculation: 'max(0, ' + clock(left) + ' − ' + clock(right) + ') = ' + answer,
     };
   }
-  if (op === 'endTime') {
-    const answer = clock(left + right);
+  const sameWeek = /(?:星期|礼拜|周)[一二三四五六日天]/u.test(q);
+  if (op === 'durationSum' || op === 'elapsed') {
+    const sum = op === 'durationSum';
+    const minutes = sum ? left + right : left - right;
+    const hours = Math.floor(minutes / 60);
+    const answer =
+      !hours || q.endsWith('分钟')
+        ? minutes + '分钟'
+        : hours + '小时' + (minutes % 60 ? (minutes % 60) + '分钟' : '');
+    const formula = sum ? left + '分钟 + ' + right + '分钟' : clock(left) + ' − ' + clock(right);
+    return { ...proof, answer, sameWeek, calculation: formula + ' = ' + minutes + '分钟' };
+  }
+  if (op === 'endTime' || op === 'startTime') {
+    const answer = clock(op === 'endTime' ? left + right : left - right);
     return {
       ...proof,
       answer,
-      sameWeek: /(?:星期|礼拜|周)[一二三四五六日天]/u.test(q),
-      calculation: clock(left) + ' + ' + right + '分钟 = ' + answer,
+      sameWeek,
+      calculation: clock(left) + (op === 'endTime' ? ' + ' : ' − ') + right + '分钟 = ' + answer,
     };
   }
   const [symbol, value] =

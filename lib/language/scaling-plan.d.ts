@@ -1,3 +1,4 @@
+export declare const asksEventPurchase: (q: string) => boolean;
 export declare function scalingPlan(query: string, lines: readonly [string, string]): {
     op: "multiply";
     left: number;

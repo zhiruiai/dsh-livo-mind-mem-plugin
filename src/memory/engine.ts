@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import {
   chineseVersion,
   contextualReplacement,
@@ -30,8 +30,8 @@ import {
 } from '../language/chinese-factual-evidence.js';
 
 import {
-  aliasGroups,
   extractFacts,
+  hasDialogueLines,
   isConversationSource,
   isConversationStatement,
   isEpisodicStatement,
@@ -40,7 +40,14 @@ import {
   quotedDialogueSource,
   validDialogue,
 } from './extraction.js';
-import { overlap, relevance, reportsOrNegatesCue, terms } from './lexical-score.js';
+import {
+  episodeVisibility,
+  fieldNames,
+  independentId,
+  relevance,
+  reportsOrNegatesCue,
+  viewLexicon,
+} from './lexical-score.js';
 import { initializeSchema } from './schema.js';
 import type { StateRow, StoredStateRow } from './rows.js';
 import type {
@@ -203,11 +210,39 @@ function decision(
   return { action, reason, key, value, evidence, guidance: guide[action] };
 }
 
+// Retain at most one view, bounded by row count and UTF-16 text size.
+// Scoped facts and spoken agreements depend on the exact words of the query.
+function reusableView(rows: StoredStateRow[]) {
+  if (rows.length < 12 || rows.length > 16_384) return false;
+  let remaining = 4 * 1024 * 1024;
+  for (const r of rows) {
+    if (r.key.startsWith('scope/') || r.key.startsWith('when/')) return false;
+    for (const value of Object.values(r)) if (typeof value === 'string') remaining -= value.length;
+    if (remaining < 0) return false;
+  }
+  return true;
+}
+
 export class MemoryEngine {
   readonly #db: DatabaseSync;
+  // Reuse SQL plans, binding the scope and time again on every read.
+  #headsQuery?: StatementSync;
+  #observationsQuery?: StatementSync;
   readonly #observationDays: number;
   readonly #observationLimit: number;
   #forgetGeneration = 0;
+  #current?: {
+    role: string;
+    subject: string;
+    revision: number;
+    from: number;
+    until: number;
+    groups: StateRow[][];
+    positions?: Map<string, number>;
+    lexicon?: ReturnType<typeof viewLexicon>;
+    rank?: { key: string; scores: number[] };
+    archive?: { from: number; until: number; rows: Observation[] };
+  };
   constructor(path: string | Buffer | URL, options: EngineOptions = {}) {
     this.#observationDays = options.observationDays ?? 365;
     this.#observationLimit = options.observationLimit ?? 512;
@@ -233,13 +268,22 @@ export class MemoryEngine {
             receipt !== digest(['command-write', JSON.parse(members), source]),
         ),
     );
+    this.#db.function(
+      'mem_independent_id',
+      { deterministic: true },
+      (quote, context, at, owner, receipt) =>
+        Number(independentId(quote, context) && receipt === digest(['source', at, [owner], quote])),
+    );
     initializeSchema(this.#db);
   }
   close() {
+    this.#current = undefined;
     this.#db.close();
   }
   externalRevision() {
-    return this.#db.prepare('PRAGMA data_version').get()!.data_version as number;
+    const revision = this.#db.prepare('PRAGMA data_version').get()!.data_version as number;
+    if (this.#current && this.#current.revision !== revision) this.#current = undefined;
+    return revision;
   }
   embeddingEpoch() {
     // Another connection can erase records without this instance observing
@@ -280,6 +324,7 @@ export class MemoryEngine {
   completeLookupSources(
     input: MemoryRead,
     scope?: { subject: string; event?: string } | { anchors: string[]; includeSince?: number },
+    evidence?: readonly Observation[],
   ): Observation[] | null {
     const { role, subject, speaker, audience: members } = input;
     if (members.length !== 1 || members[0] !== subject || speaker !== subject) return null;
@@ -306,12 +351,33 @@ export class MemoryEngine {
       values.push(since);
     }
     const filter = predicates.length ? ' AND (' + predicates.join(' OR ') + ')' : '';
+    // Only a verified, unrelated identifier can be outside a numerical proof.
+    // All archived conversation, including hidden corrections, still counts.
+    const context = evidence?.length
+      ? normal([input.text, ...terms, ...evidence.map((r) => r.value)].join('\n'))
+      : '';
+    const exclude = context
+      ? ` AND NOT (s.kind='fact' AND s.mode='explicit'
+        AND s.audience=json_array(s.subject) AND s.recorded=s.effective AND s.recorded<=? AND s.until_at IS NULL
+        AND lower(s.quote)=lower('我的'||s.key||'是'||s.value||'。')
+        AND mem_independent_id(s.quote,?,s.recorded,s.subject,
+          (SELECT digest FROM mem_receipts r WHERE r.role=s.role AND r.subject=s.subject AND r.id=s.id)))`
+      : '';
     const sources = this.#db
       .prepare(
-        `SELECT id,quote FROM mem_states WHERE role=? AND subject=?${filter}
+        `SELECT id,quote FROM mem_states s WHERE role=? AND subject=?${filter}${exclude}
           UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=? AND keys_json<>?${filter} LIMIT 65`,
       )
-      .all(role, subject, ...values, role, subject, dialogueBinding, ...values);
+      .all(
+        role,
+        subject,
+        ...values,
+        ...(context ? [Math.min(input.at, input.asOf ?? input.at), context] : []),
+        role,
+        subject,
+        dialogueBinding,
+        ...values,
+      );
     if (sources.length > 64) return null;
     const visible = this.listObservations(input).filter(
       (row) =>
@@ -327,6 +393,7 @@ export class MemoryEngine {
   }
 
   #transaction<T>(fn: () => T): T {
+    this.#current = undefined;
     this.#db.exec('BEGIN IMMEDIATE');
     try {
       const result = fn();
@@ -392,13 +459,17 @@ export class MemoryEngine {
     const ignored: WriteReceipt = { stored: 0, duplicate: false, keys: [] };
     if (string(input.speaker, 'speaker') !== scope[1] || !members.includes(scope[1]))
       return ignored;
+    const automatic = !dialogue && hasDialogueLines(raw);
+    if (automatic && input.captureEpisodes !== 'conversation') return ignored;
+    dialogue ||= automatic;
     if (
       dialogue &&
       (members.length !== 1 ||
         input.command ||
-        input.facts !== undefined ||
+        (input.facts !== undefined &&
+          (!automatic || !Array.isArray(input.facts) || input.facts.length)) ||
         input.episodes === false ||
-        !validDialogue(raw))
+        !validDialogue(raw, automatic))
     )
       return ignored;
     const quoted = dialogue || (!input.command && quotedDialogueSource(raw));
@@ -686,7 +757,7 @@ export class MemoryEngine {
       };
     });
   }
-  #groups(input: MemoryRead, sceneInventory = false): StateRow[][] {
+  #groups(input: MemoryRead, sceneInventory = false, keys?: Set<string> | null): StateRow[][] {
     const role = string(input.role, 'role'),
       subject = string(input.subject, 'subject');
     const members = audience(input.audience),
@@ -694,30 +765,80 @@ export class MemoryEngine {
       asOf = time(input.asOf ?? at, 'asOf');
     if (!members.includes(subject)) return [];
     const version = input.asOf == null ? chineseVersion(input.text ?? '') : 'current';
+    // Selected episodes can fall back to any structured match. For other current
+    // keys keep scoped overrides in the SQL input, even when private or expired.
+    const narrow =
+      version === 'current' && keys && ![...keys].some((k) => k.startsWith(episodePrefix));
+    const filter = narrow
+      ? `AND s.key IN (
+      SELECT value FROM json_each(?) UNION ALL
+      SELECT key FROM mem_states WHERE role=? AND subject=? AND key GLOB 'scope/*')`
+      : '';
+    // Only cache a private, current view. Historical, topic and scene reads
+    // need their own cutoffs. A foreground write must never cache uncommitted data.
+    const cacheable =
+      version === 'current' &&
+      input.asOf == null &&
+      !input.conversationStart &&
+      !sceneInventory &&
+      members.length === 1 &&
+      (input.speaker ?? subject) === subject &&
+      !this.#db.isTransaction;
+    // Local transactions invalidate before BEGIN. data_version covers other writers.
+    const revision = (cacheable && !narrow) || this.#current ? this.externalRevision() : 0;
+    const view = this.#current;
+    if (view && (role !== view.role || subject !== view.subject || at >= view.until))
+      this.#current = undefined;
+    else if (view && cacheable && at >= view.from) {
+      if (!narrow) return view.groups;
+      // Reusable views exclude scoped overrides. Preserve SQL order for a
+      // multi-key selection, and never promote the subset to a full view.
+      const positions = (view.positions ??= new Map(view.groups.map(([r], i) => [r.key, i])));
+      return [...keys]
+        .map((key) => positions.get(key))
+        .filter((i) => i !== undefined)
+        .sort((a, b) => a - b)
+        .map((i) => view.groups[i]);
+    }
     const direction = version === 'first' ? 'ASC' : 'DESC';
     const rows = this.#db
       .prepare(
         `WITH sources AS (
       SELECT s.*, COALESCE(o.quote,s.quote) AS original FROM mem_states s
       LEFT JOIN mem_observations o ON s.kind<>'episode' AND o.role=s.role AND o.subject=s.subject AND o.id=s.id
-      WHERE s.role=? AND s.subject=? AND s.recorded<=? AND s.effective<=?
+      WHERE s.role=? AND s.subject=? AND s.recorded<=? AND s.effective<=? ${filter}
     ), v AS (
       SELECT *, DENSE_RANK() OVER(PARTITION BY key ORDER BY effective ${direction}) AS r FROM sources s
       WHERE (instr(key,'《')=0 OR mem_legacy_record_field(key,quote)=0)
         AND ((instr(original,'：')=0 AND instr(original,':')=0)
           OR mem_reported_claim(original,audience,(SELECT digest FROM mem_receipts r
             WHERE r.role=s.role AND r.subject=s.subject AND r.id=s.id),kind)=0)
-    ) SELECT * FROM v WHERE r<=? ORDER BY key,id`,
+    ) SELECT role,subject,id,key,recorded,effective,until_at,audience,kind,mode,cue,value,quote,r
+      FROM v WHERE r<=? ORDER BY key,id`,
       )
-      .all(role, subject, at, asOf, version === 'previous' ? 2 : 1) as StoredStateRow[];
+      .all(
+        role,
+        subject,
+        at,
+        asOf,
+        ...(narrow ? [JSON.stringify([...keys]), role, subject] : []),
+        version === 'previous' ? 2 : 1,
+      ) as StoredStateRow[];
     const groups = new Map<string, StateRow[]>();
+    const context = normal(input.text ?? '');
     for (const [key, records] of Map.groupBy(rows, (r) => r.key)) {
       const past = key.startsWith('past/');
       if (past && version === 'current') continue;
       const attr = past ? key.slice(5) : key;
       const scoped = /^scope\/([^/]+)\//u.exec(attr);
-      if (scoped && !normal(input.text ?? '').includes(scoped[1])) continue;
-      if (version === 'previous' && !past && records[0].kind !== 'episode') {
+      if (scoped && !context.includes(scoped[1])) continue;
+      // SQL already selected the current epoch, including all tied heads.
+      if (version === 'current') {
+        groups.set(attr, records);
+        continue;
+      }
+      const previous = version === 'previous' && !past && records[0].kind !== 'episode';
+      if (previous) {
         // Relative history must not announce a private correction.
         const visibleHead = records
           .filter((r) => r.r === 1)
@@ -727,7 +848,7 @@ export class MemoryEngine {
           continue;
         }
       }
-      const rank = version === 'previous' && !past && records[0].kind !== 'episode' ? 2 : 1;
+      const rank = previous ? 2 : 1;
       const eligible: StateRow[] = records
         .filter((r) => r.r === rank)
         .map((r) => (past ? { ...r, key: attr, retrospective: true } : r));
@@ -745,11 +866,13 @@ export class MemoryEngine {
     // named context, even when the new value is private or has expired.
     for (const key of groups.keys())
       if (key.startsWith('scope/')) groups.delete(key.split('/').slice(2).join('/'));
-    const versions = [...groups.values()].flat().filter((r) => r.kind !== 'episode');
+    const visibleEpisode = episodeVisibility(
+      [...groups.values()].flat().filter((r) => r.kind !== 'episode'),
+    );
     const rules = this.#boundaryHeads(input);
     // Eligibility precedes every scoring path and candidate export. A private
     // correction or expiry must never resurrect an older public assertion.
-    return [...groups.values()].filter(
+    const visible = [...groups.values()].filter(
       (group) =>
         group.length &&
         group.every((r) => {
@@ -814,16 +937,28 @@ export class MemoryEngine {
           if (r.until_at === null || r.until_at <= at) return false;
           // When the report names an attribute literally, a later confirmed state
           // of that attribute supersedes the raw report even across audiences.
-          const words = terms(r.value);
-          return !versions.some(
-            (v) =>
-              v.effective >= r.effective &&
-              [v.key, ...(Object.hasOwn(aliasGroups, v.key) ? aliasGroups[v.key] : [])].some(
-                (label) => overlap(words, label, r.value) >= 1,
-              ),
-          );
+          return visibleEpisode(r);
         }),
     );
+    // Check all versions, including hidden ones. A future effective date or
+    // an expiry changes the view without changing the database revision.
+    if (cacheable && !narrow && reusableView(rows)) {
+      const next = this.#db
+        .prepare(
+          `SELECT
+        min(recorded) FILTER (WHERE recorded>?) AS record,
+        min(effective) FILTER (WHERE effective>?) AS start,
+        min(until_at) FILTER (WHERE until_at>?) AS expiry
+        FROM mem_states WHERE role=? AND subject=?`,
+        )
+        .get(at, at, at, role, subject)!;
+      const until = Math.min(
+        ...Object.values(next).map((v) => (v === null ? Infinity : Number(v))),
+      );
+      if (this.externalRevision() === revision)
+        this.#current = { role, subject, revision, from: at, until, groups: visible };
+    }
+    return visible;
   }
   #boundaryHeads(input: MemoryRead): StateRow[] {
     const role = string(input.role, 'role'),
@@ -832,17 +967,15 @@ export class MemoryEngine {
       at = time(input.at, 'at'),
       asOf = time(input.asOf ?? at, 'asOf');
     if (!participants.includes(subject)) return [];
-    const rows = this.#db
-      .prepare(
-        `WITH heads AS (
+    this.#headsQuery ??= this.#db.prepare(
+      `WITH heads AS (
       SELECT s.*, DENSE_RANK() OVER(PARTITION BY s.key ORDER BY s.effective DESC) AS priority
-      FROM mem_states s JOIN mem_boundary_sources b USING(role,subject,id,key)
-      WHERE s.role=? AND s.subject=? AND s.kind='boundary'
+      FROM mem_boundary_sources b CROSS JOIN mem_states s USING(role,subject,id,key)
+      WHERE b.role=? AND b.subject=? AND s.kind='boundary'
       AND recorded<=? AND effective<=?)
       SELECT * FROM heads WHERE priority=1 AND (until_at IS NULL OR until_at>?) ORDER BY key,id`,
-      )
-      .all(role, subject, at, asOf, asOf) as StoredStateRow[];
-    return rows;
+    );
+    return this.#headsQuery.all(role, subject, at, asOf, asOf) as StoredStateRow[];
   }
   boundaryDecision(input: MemoryRead): MemoryDecision | undefined {
     const participants = audience(input.audience),
@@ -885,6 +1018,14 @@ export class MemoryEngine {
       reply,
     };
   }
+  #origin(role: string, subject: string, members: readonly string[]) {
+    return Object.freeze({
+      engine: this,
+      revision: this.revision(),
+      namespace: digest([role, subject, members]),
+    });
+  }
+
   listSceneCues(input: MemoryRead): Readonly<SceneCue>[] {
     if (
       (input.asOf != null && input.asOf !== input.at) ||
@@ -897,11 +1038,7 @@ export class MemoryEngine {
         .get(input.role, input.subject)
     )
       return [];
-    const origin = Object.freeze({
-      engine: this,
-      revision: this.revision(),
-      namespace: digest([input.role, input.subject, audience(input.audience)]),
-    });
+    const origin = this.#origin(input.role, input.subject, audience(input.audience));
     const groups = this.#groups(input, true);
     if (groups.length > 16) return [];
     const candidates: Readonly<SceneCue>[] = [];
@@ -1019,24 +1156,40 @@ export class MemoryEngine {
     });
     return result;
   }
+  // recall and listStates often score the same view in one turn. Reuse
+  // source terms and the latest scores, never the prompt or decision.
+  #scorer(groups: StateRow[][], text: string) {
+    const view = this.#current;
+    if (view?.groups !== groups) return relevance(text);
+    const score = relevance(text, (view.lexicon ??= viewLexicon()));
+    const key = digest(text);
+    if (view.rank?.key !== key) view.rank = { key, scores: [] };
+    const { scores } = view.rank;
+    return (rows: StateRow[], index: number) => (scores[index] ??= score(rows));
+  }
   listStates(input: MemoryRead): Readonly<MemoryState>[] {
-    const origin = Object.freeze({
-      engine: this,
-      revision: this.revision(),
-      namespace: digest([input.role, input.subject, audience(input.audience)]),
-    });
-    const text = input.text ?? '',
-      query = terms(text);
+    const origin = this.#origin(input.role, input.subject, audience(input.audience));
     const limit = Math.min(64, Math.max(0, time(input.limit ?? 32, 'limit')));
-    const states: { score: number; recorded: number; state: MemoryState }[] = [];
-    for (const rows of this.#groups(input)) {
-      const mode = rows.some((r) => r.mode === 'adapt') ? 'adapt' : 'explicit';
-      const score = relevance(rows, text, query);
-      const seen = new Set();
-      for (const r of rows) {
-        const fingerprint = JSON.stringify([r.value, r.cue, r.kind]);
-        if (seen.has(fingerprint)) continue;
-        seen.add(fingerprint);
+    const candidates: { score: number; row: StateRow; rows: StateRow[] }[] = [];
+    const groups = this.#groups(input);
+    const scoreRows = this.#scorer(groups, input.text ?? '');
+    for (const [index, rows] of groups.entries()) {
+      const score = scoreRows(rows, index);
+      const seen = rows.length > 1 ? new Set<string>() : null;
+      for (const row of rows) {
+        if (seen) {
+          const fingerprint = JSON.stringify([row.value, row.cue, row.kind]);
+          if (seen.has(fingerprint)) continue;
+          seen.add(fingerprint);
+        }
+        candidates.push({ score, row, rows });
+      }
+    }
+    return candidates
+      .sort((a, b) => b.score - a.score || b.row.recorded - a.row.recorded)
+      .slice(0, limit)
+      .map(({ score, row: r, rows }) => {
+        const mode = rows.some((row) => row.mode === 'adapt') ? 'adapt' : 'explicit';
         const state: MemoryState = { key: r.key, cue: r.cue, kind: r.kind, value: r.value, mode };
         if (input.includeEvidence && rows.every((other) => other.value === r.value)) {
           // The selector needs an admissible source ID. Only the already
@@ -1045,17 +1198,9 @@ export class MemoryEngine {
             Object.freeze({ id: r.id, at: r.recorded, text: r.value }),
           ]);
         }
-        states.push({ score, recorded: r.recorded, state });
-      }
-    }
-    return states
-      .sort((a, b) => b.score - a.score || b.recorded - a.recorded)
-      .slice(0, limit)
-      .map((x) => {
-        Object.defineProperty(x.state, 'lexicalScore', { value: x.score });
-        const state = Object.freeze(x.state);
+        Object.defineProperty(state, 'lexicalScore', { value: score });
         origins.set(state, origin);
-        return state;
+        return Object.freeze(state);
       });
   }
   listObservations(input: MemoryRead, purpose: 'personal' | 'passage' = 'personal'): Observation[] {
@@ -1065,16 +1210,19 @@ export class MemoryEngine {
       at = time(input.at, 'at'),
       asOf = time(input.asOf ?? at, 'asOf');
     if (members.length !== 1 || members[0] !== subject) return [];
-    const origin = Object.freeze({
-      engine: this,
-      revision: this.revision(),
-      namespace: digest([role, subject, members]),
-    });
+    const origin = this.#origin(role, subject, members);
     const groups = this.#groups(input);
+    // The current state view already enforces identity, topic, version,
+    // effective time and external commits. Quotes have separate lifetimes.
+    const view = this.#current?.groups === groups ? this.#current : undefined;
+    const saved = view?.archive;
+    const allowDialogue = purpose === 'passage' && input.speaker === subject;
+    const visible = (rows: Observation[]) =>
+      allowDialogue ? rows.slice() : rows.filter((r) => !r.dialogue);
+    if (saved && at >= saved.from && at < saved.until) return visible(saved.rows);
     const byId = new Map<string, Set<string>>();
     for (const group of groups) {
-      if (group.some((r) => r.mode === 'adapt') || new Set(group.map((r) => r.value)).size !== 1)
-        continue;
+      if (group.some((r) => r.mode === 'adapt' || r.value !== group[0].value)) continue;
       for (const state of group) {
         const keys = byId.get(state.id) ?? new Set<string>();
         keys.add(state.key);
@@ -1083,25 +1231,24 @@ export class MemoryEngine {
     }
     // A raw quote is indivisible. If any of its structured claims has been
     // superseded, expired, or is adapt-only, withhold the whole utterance.
-    const rows = this.#db
-      .prepare(
-        `SELECT id, recorded, keys_json, quote FROM mem_observations
+    this.#observationsQuery ??= this.#db.prepare(
+      `SELECT id, recorded, expires, keys_json, quote FROM mem_observations
       WHERE role=? AND subject=? AND recorded<=? AND expires>? AND recorded>?
       ORDER BY recorded DESC,id DESC LIMIT ?`,
-      )
-      .all(
-        role,
-        subject,
-        Math.min(at, asOf),
-        at,
-        at - this.#observationDays * day,
-        this.#observationLimit,
-      ) as (Pick<StateRow, 'id' | 'recorded' | 'quote'> & { keys_json: string })[];
-    const heads = groups.flat().filter((s) => s.kind !== 'episode');
+    );
+    const rows = this.#observationsQuery.all(
+      role,
+      subject,
+      Math.min(at, asOf),
+      at,
+      at - this.#observationDays * day,
+      this.#observationLimit,
+    ) as (Pick<StateRow, 'id' | 'recorded' | 'quote'> & { keys_json: string; expires: number })[];
+    let fields: { recorded: number; label: string }[] | undefined;
     const boundaries = this.#boundaryHeads(input);
-    return rows.flatMap((row) => {
+    const archive = rows.flatMap((row) => {
       const dialogue = row.keys_json === dialogueBinding;
-      if (dialogue && (purpose !== 'passage' || input.speaker !== subject)) return [];
+      if (dialogue && !view && !allowDialogue) return [];
       if (!inCurrentTopic(input, row)) return [];
       if (hostRoleLine.test(row.quote) || spokenAgreementSource(row.quote)) return [];
       if (boundaries.some((rule) => supersededByBoundary(row.quote, rule))) return [];
@@ -1120,18 +1267,17 @@ export class MemoryEngine {
               digest(['command-write', members, row.quote])));
       if (quoted) keys.length = 0;
       if (!keys.every((key) => byId.get(row.id)?.has(key.replace(/^past\//u, '')))) return [];
-      if (
-        !keys.length &&
-        !quoted &&
-        heads.some(
-          (s) =>
-            s.recorded > row.recorded &&
-            [s.key, ...(Object.hasOwn(aliasGroups, s.key) ? aliasGroups[s.key] : [])].some(
-              (label) => label.length >= 2 && normal(row.quote).includes(normal(label)),
-            ),
-        )
-      )
-        return [];
+      if (!keys.length && !quoted) {
+        const source = normal(row.quote);
+        fields ??= groups.flat().flatMap((s) =>
+          s.kind === 'episode'
+            ? []
+            : fieldNames(s.key)
+                .filter((label) => label.length >= 2)
+                .map((label) => ({ recorded: s.recorded, label: normal(label) })),
+        );
+        if (fields.some((s) => s.recorded > row.recorded && source.includes(s.label))) return [];
+      }
       const state = Object.freeze({
         key: observationKey(row.id),
         value: row.quote,
@@ -1144,6 +1290,20 @@ export class MemoryEngine {
       origins.set(state, origin);
       return [state];
     });
+    if (view && rows.length <= 512) {
+      const next = this.#db
+        .prepare(
+          'SELECT min(recorded) AS next FROM mem_observations WHERE role=? AND subject=? AND recorded>?',
+        )
+        .get(role, subject, at)!.next;
+      // Count even filtered rows. Their expiry may admit older rows under LIMIT.
+      const until = rows.reduce(
+        (end, row) => Math.min(end, row.expires, row.recorded + this.#observationDays * day),
+        Number(next ?? Infinity),
+      );
+      if (origin.revision === this.revision()) view.archive = { from: at, until, rows: archive };
+    }
+    return visible(archive);
   }
   candidates(input: MemoryRead) {
     return this.listStates(input);
@@ -1222,12 +1382,10 @@ export class MemoryEngine {
     });
   }
   recall(input: MemoryRead & { text: string }): MemoryDecision {
-    const text = string(input.text, 'text'),
-      query = terms(text);
+    const text = string(input.text, 'text');
     const boundary = this.boundaryDecision(input);
     if (boundary) return boundary;
     if (sensitiveBoundaryInput(text)) return decision('skip', 'no_usable_evidence');
-    const groups = this.#groups(input);
     const instruction =
       input.instruction ??
       text.match(
@@ -1240,6 +1398,7 @@ export class MemoryEngine {
         ? null
         : new Set(input.selection.keys.slice(0, 4).map((k) => keyFor(string(k, 'selected key'))));
     if (input.selection?.use === 'skip') return decision('skip', 'selector_abstained');
+    const groups = this.#groups(input, false, selected);
     const condition = !selected && input.asOf == null && beforeAmountCondition(text);
     if (condition) {
       const prior = previousConversationAmount(text, condition, this.listObservations(input));
@@ -1253,9 +1412,10 @@ export class MemoryEngine {
         };
       }
     }
+    const scoreRows = this.#scorer(groups, text);
     let ranked: { score: number; key: string; rows: StateRow[] }[] = [];
     const confirmed: typeof ranked = [];
-    for (const rows of groups) {
+    for (const [index, rows] of groups.entries()) {
       const key = rows[0].key;
       if (rows.some((r) => r.mode === 'adapt' && mentionsCueInsteadOfInvoking(text, r.cue)))
         continue;
@@ -1265,7 +1425,7 @@ export class MemoryEngine {
         reportsOrNegatesCue(text, rows)
       )
         continue;
-      const lexical = relevance(rows, text, query);
+      const lexical = scoreRows(rows, index);
       if (rows[0].kind !== 'episode' && lexical >= 0.6)
         confirmed.push({ score: lexical, key, rows });
       const literal = rows.every(
@@ -1357,11 +1517,7 @@ export class MemoryEngine {
       )
         hit.literalTrigger = true;
       if (!selected && /\p{Script=Han}/u.test(text)) {
-        const labels = [
-          key,
-          rows[0].cue,
-          ...(Object.hasOwn(aliasGroups, key) ? aliasGroups[key] : []),
-        ];
+        const labels = [...fieldNames(key), rows[0].cue];
         if (labels.some((label) => label.length >= 2 && normal(text).includes(normal(label))))
           hit.grounding = 'direct';
       }

@@ -27,6 +27,24 @@ test('a report of a failed call is usable, contact values and address requests r
     assert.equal(sensitiveBoundaryInput(line), true, line);
 });
 
+test('a recent incoming call can report a new appointment without disclosing contact information', () => {
+  const message = '店员刚来电话，送货改到周五下午了。';
+  assert.equal(isConversationSource(message), true);
+  for (const notice of [
+    '店员刚来电话，我记下了他的号一三·八一·二三·四五·六七·八。',
+    '店员刚来电话，送货改到周五下午了。联系他用三·八·二·五。',
+    '店员刚来电话，说回拨时要找张姐。',
+  ]) assert.equal(isConversationSource(notice), false, notice);
+  for (const tail of [
+    '联系电话在名片上。', '请给店员打个电话。', '请回拨。', '分机是六号。',
+    '号码是八一三。', '报了 1234。', '报了一二三四。', '报了１２３４。',
+  ]) {
+    const input = message + tail;
+    assert.equal(sensitiveBoundaryInput(input), true, tail);
+    assert.equal(isConversationSource(input), false, tail);
+  }
+});
+
 test('a sole attributed self-report may identify a recent activity only for its named speaker', () => {
   const rows = [
     { id: 'note', key: 'observation', at: 1000, value: '方琳：我正在整理上周采集的岩石标本。' },

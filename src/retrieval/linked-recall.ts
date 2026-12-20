@@ -14,19 +14,45 @@ import { revisionChain } from '../language/revision-chain.js';
 import { joinedLookup, joinedRule } from '../language/joined-rules.js';
 import { explicitFact } from '../language/explicit-facts.js';
 import { calculateEvidence } from '../language/derived-answer.js';
+import type { Recurrence } from '../language/duration-plan.js';
 import { ownerEvidence } from '../language/owner-evidence.js';
 import { connectedFact } from '../language/connected-facts.js';
+import { needsFreshCount } from '../language/quantity-plan.js';
 import { aliasAssignment } from '../language/alias-assignments.js';
 import { scopedAttribute } from '../language/scoped-attributes.js';
 
+// "Last time" is relative to the date of that statement, never the query.
+// Compare local calendar fields in UTC to avoid counting 23/25-hour days.
+function currentOccurrence(rule: Recurrence, evidence: Observation[], now: number) {
+  const source = evidence[rule.source];
+  if (!source) return false;
+  const written = new Date(source.at);
+  const today = new Date(now);
+  const localDay = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const { month, day, year, days } = rule;
+  let last = Date.UTC(year ?? written.getFullYear(), month - 1, day);
+  if (year === undefined && last > localDay(written))
+    last = Date.UTC(written.getFullYear() - 1, month - 1, day);
+  return last <= localDay(written) && localDay(today) <= last + days * 86400000;
+}
+
 // Relative words in an observation expire on the local calendar, including
 // between selecting a source and delivering an answer after midnight.
-function currentPeriod(value: string, then: number, now: number, sameWeek = false) {
+function currentPeriod(
+  value: string,
+  then: number,
+  now: number,
+  sameWeek = false,
+  sameDay = false,
+) {
   if (then > now) return false;
   const source = new Date(then),
     target = new Date(now);
   if (value.includes('今年') && source.getFullYear() !== target.getFullYear()) return false;
-  if (/[昨今][天晚夜早日]|^下次/u.test(value) && source.toDateString() !== target.toDateString())
+  if (
+    (sameDay || /[昨今明][天晚夜早日]|^下次/u.test(value)) &&
+    source.toDateString() !== target.toDateString()
+  )
     return false;
   if (
     /本月|这个?月/u.test(value) &&
@@ -75,6 +101,7 @@ export function linkedRecall(
         anchors?: string[];
         calculation?: string;
         scheduledMonth?: number;
+        recurrence?: Recurrence;
         sameWeek?: boolean;
         includeSince?: number;
       }
@@ -101,9 +128,19 @@ export function linkedRecall(
   if (!link || link === 'conflict') return link;
   if (
     ('calculation' in link || link.includeSince !== undefined || joinedLookup(text)) &&
-    ((link.scheduledMonth !== undefined &&
-      new Date(read.at).getMonth() + 1 > link.scheduledMonth) ||
-      link.evidence.some((row) => !currentPeriod(row.value, row.at, read.at, link.sameWeek)))
+    ((link.recurrence && !currentOccurrence(link.recurrence, link.evidence, read.at)) ||
+      (link.scheduledMonth !== undefined &&
+        new Date(read.at).getMonth() + 1 > link.scheduledMonth) ||
+      link.evidence.some(
+        (row) =>
+          !currentPeriod(
+            row.value,
+            row.at,
+            read.at,
+            link.sameWeek,
+            needsFreshCount(text, row.value),
+          ),
+      ))
   )
     return 'unavailable' as const;
   // Arithmetic needs a complete ledger. For a scoped pair check every
@@ -111,6 +148,7 @@ export function linkedRecall(
   const archive = engine.completeLookupSources(
     read,
     link.anchors ? { anchors: link.anchors, includeSince: link.includeSince } : undefined,
+    /多少|几|何时/u.test(text) ? link.evidence : undefined,
   );
   if (
     !archive ||

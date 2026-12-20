@@ -15,7 +15,7 @@ export declare function factualQuestion(text: string, dialogueQuestion?: boolean
  * 'text' is the original, 'quote' an exact contiguous extract. No source
  * identifiers or objects supplied by the caller can inject documents.
  */
-export declare function rankPassages({ engine, read, semantic, signal, excludedKeys, live, revision, }: PassageRequest): Promise<{
+export declare function rankPassages(request: PassageRequest): Promise<{
     key: any;
     id: any;
     at: any;
@@ -31,4 +31,5 @@ export declare function rankPassages({ engine, read, semantic, signal, excludedK
     quote: string;
     kind: string;
 }[]>;
+export declare function passageCollection(request: PassageRequest): (() => ReturnType<typeof rankPassages>) | undefined;
 export {};

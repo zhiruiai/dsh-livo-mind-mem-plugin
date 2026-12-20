@@ -4,6 +4,10 @@ export declare function chineseSpeakerTurn(text: string, quotedConditional?: boo
     body: string;
     asks: boolean;
 } | undefined;
+/** Automatic capture needs a stricter label than an explicit quotation.
+ * A named virtual assistant may appear in a dated exchange, never as an
+ * authenticated host role or as the only participant. */
+export declare function transcriptSpeaker(line: string, dated: boolean): string | undefined;
 /** A request to explain one particular utterance. Keep an explicit speaker
  * as an argument to be checked against the original label by the caller. */
 export declare function utteranceSummary(text: string): {

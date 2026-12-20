@@ -86,6 +86,73 @@ test('a fresh memory question can recover one verbatim span from the same model'
   assert.equal(await f.run(), '不知道。');
 });
 
+test('a choice, appointment or plan does not establish what finally happened', async () => {
+  for (const [ask, sources, extract, confirmed] of [
+    [
+      '书架最后漆成了什么颜色？',
+      ['给书架试了两种漆，一种浅紫，一种深蓝。', '书架已经装好了。'],
+      '浅紫',
+      '书架最后漆成了浅紫。',
+    ],
+    [
+      '我最后选了哪门课？',
+      ['我问了素描和油画两门课的学费。'],
+      '油画',
+      '我最后选了油画课。',
+    ],
+    [
+      '我是哪天去领的奖牌？',
+      ['通知上说周二能领奖牌。'],
+      '周二',
+      '我周二去领了奖牌。',
+    ],
+    [
+      '我最终把展览改到哪天了？',
+      ['展览原定周四。', '我后来调整了展览时间，周四有空去郊游了。'],
+      '周四',
+      '我把展览改到了周四。',
+    ],
+  ]) {
+    assert.equal(await fixture({ ask, sources, extract }).run(), '不知道。', ask);
+    assert.equal(await fixture({ ask, sources: [...sources, confirmed], extract }).run(), extract, ask);
+  }
+});
+
+test('the proposed span must answer the requested role, activity and scope', async () => {
+  for (const [ask, source, extract, confirmed] of [
+    ['我哥的书店叫什么？', '我哥开了家旧书店。', '旧书店', '我哥的书店叫旧书店。'],
+    ['我姐从前做什么工作？', '我哥从前是会计。', '会计', '我姐从前是会计。'],
+    ['我小姨跟谁学的刺绣？', '我给同事展示了刺绣。', '同事', '我小姨跟同事学的刺绣。'],
+    ['我用哪只手打球？', '我用右手拿勺子。', '右手', '我打球用右手。'],
+    ['我看网课开几倍速？', '我看电影开两倍速。', '两倍速', '我看网课开两倍速。'],
+    ['我书房的门朝哪边？', '我厨房的门朝南。', '朝南', '我书房的门朝南。'],
+    ['第二场比赛谁赢了？', '第一场比赛青队赢了。', '青队', '第二场比赛青队赢了。'],
+    ['谁先提出合租的？', '我和邻居一起合租。', '邻居', '邻居先提出合租。'],
+    ['我跟哪位师傅学雕刻？', '雕刻课上新师傅来了。', '新师傅', '我跟新师傅学雕刻。'],
+  ]) {
+    const distractor = fixture({ ask, sources: [source], extract });
+    assert.equal(await distractor.run(), '不知道。', ask);
+    const accepted = fixture({ ask, sources: [source, confirmed], extract });
+    assert.equal(await accepted.run(), extract, ask);
+    assert.equal(accepted.calls.length, 1, ask);
+  }
+});
+
+test('use the latest mention and honor a subsequent withdrawal of certainty', async () => {
+  const ask = '我最后选了哪种木料？';
+  const extract = '榉木';
+  for (const sources of [
+    ['我在木料店最后试了榉木，还是没决定。'],
+    ['我选的木料是榉木。', '这事还没定。'],
+    ['我在木料店只问了榉木的报价。'],
+  ])
+    assert.equal(await fixture({ ask, sources, extract }).run(), '不知道。', sources.join('/'));
+  const sources = ['我比较了榉木和橡木，最后我选了榉木。'];
+  assert.equal(await fixture({ ask, sources, extract }).run(), extract);
+  const explicit = ['我选的木料是榉木。'];
+  assert.equal(await fixture({ ask, sources: explicit, extract }).run(), extract);
+});
+
 test('a quoted span needs the right owner and the right clause, including a named distractor', async () => {
   const ask = '我自己的吉他是什么颜色？';
   for (const sources of [
@@ -146,6 +213,18 @@ test('incomplete decimals, grouped and signed quantities are unsafe standalone a
       extract,
     });
     assert.equal(await f.run(), '不知道。', value);
+  }
+});
+
+test('the second reader never receives attributed, credential or ambiguous quantity lookups', async () => {
+  for (const [ask, sources] of [
+    ['我家小狗叫什么？', ['林然：我家小狗叫欢欢。']],
+    ['我的 PIN 放哪里了？', ['我把信封放在餐桌上。']],
+    ['我的海报花了多少钱？', ['我买了一张海报。','我又花十五元配了个相框。']],
+  ]) {
+    const f = fixture({ask,sources});
+    assert.equal(await f.run(), '不知道。');
+    assert.equal(f.calls.length, 0, ask);
   }
 });
 
@@ -262,4 +341,61 @@ test('failure, cancellation, edits, incomplete or tool responses preserve the or
     assert.equal(await f.run(), '不知道。', String(mutate));
     assert.equal(f.calls.length, 1);
   }
+});
+
+test('a distance or seating limit cannot answer a duration or actual headcount', async () => {
+  const commute = {ask: '我骑车去单位要多久？', sources: ['我骑车到单位有六公里。', '我昨天换了车胎。']};
+  const count = {ask: '那次活动实际来了多少人？', sources: ['我订的大厅能坐八十人。', '我听说有人临时没来。']};
+  assert.equal(await fixture(commute).run('六公里'), '不知道。');
+  assert.equal(await fixture(count).run('八十人。'), '不知道。');
+  assert.equal(await fixture(commute).run('二十分钟。'), '二十分钟。');
+  const updated = {...count,sources:[count.sources[0], '我数了，实际来了八十人。']};
+  assert.equal(await fixture(updated).run('八十人。'), '八十人。');
+  const prior = fixture(count);
+  prior.req.messages.unshift({role:'assistant',content:[text('签到表上有八十人。')]});
+  assert.equal(await prior.run('八十人。'), '八十人。');
+});
+
+test('repeating a superseded value in an explanation does not reinstate it', async () => {
+  const opt = {ask:'我现在上班坐什么？', sources:['我上班原来坐地铁，后来改坐公交，因为地铁太挤。']};
+  assert.equal(await fixture({...opt,extract:'地铁'}).run(), '不知道。');
+  assert.equal(await fixture({...opt,extract:'公交'}).run(), '公交');
+});
+
+test('a single choice cannot be inferred from a pair of options or a different person’s answer', async () => {
+  const opts = [
+    { ask: '我在酒店一共住了几夜？', sources: ['我住的酒店在十八层。'], wrong: '十八层', right: '三夜' },
+    { ask: '我的故乡在哪儿？', sources: ['我问了队友，她的故乡在临沂。', '我常常想起故乡。'], wrong: '临沂', right: '南通' },
+    { ask: '我最终选了哪种乐器？', sources: ['我想学钢琴或者长笛。', '我试听了两堂乐器课。'], wrong: '钢琴或者长笛', right: '钢琴' },
+  ];
+  for (const {wrong, right, ...opt} of opts) {
+    assert.equal(await fixture(opt).run(wrong), '不知道。', opt.ask);
+    assert.equal(await fixture({...opt, extract:wrong}).run(), '不知道。', opt.ask);
+    assert.equal(await fixture(opt).run(right), right, opt.ask);
+  }
+  const own = {...opts[1], sources: ['她的故乡在临沂。', '我的故乡也在临沂。']};
+  assert.equal(await fixture(own).run('临沂'), '临沂');
+  const tied = {...opts[1], sources:['她的故乡在临沂。', '我和她的故乡是同一个地方。']};
+  assert.equal(await fixture(tied).run('临沂'), '临沂');
+  const prior = fixture(opts[1]);
+  prior.req.messages.unshift({role:'assistant',content:[text('你刚说故乡也是临沂。')]});
+  assert.equal(await prior.run('临沂'), '临沂');
+});
+
+test('the fallback reader must not copy operands, group totals or anonymous placeholders', async () => {
+  const cases = [
+    ['书法组交了几件作品？','两个小组一共交了二十件作品。','二十件','书法组交了二十件作品。'],
+    ['我得给谁打招呼？','我找到背包后，得跟失主打招呼。','失主',null],
+    ['我该问哪位队友？','两位队友都上场了，苏琪跑第一棒，陈峰跑第二棒。','苏琪','我应该问队友苏琪。'],
+  ];
+  for (const [ask,source,extract,confirmed] of cases) {
+    assert.equal(await fixture({ask,sources:[source],extract}).run(), '不知道。',ask);
+    if(confirmed) assert.equal(await fixture({ask,sources:[confirmed],extract}).run(), extract);
+  }
+  const opt = {ask:'我最少需要几箱牛奶？',sources:['还缺二十瓶牛奶。','每箱装六瓶牛奶。'],extract:'六'};
+  const f=fixture(opt);
+  assert.equal(await f.run(), '不知道。');
+  assert.equal(f.calls.length,0);
+  const group = {ask:'我这个月卖了几幅油画？',sources:['我这个月一共卖了三幅油画。'],extract:'三幅'};
+  assert.equal(await fixture(group).run(), '三幅');
 });

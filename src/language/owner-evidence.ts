@@ -4,6 +4,7 @@ type Field = {
   anchors: string[];
   assertion: RegExp;
   implicitChange: RegExp;
+  activity?: RegExp;
 };
 
 // Both the query and the assertion must name the user's own object or action.
@@ -20,20 +21,27 @@ function fieldFor(q: string): Field | undefined {
     );
   if (named && !unsafeNoun.test(named[1])) {
     const anchor = named[1];
+    const subject = /^[猫狗兔鸟鼠鱼龟犬]$/u.test(anchor) ? '小?' + anchor : anchor;
     const mine = '(?:家里?的?|我家里?的?|我自己的|我的|自己的)';
     return {
       anchors: [anchor],
+      activity: exact(
+        '[\\p{Script=Han}]{0,10}我(?:都会?|常常?|经常)?带着?' +
+          subject +
+          '(?:去|到)[\\p{Script=Han}]{1,18}',
+      ),
       assertion: exact(
         '(?:我给' +
           mine +
-          anchor +
-          '(?:取名|起名|命名)(?:为|叫|是)?|我(?:家里?的?|自己的|的)' +
-          anchor +
+          subject +
+          '(?:取名|起名|命名)(?:为|叫|是)?|我(?:家里?的?|自己的|的)(?:[这那][只台辆个条把本])?' +
+          subject +
           '(?:的?名字(?:是|叫)|叫(?:作|做)?))' +
-          noun,
+          noun +
+          '(?:[，,]每天都?(?:要|会)?去(?!.*[叫名称改换另错不])[\\p{Script=Han}]{1,16})?',
       ),
       implicitChange:
-        /改名|改叫|改称|重新取名|重新命名|不叫|名字变了|^(?:它|现在|后来|其实|目前|还是|已经|又)+叫/u,
+        /改名|改叫|改称|重新取名|重新命名|不叫|名字变了|(?:换|给它.{0,5}[取起改])了?.{0,5}(?:名|称呼|外号)|^(?:它|现在|以后|后来|其实|目前|还是|已经|又|都)+叫/u,
     };
   }
 
@@ -96,6 +104,14 @@ export function ownerEvidence<T extends { at: number; value: string }>(text: str
   for (const row of rows) {
     const s = row.value.trim().replace(/[。.]$/u, '');
     if (!field.anchors.some((a) => s.includes(a)) || s.replace(/[？?]$/u, '') === q || other(s))
+      continue;
+    if (field.activity?.test(s) && !/[名称叫换改错另]/u.test(s)) continue;
+    if (
+      field.activity &&
+      /^(?:今天|昨天|刚才|周末)?我给它换了[\p{Script=Han}]{2,8}$/u.test(s) &&
+      !/[名称叫改号字另错]/u.test(s) &&
+      !withdrawn.test(s)
+    )
       continue;
     const line = s.replace(/(?:“([\p{Script=Han}a-zA-Z0-9]{1,12})”)$/u, '$1');
     const answer = field.assertion.exec(line)?.slice(1).find(Boolean);

@@ -32,6 +32,7 @@ import {
   keyFor,
   MemoryEngine,
 } from '../memory/engine.js';
+import { hasDialogueLines, validDialogue } from '../memory/extraction.js';
 import type { MemoryFact, MemoryState } from '../memory/types.js';
 import { factsForWrite, selectMemory } from '../retrieval/selection.js';
 import type { TurnPlan } from '../retrieval/types.js';
@@ -196,12 +197,14 @@ export function apply(ctx: Context, config: Config = {}): void {
         const singleText =
           singleHuman && message.content.length === 1 && message.content[0].type === 'text';
         const imported = /^记忆导入对话\r?\n([\s\S]+)$/u.exec(text);
-        if (imported) {
-          if (privateArchive && singleText)
+        if (imported || hasDialogueLines(text)) {
+          // Use the same authenticated admission as explicit imports. Even
+          // rejected transcripts stay outside normal extraction and recency.
+          if (privateArchive && singleText && (imported || validDialogue(text, true)))
             staged.set(message.id, {
               kind: 'write',
               input,
-              dialogue: imported[1],
+              dialogue: imported?.[1] ?? text,
               observationReceipt: config.speakerWriteReceipts === true ? 'speaker' : undefined,
               speakerScope,
               signal,
@@ -411,16 +414,25 @@ export function apply(ctx: Context, config: Config = {}): void {
             };
           else if (context.action === 'missing') stillVisible = () => true;
         }
+        // Plain questions need not qualify as statements for the write path.
+        // Only complete, visible observations may be re-read after abstention.
         if (
           config.extractiveRecall === true &&
-          canConfirmObservation &&
+          !command &&
+          privateArchive &&
+          singleText &&
+          !sensitive &&
           context?.tentative &&
           !facts?.length &&
           !suppressedKeys.size &&
           !forgotAll &&
           (result.reason === 'mind_evidence' || result.reason === 'passage_recall') &&
           result.evidence.length &&
-          result.evidence.every((e) => !('excerpt' in e && e.excerpt) && e.sourceForm !== 'excerpt')
+          result.evidence.every(
+            (e) =>
+              e.sourceForm !== 'excerpt' &&
+              (!('excerpt' in e) || !e.excerpt || e.excerpt === e.text),
+          )
         ) {
           const selected = result.evidence.map((e) => ({ id: e.id, value: e.text, at: e.at }));
           allowExtract = true;

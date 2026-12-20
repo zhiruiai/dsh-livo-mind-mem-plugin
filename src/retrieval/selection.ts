@@ -23,7 +23,7 @@ import { offScene } from '../language/chinese.js';
 import { schedulePeriod } from '../language/chinese-factual-evidence.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
-import { factualQuestion, rankPassages } from './passage-recall.js';
+import { factualQuestion, passageCollection, rankPassages } from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
 import {
@@ -40,7 +40,7 @@ import { quotedDialogueSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { requiresPlan } from '../language/derived-answer.js';
-import { asksEndTime } from '../language/duration-plan.js';
+import { asksEndTime, asksStartTime } from '../language/duration-plan.js';
 import { linkedQuestion, linkedRecall } from './linked-recall.js';
 import { withdrawnSchedule } from '../language/revision-chain.js';
 import { namedItem } from '../language/scoped-attributes.js';
@@ -138,16 +138,9 @@ export async function selectMemory({
   suppressHistory ||= declinesHistory(read.text);
   const revision = engine.revision();
   const chinese = isChineseTurn(read.text);
-  const passage = async () => {
-    const passages = await rankPassages({
-      engine,
-      read,
-      semantic,
-      signal,
-      excludedKeys,
-      live,
-      revision,
-    });
+  const passageRequest = () => ({ engine, read, semantic, signal, excludedKeys, live, revision });
+  const passage = async (ranking: ReturnType<typeof rankPassages>) => {
+    const passages = await ranking;
     if (revision !== engine.revision()) return early(skipped);
     if (passages.length)
       return early({
@@ -199,21 +192,33 @@ export async function selectMemory({
     (search && /^(?:请)?(?:介绍|描述)(?:一下)?[\p{Script=Han}]{2,8}[？?。]?$/u.test(text));
   let initial: ReturnType<MemoryEngine['recall']> | undefined;
   if (lookup || linkQuestion || quoted) {
+    // Keep a fixed-time decision tied to its original scope across dialogue lookup.
+    const fixed = !live && !llm && !read.selection;
+    if (fixed && semantic)
+      read = {
+        ...read,
+        audience: [...read.audience],
+        conversationStart: read.conversationStart && { ...read.conversationStart },
+      };
     const query = live ? { ...read, at: Date.now() } : read;
     let originals: Observation[] | undefined;
     const sources = () => (originals ??= engine.listObservations(query));
     if (linkQuestion && /时间|日期|时刻/u.test(text) && withdrawnSchedule(text, sources()))
       return early(skipped);
     const local = engine.recall(query);
-    // Only a synchronous, fixed-time fallback can reuse the same result.
-    if (!live && !semantic && !llm && !read.selection) initial = local;
+    if (fixed) initial = local;
     if (lookup || linkQuestion) {
-      // A promoted start time can look like a direct answer to an end-time
-      // question. Keep an explicit finish, otherwise require both operands.
+      // One endpoint of an interval is not evidence for the other endpoint.
       const needPlan =
         linkQuestion &&
-        (requiresPlan(query.text) ||
-          (asksEndTime(query.text) && !local.evidence.some((e) => /结束|下课|散场/u.test(e.text))));
+        (requiresPlan(
+          query.text,
+          local.evidence.map((e) => e.text),
+        ) ||
+          (asksEndTime(query.text) &&
+            !local.evidence.some((e) => /结束|下课|散场/u.test(e.text))) ||
+          (asksStartTime(query.text) &&
+            !local.evidence.some((e) => /开始|开课|开场|开演/u.test(e.text))));
       // Consolidation can promote an item name to a direct field. Keep the
       // concise answer only when the original observation still agrees.
       const subject = namedItem(query.text);
@@ -442,7 +447,7 @@ export async function selectMemory({
         .listStates({ ...read, limit: 64 })
         .some((s) => s.kind !== 'episode' && (s.lexicalScore ?? 0) >= 0.6);
     if (local.action === 'skip' || local.kind === 'episode' || competingEpisodes) {
-      const match = await passage();
+      const match = await passage(rankPassages(passageRequest()));
       if (match) return match;
     }
   }
@@ -477,9 +482,9 @@ export async function selectMemory({
     revision === engine.revision()
   ) {
     const anchoredState = states.some((s) => s.kind !== 'episode' && (s.lexicalScore ?? 0) >= 0.6);
-    const sources = anchoredState ? [] : engine.listObservations(read, 'passage');
-    if (sources.length >= 12 || sources.some((s) => s.dialogue)) {
-      const local = engine.recall(read);
+    const rank = !anchoredState && passageCollection(passageRequest());
+    if (rank) {
+      const local = initial && revision === engine.revision() ? initial : engine.recall(read);
       if (
         local.grounding === 'direct' ||
         local.reason === 'current_instruction' ||
@@ -487,7 +492,7 @@ export async function selectMemory({
       )
         return early(local);
       passageAttempted = true;
-      const match = await passage();
+      const match = await passage(rank());
       if (match) return match;
     }
   }
@@ -581,7 +586,7 @@ export async function selectMemory({
       ? { keys: plan.keys, use: plan.use }
       : undefined;
   let result: RecallDecision =
-    initial && !selection && !passageAttempted && revision === engine.revision()
+    initial && !semantic && !selection && !passageAttempted && revision === engine.revision()
       ? initial
       : engine.recall({ ...query, selection });
   // A unique anchored attribute or an in-scene trigger remains independently

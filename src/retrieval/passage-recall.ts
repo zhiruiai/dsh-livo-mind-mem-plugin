@@ -99,9 +99,20 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
     !/(?:原话|说过什么|当时.{0,12}说的|约定的内容)/u.test(text)
   )
     return false;
+  // Third-person yes/no questions can ask about a reported interest, plan
+  // or event. Exclude requests to the listener and questions of permission.
+  const reported =
+    /吗[？?]$/u.test(text) &&
+    /.{2}(?:[是有在对过了还会想]|认为|觉得|打算|喜欢|记得|知道|期待|准备)/u.test(text) &&
+    !/[我你您咱]|请(?!问)|麻烦|能|[好行]吗|同意|准许|批准|答应|愿意|需要|建议|提醒|转发|分享|发送|发给|删除|上传|下载|执行|联系|^(?:打开|运行|安装|修改|清除)/u.test(
+      text,
+    );
   if (
     /[？?]$/u.test(text) &&
-    /怎么样|怎样|怎么.+的|为何|有何|哪方|有没有|[了过的]吗|关系是[？?]/u.test(text)
+    (reported ||
+      /怎么样|怎样|怎么.+的|为何|有何|哪[方场次本门道幅款]|有没有|[了过的]吗|关系是[？?]/u.test(
+        text,
+      ))
   ) {
     return (
       !declinesHistory(text) &&
@@ -144,7 +155,9 @@ function usable(row: Observation, excluded: ReadonlySet<string>, allowQuestion =
   // A genuine question can be retained for recollection. It is not an
   // assertion from which a factual answer can be read.
   if (!allowQuestion && /[?？]/u.test(row.value)) {
-    return /[^。！？.!?]{4,}[。.!！]/u.test(row.value.replace(/[^。！？.!?]*[?？]/gu, ''));
+    // Four characters immediately before a statement terminator suffice.
+    // A question mark cannot be part of that suffix.
+    return /[^。！？.!?]{4}[。.!！]/u.test(row.value);
   }
   return true;
 }
@@ -379,15 +392,40 @@ function relatedCalendarRows(rows: Observation[], question: string, at: number) 
  * 'text' is the original, 'quote' an exact contiguous extract. No source
  * identifiers or objects supplied by the caller can inject documents.
  */
-export async function rankPassages({
-  engine,
-  read,
-  semantic,
-  signal,
-  excludedKeys = new Set(),
-  live = false,
-  revision = engine.revision(),
-}: PassageRequest) {
+export function rankPassages(request: PassageRequest) {
+  return rankVisible(request);
+}
+
+// Keep the initial passage read private to this module. A caller can defer
+// ranking to check for a direct answer, but cannot supply its own documents.
+export function passageCollection(
+  request: PassageRequest,
+): (() => ReturnType<typeof rankPassages>) | undefined {
+  const { engine, read, live, revision = engine.revision() } = request;
+  const rows = engine.listObservations(read, 'passage');
+  if (rows.length < 12 && !rows.some((r) => r.dialogue)) return;
+  if (live) return () => rankPassages(request);
+  const scope = {
+    ...read,
+    audience: [...read.audience],
+    conversationStart: read.conversationStart && { ...read.conversationStart },
+  };
+  const snapshot = { ...request, read: scope, revision };
+  return () => rankVisible(snapshot, rows);
+}
+
+async function rankVisible(
+  {
+    engine,
+    read,
+    semantic,
+    signal,
+    excludedKeys = new Set(),
+    live = false,
+    revision = engine.revision(),
+  }: PassageRequest,
+  initial?: Observation[],
+) {
   signal?.throwIfAborted();
   if (
     !factualQuestion(read.text) ||
@@ -396,13 +434,13 @@ export async function rankPassages({
   )
     return [];
   const current = () => revision === engine.revision();
-  const visible = (): Observation[] => {
+  const visible = (snapshot?: Observation[]): Observation[] => {
     const scope = live ? { ...read, at: Date.now() } : read;
     if (!current() || engine.boundaryDecision(scope)) return [];
-    return engine.listObservations(scope, 'passage');
+    return snapshot ?? engine.listObservations(scope, 'passage');
   };
   const eligible = () => visible().filter((r) => usable(r, excludedKeys));
-  const observations = visible();
+  const observations = visible(initial);
   const rows = observations.filter((r) => usable(r, excludedKeys));
   if (!rows.length) return [];
   const related = relatedCalendarRows(
@@ -574,25 +612,31 @@ export async function rankPassages({
   return result;
 }
 
-// A question can carry its immediate reply, but the extra line cannot
-// boost its ranking. Preserve both speaker labels and original whitespace.
+// An addressed question can match its respondent's label. Never pool
+// topical words across turns. Keep both labels and original whitespace.
 function dialogueLine(text: string, terms: [string, number][]) {
   const lines = [...text.matchAll(/[^\r\n]+/gu)];
   let top = -1;
   let best: { line: string; quote: string } | undefined;
   for (const [i, turn] of lines.entries()) {
-    const line = turn[0].trim();
+    let line = turn[0].trim();
     if (line.length > 160 || !isDialogueTurn(line)) continue;
+    let quote = line;
+    const next = lines[i + 1];
+    if (/[?？]$/u.test(line) && next && isDialogueTurn(next[0].trim())) {
+      const pair = text.slice(turn.index, next.index + next[0].length).trim();
+      if (pair.length <= 160 && !/[?？]$/u.test(pair)) {
+        quote = pair;
+        const [respondent] = next[0].trim().split(/[:：]/u);
+        if (/[你您]/u.test(line) && respondent !== line.split(/[:：]/u)[0])
+          line += ' ' + respondent;
+      }
+    }
     const body = normalize(line);
     const score = terms.reduce((n, [term, weight]) => n + (body.includes(term) ? weight : 0), 0);
     if (score <= top) continue;
     top = score;
-    best = { line, quote: line };
-    const next = lines[i + 1];
-    if (/[?？]$/u.test(line) && next && isDialogueTurn(next[0].trim())) {
-      const pair = text.slice(turn.index, next.index + next[0].length).trim();
-      if (pair.length <= 160 && !/[?？]$/u.test(pair)) best.quote = pair;
-    }
+    best = { line, quote };
   }
   return best;
 }

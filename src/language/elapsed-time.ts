@@ -1,4 +1,5 @@
-import { slotClock } from './duration-plan.js';
+import { lengthOf, slotClock } from './duration-plan.js';
+import { exact } from './exact-number.js';
 
 // Only join endpoints of the same kind. An arrival at the station and
 // the start of an activity must never turn into a journey duration.
@@ -138,7 +139,20 @@ function boundTime(record: string, spec: Binding): Point | undefined {
   return { time, starts, day, location: context[1] };
 }
 
+const unitRequest = '(多久|多长时间|多少分钟|几分钟|几小时几分钟)';
+const openingHours = exact(
+  '([\\p{Script=Han}]{2,12}?)((?:周|星期|礼拜)[一二三四五六日天])全天(?:开放|营业)' + unitRequest,
+);
+const netHours = exact(
+  '(?:扣除|除去|去掉)(?:中场)?休息[，,](今天|昨天)([\\p{Script=Han}]{2,10}?)(?:实际|一共)(?:上了|持续了|用了)' +
+    unitRequest,
+);
+const overnightSleep = exact('我(?:这|那)一觉睡了' + unitRequest);
+const validName = (s: string) =>
+  !ambiguous.test(s) && !/[我你他她的和与]|昨天|今天|周[一二三四五六日天]/u.test(s);
+
 export function asksElapsed(q: string) {
+  if (openingHours.test(q) || netHours.test(q) || overnightSleep.test(q)) return true;
   const m = request.exec(q);
   if (!m) return false;
   if (binding(m)) return true;
@@ -182,7 +196,79 @@ function endpoint(text: string, [, event, from, to]: RegExpExecArray): Point | u
 export const wallTime = (n: number) =>
   [Math.floor(n / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
 
-export function elapsedPlan(q: string, lines: readonly [string, string]) {
+type Pair = readonly [string, string];
+function duration(minutes: number, unit: string, formula: string, anchor: string) {
+  if (minutes <= 0) return;
+  const hours = Math.floor(minutes / 60),
+    rest = minutes % 60;
+  const answer =
+    !hours || (unit.endsWith('分钟') && !unit.includes('小时'))
+      ? minutes + '分钟'
+      : hours + '小时' + (rest ? rest + '分钟' : '');
+  return { answer, calculation: formula + ' = ' + minutes + '分钟', anchors: [anchor] };
+}
+
+// Opening and closing alone cannot establish the absence of a lunch break.
+function continuousService([, place, date, unit]: RegExpExecArray, [a, b]: Pair) {
+  if (!validName(place)) return;
+  const tag = place + '(?:周|星期|礼拜)' + date.slice(-1).replace(/[天日]/u, '[天日]');
+  const first = exact('(?:我常去的|[这那]家)?' + tag + '(.{2,12})(?:开门|开馆|开始营业)');
+  const last = exact(
+    '(?:我常去的|[这那]家)?' +
+      tag +
+      '(?:中午不休息|中午不休|全天连续开放|中间不休息)[，,](.{2,12}?)才?(?:闭馆|关门|打烊|停止营业)',
+  );
+  const start = first.exec(a) ?? first.exec(b);
+  if (!start) return;
+  const end = last.exec(start.input === a ? b : a);
+  if (!end) return;
+  const from = slotClock(start[1]),
+    to = slotClock(end[1]);
+  if (from === undefined || to === undefined) return;
+  const result = duration(to - from, unit, wallTime(to) + ' − ' + wallTime(from), place);
+  if (result) return { ...result, sameWeek: true };
+}
+
+function excludingBreak([, date, event, unit]: RegExpExecArray, [a, b]: Pair) {
+  if (!validName(event)) return;
+  const gross = exact(
+    date +
+      event +
+      '(?:从开始到结束)?(?:一共|总共|共计)是?(.{2,14})[，,](?:算上|包含|包括)了?(?:中场)?休息',
+  );
+  const pause = exact(date + event + '(?:中间)?只休息了一次[，,]休息了(.{2,14})');
+  const span = gross.exec(a) ?? gross.exec(b);
+  if (!span) return;
+  const rest = pause.exec(span.input === a ? b : a);
+  if (!rest) return;
+  const total = lengthOf(span[1]),
+    excluded = lengthOf(rest[1]);
+  if (!total || total > 1440 || !excluded) return;
+  return duration(total - excluded, unit, total + '分钟 − ' + excluded + '分钟', event);
+}
+
+// An alarm is a waking time only if the speaker explicitly woke immediately.
+function sleepInterval(unit: string, [a, b]: Pair) {
+  const night = /^昨晚我在?(.{2,12}?)就?(?:入睡|睡着)了[，,](?:半夜|中途|整夜)(?:一次也)?没醒过?$/u;
+  const morning =
+    /^今早(?:我在?(.{2,12})醒了|闹钟在(.{2,12})响起[，,]我(?:听到第一声就|立刻|马上)醒了)$/u;
+  const start = night.exec(a) ?? night.exec(b);
+  if (!start) return;
+  const end = morning.exec(start.input === a ? b : a);
+  if (!end) return;
+  const from = slotClock('晚上' + start[1]),
+    to = slotClock('早上' + (end[1] || end[2]));
+  if (from === undefined || to === undefined) return;
+  return duration(1440 + to - from, unit, '次日' + wallTime(to) + ' − ' + wallTime(from), '昨晚');
+}
+
+export function elapsedPlan(q: string, lines: Pair) {
+  const service = openingHours.exec(q);
+  if (service) return continuousService(service, lines);
+  const net = netHours.exec(q);
+  if (net) return excludingBreak(net, lines);
+  const sleep = overnightSleep.exec(q);
+  if (sleep) return sleepInterval(sleep[1], lines);
   const m = request.exec(q);
   if (!m || ambiguous.test(q)) return;
   const unit = m[4];
@@ -194,16 +280,6 @@ export function elapsedPlan(q: string, lines: readonly [string, string]) {
   const overnight = end.day === 'next' || (start.day === 'yesterday' && end.day === 'today');
   if (start.day === 'next' || (!overnight && start.day !== end.day)) return;
   const minutes = end.time - start.time + (overnight ? 1440 : 0);
-  if (minutes <= 0) return;
-  const hours = Math.floor(minutes / 60),
-    rest = minutes % 60;
-  const answer =
-    !hours || (unit.endsWith('分钟') && !unit.includes('小时'))
-      ? minutes + '分钟'
-      : hours + '小时' + (rest ? rest + '分钟' : '');
-  return {
-    answer,
-    calculation: `${overnight ? '次日' : ''}${wallTime(end.time)} − ${wallTime(start.time)} = ${minutes}分钟`,
-    anchors: [spec?.item ?? m[1]],
-  };
+  const formula = (overnight ? '次日' : '') + wallTime(end.time) + ' − ' + wallTime(start.time);
+  return duration(minutes, unit, formula, spec?.item ?? m[1]);
 }

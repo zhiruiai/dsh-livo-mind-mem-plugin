@@ -19,32 +19,164 @@ const request = exact(
 // Require the same outing and fee on both receipts. A booking length is
 // not the group size, and an uneven split needs a rounding agreement.
 const shareRequest =
-  /^(?:这次|这回|本次)([\p{Script=Han}]{2,8}?)的([\p{Script=Han}]{1,7}费)[，,]?(?:我|每人|每个人)(?:应该|该|要|得)?(?:分摊|出|付|承担|摊)(?:多少(?:钱|元|块钱?)|几元)$/u;
+  /^(?:这次|这回|本次|去)([\p{Script=Han}]{2,8}?)的([\p{Script=Han}]{1,7}费)[，,]?(?:我|每人|每个人)(?:应该|该|要|得)?(?:分摊|出|付|承担|摊)(?:多少(?:钱|元|块钱?)|几元)$/u;
 export const asksShare = (q: string) => shareRequest.test(q);
+
+// A sum names both charges and the outing. Neither a bare price nor an
+// unassigned group expense establishes that the speaker actually paid it.
+const sumRequest =
+  /^([\p{Script=Han}]{2,8}?)(?:加上|和)([\p{Script=Han}]{2,8})[，,]我(?:这次|这回|本次)([\p{Script=Han}]{2,8}?)(?:一共|总共|合计)(垫|付|花)了多少(?:钱|元|块钱?)$/u;
+const projectRequest =
+  /^这[张本份项场次套件个部]([\p{Script=Han}]{2,10})[，,]?我(?:一共|总共|合计)垫(?:付)?了多少(?:钱|元|块钱?)$/u;
+const shoppingRequest =
+  /^(?:周|星期|礼拜)([一二三四五六日天])的([\p{Script=Han}]{2,8}?)(?:加上|和)([\p{Script=Han}]{2,8}?)(?:一共|总共|合计|共)花了多少(?:钱|元|块钱?)$/u;
+const discountRequest =
+  /^我(办|买|办理|购买)这([张本件套个部双台])([\p{Script=Han}]{2,10}?)打?折后(?:要付|应付|实付|得付|付)多少(?:钱|元|块钱?)$/u;
+export const asksCostSum = (q: string) =>
+  [sumRequest, projectRequest, shoppingRequest, discountRequest].some((pattern) => pattern.test(q));
+const invalidCharge = (s: string) =>
+  invalid.test(s) || /[不没未退含扣减总]|上次|估计|计划|折扣|打算/u.test(s);
+
+function sum(left: number, right: number, ...anchors: string[]) {
+  if (!left || !right) return;
+  return {
+    answer: left + right + '元',
+    anchors,
+    calculation: left + ' + ' + right + ' = ' + (left + right),
+  };
+}
+
+// A short project name can identify a purchase plus a separate service fee.
+// Both receipts must name exactly the same project and explicitly bind the payer.
+const label = '([\\p{Script=Han}]{2,12})';
+const purchase = exact(
+  '(?:制作|做|筹备|准备)' +
+    label +
+    '花了' +
+    money +
+    '买了?' +
+    label +
+    '[，,]先?(?:拿|用)我(?:自己)?的钱垫的',
+);
+const fee = exact(label + '的' + label + '费' + money + '也是我(?:出|垫|付)的');
+function projectSum(question: string, a: string, b: string) {
+  const subject = projectRequest.exec(question)?.[1];
+  if (!subject) return;
+  const item = purchase.exec(a),
+    service = fee.exec(b);
+  if (!item || !service || item[1] !== service[1] || !item[1].endsWith(subject)) return;
+  if (
+    [item[1], item[3], service[2]].some(invalidCharge) ||
+    // Purchase summaries can describe the first receipt under a broader name.
+    /买|购|材料|物料|原料/u.test(service[2]) ||
+    item[3].includes(service[2]) ||
+    service[2].includes(item[3])
+  )
+    return;
+  return sum(positiveInteger(item[2]), positiveInteger(service[3]), subject);
+}
+
+function discountedCost(question: string, a: string, b: string) {
+  const m = discountRequest.exec(question);
+  if (!m || invalidCharge(m[3])) return;
+  const [, verb, unit, item] = m;
+  // The question may shorten a product name. Both records must agree on
+  // the full label, including any qualifier, before applying a rate.
+  const price = exact(
+    String.raw`我(?:看中|相中|选中)的[那这]${unit}([\p{Script=Han}]{0,6}${item})原价(?:是|为)?${money}`,
+  );
+  const list = price.exec(a) ?? price.exec(b);
+  if (!list || invalidCharge(list[1]) || /非|限|除|仅|其余|别家|另一/u.test(list[1])) return;
+  const offer = exact(
+    `(?:店家|商家|店员|老板)说我${verb}${list[1]}可以按原价打([一二三四五六七八九1-9])折`,
+  );
+  const yuan = positiveInteger(list[2]);
+  const rate = positiveInteger(offer.exec(list.input === a ? b : a)?.[1] ?? '');
+  if (!yuan || !rate || (yuan * rate) % 10) return;
+  const paid = (yuan * rate) / 10;
+  const calculation = `${yuan} × ${rate} ÷ 10 = ${paid}`;
+  return { answer: paid + '元', anchors: [item], calculation };
+}
+
+function shoppingSum(question: string, a: string, b: string) {
+  const m = shoppingRequest.exec(question);
+  if (!m) return;
+  const [, day, first, second] = m;
+  if (first.includes(second) || second.includes(first) || [first, second].some(invalidCharge))
+    return;
+  const weekday = '(?:周|星期|礼拜)' + (/[日天]/u.test(day) ? '[日天]' : day);
+  const context = weekday + '我(?:在([\\p{Script=Han}]{1,6}[店市场馆铺房坊]))?还?(?:买|订购?)了';
+  const charge = (line: string, item: string) =>
+    exact(`${context}(?:(?:一?个)?小?${item}[，,]花了${money}|${money}的小?${item})`).exec(line);
+  const direct = charge(a, first);
+  const left = direct ?? charge(a, second);
+  const right = charge(b, direct ? second : first);
+  if (!left || !right || left[1] !== right[1] || invalidCharge(left[1] ?? '')) return;
+  const amount = (record: RegExpExecArray) => positiveInteger(record[2] ?? record[3]);
+  const total = sum(amount(left), amount(right), first, second);
+  if (total) return { ...total, sameWeek: true };
+}
+
+function costSum(question: string, [a, b]: readonly [string, string]) {
+  const m = sumRequest.exec(question);
+  if (!m)
+    return (
+      projectSum(question, a, b) ?? shoppingSum(question, a, b) ?? discountedCost(question, a, b)
+    );
+  const [, first, second, event, action] = m;
+  if (
+    first.includes(second) ||
+    second.includes(first) ||
+    [event, first, second].some(invalidCharge)
+  )
+    return;
+  const scope = '(?:这次|这回|本次)';
+  const paid = '我(?:替大家|帮大家)?(?:先|也|又)?' + action + '了';
+  const charge = (line: string, item: string) => {
+    const label = item + (/[费钱]$/u.test(item) ? '' : '钱?');
+    const topic = scope + event;
+    const record = exact(
+      `(?:${topic}${paid}${money}的${label}|${topic}的?${label}${paid}${money})`,
+    ).exec(line);
+    if (record) return positiveInteger(record[1] ?? record[2]);
+    if (line !== b) return 0;
+    const debit = exact(`${scope}?${event}的${label}${money}也从我(?:这儿|这里|这边|的卡里)扣了`);
+    return positiveInteger(debit.exec(line)?.[1] ?? '');
+  };
+  const direct = charge(a, first);
+  const left = direct || charge(a, second);
+  const right = charge(b, direct ? second : first);
+  return sum(left, right, event);
+}
 
 function share(question: string, lines: readonly [string, string]) {
   const m = shareRequest.exec(question);
-  if (!m || invalid.test(m[1] + m[2])) return;
+  if (!m || invalidCharge(m[1] + m[2])) return;
   const [, event, fee] = m;
-  const topic = '(?:这次|这回|本次)' + event;
+  const outing = question.startsWith('去');
+  const topic = (outing ? '(?:这趟|本次|这次)?去' : '(?:这次|这回|本次)') + event;
   const cost = exact(
     topic +
-      '(?:订了[一二两三四五六七八九十\\d]{1,2}[晚天间辆])?[，,]?的?' +
+      (outing ? '(?:那次)?的' : '(?:订了[一二两三四五六七八九十\\d]{1,2}[晚天间辆])?[，,]?的?') +
       fee +
-      '(?:总共|一共|合计|总计|共)(?:是|为|花了)?' +
+      '(?:总共|一共|合计|总计|共|(?:最后|最终)?结算)(?:是|为|花了)?' +
       money,
+  );
+  const party = '(俩|[一二两三四五六七八九十\\d]{1,3}个?人)';
+  const even = '(?:平摊|均摊|均分)';
+  const headcount = exact(
+    `${topic}我们(?:一共|总共|共)${party}[，,](?:说好|商量好|约好)了?${even}${fee}`,
   );
   const agreement = exact(
     '(?:我(?:和|跟|与)[\\p{Script=Han}]{2,4}(?:说好|商量好|约好)了[，,])?' +
-      topic +
-      '的?' +
-      fee +
-      '[，,]?由?我(?:们)?(俩|[一二两三四五六七八九十\\d]{1,3}个?人)(?:一起)?(?:平摊|均摊|均分)(?:[，,][\\p{Script=Han}]{1,4}各自带)?',
+      `${topic}的?${fee}[，,]?由?我(?:们)?${party}(?:一起)?${even}` +
+      '(?:[，,][\\p{Script=Han}]{1,4}各自带)?',
   );
   const [a, b] = lines;
   const receipt = cost.exec(a) ?? cost.exec(b);
   if (!receipt) return;
-  const split = agreement.exec(receipt.input === a ? b : a);
+  const other = receipt.input === a ? b : a;
+  const split = headcount.exec(other) ?? agreement.exec(other);
   if (!split || /(?:没有|别|不|没|未|他和|她和|无须|不用)/u.test(split.input)) return;
   const left = positiveInteger(receipt[1]);
   const right = split[1] === '俩' ? 2 : positiveInteger(split[1].replace(/个?人$/u, ''));
@@ -54,7 +186,7 @@ function share(question: string, lines: readonly [string, string]) {
 
 export function budgetPlan(question: string, [cap, total]: readonly [string, string]) {
   const q = request.exec(question);
-  if (!q) return share(question, [cap, total]);
+  if (!q) return share(question, [cap, total]) ?? costSum(question, [cap, total]);
   if (invalid.test(q[2])) return;
   const [, when, category] = q;
   const [period, frequency] = periods.find(([p]) => exact(p).test(when))!;
