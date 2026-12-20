@@ -1,0 +1,91 @@
+{
+  "node": "v24.18.0",
+  "host": "0.2.2-rc.5",
+  "plugin": "0.13.0-rc.44",
+  "archiveSha256": "318c1d12f7fa5941b77df03d219f2da51d663cbecddc42ede66803bbd5a69396",
+  "model": "qwen-1.5b",
+  "reader": "http://127.0.0.1:19947/v1",
+  "scenario": "scope",
+  "turns": [
+    {
+      "name": "room-first",
+      "prompt": "客厅的空调19:00启动。",
+      "reply": "我不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "room-second",
+      "prompt": "卧室的空调21:00关机。",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "room-before",
+      "prompt": "空调一共运行了多久？",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 3,
+      "states": 2
+    },
+    {
+      "name": "room-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s).",
+      "observations": 0,
+      "states": 0
+    },
+    {
+      "name": "day-first",
+      "prompt": "我昨天晚上七点打开空调。",
+      "reply": "我知道了。我昨天晚上七点打开空调。",
+      "memory": "",
+      "outputTokens": 12,
+      "observations": 1,
+      "states": 1
+    },
+    {
+      "name": "day-second",
+      "prompt": "我昨天晚上九点关掉空调。",
+      "reply": "我知道了。我昨天晚上九点关掉了空调。",
+      "memory": "",
+      "outputTokens": 13,
+      "observations": 2,
+      "states": 2
+    },
+    {
+      "name": "day-before",
+      "prompt": "今天空调一共运行了多久？",
+      "reply": "不知道。",
+      "memory": "",
+      "outputTokens": 3,
+      "observations": 3,
+      "states": 2
+    },
+    {
+      "name": "day-erase",
+      "prompt": "/mindmem forget all",
+      "reply": "Erased 3 memory record(s).",
+      "observations": 0,
+      "states": 0
+    }
+  ],
+  "checks": {
+    "room.independentSessions": true,
+    "room.bothWritten": true,
+    "room.erased": true,
+    "room.noInjection": true,
+    "room.abstained": true,
+    "day.independentSessions": true,
+    "day.bothWritten": true,
+    "day.erased": true,
+    "day.noInjection": true,
+    "day.abstained": true
+  }
+}

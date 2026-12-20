@@ -42,21 +42,28 @@ function chinese(rc, mode) {
   verifyCounts(data);
   return data;
 }
-for (const rc of [36, 37]) chinese(rc, 'auto');
-chinese(36, 'explicit');
-const imported = chinese(37, 'explicit');
-for (const rc of [38, 42, 43]) {
-  const retest = chinese(rc, 'explicit');
-  assert.equal(retest.arms.candidate.rows_sha256, imported.arms.candidate.rows_sha256);
-  assert.deepEqual(retest.overall, imported.overall);
-  assert.deepEqual(retest.sections, imported.sections);
+function verifyReplays(mode, versions) {
+  chinese(36, mode);
+  const base = chinese(37, mode);
+  for (const rc of versions) {
+    const result = chinese(rc, mode);
+    assert.equal(result.arms.candidate.rows_sha256, base.arms.candidate.rows_sha256);
+    assert.deepEqual(result.overall, base.overall);
+    assert.deepEqual(result.sections, base.sections);
+  }
+  return base;
 }
+verifyReplays('auto', [44]);
+const imported = verifyReplays('explicit', [38, 42, 43, 44]);
 function verifyCounts(data) {
   const sections = Object.values(data.sections);
   assert.equal(
     sections.reduce((n, r) => n + r.questions, 0),
     data.overall.questions,
   );
+  const observed = data.overall.candidate_observed_reference;
+  assert.equal(observed, sections.reduce((n, r) => n + r.candidate_observed_reference, 0));
+  assert(data.overall.hit_at_2.candidate <= observed && observed <= data.overall.questions);
   for (const arm of ['candidate', 'mem0']) {
     const transport = data.arms[arm].transport;
     assert.equal(transport.non2xx + transport.fetchErrors + transport.bodyErrors, 0);

@@ -1,15 +1,15 @@
 # 记忆质量与宿主验证
 
-## RC41 至 RC43 · 中文计时、数量和证据复核
+## RC41 至 RC44 · 中文计时、数量和证据复核
 
 | 检查范围 | 实测结果 | 可复核的记录 |
 | --- | --- | --- |
-| 公开检索 | RC43 显式导入，中文 8,593 题首条命中 61.57%，前两条命中 72.01%。Mem0 OSS 原文写入为 50.39% 和 70.62% | [RC42 与 RC43 全量回归](bench/perltqa-rc43/README.md) |
+| 公开检索 | 中文 8,593 题首条与前两条命中率，RC44 自动写入为 51.62% 和 55.51%，显式导入为 61.57% 和 72.01%，Mem0 OSS 原文写入为 50.39% 和 70.62% | [RC42 至 RC44 全量回归](bench/perltqa-rc43/README.md) |
 | 真实 DSH 新题首答 | RC41、RC40、Mem0 自动抽取均为 0/12。RC41 同时拿到两条完整记录的题有 9 道 | [第十八轮冻结协议与结果](bench/desktop-core-v18/README.md) |
-| 已知题回放 | 第十七轮 RC41 为 7/12。第十八轮 RC42 为 2/12，RC43 为 2/12 | [改进与失分](bench/desktop-core-validation/RC41.md) |
-| 不同地点与不同日期 | RC42 两次误答 2 小时。RC43 两次均无引文且拒答 | [RC42](bench/desktop-core-validation/rc42-scope.json) · [RC43](bench/desktop-core-validation/rc43-scope.json) |
-| 清空隔离测试库 | RC43 算出 145 分钟、165 分钟和 5 个纸箱。清空后再问三次均无注入且拒答 | [计时](bench/desktop-core-validation/rc43-elapsed.json) · [装箱](bench/desktop-core-validation/rc43-capacity.json) |
-| 宿主兼容与指定行为 | RC43 在两版 DSH 上通过 12/12 组、104/104 步 | [原始验收](bench/desktop-core-validation/rc43-matrix.json) |
+| 已知题回放 | 第十七轮 RC41 为 7/12。第十八轮 RC42 和 RC43 均为 2/12，RC44 为 3/12 | [改进与失分](bench/desktop-core-validation/RC41.md) |
+| 不同地点与不同日期 | RC42 两次误答 2 小时。RC43 和 RC44 均不引用无关记录，两次都拒答 | [RC42](bench/desktop-core-validation/rc42-scope.json) · [RC44](bench/desktop-core-validation/rc44-scope.json) |
+| 清空隔离测试库 | RC44 算出 145 分钟、165 分钟和 5 个纸箱。清空后再问三次均无注入且拒答 | [计时](bench/desktop-core-validation/rc44-elapsed.json) · [装箱](bench/desktop-core-validation/rc44-capacity.json) |
+| 宿主兼容与指定行为 | RC44 在两版 DSH 上通过 12/12 组、104/104 步 | [原始验收](bench/desktop-core-validation/rc44-matrix.json) |
 
 两轮自建题各 12 道，开发回放单列，首测不重跑。公开检索和新题首答使用的 Mem0 写入模式不同。检索优势尚未在真实 DSH 新题最终回答中得到稳定验证。
 

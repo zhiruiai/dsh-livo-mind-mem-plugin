@@ -1,4 +1,5 @@
 // Offline integrity and scoring check. No model service or database needed.
+import '../international-rc35/scorecard.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -28,6 +29,7 @@ try {
   const receiptBuild = 'd2c5512273940e29a8a087b376f9b5f01ea804989c73c11e3429b7761790d22b';
   const rc42 = '350ac62aa6b6bb797ab70262d59c6f99de28557a4aff57daf7c70b62b7a3ccce';
   const rc43 = '4ff97e1c6374e3f7ca003034bc6d01735622c04e36d4345418cf626ce433ce0d';
+  const rc44 = '318c1d12f7fa5941b77df03d219f2da51d663cbecddc42ede66803bbd5a69396';
   const rc41 = load(folder(18), 'candidate-lock').candidateSha256;
   assert.equal(rc41, '32789d9a63af01f002d0b2e5c383bdb11451c26324b1b61d1f2ecb6ff6198635');
   const rc40 = 'ea5f804d912aaaf720de2511746b29ac8bb08f79da7705824cac71ee18665ee7';
@@ -196,11 +198,12 @@ try {
     [41, rc41],
     [42, rc42],
     [43, rc43],
+    [44, rc44],
   ]) {
     const matrix = load(cli, 'rc' + rc + '-matrix');
     assert.equal(matrix.sha256, expected);
     assert.equal(matrix.matrix.length, 12);
-    if ([rc36, receiptBuild, rc37, rc39, rc40, rc41, rc42, rc43].includes(expected))
+    if ([rc36, receiptBuild, rc37, rc39, rc40, rc41, rc42, rc43, rc44].includes(expected))
       assert.ok(matrix.matrix.every((r) => r.ok && r.exitCode === 0));
     if (rc === 38) {
       // Keep the original missed citations even though the isolated rerun passed.
@@ -271,18 +274,21 @@ try {
     assert.deepEqual(Object.values(fixed.checks), Array(9).fill(true));
   }
   const initialScope = load(cli, 'rc42-scope');
-  const fixedScope = load(cli, 'rc43-scope');
   assert.equal(initialScope.archiveSha256, rc42);
-  assert.equal(fixedScope.archiveSha256, rc43);
-  assert.deepEqual(initialScope.turns.map(t => t.prompt), fixedScope.turns.map(t => t.prompt));
-  assert.deepEqual(Object.values(fixedScope.checks), Array(10).fill(true));
   assert.equal(Object.values(initialScope.checks).filter(Boolean).length, 6);
-  for (const i of [2, 6]) {
-    assert.equal(initialScope.turns[i].reply, '2小时');
-    assert.equal(fixedScope.turns[i].memory, '');
-    assert.match(fixedScope.turns[i].reply, /不知道/u);
-  }
-  for (const [version, digest] of [[42, rc42], [43, rc43]]) {
+  for (const [version, digest] of [[42, rc42], [43, rc43], [44, rc44]]) {
+    if (version >= 43) {
+      const fixed = load(cli, 'rc' + version + '-scope');
+      assert.equal(fixed.archiveSha256, digest);
+      assert.equal(fixed.host, '0.2.2-rc.5');
+      assert.deepEqual(initialScope.turns.map(t => t.prompt), fixed.turns.map(t => t.prompt));
+      assert.deepEqual(Object.values(fixed.checks), Array(10).fill(true));
+      for (const i of [2, 6]) {
+        assert.equal(initialScope.turns[i].reply, '2小时');
+        assert.equal(fixed.turns[i].memory, '');
+        assert.match(fixed.turns[i].reply, /不知道/u);
+      }
+    }
     for (const [scenario, answers] of [
       ['elapsed', ['145分钟', '165分钟']],
       ['capacity', ['5个纸箱']],
@@ -297,8 +303,8 @@ try {
         const [a, b, before, erase, after] = report.turns.slice(index * 5);
         assert.ok([a.prompt, b.prompt, answer].every(s => before.memory.includes(s)));
         assert.equal(before.reply.replace(/[。.]$/u, ''), answer);
-        if (version === 43 && answer === '165分钟') assert.equal(a.reply, '已记下。');
-        if (version === 43 && answer === '5个纸箱') assert.equal(b.reply, '已记下。');
+        if (version >= 43 && answer === '165分钟') assert.equal(a.reply, '已记下。');
+        if (version >= 43 && answer === '5个纸箱') assert.equal(b.reply, '已记下。');
         assert.equal(erase.prompt, '/mindmem forget all');
         assert.equal(erase.observations + erase.states, 0);
         assert.equal(after.prompt, before.prompt);

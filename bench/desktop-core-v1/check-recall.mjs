@@ -98,6 +98,8 @@ for (const suite of [9, 10, 11, 12, 13, 14, 15, 16, 17, 18]) {
       '350ac62aa6b6bb797ab70262d59c6f99de28557a4aff57daf7c70b62b7a3ccce']);
     runs.push(['development', 'desktop-core-validation/rc43-v18-development',
       '4ff97e1c6374e3f7ca003034bc6d01735622c04e36d4345418cf626ce433ce0d']);
+    runs.push(['development', 'desktop-core-validation/rc44-v18-development',
+      '318c1d12f7fa5941b77df03d219f2da51d663cbecddc42ede66803bbd5a69396']);
   }
   for (const [arm, name, expected] of runs) {
     const report = await load(name);

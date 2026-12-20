@@ -19,23 +19,23 @@
 > **另一次聊天**　我取回行李时看了下时间，已经是 16:53 了。<br>
 > **再开新会话**　行李从寄存到取回一共用了多少分钟？　→　**165 分钟**
 
-[查看原话、算式与清空后的回答](bench/desktop-core-validation/rc43-elapsed.json)　·　[用三条命令复现](#试试跨会话计算)　·　[导入带署名的对话](#导入一段有署名的对话)
+[查看原话、算式与清空后的回答](bench/desktop-core-validation/rc44-elapsed.json)　·　[用三条命令复现](#试试跨会话计算)　·　[导入带署名的对话](#导入一段有署名的对话)
 
 建议先在个人桌面的独立 profile 试用。涉及金额、授权或实际操作时，请核对原始记录。[部署与恢复](OPERATIONS.md)
 
 ## 公开测评
 
-[PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 覆盖 32 人的 8,593 道中文题，本次全部计分。显式导入对话后，RC43 第一条检索结果命中参考来源 **5,291 次（61.57%）**，允许看前两条时命中 **6,188 次（72.01%）**。这里衡量能否找到原始记录，回答质量见[下方首答实测](#真实问答表现)。
+[PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 覆盖 32 人的 8,593 道中文题，本次全部计分。显式导入对话后，RC44 第一条检索结果命中参考来源 **5,291 次（61.57%）**，允许看前两条时命中 **6,188 次（72.01%）**。这里衡量能否找到原始记录，回答质量见[下方首答实测](#真实问答表现)。
 
-[RC42 与 RC43 显式导入复测](bench/perltqa-rc43/README.md)与下图 RC37 中文结果逐题一致。自动写入和英文检索沿用 RC37 实测。
+[两种写入方式都用 RC44 重新测过](bench/perltqa-rc43/README.md)，中文检索排名与 RC37 逐题一致。图中英文检索沿用 RC37 实测。
 
 ![MindMem RC37 与 Mem0 OSS 检索对比，中文采用显式导入，英文按原话写入](docs/benchmarks-rc37.svg)
 
 ### 中文记忆的变化来自哪里？
 
-普通聊天沿用自动写入。显式导入时，插件根据原始文件中的对话标记保留带署名的记录。支持中文时间标题后，671 段非空对话中可保存的数量从 **408 段增至 546 段**。检索只接收问题正文，未入库的来源对应题目仍计入分母。
+普通聊天会筛选值得保留的事实。显式导入则按说话人保留整段记录。以这 671 段非空对话为例，RC36 显式导入了 408 段，支持中文时间标题后能导入 546 段。检索时只输入问题正文，来源未入库的题仍计分。
 
-| 中文记忆检索 | 题量 | RC37 自动写入 | RC43 显式导入 | Mem0 OSS |
+| 中文记忆检索 | 题量 | RC44 自动写入 | RC44 显式导入 | Mem0 OSS |
 | --- | ---: | ---: | ---: | ---: |
 | 全部 · 首条命中 | 8,593 | 4,436 · 51.62% | 5,291 · 61.57% | 4,330 · 50.39% |
 | 全部 · 前两条命中 | 8,593 | 4,770 · 55.51% | 6,188 · 72.01% | 6,068 · 70.62% |
@@ -77,20 +77,25 @@
 | [第十七轮 · 关系、比较与计算](bench/desktop-core-v17/README.md) | RC38 · 4/12 | RC37 · 4/12 | 0/12 |
 | [第十八轮 · 计时、数量与费用](bench/desktop-core-v18/README.md) | RC41 · **0/12** | RC40 · 0/12 | 0/12 |
 
-**找齐记录仍会答错。** 第十八轮中，RC41 在 9 题上找齐了两条原话，却没有答对一道。比如用户说带了三扎书签，每扎 20 枚，收摊时还剩 14 枚。问卖掉多少时，插件只给模型看了剩余量，回答了 14 枚。两个题集考点不同，分别报告。当前证据不足以证明 MindMem 在真实 DSH 的最终回答上稳定超过 Mem0。
+**第十八轮的难点在于找齐记录后仍会算错。** RC41 有 9 题找齐了两条原话，最终得分仍为 0/12。开发时已查看这些题目，下面的回放只能验证修复，无法证明真实 DSH 首答稳定超过 Mem0。
 
-**开发回放**　看到题目后，RC41 将第十七轮的时间与数量题从 0/3 提升到 3/3，总分 7/12。第十八轮的已知题回放中，RC42 为 2/12，RC43 为 **2/12**。两版都能算出烤完蔬菜串至少要 5 轮，行李寄存了 3 小时 30 分钟。这些成绩仅用来验证修复，未替换首测。[逐项变化与错题](bench/desktop-core-validation/RC41.md)
+| 同题开发回放 | 答对 | 书签题的最终回答 |
+| --- | ---: | --- |
+| [RC43](bench/desktop-core-validation/rc43-v18-development.json) | 2/12 | 把剩下的 14 枚当成卖出的数量 |
+| [RC44](bench/desktop-core-validation/rc44-v18-development.json) | **3/12** | 核对没有赠送或丢失后，算出 **3 × 20 − 14 = 46 枚** |
+
+两版都答对了烧烤轮数和行李寄存时长。RC44 仍有 9 题失分，包括把墙绘的完工时刻 16:55 当作耗时。[逐项变化与错题](bench/desktop-core-validation/RC41.md)
 
 **实际使用中，哪些回答值得信赖？** 下面是独立功能检查，覆盖提问前后的记录变化。
 
 | 记忆里的条件 | DSH 中的表现 |
 | --- | --- |
-| 同一盏灯，19:15 开、21:40 关 | [答 145 分钟，清空后再问答“不知道”](bench/desktop-core-validation/rc43-elapsed.json) |
-| 37 张海报，每个纸箱最多装 8 张 | [答至少 5 个纸箱](bench/desktop-core-validation/rc43-capacity.json) |
-| 客厅空调启动、卧室空调关机 | [RC42 答 2 小时，RC43 不再合并两台设备](bench/desktop-core-validation/rc43-scope.json) |
-| 昨天开关空调，问今天的时长 | [RC43 没有引用昨天的时刻](bench/desktop-core-validation/rc43-scope.json) |
+| 同一盏灯，19:15 开、21:40 关 | [答 145 分钟，清空后再问答“不知道”](bench/desktop-core-validation/rc44-elapsed.json) |
+| 37 张海报，每个纸箱最多装 8 张 | [答至少 5 个纸箱](bench/desktop-core-validation/rc44-capacity.json) |
+| 客厅空调启动、卧室空调关机 | [RC44 分清两台设备，回答不知道](bench/desktop-core-validation/rc44-scope.json) |
+| 昨天开关空调，问今天的时长 | [RC44 没有引用昨天的时刻](bench/desktop-core-validation/rc44-scope.json) |
 
-RC43 在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 上通过 [**12/12 组、104/104 个预设对话步骤**](bench/desktop-core-validation/rc43-matrix.json)。这些检查验证安装和指定行为，无法换算成开放问答准确率。
+RC44 在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 上通过 [**12/12 组、104/104 个预设对话步骤**](bench/desktop-core-validation/rc44-matrix.json)。这些检查验证安装和指定行为，无法换算成开放问答准确率。
 
 ## 快速上手
 
@@ -122,7 +127,7 @@ dsh headless --patch ./headless-admin.patch.yml "/mindmem get 排练室"
 <details>
 <summary><strong>从作者索引安装，或打包到另一台机器</strong></summary>
 
-在 DSH 的「插件」中开启「自定义插件索引」，在「发现」页添加下面的地址，搜索 `MindMem`。安装前核对卡片上的版本与提交。索引中的版本可能早于主分支。要使用本文的计时、装箱计算和日期保护，请核对版本为 RC43 或更高，或采用上面的源码安装。
+在 DSH 的「插件」中开启「自定义插件索引」，在「发现」页添加下面的地址，搜索 `MindMem`。安装前核对卡片上的版本与提交。索引中的版本可能早于主分支。要使用本文的数量推算和时间换算，请核对版本为 RC44 或更高，或采用上面的源码安装。
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
@@ -174,7 +179,7 @@ dsh headless --patch ./chinese-local.patch.yml "春展最后选定的场地是�
 
 [Livo 论文第 3 节](https://arxiv.org/html/2611.16223v4#S3) 将长期状态与原始经历分开，回答时再按当前需要回查出处。上面的例子里，许青在提问，沈明在回答。插件按发言匹配，引用时能带上相邻的回答，保留双方的署名。它不会给当前用户增加“正在办画展”这个属性。原文检索遵守与个人记忆相同的身份、时间和删除限制。
 
-遇到分摊问题，插件先找同一次活动、同一费用的总额和人数。交付前再核对两条原话，发现中间有其他记录或后来有补充，就放弃这次自动计算。这样可以挡住“这笔钱我不用出”一类没重复费用名称的变更，也会漏掉被闲聊隔开的有效记录。[计算与失效边界](bench/desktop-core-validation/RC39.md)
+**用户说过的数字，可以直接引用。需要推算的数字，要先核对条件。** 例如用户明确说过卖出 51 张明信片，一条原话就够了。只知道带了 60 张、剩 9 张时，还得确认没有赠送和损耗。回答前再核对原文、权限和后续更正。遇到插话时，插件也可能放弃本来能算出的结果。[查看正反例](test/composed-evidence.test.mjs) · [分摊与撤回](bench/desktop-core-validation/RC39.md)
 
 插件沿用宿主模型，没有复现论文专门训练的 Mind 推理器和全部 40 个状态维度。
 
@@ -236,9 +241,9 @@ dsh headless --patch ./chinese-local.patch.yml "谁是沈砚的校对搭档？"
 
 | 想检查的内容 | 入口 |
 | --- | --- |
-| 中文全量、四类分项和按人物重采样的区间 | [RC43 显式导入](bench/perltqa-rc43/README.md) · [RC37 两种写入](bench/perltqa-rc37/README.md) |
+| 中文全量、四类分项和按人物重采样的区间 | [RC44 两种写入](bench/perltqa-rc43/README.md) · [RC37 基线](bench/perltqa-rc37/README.md) |
 | 英文检索、官方评分代码版本和问答抽样 | [LongMemEval-S 与 LoCoMo](bench/international-rc35/README.md) |
-| 首答、失败案例与宿主安装 | [中文首答](bench/desktop-core-v18/README.md) · [RC41 至 RC43 回放与验收](bench/desktop-core-validation/RC41.md) · [历史测评](BENCHMARKS.md) |
+| 首答、失败案例与宿主安装 | [中文首答](bench/desktop-core-v18/README.md) · [RC41 至 RC44 回放与验收](bench/desktop-core-validation/RC41.md) · [历史测评](BENCHMARKS.md) |
 | 历史版本和更早的公开测试 | [评测档案](BENCHMARKS.md) · [最初设计](DESIGN.md) |
 
 以下命令可在仓库根目录运行。后两条离线校验已发布的分数和图表，不会调用模型。

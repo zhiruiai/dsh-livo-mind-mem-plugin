@@ -377,6 +377,10 @@ __pycache__/
 /bench/perltqa-rc43/*
 !/bench/perltqa-rc43/README.md
 !/bench/perltqa-rc43/explicit.results.json
+!/bench/perltqa-rc44/
+/bench/perltqa-rc44/*
+!/bench/perltqa-rc44/explicit.results.json
+!/bench/perltqa-rc44/auto.results.json
 !/bench/desktop-core-validation/
 /bench/desktop-core-validation/*
 !/bench/desktop-core-validation/*.py
