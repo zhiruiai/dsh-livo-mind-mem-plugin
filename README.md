@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/mindmem.png" width="112" height="112" alt="MindMem">
+  <img src="docs/mindmem.svg" width="88" height="88" alt="MindMem">
 </p>
 
 <h1 align="center">MindMem</h1>
