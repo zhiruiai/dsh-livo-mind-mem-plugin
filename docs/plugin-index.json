@@ -16,16 +16,26 @@
         "zh": "MindMem 对话记忆"
       },
       "description": {
-        "en": "Saves facts and preferences in local SQLite and retrieves the original statements across conversations. Supports Chinese and English.",
-        "zh": "把事实和偏好存入本地 SQLite，跨会话找回有出处的原话。支持中文和英文。"
+        "en": "Saves facts and preferences in local SQLite and recalls original messages in Chinese and English. MITNC-1.0 (NO CLAUDE) from RC46.",
+        "zh": "把事实和偏好存入本地 SQLite，跨会话找回有出处的原话。支持中文和英文。自 RC46 起采用 MITNC-1.0（NO CLAUDE）。"
       },
       "author": "zhiruiai",
       "icon": "./mindmem.svg",
       "repository": { "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin" },
       "metadata": {
-        "keywords": ["中文记忆", "long-term memory", "SQLite", "MindMem", "MIT"]
+        "keywords": ["中文记忆", "long-term memory", "SQLite", "MindMem", "MITNC-1.0"]
       },
       "versions": [
+        {
+          "version": "0.13.0-rc.46",
+          "publishTimestamp": 1797829478,
+          "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0" },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zhiruiai/dsh-livo-mind-mem-plugin",
+            "commit": "f916f10ee5253b47df6e08175bab31a276712d72"
+          }
+        },
         {
           "version": "0.13.0-rc.45",
           "publishTimestamp": 1797779604,
