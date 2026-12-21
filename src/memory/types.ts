@@ -114,6 +114,8 @@ export interface TopicHint {
 export interface EngineOptions {
   observationDays?: number;
   observationLimit?: number;
+  /** Opt in to keeping standalone quotes for disjoint, verified profile fields. */
+  retainIndependentQuotes?: boolean;
 }
 
 export interface WriteReceipt {

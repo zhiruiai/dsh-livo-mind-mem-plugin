@@ -226,6 +226,21 @@ test('no embedding configuration admits only strong lexical support and reports 
   assert.deepEqual(await rankPassages({engine:e,read:{...read,text:'我系围巾时用的是什么别针？'}}),[]);
 });
 
+test('repeated lexical reads recheck exclusions, audience and expiry for the same quotation', async t => {
+  const engine = setup(t, { observationDays: 1 });
+  note(engine, 'pigment', '我的陶艺展览颜料清单放在木柜。', {
+    facts: [{ key: '颜料清单', value: '木柜' }],
+  });
+  const ask = (extra = {}, excludedKeys) =>
+    rankPassages({ engine, read: { ...read, ...extra }, excludedKeys });
+  const first = await ask();
+  assert.deepEqual(first.map(hit => hit.id), ['pigment']);
+  assert.deepEqual(await ask({}, new Set(['颜料清单'])), []);
+  assert.deepEqual(await ask({ audience: ['A', 'B'] }), []);
+  assert.deepEqual(await ask(), first);
+  assert.deepEqual(await ask({ at: 86_400_001 }), []);
+});
+
 test('production selection distinguishes an earlier transaction from a new request and sends one bounded batch',async t=>{
   const e=setup(t);
   for (let i=0;i<90;i++) note(e,'filler'+i,'昨天我整理了书架上第'+i+'本乐谱。');

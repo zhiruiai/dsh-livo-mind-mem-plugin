@@ -141,6 +141,10 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
   );
 }
 
+// The engine can reuse a frozen observation across reads. Only its text
+// classification is stable. Scope, exclusions and question mode stay per read.
+const checkedText = new WeakSet<Observation>();
+
 function usable(row: Observation, excluded: ReadonlySet<string>, allowQuestion = false) {
   if (
     !row.id ||
@@ -151,7 +155,10 @@ function usable(row: Observation, excluded: ReadonlySet<string>, allowQuestion =
     (excluded.size && !row.linkedKeys.length)
   )
     return false;
-  if (sensitiveBoundaryInput(row.value) || parseBoundaries(row.value).length) return false;
+  if (!checkedText.has(row)) {
+    if (sensitiveBoundaryInput(row.value) || parseBoundaries(row.value).length) return false;
+    if (Object.isFrozen(row)) checkedText.add(row);
+  }
   // A genuine question can be retained for recollection. It is not an
   // assertion from which a factual answer can be read.
   if (!allowQuestion && /[?？]/u.test(row.value)) {
@@ -480,7 +487,7 @@ async function rankVisible(
   const lexical = english
     ? new Map<string, LexicalScore>()
     : lexicalScores(passages, read.text, words, terms);
-  const nominees = english ? rows : shortlist(rows, lexical, semantic);
+  const nominees = english || !semantic?.model ? rows : shortlist(rows, lexical, semantic);
   const ranked = await rankStates({
     states: nominees,
     text: read.text,

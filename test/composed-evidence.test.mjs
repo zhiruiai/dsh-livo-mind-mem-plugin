@@ -54,6 +54,116 @@ async function ask(t, text, lines, start = new Date(2024, 0, 3, 12).getTime()) {
   };
 }
 
+test('fee-first questions require an exact total, a matching charge and an equal split', async (t) => {
+  const q = '我该分摊多少车费？';
+  const total = '车费一共120元。';
+  const split = '算上我，一共四个人，大家约好平摊车费。';
+  const { verify, put } = await ask(t, q, [total, split]);
+  assert.equal(verify(), '30元');
+  assert.equal(derive('每人要出多少车费？', ['四人均摊车费。', total]), '30元');
+  assert.equal(derive('车费每人出多少钱？', [total, '车费由我们四人平摊。']), '30元');
+  assert.equal(derive(q, [total, '四人均摊车费。']), undefined);
+  assert.equal(derive(q, [total, '我们四人平摊餐费。']), undefined);
+  assert.equal(derive(q, [total, '我们四个人平摊车费。']), '30元');
+  for (const s of ['四个人平摊餐费。', '他们四人平摊车费。', '我们四人分摊车费。', '四人平摊车费，我不算。']) {
+    assert.equal(derive(q, [total, s]), undefined, s);
+  }
+  assert.equal(derive(q, ['车费总共123元。', split]), undefined);
+  assert.equal(derive(q, ['我上次的车费一共120元。', split]), undefined);
+  put('又来了一人，之前说的作废。', 21);
+  assert.equal(verify({ at: 22 }), null);
+});
+
+test('inventory ties an explicit issue to the batch, its product and unit', async (t) => {
+  const q = '我准备的卡片还剩多少张？';
+  const stock = '我给研讨会准备了五包卡片，每包装着十张。';
+  const issued = '我今天给参会的老师发掉了其中的十三张卡片。';
+  const { verify, put } = await ask(t, q, [stock, issued]);
+  assert.equal(verify(), '37张');
+  assert.equal(derive(q, [stock, '我发出了其中的九张卡片。']), '41张');
+  for (const bad of ['十三张门票', '十三包卡片', '五十一张卡片', '大约十三张卡片']) {
+    assert.equal(derive(q, [stock, issued.replace('十三张卡片', bad)]), undefined, bad);
+  }
+  assert.equal(derive(q, [stock, issued.replace('发掉', '没发掉')]), undefined);
+  assert.equal(derive(q, [stock.replace('每包', '每箱'), issued]), undefined);
+  assert.equal(derive(q.replace('准备', '采购'), [stock, issued]), undefined);
+  assert.equal(derive(q, [stock.replace('研讨会', '两个组各'), issued]), undefined);
+  assert.equal(derive(q, [stock.replace('研讨会', '同学们各'), issued]), undefined);
+  put('我还丢了一张。', 21);
+  assert.equal(verify({ at: 22 }), null);
+});
+
+test('a same-day ticket and a personal arrival offset share an event and destination', async (t) => {
+  const q = '我打算今晚几点到剧场？';
+  const ticket = '我订了今晚八点半开演的话剧票。';
+  const target = '我打算在话剧开演前四十五分钟到达剧场。';
+  const { verify, put } = await ask(t, q, [ticket, target]);
+  assert.equal(verify(), '19:45');
+  assert.equal(verify({ at: 86400000 }), null);
+  for (const bad of ['明晚八点半开演的话剧', '今晚八点半开演的音乐剧', '今晚八点半结束的话剧']) {
+    assert.equal(derive(q, [ticket.replace('今晚八点半开演的话剧', bad), target]), undefined, bad);
+  }
+  assert.equal(derive(q, [ticket, target.replace('剧场', '停车场')]), undefined);
+  assert.equal(derive(q, [ticket, target.replace('我打算', '他打算')]), undefined);
+  assert.equal(derive(q, [ticket, target.replace('四十五分钟', '二十一个小时')]), undefined);
+  put('演出时间改了。', 21);
+  assert.equal(verify({ at: 22 }), null);
+});
+
+test('a description joins an exact assignment to a unique person in a parallel roster', async (t) => {
+  const list = '我有两位同事，阿月负责录音，阿河负责剪辑。';
+  const outing = '我周三要和负责录音的同事一起去拿设备。';
+  const q = '我周三要跟谁去拿设备？';
+  const { verify, put } = await ask(t, q, [outing, list]);
+  assert.equal(verify(), '阿月');
+  for (const bad of [list.replace('剪辑', '录音'), list.replace('录音', '录音审核'),
+    list.replace('同事', '室友'), list.replace('负责录音', '不再负责录音')]) {
+    assert.equal((await ask(t, q, [bad, outing])).verify(), null, bad);
+  }
+  assert.equal((await ask(t, q, [list, outing.replace('周三', '周四')])).verify(), null);
+  put('拿设备的人换了。', 21);
+  assert.equal(verify({ at: 22 }), null);
+});
+
+test('packing after an explicit reservation requires a whole number of full boxes', async (t) => {
+  const q = '我装了多少盒点心？';
+  const stock = '我做了四十块点心，准备装礼盒。';
+  const rule = '我留下四块，剩下的点心每六块装一盒。';
+  const { verify } = await ask(t, q, [stock, rule]);
+  assert.equal(verify(), '6盒');
+  assert.equal(derive('我装了几盒点心？', [stock, rule.replace('六块', '五块')]), undefined);
+  assert.equal(derive(q, [stock, rule.replace('点心', '曲奇')]), undefined);
+  assert.equal(derive(q, [stock, rule.replace('四块', '四盒')]), undefined);
+  assert.equal(derive(q, [stock, rule.replace('每', '最多每')]), undefined);
+  assert.equal(derive(q, [stock, '我留下四块。']), undefined);
+});
+
+test('task handoffs match both the exact job and a single described team member', async (t) => {
+  const roster = '我带着两位队友训练，沈月拍照片，江宁录视频。';
+  const handoff = '我把今晚安排座位的任务交给了录视频的那位队友。';
+  const q = '今晚谁安排座位？';
+  const { verify } = await ask(t, q, [roster, handoff]);
+  assert.equal(verify(), '江宁');
+  assert.equal(verify({ at: 86400000 }), null);
+  for (const bad of ['录视频', '没拍照片', '录视频花絮']) {
+    assert.equal((await ask(t, q, [roster.replace('拍照片', bad), handoff])).verify(), null);
+  }
+  assert.equal((await ask(t, q, [roster, handoff.replace('安排座位','搬桌子')])).verify(), null);
+});
+
+test('a staffing change invalidates the original partner and modifiers cannot become names', async (t) => {
+  const list = '我有两位同学，林青负责拍照，吴波负责剪辑。';
+  const outing = '我今天跟负责拍照的同学一起去公园。';
+  const q = '我今天跟谁一起去公园？';
+  const { verify, put } = await ask(t, q, [list, outing]);
+  assert.equal(verify(), '林青');
+  put('林青今天请假，吴波代替她。', 21);
+  assert.equal(verify({ at: 22 }), null);
+  for (const token of ['只', '仅', '专门', '独自', '主要', '暂时']) {
+    assert.equal((await ask(t, q, [list.replace('林青', '林青' + token), outing])).verify(), null, token);
+  }
+});
+
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {
   const { result, put, verify } = await ask(t, query, votes);
   assert.equal(result.reason, 'linked_recall');

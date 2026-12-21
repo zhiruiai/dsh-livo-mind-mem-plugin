@@ -1,9 +1,10 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
-import { positiveInteger } from './exact-number.js';
+import { exact, positiveInteger } from './exact-number.js';
 
 type Source = { value: string; at: number };
 type Relation = {
   topic: string;
+  sameWeek?: boolean;
   competing?: (statement: string) => boolean;
   identify: (statement: string) => string | undefined;
   resolve: (statement: string, name: string, reference: string) => string | undefined;
@@ -248,6 +249,59 @@ function borrowedOwner(q: string): Relation | undefined {
   };
 }
 
+// Join a role description to a closed roster. Keep the day, action,
+// group and full task distinct; none is a synonym for another.
+function describedPartner(q: string): Relation | undefined {
+  const trip =
+    /^(我(?:(?:周|星期)[一二三四五六日天]|今天|今晚)?(?:要|会)?)[跟和与]谁(?:一起)?去([\p{Script=Han}]{2,12})$/u.exec(
+      q,
+    );
+  const request =
+    trip ?? /^(今晚|今天|(?:周|星期)[一二三四五六日天])谁([\p{Script=Han}]{2,12})$/u.exec(q);
+  if (!request || unsafe.test(q) || /[谁哪或]|什么/u.test(request[2])) return;
+  const [, lead, topic] = request;
+  const role =
+    '(?:负责)?([\\p{Script=Han}]{2,8}?)的(?:那位|那个)?(同事|同学|同伴|室友|朋友|队友|新?团员)';
+  const mention = exact(
+    trip
+      ? lead + '[跟和与]' + role + '(?:一起)?去' + topic
+      : '我把' + lead + topic + '的(?:任务|活|工作)交给了' + role,
+  );
+  return {
+    topic,
+    sameWeek: /周|星期/u.test(lead),
+    competing: (s) =>
+      /请假|缺席|病假|临时|不来|不去|代替|顶替|代班|替班|接替|退出|调班|顶班|调岗|代为/u.test(s),
+    identify: (s) => mention.exec(s)?.[1],
+    resolve(s, task, reference) {
+      const group = mention.exec(reference)![2];
+      const [intro, ...pairs] = s.split(/[，,；;]/u);
+      const team = exact(
+        '我(?:们组有|这组有|有|带着?|跟|和)两[个位名]' +
+          group +
+          '(?:负责[\\p{Script=Han}]{2,8}|训练|排练|练习)?',
+      );
+      if (
+        !team.test(intro) ||
+        pairs.length !== 2 ||
+        /也|都|改|曾|共同|分担|兼任|兼职|只|仅|专门|专职|独自|单独|主要|原本|原先|专程|现在|分别|另外|全权|暂时/u.test(
+          s,
+        )
+      )
+        return;
+      const pattern = pairs.some((p) => p.includes('负责'))
+        ? /^(?<name>[\p{Script=Han}]{2,4})负责(?<label>[\p{Script=Han}]{2,8})$/u
+        : /^(?<name>[\p{Script=Han}]{2})(?<label>[写画剪录编拍做带唱演][\p{Script=Han}]{1,7})$/u;
+      if (
+        pairs.filter((p) => p.includes(task)).length !== 1 ||
+        pattern.exec(pairs[0])?.groups?.name === pattern.exec(pairs[1])?.groups?.name
+      )
+        return;
+      return lookupPerson(pairs, pattern, task);
+    },
+  };
+}
+
 function companion(q: string): Relation | undefined {
   const topic = /^我陪谁去?([\p{Script=Han}]{2,10}?)了?$/u.exec(q)?.[1];
   if (!topic || invalid.test(topic) || unsafe.test(topic)) return;
@@ -384,7 +438,8 @@ export function connectedFact<T extends Source>(question: string, sources: T[]) 
     companion(q) ??
     worker(q) ??
     proprietor(q) ??
-    matchWinner(q);
+    matchWinner(q) ??
+    describedPartner(q);
   if (!relation) return;
   const rows = sources.filter((r) => clean(r.value) !== q);
   const relevant = rows.filter((r) => r.value.includes(relation.topic));
@@ -424,5 +479,11 @@ export function connectedFact<T extends Source>(question: string, sources: T[]) 
     )
   )
     return;
-  return { answer, evidence, anchors: [relation.topic, key], includeSince };
+  return {
+    answer,
+    evidence,
+    anchors: [relation.topic, key],
+    includeSince,
+    sameWeek: relation.sameWeek,
+  };
 }

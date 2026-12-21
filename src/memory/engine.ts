@@ -123,6 +123,27 @@ function erasureFamily(key: string) {
   return key.replace(/^past\//u, '').replace(/^scope\/[^/]+\//u, '');
 }
 
+// Only canonical profile fields with distinct meanings qualify. For instance,
+// an account's location and timezone can identify each other.
+const profileTopics = [
+  ['name', 'nickname', '昵称'],
+  ['location', 'timezone', 'language'],
+  ['editor'],
+].map((keys) => new Set(keys.flatMap(fieldNames)));
+const fieldTopic = (key: string) => profileTopics.find((topic) => topic.has(key));
+
+type QuotedField = Pick<StateRow, 'id' | 'key' | 'value' | 'quote' | 'recorded'> & {
+  digest: string;
+};
+
+function literalField(row: QuotedField) {
+  if (!fieldTopic(row.key)) return false;
+  const m = /^(?:我的(\p{Script=Han}{1,6})是|my ([a-z ]{1,12}) is )([\p{L}\d]{1,24})[。.]?$/iu.exec(
+    row.quote,
+  );
+  return m && keyFor(m[1] ?? m[2]) === row.key && m[3] === row.value;
+}
+
 export const EPISODE_LIMIT = 24;
 export const EPISODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const episodePrefix = 'episode/';
@@ -230,6 +251,7 @@ export class MemoryEngine {
   #observationsQuery?: StatementSync;
   readonly #observationDays: number;
   readonly #observationLimit: number;
+  readonly #retainIndependentQuotes: boolean;
   #forgetGeneration = 0;
   #current?: {
     role: string;
@@ -246,6 +268,7 @@ export class MemoryEngine {
   constructor(path: string | Buffer | URL, options: EngineOptions = {}) {
     this.#observationDays = options.observationDays ?? 365;
     this.#observationLimit = options.observationLimit ?? 512;
+    this.#retainIndependentQuotes = options.retainIndependentQuotes === true;
     for (const [name, n, max] of [
       ['observationDays', this.#observationDays, 36500],
       ['observationLimit', this.#observationLimit, 4096],
@@ -677,6 +700,39 @@ export class MemoryEngine {
       return { stored: facts.length, duplicate: false, keys: facts.map((f) => f.key) };
     });
   }
+  #independentQuotes(scope: string[], at: number, key: string, targets: Set<string>) {
+    const topic = fieldTopic(key);
+    if (!topic || !targets.size || targets.size > 64) return [];
+    // Both sides must still have their entire private source, bound only to
+    // one literal, explicit field. An expired or ambiguous target vetoes all.
+    const candidates = this.#db
+      .prepare(
+        `SELECT s.id,s.key,s.value,s.quote,s.recorded,r.digest
+           FROM mem_observations o JOIN mem_states s USING(role,subject,id)
+           JOIN mem_receipts r USING(role,subject,id)
+           WHERE o.role=? AND o.subject=? AND o.recorded<=? AND o.expires>?
+             AND o.keys_json=json_array(s.key) AND s.quote=o.quote AND s.recorded=o.recorded
+             AND s.kind='fact' AND s.mode='explicit' AND s.audience=?
+             AND s.until_at IS NULL AND s.effective=s.recorded`,
+      )
+      .all(...scope, at, at, JSON.stringify([scope[1]])) as QuotedField[];
+    const fields = candidates.filter(
+      (r) => literalField(r) && r.digest === digest(['source', r.recorded, [scope[1]], r.quote]),
+    );
+    const erased = fields.filter((r) => targets.has(r.id) && r.key === key);
+    if (erased.length !== targets.size) return [];
+    const values = [...topic, ...erased.map((r) => normal(r.value))];
+    return fields
+      .filter((r) => {
+        const other = fieldTopic(r.key);
+        if (!other || other === topic) return false;
+        const terms = [...other, normal(r.value)];
+        return !terms.some((term) =>
+          values.some((old) => old.includes(term) || term.includes(old)),
+        );
+      })
+      .map((r) => r.id);
+  }
   forget(input: ForgetRequest): ForgetReceipt {
     const scope = [string(input.role, 'role'), string(input.subject, 'subject')];
     const id = string(input.id, 'id'),
@@ -695,7 +751,7 @@ export class MemoryEngine {
       tombstone.run(...scope, 'episodes', at);
       // A single quote can reveal several facts. Remove every state derived
       // from each affected source, as well as the live payload fingerprint.
-      const rows: { id: string }[] = (
+      const rows: Pick<StateRow, 'id' | 'kind'>[] = (
         this.#db
           .prepare(
             `SELECT id,key,kind,cue FROM mem_states WHERE role=? AND subject=? AND recorded<=?
@@ -738,14 +794,24 @@ export class MemoryEngine {
           for (const b of erasedRules) tombstone.run(...scope, digest(b.key), at);
         }
       }
+      const keep =
+        this.#retainIndependentQuotes && key
+          ? this.#independentQuotes(
+              scope,
+              at,
+              key,
+              new Set(rows.filter((r) => r.kind !== 'episode').map((r) => r.id)),
+            )
+          : [];
       const deleted = this.#eraseSources(scope, [...new Map(rows.map((r) => [r.id, r])).values()]);
       // A raw utterance may mention other attributes in addition to those
       // the extractor recognized. A targeted forget also drops unclassified quotes.
       const erased = this.#db
         .prepare(
-          'DELETE FROM mem_observations WHERE role=? AND subject=? AND recorded<=? RETURNING id',
+          `DELETE FROM mem_observations WHERE role=? AND subject=? AND recorded<=?
+           AND id NOT IN (SELECT value FROM json_each(?)) RETURNING id`,
         )
-        .all(...scope, at) as { id: string }[];
+        .all(...scope, at, JSON.stringify(keep)) as { id: string }[];
       const scrub = this.#db.prepare(
         'UPDATE mem_receipts SET digest=NULL WHERE role=? AND subject=? AND id=?',
       );

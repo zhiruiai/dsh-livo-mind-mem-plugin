@@ -1,5 +1,5 @@
 import { positiveInteger, numeral as n, exact } from './exact-number.js';
-import { groupBalance, orderTotal, sale } from './quantities.js';
+import { batch, filled, groupBalance, orderTotal, sale } from './quantities.js';
 
 const progress =
   /^(从明天(?:开始|算起|起)[，,]?)?(?:按照?|照)计划[，,]?我?还(?:要|得|需要?)(?:几|多少)(天|次)(?:才?能|就能)?([写读看学做练背抄刷])完(这[本册套份个门][\p{Script=Han}]{1,8})$/u;
@@ -201,6 +201,8 @@ const plans = [
   [minimum, containers],
   [rounds, cycles],
   [workload, unfinished],
+  batch,
+  filled,
   sale,
 ] as const;
 export const asksQuantityPlan = (q: string) => plans.some(([pattern]) => pattern.test(q));

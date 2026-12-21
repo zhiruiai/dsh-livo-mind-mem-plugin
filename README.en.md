@@ -86,7 +86,9 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 - **Model access**　Remote models and embedding services may receive queries and selected excerpts. For fully local processing, use a local answering model and either local embeddings or no vector search.
 
 > [!WARNING]
-> `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
+> By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
+
+**Source preview · `1.1.0-rc.1`** adds Chinese questions about split costs, inventory, arrival times and assigned roles. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 
 ## Help improve recall
 

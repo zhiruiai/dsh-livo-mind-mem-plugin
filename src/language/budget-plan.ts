@@ -20,7 +20,11 @@ const request = exact(
 // not the group size, and an uneven split needs a rounding agreement.
 const shareRequest =
   /^(?:这次|这回|本次|去)([\p{Script=Han}]{2,8}?)的([\p{Script=Han}]{1,7}费)[，,]?(?:我|每人|每个人)(?:应该|该|要|得)?(?:分摊|出|付|承担|摊)(?:多少(?:钱|元|块钱?)|几元)$/u;
-export const asksShare = (q: string) => shareRequest.test(q);
+const byFee =
+  /^(我|每个?人)(?:应该|该|要|得)?(?:分摊|均摊|平摊|摊|出)多少(?:元|钱)?([\p{Script=Han}]{1,7}费)$/u;
+const feeFirst =
+  /^([\p{Script=Han}]{1,7}费)[，,]?(我|每个?人)(?:应该|该|要|得)?(?:分摊|均摊|平摊|摊|出)多少(?:钱|元|块钱?)?$/u;
+export const asksShare = (q: string) => shareRequest.test(q) || byFee.test(q) || feeFirst.test(q);
 
 // A sum names both charges and the outing. Neither a bare price nor an
 // unassigned group expense establishes that the speaker actually paid it.
@@ -149,9 +153,44 @@ function costSum(question: string, [a, b]: readonly [string, string]) {
   return sum(left, right, event);
 }
 
+const party = '(俩|[一二两三四五六七八九十\\d]{1,3}个?人)';
+const even = '(?:平摊|均摊|均分)';
+const totalFee = '(?:总共|一共|合计|总计|共|(?:最后|最终)?结算)(?:是|为|花了)?' + money;
+
+function divideFee(receipt: string, people: string, ...anchors: string[]) {
+  const left = positiveInteger(receipt);
+  const right = people === '俩' ? 2 : positiveInteger(people.replace(/个?人$/u, ''));
+  if (!left || right < 2 || left % right) return;
+  return { op: 'divide' as const, left, right, unit: '元', anchors };
+}
+
+// Without a named outing the fee itself must bind both receipts. A
+// per-person rate can be known even when the speaker's membership isn't.
+function sharedFee(who: string, fee: string, [a, b]: readonly [string, string]) {
+  if (invalidCharge(fee) || /上次|别的|原先|预计|计划|合计|分摊/u.test(fee)) return;
+  const outing = '(?:我(?:和|跟)(?:同学|朋友|同事|室友)们?去[\\p{Script=Han}]{2,6}[，,])?';
+  const cost = exact(outing + fee + totalFee);
+  const receipt = cost.exec(a) ?? cost.exec(b);
+  if (!receipt || /没|未|不|以前|原本|上次|另|大约|约为/u.test(receipt.input)) return;
+  const line = receipt.input === a ? b : a;
+  const member = '(?:我们|(?:算上我|我也算上|包括我)[，,]?)' + (who === '我' ? '' : '?');
+  const count = member + '(?:一共|总共|共|正好)?' + party;
+  const split =
+    exact(count + '[，,]?(?:大家)?(?:(?:说好|商量好|约好)了?)?(?:一起)?' + even + fee).exec(line) ??
+    exact(fee + '由?' + count + '(?:一起)?' + even).exec(line);
+  if (split) return divideFee(receipt[1], split[1], fee);
+}
+
 function share(question: string, lines: readonly [string, string]) {
   const m = shareRequest.exec(question);
-  if (!m || invalidCharge(m[1] + m[2])) return;
+  if (!m) {
+    const short = byFee.exec(question);
+    if (short) return sharedFee(short[1], short[2], lines);
+    const first = feeFirst.exec(question);
+    if (first) return sharedFee(first[2], first[1], lines);
+    return;
+  }
+  if (invalidCharge(m[1] + m[2])) return;
   const [, event, fee] = m;
   const outing = question.startsWith('去');
   const topic = (outing ? '(?:这趟|本次|这次)?去' : '(?:这次|这回|本次)') + event;
@@ -159,11 +198,8 @@ function share(question: string, lines: readonly [string, string]) {
     topic +
       (outing ? '(?:那次)?的' : '(?:订了[一二两三四五六七八九十\\d]{1,2}[晚天间辆])?[，,]?的?') +
       fee +
-      '(?:总共|一共|合计|总计|共|(?:最后|最终)?结算)(?:是|为|花了)?' +
-      money,
+      totalFee,
   );
-  const party = '(俩|[一二两三四五六七八九十\\d]{1,3}个?人)';
-  const even = '(?:平摊|均摊|均分)';
   const headcount = exact(
     `${topic}我们(?:一共|总共|共)${party}[，,](?:说好|商量好|约好)了?${even}${fee}`,
   );
@@ -178,10 +214,7 @@ function share(question: string, lines: readonly [string, string]) {
   const other = receipt.input === a ? b : a;
   const split = headcount.exec(other) ?? agreement.exec(other);
   if (!split || /(?:没有|别|不|没|未|他和|她和|无须|不用)/u.test(split.input)) return;
-  const left = positiveInteger(receipt[1]);
-  const right = split[1] === '俩' ? 2 : positiveInteger(split[1].replace(/个?人$/u, ''));
-  if (!left || right < 2 || left % right) return;
-  return { op: 'divide' as const, left, right, unit: '元', anchors: [event, fee] };
+  return divideFee(receipt[1], split[1], event, fee);
 }
 
 export function budgetPlan(question: string, [cap, total]: readonly [string, string]) {

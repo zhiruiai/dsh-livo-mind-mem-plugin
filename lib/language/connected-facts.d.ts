@@ -7,5 +7,6 @@ export declare function connectedFact<T extends Source>(question: string, source
     evidence: T[];
     anchors: string[];
     includeSince: number;
+    sameWeek: boolean | undefined;
 } | undefined;
 export {};
