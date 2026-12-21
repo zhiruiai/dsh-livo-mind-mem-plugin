@@ -11,7 +11,7 @@
   <a href="#quick-start"><strong>Install</strong></a> · <a href="#benchmarks">Benchmarks</a> · <a href="docs/guide.md">Guide (ZH)</a> · <a href="README.md">中文</a>
 </p>
 
-**MindMem** is a local memory plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It works with your existing DSH model, speaks English and Chinese, and stores memory locally in SQLite. No separate vector database required. **[MITNC-1.0 · NO CLAUDE](#license)**
+**[MindMem v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0)** is a local memory plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It works with your existing DSH model, speaks English and Chinese, and stores memory locally in SQLite. No separate vector database required. **[MITNC-1.0 · NO CLAUDE](#license)**
 
 **1,090 more first-place hits in Chinese.** Across [8,593 PerLTQA questions](#benchmarks), MindMem ranked the right source first **5,420** times, compared with **4,330** for Mem0 OSS in raw mode.
 
@@ -35,7 +35,7 @@ This is a translation of one successful Chinese test case using RC45 in DSH. [Se
 
 ## Quick start
 
-Enable custom plugin indexes in DSH. Add this author-maintained URL on the discovery page. Search for **MindMem**, verify the author is `zhiruiai`, and install it in your chosen profile.
+Enable custom plugin indexes in DSH. Add this author-maintained URL on the discovery page. Search for **MindMem**, verify the author is `zhiruiai` and the version is `1.0.0`, and install it in your chosen profile.
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
@@ -51,7 +51,7 @@ Send these lines one at a time in a session with native commands enabled. Expect
 
 Web sessions are isolated by default. For memory across chats on your own device, see the [single-user Web configuration](docs/guide.md#让单人-web-profile-跨会话共用记忆).
 
-[Temporary setup for Bash or PowerShell](docs/guide.md#在临时环境中试用) · [Local Chinese embeddings and dialogue recall](docs/guide.md#启用中文语义检索和原话回查) · [Package from source](docs/guide.md#从源码打包)
+[Release downloads and checksums](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) · [Temporary setup for Bash or PowerShell](docs/guide.md#在临时环境中试用) · [Local Chinese embeddings and dialogue recall](docs/guide.md#启用中文语义检索和原话回查) · [Package from source](docs/guide.md#从源码打包)
 
 ## Benchmarks
 
@@ -80,7 +80,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 
 ## Privacy and deletion
 
-Release candidate **`0.13.0-rc.46`** updates the license and retains the RC45 memory engine. RC45 passed [562 automated tests](docs/rc45-results.md#如何核对) and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
+[MindMem v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) passed 562 automated tests and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
 
 - **Local storage**　Protect the plaintext database at `mind-mem/memory.sqlite` under the active profile and any backups. Assign separate identities to different Web or RPC users.
 - **Model access**　Remote models and embedding services may receive queries and selected excerpts. For fully local processing, use a local answering model and either local embeddings or no vector search.

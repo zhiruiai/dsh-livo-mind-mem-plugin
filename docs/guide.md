@@ -16,6 +16,24 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 
 [社区目录](https://deepseekplugin.org/plugins/submitted?slug=zhiruiai-2f-dsh-2d-livo-2d-mind-2d-mem-2d-plugin) · [DSH 索引指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)
 
+### 从正式版安装
+
+在 [v1.0.0 发布页](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0)下载 `dsh-mind-mem-plugin-1.0.0.tgz` 和同名的 `.sha256` 文件。需要随包验收脚本和测试记录时，可直接下载 `MindMem-v1.0.0-deploy.zip`，其中包含同一份插件包。对照发布页核验下载文件的 SHA-256。升级前请[备份本地记忆](../OPERATIONS.md)。
+
+在插件包所在目录运行下列命令。PowerShell 示例会在校验失败时中止。安装会修改所选 profile，Web 用户请将 `headless` 改成 `web`。请保留安装文件。
+
+```powershell
+$file = (Resolve-Path './dsh-mind-mem-plugin-1.0.0.tgz').Path
+$expected = ((Get-Content -Raw -LiteralPath "$file.sha256") -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { throw 'SHA-256 mismatch' }
+dsh.cmd plugin --profile headless add "file:$file"
+```
+
+```bash
+file=dsh-mind-mem-plugin-1.0.0.tgz
+shasum -a 256 -c "$file.sha256" && dsh plugin --profile headless add "file:$PWD/$file"
+```
+
 ### 在临时环境中试用
 
 准备好 Node.js 24、Git、DSH 和 pnpm，在新终端中选择一组命令。仓库已包含编译产物，每次读写都会启动新的 DSH 进程。
