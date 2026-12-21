@@ -29,15 +29,15 @@ Web 使用 `--profile web`。链接安装时要保留仓库路径，更新后重
 
 ## 日常使用
 
-在已配置回答模型的同一工作区，可以在普通会话中使用以下中文指令。
+在已配置回答模型的同一工作区，可以在普通会话中逐条发送以下中文指令。每一行独占一条消息。
 
 ```text
-记忆设置 排练室=西厢
-记忆设置 排练室=东厢
-记忆查询 排练室
+记忆设置 测试命令=npm test
+记忆设置 测试命令=pnpm test
+记忆查询 测试命令
 ```
 
-如需直接查看存储结果，在可信的本地命令行使用 `dsh headless --patch ./headless-admin.patch.yml "/mindmem get 排练室"`。该命令不调用模型。直接写入用 `/mindmem set 排练室 = 东厢`。使用 `/mindmem forget 排练室` 之前，请先阅读下方的删除范围。
+如需直接查看存储结果，请在同一个 headless profile 和工作目录中使用 `dsh headless --patch ./headless-admin.patch.yml "/mindmem get 测试命令"`。这条命令不调用模型。补丁路径相对于仓库根目录，若在其他目录运行，请使用补丁的绝对路径。使用 `/mindmem forget 测试命令` 之前，请先阅读下方的删除范围。
 
 ## 配置与隐私
 

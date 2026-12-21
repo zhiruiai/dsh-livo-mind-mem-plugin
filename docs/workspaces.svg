@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="222" viewBox="0 0 880 222" role="img" aria-labelledby="title desc">
+  <title id="title">/mindmem get test</title>
+  <desc id="desc">The same lookup returns pnpm test in web and pytest -q in api. Neither test command is executed.</desc>
+  <defs>
+    <g id="folder"><path fill="none" stroke="#bfc6ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2.5 6l2-2h5L12 6.5h7.5l2 2v10l-1.5 1.5H4l-1.5-1.5zM2.5 12l3-3h16"/></g>
+  </defs>
+  <rect x=".5" y=".5" width="879" height="221" rx="18" fill="#191d23" stroke="#353b43"/>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">
+    <path d="M40 29l10 9-10 9m15 0h11" stroke="#aeb6c0" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+    <text x="86" y="46" fill="#f4f6f8" font-size="27">/mindmem get test</text>
+    <path d="M1 74h878M440 74v147" fill="none" stroke="#3b4149"/>
+    <use href="#folder" x="37" y="102"/>
+    <use href="#folder" x="477" y="102"/>
+    <g font-size="24" fill="#bfc6ce">
+      <text x="76" y="122">web/</text>
+      <text x="516" y="122">api/</text>
+    </g>
+    <g font-size="36" font-weight="600" fill="#f9fafb">
+      <text x="38" y="179">pnpm test</text>
+      <text x="478" y="179">pytest -q</text>
+    </g>
+  </g>
+</svg>

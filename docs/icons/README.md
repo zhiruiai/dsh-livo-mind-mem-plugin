@@ -1,8 +1,12 @@
 # MindMem 图标
 
+**[下载整套图标 · ZIP](https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/icons/MindMem-Icons.zip)**　·　[查看 SVG 图标集](sprite.svg)
+
+解压后打开 `index.html` 即可离线切换尺寸和深浅色，点击任一图标即可下载 SVG 或复制代码。包内含透明 PNG、Windows ICO、macOS ICNS 和网站图标。ICNS 已核对文件结构和图像帧，尚未在 macOS 上实机验证。
+
 <p align="center">
-  <img src="../mindmem.svg" width="80" alt="标准标志">　
-  <img src="app-dark.svg" width="80" alt="石墨黑应用图标">　
+  <img src="../mindmem.svg" width="80" alt="标准标志">
+  <img src="app-dark.svg" width="80" alt="石墨黑应用图标">
   <img src="app-light.svg" width="80" alt="浅灰应用图标">
 </p>
 
