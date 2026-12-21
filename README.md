@@ -11,7 +11,7 @@
   <a href="#快速上手"><strong>立即安装</strong></a> · <a href="#公开测评">对比 Mem0</a> · <a href="docs/guide.md">使用指南</a> · <a href="README.en.md">English</a>
 </p>
 
-**MindMem** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的开源记忆插件。中英文对话沿用你选好的模型，记忆存进本机 SQLite，无需另搭向量数据库。
+**MindMem** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的本地记忆插件。中英文对话沿用你选好的模型，记忆存进本机 SQLite，无需另搭向量数据库。**[MITNC-1.0 · NO CLAUDE](#许可证)**
 
 **中文检索，首条多命中 1,090 题。** 在 [PerLTQA 的 8,593 道中文题](#公开测评)里，MindMem 有 **5,420** 道把正确原文排在第一位，Mem0 OSS 原文模式为 **4,330** 道。
 
@@ -80,7 +80,7 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 
 ## 配置与隐私
 
-当前候选版 **`0.13.0-rc.45`** 通过了 [562 项自动化测试](docs/rc45-results.md#如何核对)，并在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 验证了 CLI 与 Web。部署前请在目标磁盘[演练备份与恢复](OPERATIONS.md)。
+当前候选版 **`0.13.0-rc.46`** 更新了许可，记忆引擎与 RC45 相同。RC45 通过了 [562 项自动化测试](docs/rc45-results.md#如何核对)，并在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 验证了 CLI 与 Web。部署前请在目标磁盘[演练备份与恢复](OPERATIONS.md)。
 
 - **本地存储**　当前配置下的 `mind-mem/memory.sqlite` 和备份含明文。请限制访问权限，多人 Web 或 RPC 环境请分配独立身份。
 - **模型可见范围**　远程模型或向量服务可能收到问题与选中的原话。全程在本机处理需要使用本地回答模型，并关闭向量检索或使用[本地向量服务](docs/guide.md#启用中文语义检索和原话回查)。
@@ -92,4 +92,12 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 
 遇到一句助手本该记住、却没记住的话？欢迎[提交一个最小例子](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues/new)，写下前两次对话、你的追问和期望回答。请使用虚构的姓名和项目，去掉所有凭据。
 
-[MIT 许可证](LICENSE) · [持续集成](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [图标库](docs/icons/README.md) · [全部问题](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
+## 许可证
+
+自 `0.13.0-rc.46` 起，MindMem 采用源码可用许可证 **[MITNC-1.0（MIT + NO CLAUDE）](LICENSE)**。本次变更不追溯已发布的 MIT 版本。第三方依赖和数据集沿用各自的许可。
+
+- **排除范围**　Anthropic、其关联方及第 2 条列明的其他排除对象不获授权，包括为其利益运行的 Claude、Claude Code 等系统。
+- **独立用户**　符合条款的个人和企业可使用、修改、分发和商用，也可为自身独立用途选择工具。这不会授予 Anthropic 留存内容、训练模型或评测的权利。
+- **再分发**　请保留版权声明、授权声明和第 2 条排除条款。衍生作品也须遵守第 2 条。完整条件以 [LICENSE](LICENSE) 为准。
+
+[许可证来源](https://github.com/the-shop/mitnc) · [持续集成](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [图标库](docs/icons/README.md) · [全部问题](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)

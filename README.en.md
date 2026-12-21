@@ -11,7 +11,7 @@
   <a href="#quick-start"><strong>Install</strong></a> · <a href="#benchmarks">Benchmarks</a> · <a href="docs/guide.md">Guide (ZH)</a> · <a href="README.md">中文</a>
 </p>
 
-**MindMem** is an open-source memory plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It works with your existing DSH model, speaks English and Chinese, and stores memory locally in SQLite. No separate vector database required.
+**MindMem** is a local memory plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It works with your existing DSH model, speaks English and Chinese, and stores memory locally in SQLite. No separate vector database required. **[MITNC-1.0 · NO CLAUDE](#license)**
 
 **1,090 more first-place hits in Chinese.** Across [8,593 PerLTQA questions](#benchmarks), MindMem ranked the right source first **5,420** times, compared with **4,330** for Mem0 OSS in raw mode.
 
@@ -80,7 +80,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 
 ## Privacy and deletion
 
-Release candidate **`0.13.0-rc.45`** passed [562 automated tests](docs/rc45-results.md#如何核对) and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
+Release candidate **`0.13.0-rc.46`** updates the license and retains the RC45 memory engine. RC45 passed [562 automated tests](docs/rc45-results.md#如何核对) and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
 
 - **Local storage**　Protect the plaintext database at `mind-mem/memory.sqlite` under the active profile and any backups. Assign separate identities to different Web or RPC users.
 - **Model access**　Remote models and embedding services may receive queries and selected excerpts. For fully local processing, use a local answering model and either local embeddings or no vector search.
@@ -92,4 +92,12 @@ Release candidate **`0.13.0-rc.45`** passed [562 automated tests](docs/rc45-resu
 
 Found something your assistant should have remembered? [Share a small example](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues/new) with the earlier messages, your follow-up question and the answer you expected. Use fictional names and projects. Remove all credentials.
 
-[MIT license](LICENSE) · [CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [Icon set](docs/icons/README.md) · [Issues](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
+## License
+
+Starting with `0.13.0-rc.46`, MindMem uses the **[MITNC-1.0 (MIT + NO CLAUDE)](LICENSE)** source-available license. Previously published MIT releases keep their original terms. Third-party dependencies and datasets retain their own licenses.
+
+- **Exclusions**　Section 2 grants no rights to Anthropic, its affiliates or other excluded parties, including Claude and Claude Code when operating for their benefit.
+- **Independent users**　Eligible individuals and businesses may use, modify, distribute and sell the work under these terms. They may choose tools for their own independent purposes. This grants Anthropic no rights to retain the work or use it for training or evaluation.
+- **Redistribution**　Keep the copyright notice, permission notice and Section 2. Derivative works must also comply with Section 2. See [LICENSE](LICENSE) for the full terms.
+
+[License source](https://github.com/the-shop/mitnc) · [CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [Icon set](docs/icons/README.md) · [Issues](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
