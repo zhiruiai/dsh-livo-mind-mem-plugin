@@ -16,6 +16,20 @@ function adapter(answer,inspect,end='stop') {
     yield {type:'finish',reason:{kind:end}};
   }};
 }
+test('selection prompts are independent of opaque workspace and source identifiers',async()=>{
+  const prompts=[];
+  for (const id of ['a','b']) {
+    const role=id.repeat(64);
+    const candidates=[{...records[0],evidence:[{...records[0].evidence[0],id}]}];
+    const llm=adapter({intent:'fact',ids:[1]},req=>prompts.push(req.messages[0].content[0].text));
+    const result=await select({...input,candidates,role,llm});
+    assert.deepEqual(result.sourceIds,[id]);
+  }
+  assert.equal(prompts.length,2);
+  assert.equal(prompts[0],prompts[1]);
+  assert.equal('role' in JSON.parse(prompts[0]),false);
+});
+
 test('the short scene decision can abstain with zero and cannot choose a factual record',async()=>{
   const base={...input,behaviorOnly:true,text:'我就要拍第一张了。'};
   const act=await select({...base,llm:adapter('1',req=>{

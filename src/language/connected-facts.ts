@@ -1,10 +1,12 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
 import { exact, positiveInteger } from './exact-number.js';
+import { unnamedPerson } from './chinese.js';
 
 type Source = { value: string; at: number };
 type Relation = {
   topic: string;
   sameWeek?: boolean;
+  reportDay?: string;
   competing?: (statement: string) => boolean;
   identify: (statement: string) => string | undefined;
   resolve: (statement: string, name: string, reference: string) => string | undefined;
@@ -194,6 +196,7 @@ function rosterEvent(q: string): Relation | undefined {
 }
 
 const person = (name: string) =>
+  !unnamedPerson(name) &&
   !invalid.test(name) &&
   (name.length === 2 || !modifier.test(name)) &&
   !/[吧呢说问也做是叫请帮]|自己|对方|主人|未知|待定|比如|例如|假如|也许|好像|似乎|疑似|猜测|记得|原本|目前|后来|曾经|已经|刚才/u.test(
@@ -249,6 +252,62 @@ function borrowedOwner(q: string): Relation | undefined {
   };
 }
 
+const substitution =
+  /请假|缺席|病假|临时|不来|不去|代替|顶替|代班|替班|接替|退出|调班|顶班|调岗|代为/u;
+const qualified =
+  /也|都|改|曾|共同|分担|兼任|兼职|只|仅|专门|专职|独自|单独|主要|原本|原先|专程|现在|分别|另外|全权|暂时/u;
+
+// Match the whole action, then resolve the actor's defining predicate in
+// a parallel list. A shared noun alone cannot establish either link.
+function describedActor(q: string): Relation | undefined {
+  const reportDay = /^(今天|昨天)/u.exec(q)?.[1];
+  const request =
+    /^(?:是?谁|哪位(同事|同学|队友|朋友|演员|读者|向导|选手))([\p{Script=Han}]{3,18})$/u.exec(
+      q.slice(reportDay?.length ?? 0),
+    );
+  if (!request || unsafe.test(request[0]) || /[谁哪或]|什么/u.test(request[2])) return;
+  const [, role, action] = request;
+  const topic = action.split(/[了的]/u).at(-1)!;
+  if (topic.length < 2) return;
+  const matches = (v: string) =>
+    v === action ||
+    (v.includes('了') && v.replace('了', '') === action) ||
+    (action.includes('了') && action.replace('了', '') === v) ||
+    (request[0].startsWith('是谁') && v.includes('了') && v.replace('了', '的') === action);
+  const claim =
+    /^(?:[\p{Script=Han}]{1,8}[后时][，,])?([\p{Script=Han}]{2,10})的(?:那[个位名])?(同事|同学|队友|朋友|演员|读者|向导|选手|人)(今天|昨天)?(?:留下来|后来)?([\p{Script=Han}]{3,18})$/u;
+  return {
+    topic,
+    reportDay,
+    competing: (s) => substitution.test(s),
+    identify(s) {
+      const m = claim.exec(s);
+      if (m && (!role || m[2] === role) && m[3] === reportDay && matches(m[4]))
+        return m[1].replace(/^负责/u, '');
+    },
+    resolve(s, predicate, reference) {
+      if (
+        qualified.test(s) ||
+        substitution.test(s) ||
+        /假如|也许|好像|比如|举例|似乎|可能|猜测/u.test(s + reference)
+      )
+        return;
+      const pairs = s
+        .replace(/^(?:[\p{Script=Han}]{1,8}(?:时|上|里|中|的时候)[，,]|同组的)是?/u, '')
+        .split(/[，,；;]/u);
+      const pair =
+        /^(?<name>[\p{Script=Han}]{2})(?<label>(?:扮演|熟悉|带来|拿|拉|吹|弹|穿|戴|用|写|画|做|唱|带)[\p{Script=Han}]{1,8})$/u;
+      if (pairs.length !== 2 || pairs[0].slice(0, 2) === pairs[1].slice(0, 2)) return;
+      const assigned = claim.exec(reference)![1].startsWith('负责');
+      return lookupPerson(
+        pairs,
+        assigned ? /^(?<name>[\p{Script=Han}]{2})负责(?<label>[\p{Script=Han}]{2,8})$/u : pair,
+        predicate,
+      );
+    },
+  };
+}
+
 // Join a role description to a closed roster. Keep the day, action,
 // group and full task distinct; none is a synonym for another.
 function describedPartner(q: string): Relation | undefined {
@@ -270,8 +329,7 @@ function describedPartner(q: string): Relation | undefined {
   return {
     topic,
     sameWeek: /周|星期/u.test(lead),
-    competing: (s) =>
-      /请假|缺席|病假|临时|不来|不去|代替|顶替|代班|替班|接替|退出|调班|顶班|调岗|代为/u.test(s),
+    competing: (s) => substitution.test(s),
     identify: (s) => mention.exec(s)?.[1],
     resolve(s, task, reference) {
       const group = mention.exec(reference)![2];
@@ -281,14 +339,7 @@ function describedPartner(q: string): Relation | undefined {
           group +
           '(?:负责[\\p{Script=Han}]{2,8}|训练|排练|练习)?',
       );
-      if (
-        !team.test(intro) ||
-        pairs.length !== 2 ||
-        /也|都|改|曾|共同|分担|兼任|兼职|只|仅|专门|专职|独自|单独|主要|原本|原先|专程|现在|分别|另外|全权|暂时/u.test(
-          s,
-        )
-      )
-        return;
+      if (!team.test(intro) || pairs.length !== 2 || qualified.test(s)) return;
       const pattern = pairs.some((p) => p.includes('负责'))
         ? /^(?<name>[\p{Script=Han}]{2,4})负责(?<label>[\p{Script=Han}]{2,8})$/u
         : /^(?<name>[\p{Script=Han}]{2})(?<label>[写画剪录编拍做带唱演][\p{Script=Han}]{1,7})$/u;
@@ -439,7 +490,8 @@ export function connectedFact<T extends Source>(question: string, sources: T[]) 
     worker(q) ??
     proprietor(q) ??
     matchWinner(q) ??
-    describedPartner(q);
+    describedPartner(q) ??
+    describedActor(q);
   if (!relation) return;
   const rows = sources.filter((r) => clean(r.value) !== q);
   const relevant = rows.filter((r) => r.value.includes(relation.topic));
@@ -458,7 +510,9 @@ export function connectedFact<T extends Source>(question: string, sources: T[]) 
     evidence.some(
       (r) =>
         !Number.isSafeInteger(r.at) ||
-        unsafe.test(r.value) ||
+        unsafe.test(
+          r === start && relation.reportDay ? r.value.replace(relation.reportDay, '') : r.value,
+        ) ||
         sensitiveBoundaryInput(r.value) ||
         parseBoundaries(r.value).length,
     )

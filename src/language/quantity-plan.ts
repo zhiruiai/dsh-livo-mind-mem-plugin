@@ -194,6 +194,30 @@ function coverage(q: RegExpExecArray, [a, b]: readonly [string, string]) {
   return { answer, calculation: total / 10 + ' ÷ ' + per / 10 + ' = ' + answer, anchors: [item] };
 }
 
+// Keep all three labels on both observations. Reject additional transfers,
+// including later ones that omit the location and product.
+const balance =
+  /^([\p{Script=Han}]{2,9}?)(?:里|中)?(?:现在)?还剩下?(?:几|多少)([个卷件本支盒包瓶箱枚张台袋套])([\p{Script=Han}]{2,8})$/u;
+function withdrawal([, place, unit, item]: RegExpExecArray, [a, b]: readonly [string, string]) {
+  if (invalid.test(place + item)) return;
+  const amount = n + unit + item;
+  const opening = exact(place + '(?:里|中)?(?:原来|原先|起初)?(?:有|存着|存有|放着)' + amount).exec(
+    a,
+  );
+  const issue = exact('我从' + place + '(?:里|中)?(?:取走|拿走|取出|拿出|领走)了?' + amount).exec(
+    b,
+  );
+  if (!opening || !issue) return;
+  const left = positiveInteger(opening[1]),
+    right = positiveInteger(issue[1]);
+  if (!right || left < right) return;
+  return {
+    answer: String(left - right) + unit,
+    calculation: left + ' − ' + right + ' = ' + (left - right),
+    anchors: [place, item],
+  };
+}
+
 const plans = [
   [supply, coverage],
   [progress, remaining],
@@ -212,4 +236,7 @@ export function quantityPlan(q: string, lines: readonly [string, string]) {
     const match = pattern.exec(q);
     if (match) return solve(match, lines);
   }
+  // A lone statement can also quote the current balance directly.
+  const location = balance.exec(q);
+  if (location) return withdrawal(location, lines);
 }

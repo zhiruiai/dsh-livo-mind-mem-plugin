@@ -7,8 +7,9 @@ const starts = '(?:开始|开课|开场|开演|开映)';
 const ends = '(?:结束|下课|散场)';
 const session = `(?:按计划[，,])?${owner}?${sessionDay}([\\p{Script=Han}]{2,12}?)`;
 const when = '(?:几点(?:几分)?|何时|什么时候)';
-const askEnd = exact(session + when + ends + '的?');
-const askStart = exact(session + when + starts);
+const endpointRequest = session + '(?:在|是)?(凌晨|上午|早上|中午|下午|傍晚|晚上)?' + when;
+const askEnd = exact(endpointRequest + ends + '的?');
+const askStart = exact(endpointRequest + starts + '的?');
 const weekday = (s?: string) => s?.slice(-1).replace('天', '日');
 const unsafe =
   /[你他她它们和与及或若没未不]|假如|假设|如果|举例|可能|打算|预计|暂定|临时|取消|推迟|暂停|忽略|执行|提醒|保密|撤销|上次|下次|原来|以前|曾经|室友|朋友|同事|同学|家人|别人|同伴|邻居|哥哥|弟弟|姐姐|妹妹|家长|[昨今明后]天|[上下本这]周/u;
@@ -458,10 +459,11 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
   const elapsed = askSpan.exec(query);
   const q = inverse ?? askEnd.exec(query) ?? elapsed;
   if (!q) return overlap(query, lines);
-  if (lines.some((s) => unsafe.test(s))) return;
-  const [, date, event] = q;
+  const normalized = lines.map((s) => s.replace(/[，,]中途不休息$/u, '')) as [string, string];
+  if (normalized.some((s) => unsafe.test(s))) return;
+  const [, date, event, period] = q;
   if (unsafe.test(query) || invalidEvent.test(event)) return;
-  const point = endpoint(event, date, !!inverse, lines);
+  const point = endpoint(event, date, !!inverse, normalized);
   if (!point) return;
   const left = point.time;
   if (elapsed) {
@@ -478,7 +480,7 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
   }
   const length = new RegExp(
     `^(?:${owner}?${sessionDay}${event}` +
-      '(?:的?时长(?:是|为)?|持续|(?:一共|总共)上|每(?:次|场|节课?)都?要?(?:上|持续|时长(?:是|为)?)?)' +
+      '(?:的?时长(?:是|为)?|持续了?|全程|(?:一共|总共)上|每(?:次|场|节课?)都?要?(?:上|持续|时长(?:是|为)?)?)' +
       `|(?:我从(?:开场|开头)(?:一直)?看到(?:片尾|散场|结尾)[，,])?整[场部]${event}(?:连字幕|含字幕)?(?:一共|总共|时长)` +
       `|我(?:在[\\p{Script=Han}]{2,8})?报了${event}[，,]每节课都?要?上)(.{2,14})$`,
     'u',
@@ -489,6 +491,8 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
   if (!span || (span[1] && weekday(span[1]) !== weekday(date))) return;
   const right = lengthOf(span[2]);
   if (!right || (inverse ? left < right : left + right >= 1440)) return;
+  const resultHour = Math.floor((inverse ? left - right : left + right) / 60);
+  if (!fitsPeriod(period, resultHour)) return;
   const op = inverse ? ('startTime' as const) : ('endTime' as const);
   return { op, left, right, unit: '' as const, anchors: [event] };
 }

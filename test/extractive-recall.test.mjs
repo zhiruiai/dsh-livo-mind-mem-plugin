@@ -153,6 +153,20 @@ test('use the latest mention and honor a subsequent withdrawal of certainty', as
   assert.equal(await fixture({ ask, sources: explicit, extract }).run(), extract);
 });
 
+test('an unnamed group member cannot be returned as an identity', async () => {
+  const ask = '具体是哪位选手领走了号码牌？';
+  for (const [quote, extract] of [
+    ['有一位羽毛球队选手领走了号码牌。', '羽毛球队选手'],
+    ['赛后某位选手领走了号码牌。', '某位选手'],
+    ['那位选手领走了号码牌。', '那位选手'],
+  ]) {
+    const { run } = fixture({ ask, sources: [quote], extract });
+    assert.equal(await run(), '不知道。');
+  }
+  const named = fixture({ ask, sources: ['选手小彭领走了号码牌。'], extract: '小彭' });
+  assert.equal(await named.run(), '小彭');
+});
+
 test('a quoted span needs the right owner and the right clause, including a named distractor', async () => {
   const ask = '我自己的吉他是什么颜色？';
   for (const sources of [

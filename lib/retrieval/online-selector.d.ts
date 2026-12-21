@@ -19,7 +19,6 @@ interface Proposal {
 }
 interface OnlineRequest extends ModelRoute {
     text?: string;
-    role?: string;
     recent?: string[];
     candidates?: Candidate[];
     isCurrent?: () => boolean;
@@ -33,5 +32,5 @@ interface OnlineRequest extends ModelRoute {
  * cache, writes, generated evidence, unrestricted instructions or tool calls.
  * null denotes unavailable/invalid, whereas an intentional skip has use=skip.
  */
-export declare function selectOnlineEvidence({ llm, provider, model, sessionId, signal, text, role, recent, candidates, isCurrent, timeoutMs, maxSelected, allowFact, behaviorOnly, }?: OnlineRequest): Promise<Proposal | null>;
+export declare function selectOnlineEvidence({ llm, provider, model, sessionId, signal, text, recent, candidates, isCurrent, timeoutMs, maxSelected, allowFact, behaviorOnly, }?: OnlineRequest): Promise<Proposal | null>;
 export {};

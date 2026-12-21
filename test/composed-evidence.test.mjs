@@ -65,7 +65,12 @@ test('fee-first questions require an exact total, a matching charge and an equal
   assert.equal(derive(q, [total, '四人均摊车费。']), undefined);
   assert.equal(derive(q, [total, '我们四人平摊餐费。']), undefined);
   assert.equal(derive(q, [total, '我们四个人平摊车费。']), '30元');
-  for (const s of ['四个人平摊餐费。', '他们四人平摊车费。', '我们四人分摊车费。', '四人平摊车费，我不算。']) {
+  for (const s of [
+    '四个人平摊餐费。',
+    '他们四人平摊车费。',
+    '我们四人分摊车费。',
+    '四人平摊车费，我不算。',
+  ]) {
     assert.equal(derive(q, [total, s]), undefined, s);
   }
   assert.equal(derive(q, ['车费总共123元。', split]), undefined);
@@ -116,8 +121,12 @@ test('a description joins an exact assignment to a unique person in a parallel r
   const q = '我周三要跟谁去拿设备？';
   const { verify, put } = await ask(t, q, [outing, list]);
   assert.equal(verify(), '阿月');
-  for (const bad of [list.replace('剪辑', '录音'), list.replace('录音', '录音审核'),
-    list.replace('同事', '室友'), list.replace('负责录音', '不再负责录音')]) {
+  for (const bad of [
+    list.replace('剪辑', '录音'),
+    list.replace('录音', '录音审核'),
+    list.replace('同事', '室友'),
+    list.replace('负责录音', '不再负责录音'),
+  ]) {
     assert.equal((await ask(t, q, [bad, outing])).verify(), null, bad);
   }
   assert.equal((await ask(t, q, [list, outing.replace('周三', '周四')])).verify(), null);
@@ -148,7 +157,7 @@ test('task handoffs match both the exact job and a single described team member'
   for (const bad of ['录视频', '没拍照片', '录视频花絮']) {
     assert.equal((await ask(t, q, [roster.replace('拍照片', bad), handoff])).verify(), null);
   }
-  assert.equal((await ask(t, q, [roster, handoff.replace('安排座位','搬桌子')])).verify(), null);
+  assert.equal((await ask(t, q, [roster, handoff.replace('安排座位', '搬桌子')])).verify(), null);
 });
 
 test('a staffing change invalidates the original partner and modifiers cannot become names', async (t) => {
@@ -160,8 +169,106 @@ test('a staffing change invalidates the original partner and modifiers cannot be
   put('林青今天请假，吴波代替她。', 21);
   assert.equal(verify({ at: 22 }), null);
   for (const token of ['只', '仅', '专门', '独自', '主要', '暂时']) {
-    assert.equal((await ask(t, q, [list.replace('林青', '林青' + token), outing])).verify(), null, token);
+    assert.equal(
+      (await ask(t, q, [list.replace('林青', '林青' + token), outing])).verify(),
+      null,
+      token,
+    );
   }
+});
+
+test('an actor can be identified by a unique parallel predicate across two observations', async (t) => {
+  const q = '谁帮我修了相机？';
+  const list = '合影时，小辛拿三脚架，阿明拿反光板。';
+  const action = '散场后，拿反光板的那个人留下来帮我修相机。';
+  const { verify, result, put } = await ask(t, q, [list, action]);
+  assert.equal(verify(), '阿明');
+  assert.equal(result.evidence.length, 2);
+  put('后来是小田临时顶替阿明。', 3);
+  assert.equal(verify(), null);
+  assert.equal(
+    (
+      await ask(t, '哪位同事给我送了雨伞？', [
+        '同组的林波负责日程安排，周林负责场地布置。',
+        '负责场地布置的同事给我送了雨伞。',
+      ])
+    ).verify(),
+    '周林',
+  );
+  for (const lines of [
+    [list, action.replace('相机', '手机')],
+    [list, action.replace('拿反光板', '拿板')],
+    [list.replace('三脚架', '反光板'), action],
+    [list.replace('阿明', '阿明也'), action],
+    [list.replace('阿明', '某人'), action],
+    [list.replace('阿明', '今天'), action],
+    [list.replace('阿明', '有人'), action],
+    [list.replace('阿明', '另一位'), action],
+    [list.replace('阿明', '女生'), action],
+    [list, action.replace('散场后', '假如散场后')],
+    [list, action, '阿明没来。'],
+    [list, action, '散场后，还有小林帮我修了相机。'],
+    [list, action.replace('那个人', '一个人')],
+    [list.replace('小辛', '阿明'), action],
+    [list, action.replace('留下来', '打算')],
+  ])
+    assert.equal((await ask(t, q, lines)).verify(), null, JSON.stringify(lines));
+});
+
+test('an expense qualified by its event cannot borrow another outing or count outsiders', async (t) => {
+  const fee = '夏令营的交通费';
+  const lines = [fee + '合计180元。', fee + '由参加的六个人均摊。'];
+  const q = fee + '每人要出多少元？';
+  assert.equal((await ask(t, q, lines)).verify(), '30元');
+  assert.equal(derive(q, [lines[0], lines[1].replace('夏令营', '冬令营')]), undefined);
+  assert.equal(derive(q.replace('每人', '我'), lines), undefined);
+  assert.equal(derive(q, [lines[0], lines[1].replace('参加的', '部分')]), undefined);
+  assert.equal(derive(q, [lines[0].replace('180', '181'), lines[1]]), undefined);
+});
+
+test('the requested day period constrains a computed endpoint in either direction', async (t) => {
+  const lines = ['我的讲座从上午九点二十分开始。', '讲座全程六十分钟，中途不休息。'];
+  const q = '讲座在上午几点几分结束？';
+  assert.equal((await ask(t, q, lines)).verify(), '10:20');
+  assert.equal(derive(q.replace('上午', '下午'), lines), undefined);
+  assert.equal(derive(q, [lines[0].replace('九', '十一'), lines[1]]), undefined);
+  assert.equal(derive(q, [lines[0], lines[1].replace('不休息', '另休息半小时')]), undefined);
+  const end = ['培训班在下午四点二十分结束。', '培训班持续了七十分钟。'];
+  assert.equal(derive('培训班是下午几点开始的？', end), '15:10');
+  assert.equal(derive('培训班是上午几点开始的？', end), undefined);
+});
+
+test('a withdrawal is bound to a single location, item and unit, including a zero balance', async (t) => {
+  const q = '器材室里还剩多少个头盔？';
+  const initial = '器材室原来存着二十八个头盔。';
+  const taken = '我从器材室取走了十一个头盔。';
+  const { verify, put } = await ask(t, q, [initial, taken]);
+  assert.equal(verify(), '17个');
+  put('后来又归还了两个。', 4);
+  assert.equal(verify(), null);
+  assert.equal(derive(q, [initial, taken.replace('十一', '二十八')]), '0个');
+  for (const bad of [
+    '我从储物柜取走了十一个头盔。',
+    '我从器材室取走了十一箱头盔。',
+    '我从器材室取走了十一个护腕。',
+    '我从器材室取走了三十个头盔。',
+    '我从器材室取走了十一个头盔，又放回两个。',
+  ])
+    assert.equal(derive(q, [initial, bad]), undefined);
+  assert.equal(derive(q, [taken, initial]), undefined);
+});
+
+test('a dated actor must share the exact day and action and is rechecked after midnight', async (t) => {
+  const q = '昨天是谁给我送的雨伞？';
+  const list = '同组的林波负责日程安排，周林负责场地布置。';
+  const report = '负责场地布置的同事昨天给我送了雨伞。';
+  const { verify } = await ask(t, q, [list, report]);
+  assert.equal(verify(), '周林');
+  assert.equal(verify({ at: 86400020 }), null);
+  for (const other of ['今天', '昨天可能', '昨天打算', '前天', '']) {
+    assert.equal((await ask(t, q, [list, report.replace('昨天', other)])).verify(), null);
+  }
+  assert.equal((await ask(t, q, [list, report.replace('送', '借')])).verify(), null);
 });
 
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {

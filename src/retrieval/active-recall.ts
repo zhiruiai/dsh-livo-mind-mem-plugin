@@ -214,7 +214,6 @@ export async function activeRecall({
     sessionId,
     signal,
     text: read.text,
-    role: read.role,
     recent,
     candidates,
     isCurrent: stillEligible,

@@ -36,7 +36,6 @@ interface Proposal {
 
 interface OnlineRequest extends ModelRoute {
   text?: string;
-  role?: string;
   recent?: string[];
   candidates?: Candidate[];
   isCurrent?: () => boolean;
@@ -251,7 +250,6 @@ export async function selectOnlineEvidence({
   sessionId,
   signal,
   text,
-  role,
   recent = [],
   candidates,
   isCurrent,
@@ -276,8 +274,8 @@ export async function selectOnlineEvidence({
   if (!rows.length) return null;
   const limit = clamp(maxSelected, 3, 4),
     chinese = /\p{Script=Han}/u.test(text);
+  // The workspace digest scopes local reads. It has no meaning to the model.
   const message = JSON.stringify({
-    role: bounded(role, 100) ? role : undefined,
     recent: Array.isArray(recent) ? recent.slice(-3).filter((s) => bounded(s, 260)) : [],
     message: text,
     max_selected: limit,

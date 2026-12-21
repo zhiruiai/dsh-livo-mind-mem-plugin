@@ -13,6 +13,7 @@ export declare function contextualReplacement(text: string): {
     value: string;
 } | null;
 export declare function contentWords(text: string): string[];
+export declare function unnamedPerson(span: string, left?: string): boolean;
 export declare function requestsVerbatim(text: string): boolean;
 export declare function matchesVerbatimField(text: string, key: string): boolean;
 export declare function verbatimTopic(text: string): string;

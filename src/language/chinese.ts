@@ -338,6 +338,18 @@ export function contentWords(text: string): string[] {
     .filter((t) => t.isWordLike && t.segment.length > 1 && !ignored.has(t.segment))
     .map((t) => t.segment);
 }
+
+// A description or indefinite group member does not identify an individual.
+export function unnamedPerson(span: string, left = '') {
+  return (
+    /^(?:某人|有人|一人|别人|[男女]生|失主|主人|寄件人|收件人|对方|本人|负责人|当事人)$/u.test(
+      span,
+    ) ||
+    /^[一某那这][位名个]/u.test(span) ||
+    /[一某那这][位名个]$/u.test(left)
+  );
+}
+
 // Requests for wording and requests for a value have different evidence
 // requirements. A date, version, or another speaker must never silently
 // resolve to the latest self-report.

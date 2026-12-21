@@ -23,7 +23,7 @@ const shareRequest =
 const byFee =
   /^(我|每个?人)(?:应该|该|要|得)?(?:分摊|均摊|平摊|摊|出)多少(?:元|钱)?([\p{Script=Han}]{1,7}费)$/u;
 const feeFirst =
-  /^([\p{Script=Han}]{1,7}费)[，,]?(我|每个?人)(?:应该|该|要|得)?(?:分摊|均摊|平摊|摊|出)多少(?:钱|元|块钱?)?$/u;
+  /^((?:[\p{Script=Han}]{2,8}的)?[\p{Script=Han}]{1,7}费)[，,]?(我|每个?人)(?:应该|该|要|得)?(?:分摊|均摊|平摊|摊|出)多少(?:钱|元|块钱?)?$/u;
 export const asksShare = (q: string) => shareRequest.test(q) || byFee.test(q) || feeFirst.test(q);
 
 // A sum names both charges and the outing. Neither a bare price nor an
@@ -167,18 +167,27 @@ function divideFee(receipt: string, people: string, ...anchors: string[]) {
 // Without a named outing the fee itself must bind both receipts. A
 // per-person rate can be known even when the speaker's membership isn't.
 function sharedFee(who: string, fee: string, [a, b]: readonly [string, string]) {
-  if (invalidCharge(fee) || /上次|别的|原先|预计|计划|合计|分摊/u.test(fee)) return;
+  const anchors = fee.split('的');
+  if (
+    anchors.length > 2 ||
+    anchors.some((s) => s.length < 2 || invalidCharge(s)) ||
+    /上次|别的|原先|预计|计划|合计|分摊/u.test(fee)
+  )
+    return;
   const outing = '(?:我(?:和|跟)(?:同学|朋友|同事|室友)们?去[\\p{Script=Han}]{2,6}[，,])?';
   const cost = exact(outing + fee + totalFee);
   const receipt = cost.exec(a) ?? cost.exec(b);
   if (!receipt || /没|未|不|以前|原本|上次|另|大约|约为/u.test(receipt.input)) return;
   const line = receipt.input === a ? b : a;
-  const member = '(?:我们|(?:算上我|我也算上|包括我)[，,]?)' + (who === '我' ? '' : '?');
-  const count = member + '(?:一共|总共|共|正好)?' + party;
+  const member = '(?:我们|(?:算上我|我也算上|包括我)[，,]?)';
+  const count =
+    (who === '我' ? member : '(?:参加的|参与的|' + member + ')?') +
+    '(?:一共|总共|共|正好)?' +
+    party;
   const split =
     exact(count + '[，,]?(?:大家)?(?:(?:说好|商量好|约好)了?)?(?:一起)?' + even + fee).exec(line) ??
     exact(fee + '由?' + count + '(?:一起)?' + even).exec(line);
-  if (split) return divideFee(receipt[1], split[1], fee);
+  if (split) return divideFee(receipt[1], split[1], ...anchors);
 }
 
 function share(question: string, lines: readonly [string, string]) {

@@ -1,7 +1,7 @@
 import type { ModelRoute } from '../retrieval/types.js';
 import type { AnswerContext } from './types.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
-import { requestsVerbatim } from '../language/chinese.js';
+import { requestsVerbatim, unnamedPerson } from '../language/chinese.js';
 import { normal, quotedDialogueSource, safeSource } from '../memory/extraction.js';
 import { terms } from '../memory/lexical-score.js';
 import { externalAction, declinesHistory } from '../retrieval/turn-intent.js';
@@ -150,11 +150,7 @@ function scopedSpan(question: string, answer: string, before: string, after: str
     const requested = question.split(/几|多少/u, 1)[0];
     if (!requested || left.replace(/一共|合计|总计|总共/u, '') !== requested) return false;
   }
-  if (
-    /谁|哪位/u.test(question) &&
-    /^(?:失主|主人|寄件人|收件人|对方|本人|负责人|当事人|那位|那个人)$/u.test(answer)
-  )
-    return false;
+  if (/谁|哪位/u.test(question) && unnamedPerson(answer, left)) return false;
   if (/(?:找|问|请教|咨询)哪位/u.test(question) && !/(?:找|问|请教|咨询)/u.test(left)) return false;
   if (/《[^》]*$/u.test(left) || /^[^《]*》/u.test(right)) {
     if (!left.endsWith('《') || !right.startsWith('》')) return false;
