@@ -102,4 +102,4 @@ Both used the same local BGE model. The full Mem0 comparison reused verified ran
 
 RC45 passed 562 automated tests and CLI and Web checks on DSH 0.2.2-rc.1 and rc.5. Test backups, deletion checkpoints and restores on your target volumes before rollout. One Windows test volume failed the checkpoint with `EXDEV`.
 
-[MIT license](LICENSE) · [Configuration guide in Chinese](docs/guide.md) · [Operations in Chinese](OPERATIONS.md) · [Report an issue](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
+[MIT license](LICENSE) · [Icon set](docs/icons/README.md) · [Configuration guide in Chinese](docs/guide.md) · [Operations in Chinese](OPERATIONS.md) · [Report an issue](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)

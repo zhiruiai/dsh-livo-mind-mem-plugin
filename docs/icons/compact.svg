@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img" aria-labelledby="title">
+  <title id="title">MindMem</title>
+  <style>
+    path { fill: #191d23 }
+    @media (prefers-color-scheme: dark) { path { fill: #f0f3f6 } }
+  </style>
+  <path fill-rule="evenodd" d="
+    M6 1 8 0 15 4V12L13 13V5Z
+    M1 4 4.5 2 12 6V14L8 16 1 12Z
+    M3 5.25 6.5 7.25V11L4.75 9 3 9.25Z"/>
+</svg>

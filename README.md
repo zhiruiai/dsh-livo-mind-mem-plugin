@@ -112,4 +112,4 @@ MindMem 将**现在仍然有效的事实**和**当时说过的原话**分开保�
 
 ---
 
-[MIT 许可证](LICENSE) · [开发与复测](docs/rc45-results.md#如何核对) · [反馈问题](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues) · [贡献代码](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/pulls)
+[MIT 许可证](LICENSE) · [图标库](docs/icons/README.md) · [开发与复测](docs/rc45-results.md#如何核对) · [反馈问题](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues) · [贡献代码](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/pulls)

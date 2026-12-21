@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108" role="img" aria-labelledby="title">
+  <title id="title">MindMem</title>
+  <rect x="1" y="1" width="106" height="106" rx="24" fill="#f5f6f8" stroke="#dce0e5"/>
+  <path transform="translate(20 20) scale(.708333)" fill="#191d23" fill-rule="evenodd" d="
+    M38 9 48 3 88 27V69L78 75V33Z
+    M23 18 33 12 73 36V78L63 84V42Z
+    M8 27 18 21 58 45V87L48 93 8 69Z
+    M18 33 38 45V68L28 55 18 56Z"/>
+</svg>
