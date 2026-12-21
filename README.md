@@ -1,37 +1,47 @@
-<p align="center">
-  <img src="docs/mindmem.svg" width="80" height="80" alt="">
-</p>
-
-<h1 align="center">MindMem</h1>
+<h1 align="center">
+  <img src="docs/mindmem-banner.svg" width="960" alt="MindMem · DeepSeek Harness 的本地长期记忆插件">
+</h1>
 
 <p align="center">
-  <strong>DeepSeek Harness 的本地长期记忆插件</strong><br>
-  记得上次的改动，分得清手头的项目。
+  <strong>给 DeepSeek Harness 装上长期记忆。</strong><br>
+  开个新会话，接着上次聊。
 </p>
 
 <p align="center">
-  <a href="#快速上手">快速上手</a> · <a href="#公开测评">实测成绩</a> · <a href="docs/guide.md">使用指南</a> · <a href="README.en.md">English</a>
+  <a href="#快速上手"><strong>立即安装</strong></a> · <a href="#公开测评">对比 Mem0</a> · <a href="docs/guide.md">使用指南</a> · <a href="README.en.md">English</a>
 </p>
 
-**这个项目怎么跑测试？** `web/` 刚从 `npm test` 改用 `pnpm test`，`api/` 还在用 `pytest -q`。下次打开终端，用同一条命令就能查到各自的约定。
+**MindMem** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的开源记忆插件。中英文对话沿用你选好的模型，记忆存进本机 SQLite，无需另搭向量数据库。
 
-![在两个工作目录中执行 /mindmem get test，web 返回 pnpm test，api 返回 pytest -q。](docs/workspaces.svg)
+**中文检索，首条多命中 1,090 题。** 在 [PerLTQA 的 8,593 道中文题](#公开测评)里，MindMem 有 **5,420** 道把正确原文排在第一位，Mem0 OSS 原文模式为 **4,330** 道。
 
-上图是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 独立进程的实测结果。这里的 `test` 是自定义字段，查询只返回保存的文字，不会执行测试。
+## 一盒茶，三次会话
 
-`dsh-mind-mem-plugin` 支持中文和英文，数据保存在本机 SQLite。你可以直接管理项目约定，也可以让助手在新会话中回查原话。基础读写无需模型密钥或向量数据库。
+> **第一次**　我把阳台上的花分给了邻居，桂花给了方姨，茉莉给了吴叔。<br>
+> **第二次**　我收到一盒邻居送来的茶叶，是领走桂花的那位给我的。<br>
+> **新会话**　谁送了我茶叶？
+>
+> **DSH　方姨**
+
+你从没说过「方姨送了我茶叶」。人名在第一次聊天里，回礼在第二次。MindMem 找回两句原话，按时间顺序交给模型。
+
+这是 RC45 在真实 DSH 上答对的一道中文合成题。[看模型读到了什么](docs/rc45-results.md#一盒茶的原始记录) · [动手试试跨会话计算](docs/guide.md#试试跨会话计算)
+
+## 哪些事值得记住？
+
+- **写代码，少交代一遍项目背景。** 前端刚换成 `pnpm test`，后端仍用 `pytest -q`。在各自目录查同一个字段，就能拿到[各自的测试命令](docs/guide.md#给不同项目保存各自的测试命令)。
+- **改了主意，助手跟着更新。** 周报改到周四交？[用中文告诉它](docs/guide.md#用中文管理约定) `记忆设置 周报日=周四`。下次发 `记忆查询 周报日` 就能查到新安排。
+- **跟进讨论，分清谁说了什么。** [导入带署名的对话](docs/guide.md#导入一段有署名的对话)，找回「春展在哪儿办」旁边那句「松风美术馆」。同事口中的「我」也不会写进你的个人资料。
 
 ## 快速上手
 
-### 在 DSH 中安装
-
-在「插件」里启用「自定义插件索引」，到「发现」页添加下方地址。搜索 **MindMem**，核对作者 `zhiruiai` 后安装到需要的配置。这个索引由项目作者维护。
+在 DSH 的「插件」里启用「自定义插件索引」，将下方地址添加到「发现」页。搜索 **MindMem**，核对作者 `zhiruiai`，安装到你使用的配置。索引由项目作者维护。
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
 ```
 
-在支持原生命令的会话中，逐条输入下面三行。最后一条应返回 **`pnpm test`**。Web 默认按会话隔离，跨会话使用请先看[单人 Web 配置](docs/guide.md#让单人-web-profile-跨会话共用记忆)。
+在支持原生命令的会话里逐条输入。最后一行会返回 **`pnpm test`**。这三步无需模型密钥，也不会执行测试命令。
 
 ```text
 /mindmem set test = npm test
@@ -39,92 +49,47 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 /mindmem get test
 ```
 
-### 在临时环境中试用
+Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先看[单人 Web 配置](docs/guide.md#让单人-web-profile-跨会话共用记忆)。
 
-也可以直接从源码试用，无需先在插件市场安装。准备好 Node.js 24、Git、DSH 和 pnpm，在新终端中选择一组命令。仓库已包含编译产物，每次读写都会启动新的 DSH 进程。
-
-<details>
-<summary><strong>Windows · PowerShell</strong></summary>
-
-```powershell
-git clone --depth 1 https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git
-cd dsh-livo-mind-mem-plugin
-
-$env:DSH_HOME = Join-Path $env:TEMP ("mindmem-" + [guid]::NewGuid().ToString("N"))
-dsh.cmd headless --dump-config | Out-Null
-dsh.cmd plugin --profile headless add "link:$((Get-Location).Path)"
-$patch = (Resolve-Path './headless-admin.patch.yml').Path
-
-dsh.cmd headless --patch $patch "/mindmem set test = npm test"
-dsh.cmd headless --patch $patch "/mindmem set test = pnpm test"
-dsh.cmd headless --patch $patch "/mindmem get test"
-```
-
-</details>
-
-<details>
-<summary><strong>macOS / Linux · Bash</strong></summary>
-
-```bash
-git clone --depth 1 https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git
-cd dsh-livo-mind-mem-plugin
-
-export DSH_HOME="$(mktemp -d)"
-dsh headless --dump-config >/dev/null
-dsh plugin --profile headless add "link:$PWD"
-patch="$PWD/headless-admin.patch.yml"
-
-dsh headless --patch "$patch" "/mindmem set test = npm test"
-dsh headless --patch "$patch" "/mindmem set test = pnpm test"
-dsh headless --patch "$patch" "/mindmem get test"
-```
-
-</details>
-
-**验证隔离。** 读到 `pnpm test` 后，在同一终端执行 `cd docs`，只重跑最后一行，应看到 `No memory for test`。执行 `cd ..` 回到仓库根目录再查，原值仍在。
-
-关闭终端会结束当前配置选择，临时目录仍在。日常使用请换成持久配置，链接安装时需保留源码目录。[打包安装](docs/guide.md#从源码打包) · [部署与恢复](OPERATIONS.md)
-
-## 工作原理
-
-**当前约定和当时的原话，回答的是两种问题。** 现在跑测试用什么命令，看最新的有效值。想弄清一次决定是谁提出的，就需要回到那段对话。
-
-| 你想做的事 | MindMem 如何处理 |
-| --- | --- |
-| 更新一条约定 | [记忆库](src/memory)记录新值、时间和来源。普通聊天中的写入要等[宿主确认消息](src/harness/plugin.ts)。 |
-| 找到一句话的出处 | 在个人配置中启用原话留存后，可以[导入署名对话](docs/guide.md#导入一段有署名的对话)。检索时保留说话人，问题和相邻的回答可一起取回。 |
-| 跨会话接着问 | [检索器](src/retrieval)先按身份、角色和工作区限定可读范围，再找相关状态与原话。部分[中文时间和数量问题](test/composed-evidence.test.mjs)能在条件齐全时直接计算。 |
-
-设计借鉴了 Livo 团队的 [MindMem 论文](https://arxiv.org/abs/2611.16223)。这是面向 DSH 的独立 TypeScript 实现，使用宿主模型，未复现论文专门训练的推理器及全部状态维度。[论文作者仓库](https://github.com/jiazhicheng7-ctrl/MindMem) · [设计笔记](DESIGN.md)
+[在临时环境试用](docs/guide.md#在临时环境中试用) · [开启中文原话回查](docs/guide.md#启用中文语义检索和原话回查) · [从源码打包](docs/guide.md#从源码打包)
 
 ## 公开测评
 
-[PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 有 8,593 道中文题。采用自动写入时，MindMem RC45 的首条检索结果命中参考原文 **5,420 次**，比 Mem0 OSS 原文模式多 1,090 次。其中 1,003 次来自事件类问题。
+**哪类问题提升最大？** 在 [PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 的 4,501 道事件题中，MindMem 有 3,395 道第一条就找对原文，Mem0 OSS 为 2,392 道。多命中的 1,090 道题中，**1,003 道**来自这一类。
 
-| 指标 | MindMem RC45 | Mem0 OSS 3.3.1 |
+| 中文原文检索 | MindMem RC45 自动写入 | Mem0 OSS 3.3.1 原文写入 |
 | --- | ---: | ---: |
-| 首条命中 | **63.07%** | 50.39% |
-| 前两条内命中 | **73.37%** | 70.62% |
-| 检索耗时中位数 · 958 题现场复测 | 18.02 ms | **8.98 ms** |
+| 事件题首条命中 · 4,501 题 | **75.43%** | 53.14% |
+| 全部题首条命中 · 8,593 题 | **63.07%** | 50.39% |
+| 全部题前两条内命中 | **73.37%** | 70.62% |
+| 检索耗时中位数 · 958 题现场复核 | 18.02 ms | **8.98 ms** |
 
-双方使用同一款本地 BGE。Mem0 使用 `infer: false`，全量对照沿用经校验的逐题排名，现场复测的排序与全量记录一致。开发时已看过公开题。前两条命中率差异的 95% 置信区间包含零。
+两组使用同一款本地 BGE。全量首条命中率相差 **12.68 个百分点**。Mem0 使用 `infer: false`，全量沿用经校验的逐题排名，现场复核的 958 题排名一致。开发时已看过公开题。前两条命中率差异的 95% 置信区间包含零。
 
 ### 真实问答表现
 
-换成 36 道独立编写的中文新题，在真实 DSH 和本地 Qwen2.5-1.5B 上，MindMem 答对 **13** 道，Mem0 答对 **12** 道。双方都正确拒答了 12 道信息不足题，跨记录计算题都未答对。这个结果还不能证明最终回答稳定领先。
+换成 36 道独立中文新题，在真实 DSH 和本地 Qwen2.5-1.5B 上，MindMem 答对 **13** 道，Mem0 答对 **12** 道。两组都正确拒答了 12 道信息不足题，12 道跨记录计算题均未答对。最终回答的差异尚无统计显著性。
 
-[完整测评与局限](docs/rc45-results.md) · [原始计数](docs/rc45-metrics.json) · [LongMemEval 与 LoCoMo 历史成绩](bench/international-rc35/README.md) · [评测档案](BENCHMARKS.md)
+[测评方法与局限](docs/rc45-results.md) · [原始计数](docs/rc45-metrics.json) · [LongMemEval 与 LoCoMo 历史成绩](bench/international-rc35/README.md) · [评测档案](BENCHMARKS.md)
+
+## 工作原理
+
+**「现在怎么做」和「当时怎么说」分开记。** [记忆库](src/memory)保存当前约定、时间和来源。开启对话留存后，还能回查原话。[检索器](src/retrieval)先按身份、工作区和角色限定范围，再把相关记录交给 DSH。
+
+这个独立 TypeScript 实现借鉴了 Livo 团队的 [MindMem 论文](https://arxiv.org/abs/2611.16223)，使用宿主模型，覆盖了论文中的部分记忆机制。[论文作者仓库](https://github.com/jiazhicheng7-ctrl/MindMem) · [设计笔记](DESIGN.md)
 
 ## 配置与隐私
 
-- **数据存放在哪里？** 默认在当前 profile 的 `mind-mem/memory.sqlite`。数据库和备份含明文，请限制文件访问权限。个人 headless 按系统用户、profile、工作目录、智能体预设和角色隔离。多人 Web 或 RPC 不要共用固定的 `userId`。
-- **原话会离开本机吗？** 使用远程模型时，问题和可见原话可能发送给服务商。要在本机完成处理，请使用本地回答模型。若开启向量检索，也请使用[本地向量服务](docs/guide.md#启用中文语义检索和原话回查)。
+当前候选版 **`0.13.0-rc.45`** 通过了 [562 项自动化测试](docs/rc45-results.md#如何核对)，并在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 验证了 CLI 与 Web。部署前请在目标磁盘[演练备份与恢复](OPERATIONS.md)。
+
+- **本地存储**　当前配置下的 `mind-mem/memory.sqlite` 和备份含明文。请限制访问权限，多人 Web 或 RPC 环境请分配独立身份。
+- **模型可见范围**　远程模型或向量服务可能收到问题与选中的原话。全程在本机处理需要使用本地回答模型，并关闭向量检索或使用[本地向量服务](docs/guide.md#启用中文语义检索和原话回查)。
 
 > [!WARNING]
-> **删除前先确认范围。** `/mindmem forget test` 会清除该字段及同一来源的关联字段，还会清空当前用户、当前角色截至删除时的**全部对话引文和经历**，包括其他话题。DSH 日志与独立备份需另行管理。
+> 执行 `/mindmem forget test` 会删除该字段及同源关联字段，还会清空当前用户、当前角色截至删除时的**全部对话引文和经历**，包括其他话题。DSH 日志与独立备份需另行管理。
 
-**当前候选版 `0.13.0-rc.45`** 已通过 562 项自动化测试，在 DSH `0.2.2-rc.1` 与 `0.2.2-rc.5` 上验证了 CLI 和 Web。上线前请在目标磁盘[演练备份与恢复](OPERATIONS.md)，金额、日期和人员归属请核对原文。
+## 一起改进中文记忆
 
----
+遇到一句助手本该记住、却没记住的话？欢迎[提交一个最小例子](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues/new)，写下前两次对话、你的追问和期望回答。请使用虚构的姓名和项目，去掉所有凭据。
 
-[MIT 许可证](LICENSE) · [持续集成](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [图标库](docs/icons/README.md) · [反馈问题](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
+[MIT 许可证](LICENSE) · [持续集成](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [图标库](docs/icons/README.md) · [全部问题](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)

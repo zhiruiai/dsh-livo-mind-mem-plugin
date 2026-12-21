@@ -1,37 +1,47 @@
-<p align="center">
-  <img src="docs/mindmem.svg" width="80" height="80" alt="">
-</p>
-
-<h1 align="center">MindMem</h1>
+<h1 align="center">
+  <img src="docs/mindmem-banner.svg" width="960" alt="MindMem · Local long-term memory for DeepSeek Harness">
+</h1>
 
 <p align="center">
-  <strong>Local memory for DeepSeek Harness</strong><br>
-  Pick up where you left off in each project.
+  <strong>Start a new chat. Pick up where you left off.</strong><br>
+  Give DeepSeek Harness a memory for project decisions, personal preferences and the conversations behind them.
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#privacy-and-deletion">Privacy</a> · <a href="README.md">中文</a>
+  <a href="#quick-start"><strong>Install</strong></a> · <a href="#benchmarks">Benchmarks</a> · <a href="docs/guide.md">Guide (ZH)</a> · <a href="README.md">中文</a>
 </p>
 
-**How do I run the tests here?** You switched from `npm test` to `pnpm test` in `web/`. The service in `api/` still uses `pytest -q`. Open a fresh session in either directory and ask for the same field.
+**MindMem** is an open-source memory plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It works with your existing DSH model, speaks English and Chinese, and stores memory locally in SQLite. No separate vector database required.
 
-![The command /mindmem get test returns pnpm test in web and pytest -q in api.](docs/workspaces.svg)
+**1,090 more first-place hits in Chinese.** Across [8,593 PerLTQA questions](#benchmarks), MindMem ranked the right source first **5,420** times, compared with **4,330** for Mem0 OSS in raw mode.
 
-These values came from separate [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) processes. The example uses a custom field called `test`. The lookup prints the saved text without running either command.
+## Three chats and a box of tea
 
-`dsh-mind-mem-plugin` works in English and Chinese. It stores facts and their sources in a local SQLite database. Direct reads and writes require no model key or separate vector database.
+> **First chat**　I gave my balcony plants to the neighbors. Auntie Fang got the osmanthus and Uncle Wu got the jasmine.<br>
+> **Second chat**　A neighbor gave me a box of tea. It was the one who took the osmanthus.<br>
+> **New chat**　Who gave me the tea?
+>
+> **DSH**　Auntie Fang
+
+You never said “Auntie Fang gave me tea.” MindMem retrieved both messages and passed them to the model in chronological order. The name was in one chat, the gift in another.
+
+This is a translation of one successful Chinese test case using RC45 in DSH. [See the exact inputs and both answers](docs/rc45-results.md#一盒茶的原始记录) · [Try a time calculation across chats](docs/guide.md#试试跨会话计算)
+
+## What would you like your assistant to remember?
+
+- **Which test command goes with which project?** The frontend just moved to `pnpm test`. The API still uses `pytest -q`. Look up the same field in each working directory and get [the right command for each](docs/guide.md#给不同项目保存各自的测试命令).
+- **What did you finally decide?** Weekly reports moved to Thursday? Send `memory set report_day = Thursday`. Next time, `memory get report_day` gives you the updated schedule. [See the Chinese commands](docs/guide.md#用中文管理约定).
+- **Who said what in the meeting?** [Import a transcript with speaker names](docs/guide.md#导入一段有署名的对话) to retrieve a question alongside its reply. A colleague’s “I” stays attached to their words and out of your personal profile.
 
 ## Quick start
 
-### Install in DSH
-
-Enable custom plugin indexes in the DSH plugin manager. Add the following author-maintained URL on the discovery page. Search for **MindMem**, check that the author is `zhiruiai`, and install it in your chosen profile.
+Enable custom plugin indexes in DSH. Add this author-maintained URL on the discovery page. Search for **MindMem**, verify the author is `zhiruiai`, and install it in your chosen profile.
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
 ```
 
-In a session that supports native commands, send these lines one at a time. The last command should print **`pnpm test`**. Web sessions are isolated by default. See the [single-user Web configuration](docs/guide.md#让单人-web-profile-跨会话共用记忆) before sharing memory across sessions.
+Send these lines one at a time in a session with native commands enabled. Expect **`pnpm test`** on the last line. This example requires no model key and never executes the stored commands.
 
 ```text
 /mindmem set test = npm test
@@ -39,92 +49,47 @@ In a session that supports native commands, send these lines one at a time. The 
 /mindmem get test
 ```
 
-### Try it in a temporary profile
+Web sessions are isolated by default. For memory across chats on your own device, see the [single-user Web configuration](docs/guide.md#让单人-web-profile-跨会话共用记忆).
 
-You can also try MindMem directly from source. With Node.js 24, Git, DSH and pnpm installed, open a new terminal and run one of the examples below. The repository includes compiled JavaScript. Each read and write starts a new DSH process.
-
-<details>
-<summary><strong>macOS / Linux · Bash</strong></summary>
-
-```bash
-git clone --depth 1 https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git
-cd dsh-livo-mind-mem-plugin
-
-export DSH_HOME="$(mktemp -d)"
-dsh headless --dump-config >/dev/null
-dsh plugin --profile headless add "link:$PWD"
-patch="$PWD/headless-admin.patch.yml"
-
-dsh headless --patch "$patch" "/mindmem set test = npm test"
-dsh headless --patch "$patch" "/mindmem set test = pnpm test"
-dsh headless --patch "$patch" "/mindmem get test"
-```
-
-</details>
-
-<details>
-<summary><strong>Windows · PowerShell</strong></summary>
-
-```powershell
-git clone --depth 1 https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git
-cd dsh-livo-mind-mem-plugin
-
-$env:DSH_HOME = Join-Path $env:TEMP ("mindmem-" + [guid]::NewGuid().ToString("N"))
-dsh.cmd headless --dump-config | Out-Null
-dsh.cmd plugin --profile headless add "link:$((Get-Location).Path)"
-$patch = (Resolve-Path './headless-admin.patch.yml').Path
-
-dsh.cmd headless --patch $patch "/mindmem set test = npm test"
-dsh.cmd headless --patch $patch "/mindmem set test = pnpm test"
-dsh.cmd headless --patch $patch "/mindmem get test"
-```
-
-</details>
-
-**Check isolation.** After you see `pnpm test`, run `cd docs` in the same terminal and repeat just the final command. Expect `No memory for test`. Run `cd ..` and repeat it again. The original value should still be there.
-
-Closing the shell ends the temporary profile selection and leaves its directory on disk. For a lasting install, use a persistent profile and keep the linked checkout in place. [Packaging guide](docs/guide.md#从源码打包) · [Backup and recovery](OPERATIONS.md)
-
-## How it works
-
-A question about the current test command calls for the latest known value. A question about who proposed a change calls for the original exchange. MindMem stores the two separately.
-
-| Task | What happens |
-| --- | --- |
-| Correct a fact | The [memory store](src/memory) records the new value, time and source. For ordinary chat messages, the [DSH plugin](src/harness/plugin.ts) waits for the host to confirm the message. |
-| Trace a decision | In a private profile with conversation capture enabled, [import a transcript](docs/guide.md#导入一段有署名的对话) to preserve speaker labels. A question and its adjacent reply can be retrieved together. |
-| Resume in a new session | The [retriever](src/retrieval) checks identity, workspace and role before looking up relevant state and source text. Some [Chinese time and quantity questions](test/composed-evidence.test.mjs) support direct calculation when the necessary facts are clear. |
-
-This independent TypeScript plugin draws on the [MindMem paper by the Livo team](https://arxiv.org/abs/2611.16223). It uses the host model and implements a subset of the paper’s ideas. See the [authors’ repository](https://github.com/jiazhicheng7-ctrl/MindMem) and the [design notes](DESIGN.md).
+[Temporary setup for Bash or PowerShell](docs/guide.md#在临时环境中试用) · [Local Chinese embeddings and dialogue recall](docs/guide.md#启用中文语义检索和原话回查) · [Package from source](docs/guide.md#从源码打包)
 
 ## Benchmarks
 
-On the Chinese [PerLTQA](https://aclanthology.org/2024.sighan-1.18/) dataset, MindMem RC45 with automatic writes retrieved the reference record first for **5,420 of 8,593 questions**. That is 1,090 more hits than Mem0 OSS in raw mode, with 1,003 of the net gain coming from event questions.
+**The biggest gain came from remembering events.** On the 4,501 event questions in [PerLTQA](https://aclanthology.org/2024.sighan-1.18/), MindMem ranked the reference first 3,395 times and Mem0 OSS did so 2,392 times. That accounts for **1,003 of the 1,090** additional hits overall.
 
-| Metric | MindMem RC45 | Mem0 OSS 3.3.1 |
+| Chinese retrieval | MindMem RC45 automatic writes | Mem0 OSS 3.3.1 raw writes |
 | --- | ---: | ---: |
-| Reference in first result | **63.07%** | 50.39% |
-| Reference in first two results | **73.37%** | 70.62% |
-| Median retrieval latency on the 958-question live subset | 18.02 ms | **8.98 ms** |
+| Hit@1 · 4,501 event questions | **75.43%** | 53.14% |
+| Hit@1 · all 8,593 questions | **63.07%** | 50.39% |
+| Hit@2 · all questions | **73.37%** | 70.62% |
+| Median lookup time · 958 live queries | 18.02 ms | **8.98 ms** |
 
-Both used the same local BGE model. The full comparison reused verified Mem0 rankings with `infer: false`. A live 958-question rerun matched those rankings. The public questions were visible during development. The 95% confidence interval for the top-two difference includes zero.
+Both used the same local BGE model. The overall Hit@1 gap was **12.68 percentage points**. The comparison reused verified Mem0 rankings with `infer: false`. A live rerun of 958 questions matched the rankings. The public questions were visible during development. The 95% confidence interval for the Hit@2 difference includes zero.
 
 ### End-to-end answers
 
-With real DSH and local Qwen2.5-1.5B, MindMem scored **13/36** and Mem0 **12/36** on fresh Chinese questions. Both correctly abstained on all 12 unanswerable questions. Neither answered any of the 12 cross-record calculation questions correctly. The one-answer difference is inconclusive.
+On 36 fresh Chinese questions in DSH with local Qwen2.5-1.5B, MindMem scored **13/36** and Mem0 **12/36**. Both correctly abstained on all 12 unanswerable questions and missed all 12 cross-record calculations. The difference in final answers was statistically inconclusive.
 
-[Full comparison in Chinese](docs/rc45-results.md) · [RC45 counts](docs/rc45-metrics.json) · [Earlier LongMemEval and LoCoMo results](bench/international-rc35/README.md)
+[Method and limitations](docs/rc45-results.md) · [Raw counts](docs/rc45-metrics.json) · [Earlier LongMemEval and LoCoMo results](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
+
+## How it works
+
+**Current facts and original conversations serve different purposes.** The [memory store](src/memory) tracks each fact, its timestamp and its source. Enable conversation capture to preserve original wording too. The [retriever](src/retrieval) checks identity, workspace and role before passing relevant evidence to DSH.
+
+This independent TypeScript implementation adapts selected ideas from the [MindMem paper by the Livo team](https://arxiv.org/abs/2611.16223) and uses the host model. [Authors’ repository](https://github.com/jiazhicheng7-ctrl/MindMem) · [Design notes](DESIGN.md)
 
 ## Privacy and deletion
 
-- **Storage and isolation.** The default file is `mind-mem/memory.sqlite` under the active profile. Protect the plaintext database and backups. Personal headless sessions use the OS account, profile, working directory, agent preset and role. Avoid sharing a fixed `userId` across Web or RPC users.
-- **Model access.** Remote models may receive queries and selected evidence. For fully local processing, use a local answering model and either local embeddings or no vector search.
+Release candidate **`0.13.0-rc.45`** passed [562 automated tests](docs/rc45-results.md#如何核对) and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
+
+- **Local storage**　Protect the plaintext database at `mind-mem/memory.sqlite` under the active profile and any backups. Assign separate identities to different Web or RPC users.
+- **Model access**　Remote models and embedding services may receive queries and selected excerpts. For fully local processing, use a local answering model and either local embeddings or no vector search.
 
 > [!WARNING]
-> **Check the deletion scope first.** `/mindmem forget test` also removes fields from the same source and clears **all stored dialogue excerpts and episodes up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
+> `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Release status**　`0.13.0-rc.45` is a release candidate. It passed 562 automated tests and CLI and Web checks with DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and restore](OPERATIONS.md) on your target volumes before rollout. Check original records before acting on amounts, dates or inferred identities.
+## Help improve recall
 
----
+Found something your assistant should have remembered? [Share a small example](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues/new) with the earlier messages, your follow-up question and the answer you expected. Use fictional names and projects. Remove all credentials.
 
-[MIT license](LICENSE) · [CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [Icon set](docs/icons/README.md) · [Report an issue](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
+[MIT license](LICENSE) · [CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [Icon set](docs/icons/README.md) · [Issues](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)

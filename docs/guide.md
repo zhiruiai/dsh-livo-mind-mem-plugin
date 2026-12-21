@@ -4,7 +4,7 @@
 
 ## 选择安装方式
 
-建议先按[首页示例](../README.md#快速上手)在独立的 headless 环境中验证，确认读写正常后再选择日常使用的 profile。示例命令中的相对路径均以仓库根目录为准。
+从插件索引安装最方便。想先试用，可以[在临时环境中验证](#在临时环境中试用)，不影响已有的 DSH 配置。示例命令中的相对路径均以仓库根目录为准。
 
 ### 从插件索引安装
 
@@ -15,6 +15,52 @@ https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/pl
 ```
 
 [社区目录](https://deepseekplugin.org/plugins/submitted?slug=zhiruiai-2f-dsh-2d-livo-2d-mind-2d-mem-2d-plugin) · [DSH 索引指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)
+
+### 在临时环境中试用
+
+准备好 Node.js 24、Git、DSH 和 pnpm，在新终端中选择一组命令。仓库已包含编译产物，每次读写都会启动新的 DSH 进程。
+
+<details>
+<summary><strong>Windows · PowerShell</strong></summary>
+
+```powershell
+git clone --depth 1 https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git
+cd dsh-livo-mind-mem-plugin
+
+$env:DSH_HOME = Join-Path $env:TEMP ("mindmem-" + [guid]::NewGuid().ToString("N"))
+dsh.cmd headless --dump-config | Out-Null
+dsh.cmd plugin --profile headless add "link:$((Get-Location).Path)"
+$patch = (Resolve-Path './headless-admin.patch.yml').Path
+
+dsh.cmd headless --patch $patch "/mindmem set test = npm test"
+dsh.cmd headless --patch $patch "/mindmem set test = pnpm test"
+dsh.cmd headless --patch $patch "/mindmem get test"
+```
+
+</details>
+
+<details>
+<summary><strong>macOS / Linux · Bash</strong></summary>
+
+```bash
+git clone --depth 1 https://github.com/zhiruiai/dsh-livo-mind-mem-plugin.git
+cd dsh-livo-mind-mem-plugin
+
+export DSH_HOME="$(mktemp -d)"
+dsh headless --dump-config >/dev/null
+dsh plugin --profile headless add "link:$PWD"
+patch="$PWD/headless-admin.patch.yml"
+
+dsh headless --patch "$patch" "/mindmem set test = npm test"
+dsh headless --patch "$patch" "/mindmem set test = pnpm test"
+dsh headless --patch "$patch" "/mindmem get test"
+```
+
+</details>
+
+**验证隔离。** 读到 `pnpm test` 后，在同一终端执行 `cd docs`，只重跑最后一行，应看到 `No memory for test`。执行 `cd ..` 回到仓库根目录再查，原值仍在。
+
+关闭终端会结束当前配置选择，临时目录仍在。日常使用请换成持久配置，链接安装时需保留源码目录。[打包安装](#从源码打包) · [部署与恢复](../OPERATIONS.md)
 
 ### 从源码打包
 
@@ -28,6 +74,16 @@ dsh.cmd plugin --profile headless add "file:$((Resolve-Path $packageFile).Path)"
 Web 使用 `--profile web`。链接安装时要保留仓库路径，更新后重新构建并重启 DSH。文件安装时也请保留包管理器使用的文件路径。插件运行在宿主内，使用 ES modules、Cordis 和 `node:sqlite`。
 
 ## 日常使用
+
+### 给不同项目保存各自的测试命令
+
+**这个项目怎么跑测试？** 换到两个都有记录的工作目录，分别查询同一个字段。`web/` 刚从 `npm test` 改用 `pnpm test`，`api/` 还在用 `pytest -q`。
+
+![在两个工作目录中执行 /mindmem get test，web 返回 pnpm test，api 返回 pytest -q。](workspaces.svg)
+
+上图是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 独立进程的实测结果。这里的 `test` 是自定义字段，查询只返回保存的文字，不会执行测试。
+
+### 用中文管理约定
 
 在已配置回答模型的同一工作区，可以在普通会话中逐条发送以下中文指令。每一行独占一条消息。
 
