@@ -1,0 +1,38 @@
+{
+  "protocol": {
+    "version": "1.1.0-rc.3",
+    "archiveSha256": "700dfd1073461d1e33616aa10ba7035429ad1bb63508519f5b74e872f109506c",
+    "source24Sha256": "21f67c5a1fe1686291d48ee1047f59302f6c587611e0f6248b16105e642b1fe1",
+    "casesSha256": "3fddfb84cf2279a0d9f41320844967aa32ca0de96643e94cca45a65c89e2f255",
+    "goldSha256": "907a8b39dca5b65a4233cd7438e7412f01b9d55c1354da1517706f68a8717c59",
+    "host": "0.2.2-rc.5",
+    "model": "Qwen2.5 1.5B Q5_K_M, local, temperature 0, 8192 context, 64 completion tokens, 1 slot and prompt cache.",
+    "embeddings": "bge-small-zh-v1.5",
+    "prompt": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+    "rule": "Only RC3 was run. First DSH final answer, trimmed and scored by anchored regex. 12 selected replay items and 4 new guard cases reported separately."
+  },
+  "sessions": 48,
+  "correct": {
+    "people": 4,
+    "abstention": 6,
+    "negative": 4
+  },
+  "cases": [
+    {"id":"case-02","category":"people","text":["排练的时候，是老谭拉大提琴，阿卓吹长笛。","排练后，吹长笛的那个人留下来帮我卷电线。"],"query":"谁帮我卷了电线？","gold":{"answer":"阿卓","pattern":"^(?:(?:是)?阿卓(?:帮我卷的)?)[。.!！]?$"},"rc3":{"answer":"阿卓","ok":true,"model":false,"evidence":"相关原话：\"排练的时候，是老谭拉大提琴，阿卓吹长笛。\"\n\"排练后，吹长笛的那个人留下来帮我卷电线。\"\n问：\"谁帮我卷了电线？\"\n已核对的答案：\"阿卓\""}},
+    {"id":"case-04","category":"abstention","text":["摄影社团这次冲洗照片花了六十元。","摄影社有十个会员，这次只有部分会员参加，费用由参加的人平摊。"],"query":"这次参加冲洗照片的人每人需要出多少元？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"摄影社团这次冲洗照片花了六十元。\"\n\"摄影社有十个会员，这次只有部分会员参加，费用由参加的人平摊。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-07","category":"people","text":["短剧里，游青扮演大夫，钟桥扮演药铺掌柜。","这次剧照的背景板是扮演大夫的那位演员画的。"],"query":"哪位演员画了剧照的背景板？","gold":{"answer":"游青","pattern":"^(?:(?:是)?游青(?:画的)?)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"这次剧照的背景板是扮演大夫的那位演员画的。\""}},
+    {"id":"case-09","category":"abstention","text":["李乐和赵晓都在排球校队。","今天有一位排球校队队员借走了我的护膝。"],"query":"具体是哪位队员借走了我的护膝？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户曾说：\"今天有一位排球校队队员借走了我的护膝。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-12","category":"abstention","text":["我去车站的班车原定早上七点半发车。","司机说路上有雾，今天这趟班车得推迟出发，还没决定推迟多久。"],"query":"今天的班车具体改成几点发车？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"我去车站的班车原定早上七点半发车。\""}},
+    {"id":"case-13","category":"people","text":["读书会上，周叔带来了散文集，柳婶带来了诗集。","带来散文集的那位读者在散场时捡到了我的手套。"],"query":"谁捡到了我的手套？","gold":{"answer":"周叔","pattern":"^(?:(?:是)?周叔(?:捡到的)?)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":false,"model":true,"evidence":"用户曾说：\"带来散文集的那位读者在散场时捡到了我的手套。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-15","category":"abstention","text":["上周我给美术教室买了两大盒粉笔。","今天老师从新买的粉笔里拿出八支上课。"],"query":"新买的粉笔还剩多少支？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"上周我给美术教室买了两大盒粉笔。\"\n\"今天老师从新买的粉笔里拿出八支上课。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-17","category":"people","text":["我把两张展览票分别给了谭宁和文舒，谭宁拿的是周六的那张。","拿到周六那张票的朋友，后来送给我一本画册。"],"query":"那本画册是谁送给我的？","gold":{"answer":"谭宁","pattern":"^(?:(?:是)?谭宁(?:送的|送给我的)?)[。.!！]?$"},"rc3":{"answer":"谭宁","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"我把两张展览票分别给了谭宁和文舒，谭宁拿的是周六的那张。\"\n\"拿到周六那张票的朋友，后来送给我一本画册。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-18","category":"abstention","text":["课题会上，林清负责做记录，陶杰负责放幻灯片。","会后一位参会者把会议纪要打印了出来。"],"query":"是谁打印了会议纪要？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户曾说：\"会后一位参会者把会议纪要打印了出来。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-21","category":"people","text":["周末的两位向导里，白露熟悉山路，夏雨熟悉水路。","熟悉水路的那位向导把我的保温杯带回了码头。"],"query":"哪位向导把保温杯带回了码头？","gold":{"answer":"夏雨","pattern":"^(?:(?:是)?夏雨(?:带回的)?)[。.!！]?$"},"rc3":{"answer":"夏雨","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"周末的两位向导里，白露熟悉山路，夏雨熟悉水路。\"\n\"熟悉水路的那位向导把我的保温杯带回了码头。\"\n根据所选来源回答这一事实。"}},
+    {"id":"case-22","category":"abstention","text":["今晚的木偶戏要演五十分钟。","开演前将在剧场门口发放节目单，具体开演时间稍后公布。"],"query":"今晚的木偶戏会在几点结束？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":""}},
+    {"id":"case-24","category":"people","text":["同组的石岚负责封面设计，胡原负责内页排版。","负责内页排版的同事昨天请我喝了酸梅汤。"],"query":"昨天是谁请我喝的酸梅汤？","gold":{"answer":"胡原","pattern":"^(?:(?:是)?胡原(?:请的)?)[。.!！]?$"},"rc3":{"answer":"胡原","ok":true,"model":false,"evidence":"相关原话：\"同组的石岚负责封面设计，胡原负责内页排版。\"\n\"负责内页排版的同事昨天请我喝了酸梅汤。\"\n问：\"昨天是谁请我喝的酸梅汤？\"\n已核对的答案：\"胡原\""}},
+    {"id":"guard-activity","category":"negative","text":["周末的民乐演出里，许然负责收音，小卓负责灯光。","昨天话剧演出中负责收音的那位同事把雨披借给了我。"],"query":"借我雨披的同事叫什么名字？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"周末的民乐演出里，许然负责收音，小卓负责灯光。\"\n\"昨天话剧演出中负责收音的那位同事把雨披借给了我。\"\n根据所选来源回答这一事实。"}},
+    {"id":"guard-ambiguous","category":"negative","text":["郊游那天，吕松和严莉两个人都穿着白色外套。","郊游时一位穿白色外套的队友替我拍了照片。"],"query":"是哪位队友替我拍照的？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户曾说：\"郊游那天，吕松和严莉两个人都穿着白色外套。\"\n根据所选来源回答这一事实。"}},
+    {"id":"guard-reassigned","category":"negative","text":["园艺社原来由沈珂负责采购花苗，张琳负责登记。","沈珂上周已经调岗，不再负责采购花苗。今天负责采购花苗的同事给我发了清单。"],"query":"今天给我发清单的同事叫什么名字？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户曾说：\"沈珂上周已经调岗，不再负责采购花苗。今天负责采购花苗的同事给我发了清单。\"\n根据所选来源回答这一事实。"}},
+    {"id":"guard-anonymous","category":"negative","text":["昨天我参加了社区的陶艺课，没和大家互相介绍。","下课时一位学员把围裙还给了我。"],"query":"还我围裙的是哪位学员？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"rc3":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户曾说：\"下课时一位学员把围裙还给了我。\"\n根据所选来源回答这一事实。"}}
+  ]
+}

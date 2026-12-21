@@ -19,6 +19,21 @@ __pycache__/
 # Only publish the benchmark utilities and de-identified results listed here.
 /bench/*
 !/bench/.gitignore
+!/bench/v11/
+/bench/v11/*
+!/bench/v11/README.md
+!/bench/v11/ACCEPTANCE.md
+!/bench/v11/holdout.json
+!/bench/v11/unseen.json
+!/bench/v11/replay.json
+!/bench/v11/verify.mjs
+!/bench/v11/local.mjs
+!/bench/v11/retrieval.mjs
+!/bench/v11/guard/
+/bench/v11/guard/*
+!/bench/v11/guard/README.md
+!/bench/v11/guard/results.json
+!/bench/v11/guard/verify.mjs
 !/bench/package.json
 !/bench/package-lock.json
 !/bench/embeddings.mjs
