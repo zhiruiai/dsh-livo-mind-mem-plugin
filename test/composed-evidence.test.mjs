@@ -271,6 +271,45 @@ test('a dated actor must share the exact day and action and is rechecked after m
   assert.equal((await ask(t, q, [list, report.replace('送', '借')])).verify(), null);
 });
 
+test('identifying someone by a role requires a common scene, date and unique predicate', async (t) => {
+  const q = '谁发了照片？';
+  const list = '足球赛上，林青负责拍照，吴波负责剪辑。';
+  const report = '足球赛后，负责拍照的同事发了照片。';
+  const { verify } = await ask(t, q, [list, report]);
+  assert.equal(verify(), '林青');
+  for (const [a, b] of [
+    [list, report.replace('足球赛', '篮球赛')],
+    [list.replace('足球赛上', '去年春游时'), report],
+    [list.replace('足球赛上', '上周足球赛时'), report],
+    ['林青穿红衣，吴波穿红衣戴帽子。', '穿红衣的同事发了照片。'],
+    ['前者穿红衣，吴波穿白衣。', '穿红衣的同事发了照片。'],
+    ['路人穿红衣，吴波穿白衣。', '穿红衣的同事发了照片。'],
+    ['今天排练时，林青负责拍照，吴波负责剪辑。', '负责拍照的同事发了照片。'],
+    ['林青负责拍照，吴波负责拍照和剪辑。', report],
+  ])
+    assert.equal((await ask(t, q, [a, b])).verify(), null, a + b);
+  assert.equal(
+    (
+      await ask(t, '昨天谁发了照片？', [
+        '今天排练时，林青穿红衣，吴波穿白衣。',
+        '穿红衣的同事昨天发了照片。',
+      ])
+    ).verify(),
+    null,
+  );
+  for (const change of ['两个人的任务对调了。', '他们互相调了岗位。', '林青跟吴波的工作互调了。']) {
+    assert.equal((await ask(t, q, [list, change, report])).verify(), null, change);
+  }
+  const midnight = new Date(2026, 0, 3).getTime();
+  const changed = await ask(
+    t,
+    q,
+    ['林青穿红衣，吴波穿白衣。', '穿红衣的同事发了照片。'],
+    midnight - 2,
+  );
+  assert.equal(changed.verify(), null);
+});
+
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {
   const { result, put, verify } = await ask(t, query, votes);
   assert.equal(result.reason, 'linked_recall');

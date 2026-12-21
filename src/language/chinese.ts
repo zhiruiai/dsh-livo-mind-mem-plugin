@@ -342,7 +342,7 @@ export function contentWords(text: string): string[] {
 // A description or indefinite group member does not identify an individual.
 export function unnamedPerson(span: string, left = '') {
   return (
-    /^(?:某人|有人|一人|别人|[男女]生|失主|主人|寄件人|收件人|对方|本人|负责人|当事人)$/u.test(
+    /^(?:某人|有人|一人|别人|[左右]边|[前后]者|路人|[男女]生|失主|主人|寄件人|收件人|对方|本人|负责人|当事人)$/u.test(
       span,
     ) ||
     /^[一某那这][位名个]/u.test(span) ||

@@ -88,7 +88,9 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.2`** adds Chinese questions about split costs, inventory, arrival times and assigned roles. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
+**Source preview · `1.1.0-rc.3`** adds Chinese questions about split costs, inventory, arrival times and assigned roles. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
+
+[Chinese DSH results and individual answers](bench/v11/README.md) · RC2 scored 13/24 and 19/36 on development replays. On 16 fresh questions it matched stable and the Mem0 raw-write baseline, passing only the four abstention cases. RC3 tightens attribution across events and role changes.
 
 ## Help improve recall
 
