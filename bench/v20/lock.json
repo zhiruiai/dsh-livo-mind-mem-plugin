@@ -10,6 +10,7 @@
     "abstention": 6
   },
   "sha256": {
+    "rawRetrieval": "74881fc4aa3cc24abba43cfd3964d484563310edfa6bed5014647be717bd6df2",
     "history": "22b5e37b8857b2ffb388a8a75fa91e5d3e67260378dd7f584a86fe0dc691bb2b",
     "inputs": "5c8a2d6504a54aa628af8ce0aa5e048b74fe2720fabb877dea166286d2297b78",
     "gold": "8c69103fddb43175c6de496a3128b5c07178faa09116ee688c7e31093a09c01f",
