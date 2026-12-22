@@ -276,6 +276,10 @@ const attendance =
   /^([\p{Script=Han}]{2,6})要求我(今天|明天)几点(?:几分)?(到场|到达|签到|集合|报到)$/u;
 const plannedArrival =
   /^我(?:打算|计划)(今晚|明晚|今天|明天)几点(?:几分)?到达?([\p{Script=Han}]{2,10})$/u;
+const adjusted = exact(
+  `(今晚|明晚|今天|明天)的?([\\p{Script=Han}]{2,12}?)(?:调整到|改到|改为)${when}(${starts})`,
+);
+const stopCooking = exact(`我(?:最后|最终)?是?${when}(关火|停火)的?`);
 
 const calendarPlans = [
   [deadline, calendarOffset],
@@ -284,6 +288,8 @@ const calendarPlans = [
   [reschedule, movedWeekday],
   [attendance, arrival],
   [plannedArrival, ticketArrival],
+  [adjusted, adjustedStart],
+  [stopCooking, afterTimer],
 ] as const;
 
 // A statement may fill the requested slot literally. A date on another
@@ -297,7 +303,8 @@ export function asksCalendarPlan(q: string, evidence: readonly string[] = []) {
   if (!line.startsWith(before) || !line.endsWith(after)) return true;
   const value = line.slice(before.length, line.length - after.length);
   if (reschedule.test(q)) return !/^[一二三四五六日天]$/u.test(value);
-  if (attendance.test(q) || plannedArrival.test(q)) return slotClock(value) === undefined;
+  if ([attendance, plannedArrival, adjusted, stopCooking].some((p) => p.test(q)))
+    return slotClock(value) === undefined;
   return !calendarDay.test(value);
 }
 
@@ -399,6 +406,39 @@ function movedWeekday([, prefix, event]: RegExpExecArray, [a, b]: Pair) {
   };
 }
 
+function adjustedStart([, date, event, action]: RegExpExecArray, [a, b]: Pair) {
+  if (invalidLabel(event)) return;
+  const subject = date + '的?' + event;
+  const original = exact(subject + '原(?:定|计划)在?(.{2,12})' + action).exec(a);
+  const notice = '(?:(?:主办方|剧院|场馆|学校|老师|组委会)(?:刚刚?)?(?:发来?了?)?通知[，,])?';
+  const change = exact(
+    notice + subject + `要?比原计划(提前|推迟|延后)(.{2,14})(?:开始|${action})`,
+  ).exec(b);
+  if (!original || !change) return;
+  const left = slotClock(original[1]);
+  const period = date.endsWith('晚') ? '晚上' : undefined;
+  if (left === undefined || !fitsPeriod(period, Math.floor(left / 60))) return;
+  return shift(left, lengthOf(change[2]), change[1] === '提前', [event], period);
+}
+
+// The second observation must continue the same dish and cooking action.
+function afterTimer([, stop]: RegExpExecArray, [a, b]: Pair) {
+  const signal =
+    /^我([煮炖蒸焖熬烧煲])([\p{Script=Han}]{1,8})的(定时器|计时器|闹钟)是?在?(.{2,12})响[的了]?$/u.exec(
+      a,
+    );
+  if (!signal) return;
+  const [, verb, dish, timer, time] = signal;
+  if (invalidLabel(dish)) return;
+  const continued = exact(
+    `${timer}响(?:的时候|时)${dish}还没[好熟][，,]我(?:又|继续)(?:[大小中慢]火)?` +
+      `${verb}了(?:整整)?(.{2,14})才${stop}`,
+  ).exec(b);
+  const left = slotClock(time);
+  if (left === undefined || !continued) return;
+  return shift(left, lengthOf(continued[1]), false, [timer, stop]);
+}
+
 function ticketArrival([, date, place]: RegExpExecArray, [a, b]: Pair) {
   if (invalidLabel(place)) return;
   const ticket = exact(
@@ -415,9 +455,8 @@ function ticketArrival([, date, place]: RegExpExecArray, [a, b]: Pair) {
   if (!offset) return;
   const evening = date.endsWith('晚');
   const left = slotClock(time) ?? (evening ? slotClock('晚上' + time) : undefined);
-  const right = lengthOf(offset[1]);
-  if (left === undefined || !right || left < right || (evening && left - right < 18 * 60)) return;
-  return { op: 'startTime' as const, left, right, unit: '' as const, anchors: [event, place] };
+  if (left === undefined) return;
+  return shift(left, lengthOf(offset[1]), true, [event, place], evening ? '晚上' : undefined);
 }
 
 function arrival([, authority, date, action]: RegExpExecArray, [a, b]: Pair) {
@@ -441,9 +480,8 @@ function arrival([, authority, date, action]: RegExpExecArray, [a, b]: Pair) {
   );
   if (!start) return;
   const left = slotClock(start[1]);
-  const right = lengthOf(span);
-  if (left === undefined || !right || left < right) return;
-  return { op: 'startTime' as const, left, right, unit: '' as const, anchors: [event, authority] };
+  if (left === undefined) return;
+  return shift(left, lengthOf(span), true, [event, authority]);
 }
 
 // The question contributes the event label, never either numerical premise.
@@ -489,10 +527,19 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
   // A generic duration applies to the event. An explicitly dated
   // duration must agree with both the question and the known endpoint.
   if (!span || (span[1] && weekday(span[1]) !== weekday(date))) return;
-  const right = lengthOf(span[2]);
+  return shift(left, lengthOf(span[2]), !!inverse, [event], period);
+}
+
+function shift(
+  left: number,
+  right: number | undefined,
+  inverse: boolean,
+  anchors: string[],
+  period?: string,
+) {
   if (!right || (inverse ? left < right : left + right >= 1440)) return;
   const resultHour = Math.floor((inverse ? left - right : left + right) / 60);
   if (!fitsPeriod(period, resultHour)) return;
   const op = inverse ? ('startTime' as const) : ('endTime' as const);
-  return { op, left, right, unit: '' as const, anchors: [event] };
+  return { op, left, right, unit: '' as const, anchors };
 }

@@ -12,6 +12,14 @@ export const physicalLength =
   /多长(?!的?时间|时段)|多高|几(?:十)?(?:厘米|公分|毫米|米)(?:长|高|宽)?|长度是多少|高度是多少/u;
 const fields: { name: string; ask: RegExp; support: (source: string) => boolean }[] = [
   {
+    name: '姓名',
+    ask: /人(?:叫(?:什么|啥)名字|的姓名是(?:什么|谁))/u,
+    // A role tied to a place or trip does not identify the person's name.
+    support: (s) =>
+      !/那(?:次|趟|天|回)的(?:领队|导游|向导|司机|老师|教练|师傅|负责人)/u.test(s) ||
+      /(?:叫|名为|姓名|名字|是|由|姓)[\p{Script=Han}]{2,4}/u.test(s),
+  },
+  {
     name: '价格',
     ask: /多少钱|多少[元块]|价格(?:是多少|是什么)|花了多少钱|花了多少/u,
     support: (s) =>

@@ -30,15 +30,15 @@ export declare function durationPlan(query: string, lines: readonly [string, str
     anchors: string[];
     calculation: string;
 } | {
-    op: "elapsed";
-    left: number;
-    right: number;
-    unit: string;
-    anchors: string[];
-} | {
     op: "endTime" | "startTime";
     left: number;
     right: number;
     unit: "";
+    anchors: string[];
+} | {
+    op: "elapsed";
+    left: number;
+    right: number;
+    unit: string;
     anchors: string[];
 } | undefined;

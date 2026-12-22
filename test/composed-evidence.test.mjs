@@ -371,6 +371,115 @@ test('a detached, ambiguous or qualified preference cannot become a verified ans
   assert.equal(verify(), null);
 });
 
+test('routines separate the day, activity and subject before applying a change', async (t) => {
+  const scenes = [
+    '周三我一般去春禾厅吃午饭。',
+    '后来周三我改去青瓦馆吃午饭。',
+    '周四我还是在园区食堂吃午饭。',
+  ];
+  for (const [q, answer] of [
+    ['我现在周三一般去哪家吃午饭？', '青瓦馆'],
+    ['周三我最早去哪里吃午饭？', '春禾厅'],
+    ['周三我去哪里吃早饭？', null],
+    ['周日我去哪里吃午饭？', null],
+    ['我周三去哪里？', null],
+  ]) {
+    const { verify } = await ask(t, q, scenes);
+    assert.equal(verify(), answer, q);
+  }
+  const q = '现在冬天周末我一般去哪儿跑步？';
+  const moves = [
+    '冬天每到周末我都爱去海边跑步。',
+    '我冬天周末的跑步地点已经改成东湖了。',
+    '这阵子东湖在维修，我把冬天周末跑步的地方换成了体育馆。',
+  ];
+  const { verify, put } = await ask(t, q, moves);
+  assert.equal(verify(), '体育馆');
+  put('最近我不去体育馆了，还没想好冬天周末去哪里跑步。', 21);
+  assert.equal(verify({ at: 22 }), null);
+  for (const other of [
+    '明天周末我去花园跑步。',
+    '周末我同事去体育馆跑步。',
+    '冬天周末的跑步地点还没定。',
+    '我冬天周末可能会去操场跑步。',
+  ]) {
+    const { verify } = await ask(t, q, [moves[0], other]);
+    assert.equal(verify(), null, other);
+  }
+});
+
+test('different activities remain separate after a change in a parallel context', async (t) => {
+  const lines = [
+    '我在家做饭时最喜欢听古典乐。',
+    '去上班时，我最喜欢听民谣。',
+    '我在家做饭时最喜欢听的音乐已经换成了摇滚乐。',
+  ];
+  for (const [scene, answer] of [
+    ['去上班时', '民谣'],
+    ['在家做饭时', '摇滚乐'],
+    ['去上学时', null],
+  ]) {
+    const { verify } = await ask(t, '现在' + scene + '我最喜欢听什么音乐？', lines);
+    assert.equal(verify(), answer, scene);
+  }
+});
+
+test('a generic role or an old venue is never evidence of a name or current choice', async (t) => {
+  const { unsupportedField } = await import('../lib/answer/answerability.js');
+  const q = '寄书给我的人叫什么名字？';
+  const relation = '我收到了江南那次的导游寄来的书。';
+  assert.equal(unsupportedField(q, relation), '姓名');
+  assert.equal(unsupportedField(q, '上回去江南，是小梅带的团。' + relation), '');
+  const places = ['周四我一般去北城吃午饭。', '周四我改去南城吃午饭。'];
+  const askPlace = '我现在周四一般去哪家吃午饭？';
+  for (const update of [
+    '周四我可能去东城吃午饭。',
+    '周四我改去东城吃午饭了吗？原来的安排作废了。',
+    '我周四改去朋友家吃午饭。',
+    '我周四通常去东城吃午饭但也可能去西城。',
+    '周四我一般去东城吃午饭还是西城吃午饭我还没想好。',
+    '我周四通常去东城吃午饭和西城吃午饭。',
+  ]) {
+    const { verify } = await ask(t, askPlace, [...places, update]);
+    assert.equal(verify(), null, update);
+  }
+  const jump = await ask(t, '我现在周末通常喝什么咖啡？', [
+    '周末我一般喝热牛奶。',
+    '周末我现在喝果汁。',
+  ]);
+  assert.equal(jump.verify(), null);
+  const vague = await ask(t, '我现在周末最喜欢喝什么？', ['周末我喝白水。', '周末我喝果汁。']);
+  assert.equal(vague.verify(), null);
+});
+
+test('routine proofs distinguish a one-off trip, a favorite, a category and a withdrawal', async (t) => {
+  const a = ['周末我通常去北馆。', '周末我通常去南馆。'];
+  for (const end of [
+    '我不会再去南馆了。',
+    '周末我喜欢去北馆这句话作废。',
+    '周末我去了西湖。',
+    '我周末不打算再去南馆。',
+    '周末去南馆的事已经取消。',
+  ]) {
+    const { verify } = await ask(t, '我周末通常去哪里？', [...a, end]);
+    assert.equal(verify(), null, end);
+  }
+  const examples = [
+    [
+      '我周末通常去哪里吃早餐？',
+      [...a.map((s) => s.replace('。', '吃早餐。')), '周末我现在改去西馆吃早饭。'],
+      '西馆',
+    ],
+    ['周末我最喜欢去哪里？', ['周末我最喜欢去北馆。', ...a], '北馆'],
+    ['周末我喜欢听什么音乐？', ['周末我喜欢听古典音乐。', '周末我喜欢听有声书。'], null],
+    ['周末我通常喝什么？', ['周末我通常喝水。', '周末我通常喝咖啡。', '咖啡我已经不喝了。'], null],
+  ];
+  for (const [q, lines, expected] of examples) {
+    const { verify } = await ask(t, q, lines);
+    assert.equal(verify(), expected, q);
+  }
+});
+
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {
   const { result, put, verify } = await ask(t, query, votes);
   assert.equal(result.reason, 'linked_recall');

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { sensitiveBoundaryInput } from '../language/boundaries.js';
+import { routine } from '../language/routines.js';
 
 import type { MemoryEngine } from './engine.js';
 import type { MemoryRead, Observation, TopicHint } from './types.js';
@@ -9,6 +10,7 @@ type ConsolidatedKind = 'fact' | 'preference' | 'goal';
 interface Slot {
   kind: ConsolidatedKind;
   cue: string;
+  scene?: string;
   value: string;
   provisional?: boolean;
 }
@@ -17,6 +19,7 @@ interface TopicGroup {
   key: string;
   kind: ConsolidatedKind;
   cue: string;
+  scene?: string;
   at: number;
   sources: { event: Observation; value: string; independent: boolean }[];
   values: Set<string>;
@@ -72,9 +75,6 @@ function declarative(text: string) {
   );
 }
 
-const destination =
-  /^(?:我(?:一般|通常|现在|目前)?在?|在|现在我|目前我)?(周末|工作日|午休时|出差时|排练后|放学后)我?(?:一般|通常|往往|总是|一直|习惯|喜欢|现在|目前|后来|以后|改为|改成){0,3}都?(?:会去|改去|转去|换去|去)([^，,。；;]{1,60})$/u;
-
 // Closed patterns cover an attributed slot and a complete literal value. A
 // later change may refer to the previous value without repeating the label.
 function named(text: string): Slot | undefined {
@@ -85,8 +85,8 @@ function named(text: string): Slot | undefined {
       s,
     );
   if (m) return { cue: m[1], kind: 'preference', value: m[2] };
-  m = destination.exec(s);
-  if (m) return { cue: m[1] + '去处', kind: 'preference', value: m[2] };
+  const habit = routine(s);
+  if (habit) return { ...habit, kind: 'preference' };
   m = /^我(?:目前|现在|最近|一直)?(?:的)?(?:目标是|计划完成|正在准备)([^，,。；;]{2,55})$/u.exec(s);
   if (m) return { cue: m[1], kind: 'goal', value: s };
   m = /^我(?:已经|终于|刚刚)(?:完成了?|达成了?|结束了?|放弃了?|取消了?)([^，,。；;]{2,55})$/u.exec(
@@ -159,7 +159,15 @@ function add(
   const key = keyFor(read, slot.kind, slot.cue);
   let group = groups.get(key);
   if (!group) {
-    group = { key, cue: slot.cue, kind: slot.kind, sources: [], values: new Set(), at: event.at };
+    group = {
+      key,
+      cue: slot.cue,
+      scene: slot.scene,
+      kind: slot.kind,
+      sources: [],
+      values: new Set(),
+      at: event.at,
+    };
     groups.set(key, group);
   }
   if (event.at !== group.at) group.values.clear();
@@ -193,7 +201,8 @@ function current(group: TopicGroup): ConsolidatedState | undefined {
 function groupEvents(events: Observation[], read: MemoryRead) {
   const groups = new Map<string, TopicGroup>();
   for (const event of events) {
-    const change = amendment(event.value);
+    const revoked = retracted.test(event.value);
+    const change = !revoked && amendment(event.value);
     if (change) {
       const matches = [...groups.values()].filter(
         (g) => g.at < event.at && g.values.size === 1 && normalize([...g.values][0]) === change.old,
@@ -209,21 +218,21 @@ function groupEvents(events: Observation[], read: MemoryRead) {
       else for (const group of matches) group.values.clear();
       continue;
     }
-    const slot = named(event.value);
+    const slot = !revoked && named(event.value);
     if (slot) {
       add(groups, read, slot, event);
     } else if (
       !/[?？]/u.test(event.value) &&
-      (retracted.test(event.value) ||
-        /不再|不去|取消|已撤|已停|作废|暂停|改了|换了|变了|改去|换到|可能去|也许去|\b(?:cancelled|canceled|no longer|stopped)\b/iu.test(
+      (revoked ||
+        /不再|不(?:会再|打算再|想再|再)?[去喝吃看用听选穿]|取消|已撤|已停|作废|暂停|改了|换了|变了|改去|换到|可能去|也许去|\b(?:cancelled|canceled|no longer|stopped)\b/iu.test(
           event.value,
         ))
     ) {
       for (const group of groups.values()) {
-        const mentions = [group.cue.replace(/去处$/u, ''), ...group.values].some(
+        const mentions = [group.scene ?? group.cue, ...group.values].some(
           (s) => s.length >= 2 && normalize(event.value).includes(normalize(s)),
         );
-        if (mentions || retracted.test(event.value)) group.values.clear();
+        if (mentions || revoked) group.values.clear();
       }
     }
   }
@@ -240,35 +249,45 @@ function build(events: Observation[], read: MemoryRead): ConsolidatedState[] {
 // distinct value, so repeating a preference does not create another change.
 export function preferenceHistory(read: MemoryRead & { text: string }, visible: Observation[]) {
   const times =
-    read.text.match(/最初|最早|一开始|上次改之前|改之前|之前|原来|以前|现在|目前|如今/gu) ?? [];
+    read.text.match(
+      /最初|最早|一开始|(?:在?(?:上一次|上次|最近一次))?改口?之前[，,]?|之前|原来|以前|现在|目前|如今/gu,
+    ) ?? [];
   if (times.length > 1) return;
   const [when = ''] = times;
   const question = read.text
     .trim()
     .replace(when, '')
     .replace(/呢?[?？]?$/u, '');
-  const place = destination.exec(question);
-  if (place && !/^(?:哪儿|哪里|什么地方)$/u.test(place[2])) return;
-  const cue = place
-    ? place[1] + '去处'
-    : /^(?:关于|说到|在)([^，,：:。]{2,28}?)(?:方面|时)?[，,:：]\s*我(?:更喜欢|喜欢|偏好|习惯)(?:什么|哪种)$/u.exec(
-        question,
-      )?.[1];
+  const habit = routine(question, true);
+  const cue =
+    habit?.cue ??
+    /^(?:关于|说到|在)([^，,：:。]{2,28}?)(?:方面|时)?[，,:：]\s*我(?:更喜欢|喜欢|偏好|习惯)(?:什么|哪种)$/u.exec(
+      question,
+    )?.[1];
   if (!cue) return;
   const events = visible.toSorted((a, b) => a.at - b.at);
-  const group = groupEvents(events, read).get(keyFor(read, 'preference', cue));
-  if (!group || group.sources.length < 2) return;
+  const groups = groupEvents(events, read);
+  const group = groups.get(keyFor(read, 'preference', cue));
+  if (!group) return;
+  const predicate = habit && cue.slice(habit.scene.length).replace(/^最?喜欢/u, '');
+  const parallel =
+    predicate &&
+    [...groups.values()].some(
+      (other) => other !== group && other.scene && other.cue.endsWith(predicate),
+    );
+  if (group.sources.length < 2 && !parallel) return;
   const rows = group.sources.map((s) => s.event);
   const values = group.sources.map((s) => s.value);
   if (
-    !current(group) ||
+    group.values.size !== 1 ||
     rows.some((e, i) => i > 0 && e.at === rows[i - 1].at) ||
     values.some((v) => !/^[\p{L}\p{N} -]{1,32}$/u.test(v) || uncertainChoice.test(v)) ||
     events.some(
       (e) =>
         e.at >= rows[0].at &&
         !rows.includes(e) &&
-        (e.value.includes(place?.[1] ?? cue) ||
+        !routine(trimValue(e.value)) &&
+        (e.value.includes(habit?.scene ?? cue) ||
           retracted.test(e.value) ||
           /换到|改去|改成|不去|不再|不对/u.test(e.value)),
     )
@@ -280,6 +299,13 @@ export function preferenceHistory(read: MemoryRead & { text: string }, visible: 
       ? values.findLastIndex((v) => v !== values.at(-1))
       : values.length - 1;
   if (index < 0) return 'conflict' as const;
+  if (
+    habit &&
+    /(?:音乐|歌)$/u.test(habit.value) &&
+    (!cue.endsWith('听') ||
+      !/(?:乐|歌|曲|谣|调|摇滚|爵士|民歌|说唱|流行|古典)$/u.test(values[index]))
+  )
+    return 'conflict' as const;
   const start = group.sources.findLastIndex((s, i) => i <= index && s.independent);
   if (start < 0 || rows.length - start > maxSources) return 'conflict' as const;
   return { answer: values[index], evidence: rows.slice(start) };

@@ -152,7 +152,7 @@ const validName = (s: string) =>
   !ambiguous.test(s) && !/[我你他她的和与]|昨天|今天|周[一二三四五六日天]/u.test(s);
 
 const visit = exact(
-  '(今天|昨天)?我?在([\\p{Script=Han}]{2,12}?)(?:(从签到到签退)(?:一共|总共)?(?:用了|耗时)?|(?:一共|总共)?(?:停留|待|呆)了?)' +
+  '(今天|昨天)?我?(?:这[次趟])?在([\\p{Script=Han}]{2,12}?)(?:(从签到到签退)(?:一共|总共)?(?:用了|耗时)?|(?:一共|总共)?(?:停留|待|呆)了?)' +
     unitRequest,
 );
 const dateFirst = (s: string) => s.replace(/^我(今天|昨天|次日|第二天|翌日)/u, '$1我');
@@ -163,21 +163,24 @@ function visitPoint(
   record: string,
   [, date, place, attendance]: RegExpExecArray,
 ): Point | undefined {
-  const stamp = clockRecord(record);
+  const stamp = clockRecord(record.replace(/出来(?=看了)/u, '出来时'));
   if (!stamp || !validName(place)) return;
   const line = dateFirst(stamp.marked);
   const tag = /^(今天|昨天|次日|第二天|翌日)/u.exec(line)?.[0] ?? '';
   if (date && date !== tag) return;
-  const timed = /^(?:(?:@,?我|我[在于]?@,?)(.+)|我(.+?)(?:的时间是)?@)$/u.exec(
-    line.slice(tag.length),
+  const day = !tag ? undefined : tag === '今天' ? 'today' : tag === '昨天' ? 'yesterday' : 'next';
+  const body = line.slice(tag.length);
+  const entry = exact(
+    `(?:[早午晚]饭后,?)?我去${place}(?:[借还看买取办打练][\\p{Script=Han}]{1,3})?,进门@`,
   );
+  if (!attendance && entry.test(body)) return { time: stamp.time, starts: true, day };
+  const timed = /^(?:(?:@,?我|我[在于]?@,?)(.+)|我(.+?)(?:的时间是)?@)$/u.exec(body);
   if (!timed) return;
   const action = timed[1] ?? timed[2];
   const enter = attendance ? `在${place}签到` : `(?:(?:进入|走进|到达|抵达)了?|进了|到了)${place}`;
   const exit = attendance ? `在${place}签退` : `(?:离开了?${place}|从${place}出来了?)`;
   const starts = exact(enter).test(action);
   if (!starts && !exact(exit).test(action)) return;
-  const day = !tag ? undefined : tag === '今天' ? 'today' : tag === '昨天' ? 'yesterday' : 'next';
   return { time: stamp.time, starts, day };
 }
 
