@@ -15,7 +15,10 @@
     "inputs": "7d5eb58c6b41cdaf717e3017ffa09645d85c848805169f0e6632100bab44d75a",
     "gold": "c2156e4457f0d029086ae745bd84775b867f392dd057893c1d5ecc8f754e817c",
     "protocol": "c206d8a9e2ffbc364dc1fc93064579f25be76c7baf1c839cbebf76bacb13fca8",
-    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86",
+    "firstReview": "2e0163d09e6e56a2d96b83fdef252db95b1c84436f47c0bb0aac3666440096e1",
+    "secondReview": "82d1b8ba2500a24fb28f9ae64e9a51eb808917531a63a5bfddd54d4ba4fc5143",
+    "blind": "80fce88f6cf92a727e2982e72ee6675ac876ba12458b66c291028638aae79955"
   },
   "role": "Independent confirmation, all 16 first turns and 12 answerable items. Report interruptions and host recovery. Do not combine with RC11."
 }

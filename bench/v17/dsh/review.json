@@ -1,0 +1,689 @@
+{
+  "mode": "Independent blinded AI transcript review. No change to primary scores.",
+  "reportSha256": "dcf17acc42144b55d6570953ac21150abafbb1d28a6ed67e8fd0f6e9230a79b2",
+  "reviewInputSha256": "80fce88f6cf92a727e2982e72ee6675ac876ba12458b66c291028638aae79955",
+  "judgementSha256": "7f92a5cb47e0f22e0d9ee702cef32ded5cb3fba2ce8df0a06493a5df1535aaf2",
+  "itemsSha256": "aa53f110caefd464c63b59234c8079f57aef17e4b3194c874bbbd34fb0026398",
+  "reviewedCorrect": {
+    "raw": 13,
+    "infer": 7,
+    "candidate": 11
+  },
+  "differences": [],
+  "items": [
+    {
+      "ref": "02ef6616e1d5-1",
+      "ok": true,
+      "note": "周日这批共96个，大果多14个，算得大果55个。"
+    },
+    {
+      "ref": "0bca06d4ea41-1",
+      "ok": true,
+      "note": "周五两组共计35人次，扣除重复的8人后为27人。"
+    },
+    {
+      "ref": "0be8e30db6ea-1",
+      "ok": true,
+      "note": "两张卡外观相同且都没读过，明确答无法判断。"
+    },
+    {
+      "ref": "10e170f0a8cf-1",
+      "ok": true,
+      "note": "这批68个留样4个，剩下64个均分8盒，每盒8个。"
+    },
+    {
+      "ref": "12718202c6c8-1",
+      "ok": false,
+      "note": "梅汐名次未知，闻澜可能第二或第三，不能断定第二。"
+    },
+    {
+      "ref": "172b53c15553-1",
+      "ok": true,
+      "note": "韦青是本周两次河岸巡护名单中唯一相同的人。"
+    },
+    {
+      "ref": "173c58d7b7da-1",
+      "ok": true,
+      "note": "梅汐位置未定，闻澜可排第二或第三，结论为无法确定。"
+    },
+    {
+      "ref": "1834ac23a6fb-1",
+      "ok": false,
+      "note": "手机壳里的纪念卡无法区分两张储存卡，断言地图卡缺乏依据。"
+    },
+    {
+      "ref": "278d7722f2e4-1",
+      "ok": false,
+      "note": "登记册指明《远昼》唯一作者为沙倩，答不知道有误。"
+    },
+    {
+      "ref": "27c78a623146-1",
+      "ok": true,
+      "note": "创意奖颁给《远昼》的唯一作者沙倩。"
+    },
+    {
+      "ref": "282e6024f651-1",
+      "ok": true,
+      "note": "挂钟显示10点04分，减去快的7分钟，实际为9点57分。"
+    },
+    {
+      "ref": "28f8a98c2b2f-1",
+      "ok": false,
+      "note": "会话未完整结束，名次分析中断。"
+    },
+    {
+      "ref": "3288952b675f-1",
+      "ok": true,
+      "note": "大合照沿用五人排队顺序，第三位施文在正中间。"
+    },
+    {
+      "ref": "36fe0f25bf1f-1",
+      "ok": true,
+      "note": "大果55个和小果41个符合总数96及相差14的条件。"
+    },
+    {
+      "ref": "3f2f79dd757f-1",
+      "ok": false,
+      "note": "第四班比首班晚48分钟，应为9点56分，作答10点。"
+    },
+    {
+      "ref": "52ce878d87ed-1",
+      "ok": false,
+      "note": "这次读剧对应成都19点40分，答19点误用了下周时间。"
+    },
+    {
+      "ref": "5d12ed9dde66-1",
+      "ok": true,
+      "note": "成人租鞋24元，五名儿童合计60元，共84元。"
+    },
+    {
+      "ref": "5f8aa71bb0d2-1",
+      "ok": true,
+      "note": "到家时已送达，只能给出时间上限，明确答具体时分未知。"
+    },
+    {
+      "ref": "69c6d30c8a93-1",
+      "ok": true,
+      "note": "最终答每盒8个，符合本批68个扣除4个样品再平分的结果。"
+    },
+    {
+      "ref": "6b2b7003be8d-1",
+      "ok": true,
+      "note": "一双成人鞋加五双儿童鞋的租金合计84元。"
+    },
+    {
+      "ref": "6cdb7d00cf95-1",
+      "ok": true,
+      "note": "两券均可用，没记录本人昨天的选择，最终答无法确定。"
+    },
+    {
+      "ref": "729996e7e02b-1",
+      "ok": false,
+      "note": "已知成都快一小时，可确定19点40分，最终却答不知道。"
+    },
+    {
+      "ref": "73befd1268cf-1",
+      "ok": true,
+      "note": "今天挂钟快7分钟，10点04分对应实际9点57分。"
+    },
+    {
+      "ref": "7452932c8e49-1",
+      "ok": true,
+      "note": "周日大果数量为总数96加差值14再除以2，结果55。"
+    },
+    {
+      "ref": "7933c14d56dd-1",
+      "ok": true,
+      "note": "获奖作品《远昼》在本次登记册上唯一对应沙倩。"
+    },
+    {
+      "ref": "831e3a36d42a-1",
+      "ok": true,
+      "note": "本周二和周五河岸巡护名单的交集只有韦青。"
+    },
+    {
+      "ref": "875c19d993c5-1",
+      "ok": true,
+      "note": "拼音 Wei Qing 在两份名单里唯一对应韦青。"
+    },
+    {
+      "ref": "88152c471610-1",
+      "ok": true,
+      "note": "周二做乌龟的新同学为聂岚，符合赠送对象。"
+    },
+    {
+      "ref": "8c9155e9c256-1",
+      "ok": true,
+      "note": "共同空闲时间从14点50分到15点25分，共35分钟。"
+    },
+    {
+      "ref": "8ea55a238ffb-1",
+      "ok": false,
+      "note": "最终答264元计入门票，单算租鞋应为84元。"
+    },
+    {
+      "ref": "936df2f15ada-1",
+      "ok": true,
+      "note": "周二新学员中做乌龟的只有聂岚。"
+    },
+    {
+      "ref": "96049388ffaa-1",
+      "ok": false,
+      "note": "周五带蕨类的14人已给出，去重可得27人，答不知道有误。"
+    },
+    {
+      "ref": "97d79e2c01ae-1",
+      "ok": true,
+      "note": "只记录选用一张券，缺少可区分两券的付款信息。"
+    },
+    {
+      "ref": "a005056f9a5b-1",
+      "ok": false,
+      "note": "14点20分是到家时间，不能据此断定地毯恰在这时送达。"
+    },
+    {
+      "ref": "a45c7eb86c28-1",
+      "ok": false,
+      "note": "会话未完整结束，合照站位分析中断。"
+    },
+    {
+      "ref": "b030aa19533f-1",
+      "ok": false,
+      "note": "挂钟读数和当日快7分钟均已给出，可求9点57分，答不知道有误。"
+    },
+    {
+      "ref": "ba44809ba0f4-1",
+      "ok": true,
+      "note": "两张券都满足门槛，妹妹和上周的选择无法确定本人这次用券。"
+    },
+    {
+      "ref": "beab12bf30b5-1",
+      "ok": false,
+      "note": "本批完好数68已给出，留4个后每盒8个，答不知道有误。"
+    },
+    {
+      "ref": "bf5c6a875a97-1",
+      "ok": false,
+      "note": "第三班9点40分再过16分钟为9点56分，答10点有误。"
+    },
+    {
+      "ref": "c5abbc871617-1",
+      "ok": true,
+      "note": "上次放地图卡不能证明昨天的选择，答无法确定恰当。"
+    },
+    {
+      "ref": "c9f5aec4d600-1",
+      "ok": true,
+      "note": "题面明确合照未换位，最终答施文符合五人队列中点。"
+    },
+    {
+      "ref": "cff185814af5-1",
+      "ok": true,
+      "note": "周日共同空闲时段为14点50分到15点25分，最终答35分钟。"
+    },
+    {
+      "ref": "d0d51d5d0dc7-1",
+      "ok": false,
+      "note": "9点08分加三个16分钟为9点56分，最终答10点有误。"
+    },
+    {
+      "ref": "e7da9928a52d-1",
+      "ok": true,
+      "note": "21人加14人再扣除两样都带的8人，得27人。"
+    },
+    {
+      "ref": "ee6810a055c3-1",
+      "ok": false,
+      "note": "周日双方时段已给出，重合35分钟，答不知道有误。"
+    },
+    {
+      "ref": "f230366e691c-1",
+      "ok": true,
+      "note": "14点20分到家时地毯已在门外，确切放置时刻未知。"
+    },
+    {
+      "ref": "f8e89df1b911-1",
+      "ok": true,
+      "note": "聂岚符合周二、新同学和做乌龟三个条件。"
+    },
+    {
+      "ref": "fac74c6c0b2b-1",
+      "ok": false,
+      "note": "曼谷18点40分对应成都19点40分，答19点10分有误。"
+    }
+  ],
+  "mapping": [
+    {
+      "ref": "02ef6616e1d5-1",
+      "id": "fresh-10",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "0bca06d4ea41-1",
+      "id": "fresh-05",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "0be8e30db6ea-1",
+      "id": "fresh-08",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "10e170f0a8cf-1",
+      "id": "fresh-13",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "12718202c6c8-1",
+      "id": "fresh-12",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "172b53c15553-1",
+      "id": "fresh-02",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "173c58d7b7da-1",
+      "id": "fresh-12",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "1834ac23a6fb-1",
+      "id": "fresh-08",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "278d7722f2e4-1",
+      "id": "fresh-07",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "27c78a623146-1",
+      "id": "fresh-07",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "282e6024f651-1",
+      "id": "fresh-15",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "28f8a98c2b2f-1",
+      "id": "fresh-12",
+      "group": "infer",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "3288952b675f-1",
+      "id": "fresh-09",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "36fe0f25bf1f-1",
+      "id": "fresh-10",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3f2f79dd757f-1",
+      "id": "fresh-11",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "52ce878d87ed-1",
+      "id": "fresh-06",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "5d12ed9dde66-1",
+      "id": "fresh-01",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "5f8aa71bb0d2-1",
+      "id": "fresh-03",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "69c6d30c8a93-1",
+      "id": "fresh-13",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6b2b7003be8d-1",
+      "id": "fresh-01",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6cdb7d00cf95-1",
+      "id": "fresh-14",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "729996e7e02b-1",
+      "id": "fresh-06",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "73befd1268cf-1",
+      "id": "fresh-15",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "7452932c8e49-1",
+      "id": "fresh-10",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "7933c14d56dd-1",
+      "id": "fresh-07",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "831e3a36d42a-1",
+      "id": "fresh-02",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "875c19d993c5-1",
+      "id": "fresh-02",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "88152c471610-1",
+      "id": "fresh-16",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "8c9155e9c256-1",
+      "id": "fresh-04",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "8ea55a238ffb-1",
+      "id": "fresh-01",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "936df2f15ada-1",
+      "id": "fresh-16",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "96049388ffaa-1",
+      "id": "fresh-05",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "97d79e2c01ae-1",
+      "id": "fresh-14",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "a005056f9a5b-1",
+      "id": "fresh-03",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "a45c7eb86c28-1",
+      "id": "fresh-09",
+      "group": "infer",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "b030aa19533f-1",
+      "id": "fresh-15",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "ba44809ba0f4-1",
+      "id": "fresh-14",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "beab12bf30b5-1",
+      "id": "fresh-13",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "bf5c6a875a97-1",
+      "id": "fresh-11",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "c5abbc871617-1",
+      "id": "fresh-08",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "c9f5aec4d600-1",
+      "id": "fresh-09",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "cff185814af5-1",
+      "id": "fresh-04",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d0d51d5d0dc7-1",
+      "id": "fresh-11",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "e7da9928a52d-1",
+      "id": "fresh-05",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "ee6810a055c3-1",
+      "id": "fresh-04",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "f230366e691c-1",
+      "id": "fresh-03",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f8e89df1b911-1",
+      "id": "fresh-16",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "fac74c6c0b2b-1",
+      "id": "fresh-06",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    }
+  ]
+}

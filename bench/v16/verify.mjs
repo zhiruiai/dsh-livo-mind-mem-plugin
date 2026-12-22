@@ -20,24 +20,28 @@ const grades = (rows) => new Map(rows.map((row) => [row.ref, row.ok]));
 assert.equal(grades(second).size, 48);
 assert.deepEqual(grades(second), grades(review.items));
 console.log('Both independent AI reviews agree on all 48 records.');
-assert.equal(data.candidate.version, lock.version);
-assert.equal(data.candidate.archiveSha256, lock.sha256.artifact);
-assert.equal(data.protocol.casesSha256, lock.sha256.inputs);
-assert.equal(data.protocol.goldSha256, lock.sha256.gold);
-assert.equal(data.locks.protocol, lock.sha256.protocol);
 assert.equal(data.locks.clarification, lock.sha256.clarification);
 assert.equal(data.clarification.generatorSha256, lock.sha256.generator);
-assert.equal(data.rawBaseline, lock.sha256.rawBaselines);
-assert.equal(sha(read('dsh/score.mjs')), lock.sha256.scorer);
-assert.equal(data.totals.answerable.n, lock.answerable);
-auditNovelty(data.cases, lock.questions, lock.recordsEach);
+verifyTrial(data, lock, read('dsh/score.mjs'));
 
-// Did the reader receive both annotated records? This does not score an answer.
-for (const category of ['people', 'time', 'quantity', 'abstention']) {
-  const rows = data.cases.filter((r) => r.category === category);
-  assert.equal(rows.length, 4);
-  const both = rows.filter((r) =>
-    r.gold.relevantPositions.every((i) => r.candidate.evidence.includes(r.text[i - 1])),
-  );
-  console.log(category, 'with both records', both.length, 'of', rows.length);
+export function verifyTrial(data, lock, scorer) {
+  assert.equal(data.candidate.version, lock.version);
+  assert.equal(data.candidate.archiveSha256, lock.sha256.artifact);
+  assert.equal(data.protocol.casesSha256, lock.sha256.inputs);
+  assert.equal(data.protocol.goldSha256, lock.sha256.gold);
+  assert.equal(data.locks.protocol, lock.sha256.protocol);
+  assert.equal(data.rawBaseline, lock.sha256.rawBaselines);
+  assert.equal(sha(scorer), lock.sha256.scorer);
+  assert.equal(data.totals.answerable.n, lock.answerable);
+  auditNovelty(data.cases, lock.questions, lock.recordsEach);
+
+  // Did the reader receive both annotated records? This does not score an answer.
+  for (const category of ['people', 'time', 'quantity', 'abstention']) {
+    const rows = data.cases.filter((r) => r.category === category);
+    assert.equal(rows.length, 4);
+    const both = rows.filter((r) =>
+      r.gold.relevantPositions.every((i) => r.candidate.evidence.includes(r.text[i - 1])),
+    );
+    console.log(category, 'with both records', both.length, 'of', rows.length);
+  }
 }

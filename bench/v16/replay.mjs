@@ -1,4 +1,4 @@
-// Stress-test retrieval only, on already published RC10 questions.
+// Stress-test retrieval only, on already published questions.
 // The selector is deliberately unavailable. No embeddings, DSH, or answer model.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -39,17 +39,40 @@ async function recall(text, query) {
   }
 }
 
-const file = new URL('../v15/dsh/interference.json', import.meta.url);
-const { cases } = JSON.parse(readFileSync(file));
-assert.equal(cases.length, 8);
-for (const { id, query, text, gold } of cases) {
+async function count({ id, query, text, gold }, check = () => {}) {
   assert.equal(new Set(text).size, 4);
   let passed = 0;
   for (const rows of orderings(text)) {
     const memory = await recall(rows, query);
+    check(memory);
     if (text.every((s, i) => memory.includes(s) === gold.relevantPositions.includes(i + 1)))
       passed++;
   }
-  assert.equal(passed, 24, id + ' should contain only the two relevant original records');
   console.log(id, passed + '/24');
+  return passed;
+}
+
+const file = new URL('../v15/dsh/interference.json', import.meta.url);
+const { cases } = JSON.parse(readFileSync(file));
+assert.equal(cases.length, 8);
+for (const row of cases) {
+  assert.equal(await count(row), 24, row.id + ' should contain only the two relevant originals');
+}
+
+// Report every answerable RC11 case. Only the three previous errors are
+// regression checks. The remaining cases can still require a working model.
+if (process.argv.includes('--rc11')) {
+  const records = JSON.parse(readFileSync(new URL('./dsh/stress.json', import.meta.url))).cases;
+  const rows = records.filter((r) => r.category !== 'abstention');
+  assert.equal(rows.length, 12);
+  let full = 0;
+  for (const row of rows) {
+    const passed = await count(row, (memory) => {
+      if (row.id === 'cross-07') assert(memory.includes('15:15 + 35分钟 = 15:50'));
+      if (row.id === 'cross-09') assert(memory.includes('07:24 − 06:58 = 26分钟'));
+    });
+    if (!row.candidate.ok) assert.equal(passed, 24, row.id);
+    full += passed;
+  }
+  console.log('RC11 development cases with both records and no distractors', full, '/', 24 * rows.length);
 }
