@@ -110,12 +110,15 @@ function planned<T extends Source>(text: string, rows: T[]) {
     quantityPlan(q, lines);
   if (!plan) return;
   const { anchors } = plan;
+  // Unnamed transactions need the same full history at selection and recheck.
+  const includeSince =
+    'completeHistory' in plan && plan.completeHistory ? Number.MIN_SAFE_INTEGER : a.at;
   for (const row of history) {
     if (row === a || row === b) continue;
     const { at, value } = row;
     if (anchors.some((term) => value.includes(term))) return;
     if (!Number.isSafeInteger(at)) return;
-    if (at < a.at) continue;
+    if (at < includeSince) continue;
     // A change need not repeat the clock, amount or activity. Only the
     // original balance and scaling plans tolerate intervening conversation.
     if (!('op' in plan) || (plan.op !== 'subtract' && plan.op !== 'multiply')) return;
@@ -131,7 +134,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
     )
       return;
   }
-  const proof = { evidence, anchors, includeSince: a.at };
+  const proof = { evidence, anchors, includeSince };
   if ('answer' in plan) return { ...plan, ...proof };
   const { op, left, right, unit } = plan;
   if (op === 'month') {

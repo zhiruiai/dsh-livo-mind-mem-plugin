@@ -480,6 +480,72 @@ test('routine proofs distinguish a one-off trip, a favorite, a category and a wi
   }
 });
 
+test('only the named work, group, object and completed transfer can identify a colleague', async (t) => {
+  const roster = '我们编辑部里，何杉管排版，姚涵负责校对。';
+  const sent = '我在样稿里发现了一个漏字，就拍下来发给负责校对的同事。';
+  const q = '我把漏字的照片发给了谁？';
+  const result = await ask(t, q, [roster, sent]);
+  assert.equal(result.verify(), '姚涵');
+  for (const lines of [
+    [roster.replace('我们', '别人'), sent],
+    [roster.replace('何杉管排版', '何杉也负责校对'), sent],
+    [roster.replace('校对', '印刷'), sent],
+    [roster, sent.replace('拍下来', '打算拍下来')],
+    [roster, sent.replace('漏字', '瑕疵')],
+    [roster, sent.replace('我在', '同事在')],
+    [roster, sent.replace('同事', '同学')],
+    [roster, sent, '后来校对换了人。'],
+  ])
+    assert.equal((await ask(t, q, lines)).verify(), null, lines.join(' '));
+});
+
+test('a question can bind a recurring activity absent from the built-in vocabulary', async (t) => {
+  for (const activity of ['临摹碑帖', '参加读诗会', '练习滑板', '拍鸟']) {
+    const first = '我周六上午一般去彩云台' + activity + '。';
+    const noise = '周六下午我喜欢去红松林' + activity + '。';
+    const update = '彩云台装修，周六上午的' + activity + '地点已经搬到了花溪公园。';
+    const q = '每周六上午我一般去哪儿' + activity + '？';
+    const { verify, put } = await ask(t, q, [first, noise]);
+    assert.equal(verify(), '彩云台', activity);
+    put(update, 21);
+    assert.equal(verify({ at: 22 }), null);
+    assert.equal((await ask(t, q, [first, noise, update])).verify(), '花溪公园');
+    assert.equal((await ask(t, q, [first, noise, '周六上午的活动已取消。'])).verify(), null);
+    assert.equal(
+      (await ask(t, '每周六上午我一般去哪里排练？', [first, noise, update])).verify(),
+      null,
+    );
+    assert.equal(
+      (await ask(t, q, [first, noise, '其实周六上午我已经不去彩云台了。'])).verify(),
+      null,
+    );
+  }
+});
+
+test('a revision scoped to the afternoon cannot erase the morning, or the reverse', async (t) => {
+  const q = '每周日早上我一般去哪儿打拳？';
+  const rows = [
+    '我周日早上一般去公园打拳。',
+    '周日下午我喜欢去广场打拳。',
+    '最近周日下午我不去广场了，改去河边打拳。',
+  ];
+  assert.equal((await ask(t, q, rows)).verify(), '公园');
+  for (const update of [
+    '现在我不去公园了，改去东门打拳。',
+    '周日早上我不去公园了。',
+    '周日早上的地点已经取消。',
+    '周日下午改去河边，周日早上也一样。',
+  ]) {
+    assert.equal((await ask(t, q, [...rows, update])).verify(), null, update);
+  }
+  const earlier = [
+    '我以前每周四晚上都在展厅练舞。',
+    '周五晚上我固定去排练室练舞。',
+    '展厅装修，周四晚上的练舞地点已经搬到了艺术中心。',
+  ];
+  assert.equal((await ask(t, '现在周四晚上我去哪儿练舞？', earlier)).verify(), '艺术中心');
+});
+
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {
   const { result, put, verify } = await ask(t, query, votes);
   assert.equal(result.reason, 'linked_recall');

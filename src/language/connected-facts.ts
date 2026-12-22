@@ -61,31 +61,54 @@ function courseLocation(q: string): Relation | undefined {
 }
 
 function recipient(q: string): Relation | undefined {
-  const query = /^我把([\p{Script=Han}]{2,12}?)(借|交|送|还)给了?谁了?$/u.exec(q);
-  if (!query || invalid.test(query[1])) return;
-  const [, topic, verb] = query;
+  const query = /^我把([\p{Script=Han}]{2,12}?)(的照片)?(借|交|送|还|发|递|寄)给了?谁了?$/u.exec(q);
+  if (!query || invalid.test(query[1]) || /打算|准备|请|曾经|想要|计划|转发/u.test(query[1]))
+    return;
+  const [, topic, photo, verb] = query;
+  if (verb === '发' && !/发给(?:了谁|谁了)$/u.test(q)) return;
   return {
     topic,
     identify(s) {
+      // Match both clauses of an action. A handoff to a role is not an
+      // assignment to that role, and a photo is distinct from its subject.
       const link =
-        /^我把([\p{Script=Han}]{2,12}?)(借|交|送|还)给了(今天)?负责([\p{Script=Han}]{2,8})的(?:那位|那个)?(?:同事|同学|人)$/u.exec(
+        /^(.*?)(借|交|送|还|发|递|寄)给(了?)(今天)?负责([\p{Script=Han}]{2,8})的(?:那位|那个)?(?:同事|同学|人)$/u.exec(
           s,
         );
-      if (link?.[1] === topic && link[2] === verb) return link[4];
+      if (!link || link[2] !== verb) return;
+      const [, prefix, , done, , role] = link;
+      if (photo) {
+        const captured =
+          /^我(?:在[\p{Script=Han}]{2,12}?[里上中])?(?:看见|发现|看到)了?(?:一[个处张])?([\p{Script=Han}]{2,12})[，,](?:就|然后)?拍(?:下来|了照)$/u.exec(
+            prefix,
+          );
+        if (captured?.[1] === topic) return role;
+        return;
+      }
+      if (!done) return;
+      if (prefix === '我把' + topic) return role;
+      const prepared =
+        /^我(?:检查|整理|打印|修|取|拿|找)(?:好|完|到)?了([\p{Script=Han}]{2,12})[，,](?:就|然后|再)?把([\p{Script=Han}]{2,12})$/u.exec(
+          prefix,
+        );
+      if (prepared?.[1] === topic && prepared[2] === topic) return role;
     },
     resolve(s, task, reference) {
-      const names: string[] = [];
-      const group = /^(?:今天)?(同事|同学)们?分工/u.exec(s)?.[1];
+      const heading =
+        /^(?:今天)?(?:(同事|同学)们?分工|((?:我们)?(?:工作室|[\p{Script=Han}]{1,4}部|项目组|小组))里)[，,]/u.exec(
+          s,
+        );
+      const group = heading?.[1] ?? (heading?.[2] && '同事');
       if (group && /(?:同事|同学)$/u.test(reference) && !reference.endsWith(group)) return;
+      if (heading && /他|她|别人|朋友|邻居|同学的|隔壁|其他/u.test(heading[0])) return;
       if (s.startsWith('今天') !== reference.includes('今天负责')) return;
-      const roster = s.replace(/^(?:今天)?(?:同事|同学)们?分工[，,]/u, '');
-      for (const clause of roster.split(/[，,；;]/u)) {
-        const pair = dutyPair.exec(clause);
-        if (!pair || invalid.test(pair[1]) || invalid.test(pair[2]) || modifier.test(pair[1]))
-          return;
-        if (pair[2] === task) names.push(pair[1]);
-      }
-      return names.length === 1 ? names[0] : undefined;
+      const clauses = s.slice(heading?.[0].length ?? 0).split(/[，,；;]/u);
+      if (!clauses.some((c) => dutyPair.test(c))) return;
+      return lookupPerson(
+        clauses,
+        /^(?<name>[\p{Script=Han}]{2,4}?)(?:负责|管)(?<label>[\p{Script=Han}]{2,8})$/u,
+        task,
+      );
     },
   };
 }

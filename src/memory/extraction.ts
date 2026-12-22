@@ -93,19 +93,23 @@ const calendarPart =
 const relativeDay =
   /^(?:[前昨今明后]天|[昨今明][早晚]|[上本下]?周末|(?:[上本下]?周|星期)[一二三四五六日天])/u;
 const timeOffset =
-  /^(?:[1-9]\d{0,2}|[一二三四五六七八九十两]{1,3})(?:年|个?月|周|天|小时|分钟)[前后]$/u;
+  /^(?:[1-9]\d{0,2}|[一二三四五六七八九十两]{1,3}|几|数)(?:年|个?月|周|天|小时|分钟)[之以]?[前后]$/u;
+const shortClock = /^(?:0?[1-9]|1[0-2])[:：][0-5]\d(?:[:：][0-5]\d)?[ \t]?[ap]m$/iu;
 const clockTime = /^(?:[01]?\d|2[0-3])(?:[:：][0-5]\d(?:[:：][0-5]\d)?|点(?:半|[0-5]?\d分)?)$/u;
 
 // A heading has no speaker. Never treat the colon in 下午3:30 as attribution.
 function dialogueHeading(line: string) {
-  if (/^(?:过去|现在|未来|将来)$/u.test(line) || timeOffset.test(line)) return 'time';
+  if (/^(?:过去|现在|未来|将来|\d{4}年[之以][前后])$/u.test(line) || timeOffset.test(line))
+    return 'time';
   const day = relativeDay.exec(line) ?? /^\d{4}[-/]\d{1,2}[-/]\d{1,2}/u.exec(line);
   const rest = day
     ? line.slice(day[0].length)
-    : line.replace(/^(?:\d{4}|[去今明])年/u, '').replace(calendarPart, '');
-  const clock = rest
-    .trimStart()
-    .replace(/^(?:凌晨|清晨|早晨|早上|上午|中午|下午|傍晚|晚上?)\s*/u, '');
+    : line.replace(/^(?:\d{4}|[去今明])年(?:某天)?/u, '').replace(calendarPart, '');
+  // A date can be separated from its clock by a comma. Never strip a
+  // Chinese period of day before testing an AM/PM clock.
+  const time = rest === line ? line : rest.trimStart().replace(/^[，,]\s*(?=\S)/u, '');
+  if (shortClock.test(time)) return 'time';
+  const clock = time.replace(/^(?:凌晨|清晨|早晨|早上|上午|中午|下午|傍晚|晚上?)\s*/u, '');
   if (rest !== line && /^T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z|[+-]\d\d:\d\d)?$/u.test(clock))
     return 'time';
   if (!clock || clockTime.test(clock)) return 'time';

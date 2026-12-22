@@ -92,6 +92,17 @@ test('an ordinary question can recheck an intact personal quote without being an
   }
 });
 
+test('a recipient described by an assigned role resolves across fresh DSH sessions', async t => {
+  const run = host(t, { mind: true, captureEpisodes: 'conversation', extractiveRecall: true });
+  await run(session('jobs'), [human('我们工作室里，安然管印刷，莫宁负责装裱。')]);
+  await run(session('handoff'), [human('我检查完了海报，就把海报交给了负责装裱的同事。')]);
+  const current = session('recipient');
+  const { messages } = await run.step(current, [human('我把海报交给谁了？')]);
+  assert.equal(await run.reply(current, messages), '莫宁');
+  assert.match(messages[0].content[0].text, /莫宁负责装裱/u);
+  assert.match(messages[0].content[0].text, /交给了负责装裱/u);
+});
+
 test('a corrected value is repeatable across sessions and an altered receipt cannot trigger it', async t => {
   const run = host(t, {reasoner:true, captureEpisodes:'conversation'});
   const say = text => run(session(randomUUID()), [human(text)]);

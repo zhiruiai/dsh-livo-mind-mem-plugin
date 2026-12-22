@@ -157,13 +157,13 @@ export async function selectMemory({
   const { text } = read;
   const mine = read.speaker === read.subject;
   const ownerOnly = read.audience?.length === 1 && read.audience[0] === read.subject;
-  const search =
+  const readable =
     chinese &&
     !suppressHistory &&
     (mind || semantic) &&
     !excludedKeys.size &&
-    semantic?.observationSearch !== false &&
-    !externalAction(text);
+    semantic?.observationSearch !== false;
+  const search = readable && !externalAction(text);
   const conflict = () => early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
   if (chinese && !suppressHistory && needsCurrentTopic(text)) {
     const topic = currentTopic(read.text, engine.listObservations(read));
@@ -179,6 +179,23 @@ export async function selectMemory({
   }
   // Procedures, linked facts and direct quotes share a synchronous read.
   // The passage view and post-await visibility checks stay independent.
+  // “发给了谁” asks who received a completed delivery. Only permit a
+  // verified private answer. Never authorize a send or widen general search.
+  if (
+    readable &&
+    !search &&
+    mine &&
+    ownerOnly &&
+    /^我把[\p{Script=Han}]{2,15}发给(?:了谁|谁了)[？?]?$/u.test(text) &&
+    !externalAction(text.slice(0, text.lastIndexOf('发给')))
+  ) {
+    const proof = linkedRecall(engine, live ? { ...read, at: Date.now() } : read);
+    return early(
+      proof && typeof proof !== 'string' && engine.revision() === revision
+        ? { ...dialogueDecision(proof.evidence), reason: 'linked_recall' }
+        : skipped,
+    );
+  }
   const lookup = search && mine && conditionalLookup(text);
   const factual = search && factualQuestion(text, Boolean(semantic));
   const linkQuestion =

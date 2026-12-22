@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { sensitiveBoundaryInput } from '../language/boundaries.js';
-import { routine } from '../language/routines.js';
+import { routine, separateRevision } from '../language/routines.js';
 
 import type { MemoryEngine } from './engine.js';
 import type { MemoryRead, Observation, TopicHint } from './types.js';
@@ -77,7 +77,7 @@ function declarative(text: string) {
 
 // Closed patterns cover an attributed slot and a complete literal value. A
 // later change may refer to the previous value without repeating the label.
-function named(text: string): Slot | undefined {
+function named(text: string, purpose?: string): Slot | undefined {
   if (!declarative(text)) return;
   const s = trimValue(text);
   let m =
@@ -85,7 +85,7 @@ function named(text: string): Slot | undefined {
       s,
     );
   if (m) return { cue: m[1], kind: 'preference', value: m[2] };
-  const habit = routine(s);
+  const habit = routine(s, false, purpose);
   if (habit) return { ...habit, kind: 'preference' };
   m = /^我(?:目前|现在|最近|一直)?(?:的)?(?:目标是|计划完成|正在准备)([^，,。；;]{2,55})$/u.exec(s);
   if (m) return { cue: m[1], kind: 'goal', value: s };
@@ -198,7 +198,7 @@ function current(group: TopicGroup): ConsolidatedState | undefined {
   };
 }
 
-function groupEvents(events: Observation[], read: MemoryRead) {
+function groupEvents(events: Observation[], read: MemoryRead, purpose?: string) {
   const groups = new Map<string, TopicGroup>();
   for (const event of events) {
     const revoked = retracted.test(event.value);
@@ -218,7 +218,7 @@ function groupEvents(events: Observation[], read: MemoryRead) {
       else for (const group of matches) group.values.clear();
       continue;
     }
-    const slot = !revoked && named(event.value);
+    const slot = !revoked && named(event.value, purpose);
     if (slot) {
       add(groups, read, slot, event);
     } else if (
@@ -232,7 +232,11 @@ function groupEvents(events: Observation[], read: MemoryRead) {
         const mentions = [group.scene ?? group.cue, ...group.values].some(
           (s) => s.length >= 2 && normalize(event.value).includes(normalize(s)),
         );
-        if (mentions || revoked) group.values.clear();
+        if (
+          revoked ||
+          (mentions && !(group.scene && separateRevision(trimValue(event.value), group.scene)))
+        )
+          group.values.clear();
       }
     }
   }
@@ -266,7 +270,8 @@ export function preferenceHistory(read: MemoryRead & { text: string }, visible: 
     )?.[1];
   if (!cue) return;
   const events = visible.toSorted((a, b) => a.at - b.at);
-  const groups = groupEvents(events, read);
+  const purpose = habit && 'purpose' in habit ? habit.purpose : undefined;
+  const groups = groupEvents(events, read, purpose);
   const group = groups.get(keyFor(read, 'preference', cue));
   if (!group) return;
   const predicate = habit && cue.slice(habit.scene.length).replace(/^最?喜欢/u, '');
@@ -286,7 +291,8 @@ export function preferenceHistory(read: MemoryRead & { text: string }, visible: 
       (e) =>
         e.at >= rows[0].at &&
         !rows.includes(e) &&
-        !routine(trimValue(e.value)) &&
+        !(habit && separateRevision(trimValue(e.value), habit.scene)) &&
+        !routine(trimValue(e.value), false, purpose) &&
         (e.value.includes(habit?.scene ?? cue) ||
           retracted.test(e.value) ||
           /换到|改去|改成|不去|不再|不对/u.test(e.value)),

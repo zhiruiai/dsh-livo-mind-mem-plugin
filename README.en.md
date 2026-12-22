@@ -88,7 +88,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.5`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v12/README.md)
+**Source preview · `1.1.0-rc.6`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v13/README.md)
 
 The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 
