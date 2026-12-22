@@ -1,12 +1,17 @@
 {
   "version": "1.1.0-rc.14",
-  "source": "fd7ed0fc4d784a485c6e3e693a34e98d6aac12bf",
+  "source": "7f734e3198fe7933f7a8d070f41673ff3c78367f",
+  "supersededBeforeEvaluation": {
+    "source": "fd7ed0fc4d784a485c6e3e693a34e98d6aac12bf",
+    "artifact": "d3eddbf4ba58310b9f8c33a887d858ebce0e25200919019f3c21a947260c884e",
+    "reason": "Prior public replay failed for an explicitly dated clock change on another day. The first archive did not run the new trial. No new prompts or baseline answers had been disclosed."
+  },
   "questions": 32,
   "answerable": 26,
   "records": 88,
   "categories": { "quantity": 12, "time": 8, "people": 6, "abstention": 6 },
   "sha256": {
-    "artifact": "d3eddbf4ba58310b9f8c33a887d858ebce0e25200919019f3c21a947260c884e",
+    "artifact": "641dd34a170058cbaac03d0145b3a8df980ae314fa5b4df8ce60d72b6d23c56e",
     "rawRetrieval": "61a03a661a2fede1a6805676e59d9ffb754b4395a9c936d07380e3fa66ce4057",
     "history": "cda39485199917b06bfc8824c9071c0112f4869ded099222eed2e6f2a987d9ff",
     "inputs": "b2e87fa2a99ef072720dc30bfce9ebf150ca2f220dd29d7363a8d612fa32d2f6",
