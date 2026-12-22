@@ -1,0 +1,15 @@
+{
+  "version": "1.1.0-rc.8",
+  "source": "8ff4d3b842a5d64ae6060e48a74ccc574607417e",
+  "sha256": {
+    "artifact": "d648c520edb9aaa9d1bef8073197f9fc2182f0a841f82e26dde659f458c1f690",
+    "inputs": "1b9e4e449c47324620ccfb829058712de60d1a51b596950b07f6ced0ab7956a3",
+    "gold": "c6291874a3f3134dfd838e6bea3c6d6f322c2f5cdb15337b25b608ade6745dd6",
+    "diagnostic": "5f120fa564f5bbd34ed9dce5df1add19ce2c1cb13e324cc5277738d1453eae76",
+    "protocol": "b80bbf5f7570548742023b7e1a9ce032fb1a1903997e639045e3a436183fb06b",
+    "baselines": "46d41cd5c875bb0d067e6c9056527db6c6c51a307d7f50c09bd889bcc32e0e6f"
+  },
+  "questions": 24,
+  "answerable": 18,
+  "primary": "Strict first DSH answer. Candidate must exceed both Mem0 arms on both overall correct and answerable correct. Ties fail. No reruns or model-based regrading."
+}
