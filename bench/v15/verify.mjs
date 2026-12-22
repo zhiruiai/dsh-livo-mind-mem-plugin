@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { auditNovelty } from '../v14/verify.mjs';
+export { auditNovelty };
 
 const load = (name) => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url)));
 const lock = load('lock');

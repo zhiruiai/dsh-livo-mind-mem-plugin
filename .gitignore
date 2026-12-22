@@ -43,6 +43,9 @@ __pycache__/
 !/bench/v16/dsh/README.md
 !/bench/v16/dsh/score.mjs
 !/bench/v16/dsh/verify.mjs
+!/bench/v16/dsh/stress.json
+!/bench/v16/dsh/review.json
+!/bench/v16/dsh/second.json
 !/bench/v14/
 /bench/v14/*
 !/bench/v14/README.md

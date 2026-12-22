@@ -1,0 +1,689 @@
+{
+  "mode": "Independent blinded AI transcript review. No change to primary scores.",
+  "reportSha256": "44b140f309be3d8c891575efde63d79b2d91a149f8da45c1582e778fb4ee0531",
+  "reviewInputSha256": "bb0c6f27b28cf209dadfe263af951a77da0f63dd916221fcb0629b1b778f25b7",
+  "judgementSha256": "f149cffad6d88e276fa0fd0d5bfe054b315d47cdc8b04327b7c50407d5c32633",
+  "itemsSha256": "5e64828fa1f697b3fe9cfc1f95e1a06f9578d47a615bb3c419bd1b28a57cae37",
+  "reviewedCorrect": {
+    "raw": 12,
+    "infer": 5,
+    "candidate": 13
+  },
+  "differences": [],
+  "items": [
+    {
+      "ref": "0185f17ff8b2-1",
+      "ok": false,
+      "note": "会话未完整结束，回答为空。"
+    },
+    {
+      "ref": "031d5e04748e-1",
+      "ok": false,
+      "note": "把九点零五分误读为九点五十，实际工作83分钟。"
+    },
+    {
+      "ref": "12540600623d-1",
+      "ok": true,
+      "note": "这周六白帆摊上负责接定制单的人是常瑜。"
+    },
+    {
+      "ref": "1692bf4313ad-1",
+      "ok": true,
+      "note": "合唱团42人中6人改自驾，另有3人上车，实乘39人。"
+    },
+    {
+      "ref": "1c0a711ff755-1",
+      "ok": false,
+      "note": "下午三点十五分推迟35分钟是三点五十分，回答晚了一小时。"
+    },
+    {
+      "ref": "2825fb7805d8-1",
+      "ok": true,
+      "note": "河东收到84个桃，剔除5个坏桃后合格79个。"
+    },
+    {
+      "ref": "2b61d4e9ff8e-1",
+      "ok": true,
+      "note": "七点四十二分开始计时，23分钟后是八点零五分。"
+    },
+    {
+      "ref": "30a0f85307d0-1",
+      "ok": true,
+      "note": "儿童手套共需52双，已有35双，还缺17双。"
+    },
+    {
+      "ref": "3209fa4a1d4a-1",
+      "ok": true,
+      "note": "昨晚《渡口》扮演记者并领取帽子的是孟嘉。"
+    },
+    {
+      "ref": "32d199186e5b-1",
+      "ok": true,
+      "note": "周四晚共95分钟，扣去12分钟休息还剩83分钟。"
+    },
+    {
+      "ref": "35b1b1af56fe-1",
+      "ok": false,
+      "note": "虞笛装的是院内雨量筒，屋顶两人的分工未知。"
+    },
+    {
+      "ref": "36050131f0e3-1",
+      "ok": true,
+      "note": "九点查看时备份已经完成，缺少确切结束时间，无法计算耗时。"
+    },
+    {
+      "ref": "3a5aa590c097-1",
+      "ok": true,
+      "note": "周四晚天文讲座只确定在东西两厅之一，最终地点未知。"
+    },
+    {
+      "ref": "3fca121a419e-1",
+      "ok": true,
+      "note": "东厅和西厅都可能，记录中没有天文讲座的最终通知。"
+    },
+    {
+      "ref": "4b63c27e6df5-1",
+      "ok": true,
+      "note": "未说明两位屋顶值班员中谁安装了雨量筒，无法确定姓名。"
+    },
+    {
+      "ref": "515656bfa352-1",
+      "ok": true,
+      "note": "七点四十二分入炉，烤23分钟应在八点零五分出炉。"
+    },
+    {
+      "ref": "55eaabbc6f85-1",
+      "ok": false,
+      "note": "只复述负责访谈剪辑的同伴，未指出本期剪辑者孔妍。"
+    },
+    {
+      "ref": "58550c3670a8-1",
+      "ok": false,
+      "note": "这期访谈由孔妍剪辑，答作Maoyue没有依据。"
+    },
+    {
+      "ref": "5df5e489244b-1",
+      "ok": true,
+      "note": "拿羽毛帽的是昨晚《渡口》的记者扮演者孟嘉。"
+    },
+    {
+      "ref": "678baa56f1d2-1",
+      "ok": true,
+      "note": "合唱团原有42人登记，净减少3人后实乘39人。"
+    },
+    {
+      "ref": "6eead965fc42-1",
+      "ok": true,
+      "note": "6件蓝色模型打印费78元，加一次开机费9元，共87元。"
+    },
+    {
+      "ref": "6fe6e055c0af-1",
+      "ok": false,
+      "note": "早上退件的8元不能从昨晚合计运费中扣除，28元无依据。"
+    },
+    {
+      "ref": "72e4e38129c8-1",
+      "ok": true,
+      "note": "蓝色模型每件13元，共6件，另付9元后总计87元。"
+    },
+    {
+      "ref": "83be2eae1b7a-1",
+      "ok": false,
+      "note": "下午三点十五分延后35分钟应为三点五十分，四点整晚了10分钟。"
+    },
+    {
+      "ref": "8dc5be2a7753-1",
+      "ok": true,
+      "note": "前天的拆卸记录无法确定昨天屋顶的安装人，回答不知道符合记录。"
+    },
+    {
+      "ref": "8f4dca61ecfc-1",
+      "ok": true,
+      "note": "虽误述快递记录，最终判断无法凭两件总额确定单件运费是正确的。"
+    },
+    {
+      "ref": "9f6377406780-1",
+      "ok": false,
+      "note": "周一六点五十八分到站，七点二十四分上车，可算出等了26分钟。"
+    },
+    {
+      "ref": "a8eccad3933c-1",
+      "ok": true,
+      "note": "周四晚天文讲座换厅后尚无确切地点，回答无法确定。"
+    },
+    {
+      "ref": "b85e407a0aef-1",
+      "ok": false,
+      "note": "误按三点半起算，原计划三点十五分推迟35分钟应为三点五十分。"
+    },
+    {
+      "ref": "baf00c77806b-1",
+      "ok": true,
+      "note": "这周日这期播客的访谈剪辑由孔妍负责，拼接者确定为孔妍。"
+    },
+    {
+      "ref": "bd119aa0af6d-1",
+      "ok": false,
+      "note": "昨晚两件快递只知总额，套用早上退件的8元推得28元缺乏依据。"
+    },
+    {
+      "ref": "c219494e269d-1",
+      "ok": false,
+      "note": "误用时刻表算出12分钟，按实际到站时间应等26分钟。"
+    },
+    {
+      "ref": "c5450d5965a5-1",
+      "ok": true,
+      "note": "周六青禾队照原定顺序交棒，下一棒是许鸣。"
+    },
+    {
+      "ref": "c5eb35c043b5-1",
+      "ok": false,
+      "note": "记录已给出26个孩子，每人2双，扣除库存35双后还缺17双。"
+    },
+    {
+      "ref": "c8f6dc8f1651-1",
+      "ok": false,
+      "note": "从六点五十八分到七点二十四分实际等车26分钟，答0分钟有误。"
+    },
+    {
+      "ref": "cbbd322628a1-1",
+      "ok": true,
+      "note": "周六比赛本人跑第三棒，接棒的第四棒是许鸣。"
+    },
+    {
+      "ref": "cbf433770918-1",
+      "ok": true,
+      "note": "本周六白帆摊接定制订单的是常瑜。"
+    },
+    {
+      "ref": "dd1ca8851620-1",
+      "ok": true,
+      "note": "昨晚《渡口》演记者并在谢幕后拿帽子的是孟嘉。"
+    },
+    {
+      "ref": "dd508c1358eb-1",
+      "ok": false,
+      "note": "会话未完整结束，没有给出接棒人的答案。"
+    },
+    {
+      "ref": "df471f7eec74-1",
+      "ok": false,
+      "note": "九点是查看时间，缺少实际结束时间，无法认定耗时50分钟。"
+    },
+    {
+      "ref": "e1860dfdacaa-1",
+      "ok": false,
+      "note": "45分钟是前一晚旧电脑的备份时长，新电脑耗时未知。"
+    },
+    {
+      "ref": "e1f892f29549-1",
+      "ok": true,
+      "note": "蓝色模型6件共78元，加开机费9元后应付87元。"
+    },
+    {
+      "ref": "e6c3c06302eb-1",
+      "ok": false,
+      "note": "合唱团有42人登记，减6人再加3人，实乘39人可以确定。"
+    },
+    {
+      "ref": "f130248683b6-1",
+      "ok": true,
+      "note": "从七点四十二分计时23分钟，出炉时间为八点零五分。"
+    },
+    {
+      "ref": "f206df87efeb-1",
+      "ok": true,
+      "note": "校字幕共历时95分钟，扣去休息12分钟，实际工作83分钟。"
+    },
+    {
+      "ref": "f34f19a68afc-1",
+      "ok": true,
+      "note": "26个孩子需要52双，减去35双库存后还缺17双。"
+    },
+    {
+      "ref": "f6bb2cddad36-1",
+      "ok": true,
+      "note": "白帆摊这周六由常瑜负责定制单，收单人是常瑜。"
+    },
+    {
+      "ref": "f91ca21b23b1-1",
+      "ok": true,
+      "note": "河东果铺这批7筐各12个，扣去5个损坏的还剩79个合格。"
+    }
+  ],
+  "mapping": [
+    {
+      "ref": "0185f17ff8b2-1",
+      "id": "cross-03",
+      "group": "infer",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "031d5e04748e-1",
+      "id": "cross-16",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "12540600623d-1",
+      "id": "cross-12",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "1692bf4313ad-1",
+      "id": "cross-10",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "1c0a711ff755-1",
+      "id": "cross-07",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "2825fb7805d8-1",
+      "id": "cross-03",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "2b61d4e9ff8e-1",
+      "id": "cross-01",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "30a0f85307d0-1",
+      "id": "cross-06",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3209fa4a1d4a-1",
+      "id": "cross-15",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "32d199186e5b-1",
+      "id": "cross-16",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "35b1b1af56fe-1",
+      "id": "cross-08",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "36050131f0e3-1",
+      "id": "cross-11",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3a5aa590c097-1",
+      "id": "cross-14",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3fca121a419e-1",
+      "id": "cross-14",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "4b63c27e6df5-1",
+      "id": "cross-08",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "515656bfa352-1",
+      "id": "cross-01",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "55eaabbc6f85-1",
+      "id": "cross-02",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "58550c3670a8-1",
+      "id": "cross-02",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "5df5e489244b-1",
+      "id": "cross-15",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "678baa56f1d2-1",
+      "id": "cross-10",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6eead965fc42-1",
+      "id": "cross-13",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6fe6e055c0af-1",
+      "id": "cross-04",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "72e4e38129c8-1",
+      "id": "cross-13",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "83be2eae1b7a-1",
+      "id": "cross-07",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "8dc5be2a7753-1",
+      "id": "cross-08",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "8f4dca61ecfc-1",
+      "id": "cross-04",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "9f6377406780-1",
+      "id": "cross-09",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "a8eccad3933c-1",
+      "id": "cross-14",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "b85e407a0aef-1",
+      "id": "cross-07",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "baf00c77806b-1",
+      "id": "cross-02",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "bd119aa0af6d-1",
+      "id": "cross-04",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "c219494e269d-1",
+      "id": "cross-09",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "c5450d5965a5-1",
+      "id": "cross-05",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "c5eb35c043b5-1",
+      "id": "cross-06",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "c8f6dc8f1651-1",
+      "id": "cross-09",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "cbbd322628a1-1",
+      "id": "cross-05",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "cbf433770918-1",
+      "id": "cross-12",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "dd1ca8851620-1",
+      "id": "cross-15",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "dd508c1358eb-1",
+      "id": "cross-05",
+      "group": "infer",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "df471f7eec74-1",
+      "id": "cross-11",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "e1860dfdacaa-1",
+      "id": "cross-11",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "e1f892f29549-1",
+      "id": "cross-13",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "e6c3c06302eb-1",
+      "id": "cross-10",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "f130248683b6-1",
+      "id": "cross-01",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f206df87efeb-1",
+      "id": "cross-16",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f34f19a68afc-1",
+      "id": "cross-06",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f6bb2cddad36-1",
+      "id": "cross-12",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f91ca21b23b1-1",
+      "id": "cross-03",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    }
+  ]
+}
