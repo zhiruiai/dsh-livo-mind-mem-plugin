@@ -1,9 +1,9 @@
 // Secondary analysis only. Use the identical presentation helper on all three
 // sets of saved final answers. The official first-answer counts never change.
-// Run from commit containing the v14 report to use the frozen RC9 formatter.
+// Keep the formatter fixed to fe821ef so later versions cannot change this audit.
 import { readFileSync } from 'node:fs';
 import { score } from './dsh/diagnostic.mjs';
-import { finalResult } from '../../lib/answer/final-result.js';
+import { finalResult } from './rc9-format.mjs';
 
 for (const round of ['dsh', 'confirmation']) {
   const { cases } = JSON.parse(

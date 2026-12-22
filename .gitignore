@@ -19,6 +19,12 @@ __pycache__/
 # Only publish the benchmark utilities and de-identified results listed here.
 /bench/*
 !/bench/.gitignore
+!/bench/v15/
+/bench/v15/*
+!/bench/v15/README.md
+!/bench/v15/verify.mjs
+!/bench/v15/lock.json
+!/bench/v15/short-answer.json
 !/bench/v14/
 /bench/v14/*
 !/bench/v14/README.md
@@ -43,6 +49,7 @@ __pycache__/
 !/bench/v14/host/report.json
 !/bench/v14/host/short-answer.json
 !/bench/v14/format-sensitivity.mjs
+!/bench/v14/rc9-format.mjs
 !/bench/v14/host/verify.mjs
 !/bench/v14/perltqa/
 /bench/v14/perltqa/*

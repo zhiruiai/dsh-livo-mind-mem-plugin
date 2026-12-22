@@ -1,0 +1,14 @@
+{
+  "version": "1.1.0-rc.10",
+  "source": "92d0c08191eddbf2ea20b4decbaf90297b39f068",
+  "sha256": {
+    "artifact": "df48d7a577e8d60cb54cf2f9257c6d4b95f050e32bc1ffaccde8265ac7f5b4ff",
+    "inputs": "d0e16cf9811b740162bf91004f997618d53df30c4c06405694aeb64435139caf",
+    "gold": "af97be7a80ae59420cad01ebcf8dfdc216f2e1eab1b461b5793c836edbe11956",
+    "scorer": "7bb31e27c39a73496171554db1a4b5223558e579508fbf41506d7348ffe7ef9a",
+    "protocol": "2d8be871a4ab8c5e7abe6fe6c3a29fd5237d37ef18bf79e08df06be14b0d6b9e"
+  },
+  "questions": 8,
+  "recordsEach": 4,
+  "role": "Separate distractor check with explanations allowed. Keep the first DSH response. Report missing or interrupted completions separately. No pooling with short-answer trials."
+}
