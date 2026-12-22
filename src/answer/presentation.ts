@@ -41,6 +41,13 @@ function literal(value: string): string {
   return JSON.stringify(value);
 }
 
+const chronological = '用户先后说过（按时间顺序）：';
+const readerBudget = 240;
+
+export function fitsWholeSources(values: string[]) {
+  return [...(chronological + values.map(literal).join('\n'))].length <= readerBudget;
+}
+
 function displayItem(item: MemoryItem): string {
   if (typeof item?.value !== 'string' || !item.value.trim()) return '';
   const value = item.value.trim();
@@ -160,8 +167,7 @@ function selectedLines(
   const sources = ranked
     ? data.evidence
     : [...data.evidence].sort((a, b) => Number(a.at) - Number(b.at));
-  const prefix =
-    sources.length === 1 ? '用户曾说：' : ranked ? '相关原话：' : '用户先后说过（按时间顺序）：';
+  const prefix = sources.length === 1 ? '用户曾说：' : ranked ? '相关原话：' : chronological;
   const available = budget - [...prefix].length - sources.length + 1;
   const lengths = sources.map((s) => [...literal(s.quote)].length);
   let quotes = sources.map((s, i) => {
@@ -252,7 +258,7 @@ function selectedLines(
 export function renderMemoryContext(
   data: AnswerContext | null,
   text: string,
-  budget = 240,
+  budget = readerBudget,
 ): string {
   if (typeof text !== 'string' || !Number.isSafeInteger(budget) || budget <= 0) return '';
   if (data?.reason === 'dialogue_excerpt') {

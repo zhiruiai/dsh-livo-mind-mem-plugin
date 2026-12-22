@@ -290,6 +290,7 @@ export function apply(ctx: Context, config: Config = {}): void {
               signal,
               reasoner: config.reasoner !== false,
               mind: config.mind ?? config.reasoner !== false,
+              privateArchive: privateArchive && singleText,
               semantic: config.semantic,
               excludedKeys: suppressedKeys,
               suppressHistory: forgotAll,

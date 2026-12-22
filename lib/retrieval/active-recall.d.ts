@@ -13,8 +13,13 @@ interface ActiveRecallOptions extends ModelRoute {
     revision: string;
     allowFact?: boolean;
     scene?: boolean;
+    fallback?: () => RecallDecision | null;
 }
+export declare function localReading({ engine, read, live, signal, revision, }: Pick<ActiveRecallOptions, 'engine' | 'read' | 'live' | 'signal' | 'revision'>, extended: boolean): {
+    direct: boolean;
+    resolve: () => RecallDecision | null;
+} | undefined;
 /** Ask the turn model to choose among scoped states and episodes. A null
  * result means that the ordinary store should answer this request instead. */
-export declare function activeRecall({ engine, read, llm, provider, model, sessionId, signal, recent, states, denseStates, semantic, excludedKeys, live, revision, timeoutMs, allowFact, scene, }: ActiveRecallOptions): Promise<RecallDecision | null>;
+export declare function activeRecall({ engine, read, llm, provider, model, sessionId, signal, recent, states, denseStates, semantic, excludedKeys, live, revision, timeoutMs, allowFact, scene, fallback, }: ActiveRecallOptions): Promise<RecallDecision | null>;
 export {};

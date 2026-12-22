@@ -1,3 +1,4 @@
 export declare function sameBatch(question: string, source: string, other: string): boolean;
 export declare function conflictsWithEvent(question: string, source: string): boolean;
 export declare function evidencePair(question: string, sources: string[]): number[] | undefined;
+export declare function selectSources(question: string, sources: string[], extended: boolean): number[] | undefined;

@@ -1,15 +1,16 @@
 import type { MemoryEngine } from '../memory/engine.js';
 import type { Evidence, MemoryState, Observation } from '../memory/types.js';
 import type { ModelRoute, RankedKey, RecallDecision, SemanticConfig, TurnRead } from './types.js';
-import { contentWords, offScene, reasoningTask } from '../language/chinese.js';
+import { contentWords, offScene } from '../language/chinese.js';
 import {
   consolidateEpisodes,
   resolveConsolidatedState,
   type ConsolidatedState,
 } from '../memory/consolidation.js';
 import { selectOnlineEvidence } from './online-selector.js';
-import { evidencePair } from './evidence-pair.js';
+import { conflictsWithEvent, selectSources } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
+import { fitsWholeSources } from '../answer/presentation.js';
 
 interface ActiveRecallOptions extends ModelRoute {
   engine: MemoryEngine;
@@ -23,6 +24,7 @@ interface ActiveRecallOptions extends ModelRoute {
   revision: string;
   allowFact?: boolean;
   scene?: boolean;
+  fallback?: () => RecallDecision | null;
 }
 
 interface Candidate {
@@ -119,6 +121,52 @@ function interleave(lists: Candidate[][], limit: number): Candidate[] {
   return output;
 }
 
+// Every source must survive together, including a delayed selector fallback.
+// Keep the group within the existing 240-character Chinese context.
+export function localReading(
+  {
+    engine,
+    read,
+    live,
+    signal,
+    revision,
+  }: Pick<ActiveRecallOptions, 'engine' | 'read' | 'live' | 'signal' | 'revision'>,
+  extended: boolean,
+) {
+  const now = () => (live ? { ...read, at: Date.now() } : read);
+  const observations = engine.listObservations(now());
+  const values = observations.map((r) => r.value);
+  const ids = selectSources(read.text, values, extended);
+  if (!ids) return;
+  const rows = ids.map((i) => observations[i]);
+  const hint =
+    rows.length > 2 ? '核对日期、人物和对象，只合并相关的条件。信息不足时说不知道。' : '';
+  if (!fitsWholeSources(rows.map((r) => r.value))) return;
+  const topics = contentWords(read.text);
+  const direct =
+    ids.length > 2 ||
+    observations.some((r, i) => !ids.includes(i) && topics.some((word) => r.value.includes(word)));
+  const resolve = (): RecallDecision | null => {
+    signal?.throwIfAborted();
+    const visible = engine.listObservations(now());
+    if (
+      revision !== engine.revision() ||
+      rows.some((r) => !visible.some((v) => v.id === r.id && v.at === r.at && v.value === r.value))
+    )
+      return null;
+    return {
+      action: 'explicit',
+      reason: 'mind_evidence',
+      tentative: true,
+      key: rows[0].key,
+      value: null,
+      ...(hint && { intent: hint }),
+      evidence: rows.map(({ id, at, value }) => ({ id, at, text: value, sourceForm: 'whole' })),
+    };
+  };
+  return { direct, resolve };
+}
+
 /** Ask the turn model to choose among scoped states and episodes. A null
  * result means that the ordinary store should answer this request instead. */
 export async function activeRecall({
@@ -139,6 +187,7 @@ export async function activeRecall({
   timeoutMs,
   allowFact = true,
   scene = false,
+  fallback,
 }: ActiveRecallOptions): Promise<RecallDecision | null> {
   if (!llm || !provider || !model) return null;
   const now = () => (live ? { ...read, at: Date.now() } : read);
@@ -150,55 +199,6 @@ export async function activeRecall({
   const structured = states
     .filter(hasEvidence)
     .filter((row) => row.kind !== 'episode' && row.kind !== 'boundary');
-  // Short, private lookups can establish a pair locally. This selects raw
-  // sources, never an answer. Do not bypass a scoped view or an amendment.
-  const pairable =
-    allowFact &&
-    !scene &&
-    !recent?.length &&
-    reasoningTask(read.text) &&
-    read.speaker === read.subject &&
-    read.audience?.length === 1 &&
-    read.audience[0] === read.subject &&
-    semantic?.observationSearch !== false &&
-    !excludedKeys.size &&
-    !structured.some((s) => s.mode === 'adapt');
-  const pair =
-    pairable &&
-    evidencePair(
-      read.text,
-      observations.map((r) => r.value),
-    );
-  const localPair = (): RecallDecision | null => {
-    if (!pair) return null;
-    signal?.throwIfAborted();
-    const rows = pair.map((i) => observations[i]);
-    const visible = live ? engine.listObservations(now()) : observations;
-    if (
-      !current() ||
-      rows.some((r) => !visible.some((v) => v.id === r.id && v.at === r.at && v.value === r.value))
-    )
-      return null;
-    return {
-      action: 'explicit',
-      reason: 'mind_evidence',
-      tentative: true,
-      key: rows[0].key,
-      value: null,
-      evidence: rows.map(({ id, at, value }) => ({ id, at, text: value, sourceForm: 'whole' })),
-    };
-  };
-  // Prefer a scoped pair over a competing match that only mentions the
-  // topic. Without such competition leave the usual model decision intact.
-  if (pair) {
-    const topics = contentWords(read.text);
-    if (
-      observations.some(
-        (r, i) => !pair.includes(i) && topics.some((word) => r.value.includes(word)),
-      )
-    )
-      return localPair();
-  }
   const dense =
     semantic && semantic.observationSearch !== false && observations.length
       ? await rankStates({ states: observations, text: read.text, config: semantic, signal })
@@ -273,7 +273,7 @@ export async function activeRecall({
     behaviorOnly: scene && candidates.some((row) => row.mode === 'adapt'),
   });
   if (!current()) return null;
-  if (!proposal) return localPair();
+  if (!proposal) return fallback?.() ?? null;
   const clarify: RecallDecision = { action: 'clarify', reason: 'selector_uncertain', evidence: [] };
   const skip: RecallDecision = {
     action: 'skip',
@@ -305,6 +305,7 @@ export async function activeRecall({
         !row.id ||
         proposal.use !== 'explicit' ||
         !sourceIds.has(row.id) ||
+        conflictsWithEvent(read.text, row.value) ||
         visible.get(row.id)?.value !== row.value
       )
         return null;

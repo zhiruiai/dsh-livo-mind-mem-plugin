@@ -1,5 +1,5 @@
 export const eventDay =
-  /(?:上上|下下|上|下|本)?周[一二三四五六日天]|[昨今明前后][天早晚]|\d{1,2}月\d{1,2}[日号]/gu;
+  /(?:上上|下下|上|下|本)?周[一二三四五六日天末]|[昨今明前后][天早晚]|\d{1,2}月\d{1,2}[日号]/gu;
 
 export function normalizeWeekdays(text: string) {
   return text

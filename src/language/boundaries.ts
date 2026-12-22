@@ -59,8 +59,30 @@ function unsafeLiteral(text: string): boolean {
   });
   return longNumber.test(withoutDates);
 }
+// A time range for a video call can be stored as an activity. Match the
+// entire sentence, never remove a contact label from arbitrary prose.
+const callTime =
+  '(?:上午|早上|下午|晚上|中午)?(?:[一二两三四五六七八九]|十[一二]?)点(?:半|(?:零?[一二三四五六七八九]|[二三四五]?十[一二三四五六七八九]?)分)?';
+const videoAvailability = new RegExp(
+  '^[\\p{Script=Han}]{2,10}只有' +
+    callTime +
+    '(?:到|至)' +
+    callTime +
+    '(?:能|可以)[接打]视频电话[。.]?$',
+  'u',
+);
 function containsContact(text: string) {
   if (!phone.test(text)) return false;
+  if (videoAvailability.test(text)) {
+    const head = text.split('只有')[0];
+    if (
+      !phone.test(head) &&
+      !/号码|联系|拨|转|发|帮|提醒|请|给|打|叫|授权|回电|分机|零|幺|[一二两三四五六七八九十]{2}/u.test(
+        head,
+      )
+    )
+      return false;
+  }
   // Only a complete rescheduling notice qualifies. Removing the words
   // "incoming call" from arbitrary prose can expose a contact in its tail.
   const visit =

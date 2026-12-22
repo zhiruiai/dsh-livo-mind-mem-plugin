@@ -14,8 +14,9 @@ const clock = /\d{1,2}[:：]\d\d|[\d零一二两三四五六七八九十][点时
 const measure =
   /[\d零一二两三四五六七八九十百千万](?:毫|厘|千|公)?[元块张次件双片人支本条袋包份克米斤升只枚颗个箱盒套杯瓶页组捆盘段卷]/u;
 const change =
-  /扣|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|送[出走给]|分[给掉发]|剩|卖|花掉|支出/u;
+  /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|送[出走给]|分[给掉发]|剩|卖|花掉|支出/u;
 const rate = /每|单价/u;
+const past = /[去前]年|上个?月|上一?[期届场]|上周(?![一二三四五六日天末])/u;
 
 function describe(text: string) {
   const normalized = normalizeWeekdays(text);
@@ -42,14 +43,22 @@ function overlap(words: string[], text: string) {
 }
 type Topic = ReturnType<typeof describe>;
 const labels = ['组', '队', '社', '班'].map(
-  (end) => new RegExp('([\\p{Script=Han}]{2})' + end + '(?!员|长|友|织|会|合|次|车)', 'u'),
+  (end) =>
+    new RegExp(
+      '([\\p{Script=Han}]{2})' +
+        (end === '班' ? '(?<![一二三四五六七八九十头首末])' : '') +
+        end +
+        '(?!员|长|友|织|会|合|次|车)',
+      'u',
+    ),
 );
-function compatible(a: Topic, b: Topic) {
+function compatible(a: Topic, b: Topic, sameDay = true) {
   const home = /家里|家中|家用/u,
     work = /工作室|公司|办公室/u;
   if ((home.test(a.text) && work.test(b.text)) || (work.test(a.text) && home.test(b.text)))
     return false;
-  if (a.days.size && b.days.size && ![...a.days].some((d) => b.days.has(d))) return false;
+  if (sameDay && a.days.size && b.days.size && ![...a.days].some((d) => b.days.has(d)))
+    return false;
   if (a.titles && b.titles && !a.titles.some((t) => b.titles?.includes(t))) return false;
   for (const label of labels) {
     const left = label.exec(a.text)?.[1],
@@ -117,9 +126,19 @@ function supports(kind: ReturnType<typeof reasoningTask>, a: string, b: string) 
   );
 }
 
-// The scorer supplies a pair of source indices, never an inferred fact.
-// A tie or an ambiguous change must leave the decision to the normal selector.
-export function evidencePair(question: string, sources: string[]): number[] | undefined {
+type Candidate = Topic & { id: number; hits: number };
+
+// The wider view is only for a private archive. Keep the original selection
+// contract for callers that require a unique pair, including online fallback.
+export function evidencePair(question: string, sources: string[]) {
+  return selectSources(question, sources, false);
+}
+
+export function selectSources(
+  question: string,
+  sources: string[],
+  extended: boolean,
+): number[] | undefined {
   const kind = reasoningTask(question);
   if (
     !kind ||
@@ -137,19 +156,25 @@ export function evidencePair(question: string, sources: string[]): number[] | un
     /(?:缺|差)(?:多少|几)(双|件|个|套|份|张|箱|包|盒|本|支|瓶)/u.exec(question)?.[1];
   if (elapsed && schedule.test(question)) return;
   const vehicle = elapsed && /等(?:候)?(?:那[辆班趟])?(\p{Script=Han}{1,5}车)/u.exec(question)?.[1];
-  if (!q.words.length || q.days.size > 1) return;
+  const joint = extended && q.days.size === 2 && /都|也|同时|共同|既|两天/u.test(question);
+  if (!q.words.length || (q.days.size > 1 && !joint)) return;
   if (sources.some((text) => revision.test(text) && overlap(q.words, text))) return;
   // First find the literal topic. For an indirect question the other account
   // may mention just a role or item found in one of those sources. Bound both
   // passes before doing quadratic work. Defer broad matches to normal recall.
-  const seeds = sources.filter((s) => overlap(q.words, s));
+  const seeds = [...new Set(sources.filter((s) => s.length <= 200 && overlap(q.words, s)))];
   if (!seeds.length || seeds.length > 12) return;
-  const links = new Set(seeds.flatMap((s) => (s.length <= 200 ? describe(s).words : [])));
+  const links = new Set(seeds.flatMap((s) => describe(s).words));
+  const seen = new Set<string>();
   const rows = sources
     .map((text, id) => {
+      if (seen.has(text)) return;
+      seen.add(text);
       if (
         !seeds.includes(text) &&
-        (kind !== 'identity' || text.length > 200 || ![...terms(text)].some((w) => links.has(w)))
+        ((!extended && kind !== 'identity') ||
+          text.length > 200 ||
+          ![...terms(text)].some((w) => links.has(w)))
       )
         return;
       if (
@@ -163,7 +188,8 @@ export function evidencePair(question: string, sources: string[]): number[] | un
         return;
       const row = describe(text);
       if (row.days.size > 1 || !compatible(q, row)) return;
-      if (kind === 'identity' && /另一个|另一[场组队期]|隔壁/u.test(text)) return;
+      if (/另一个|另一[场组队期]|隔壁/u.test(text)) return;
+      if (past.test(text) && !past.test(question)) return;
       if (elapsed && schedule.test(text)) return;
       if (shortage && !text.includes(shortage)) return;
       if ((kind === 'identity' || vehicle) && q.shift && row.shift && q.shift !== row.shift) return;
@@ -176,10 +202,15 @@ export function evidencePair(question: string, sources: string[]): number[] | un
       return { ...row, id, hits: overlap(q.words, text) };
     })
     .filter((r) => !!r);
-  if (rows.length > 12) return;
+  if (rows.length > 12 || rows.length < 2) return;
   // A role may have different owners on different shifts. Incidental matches
   // in a longer roster cannot establish which shift the question refers to.
   if (kind === 'identity' && new Set(rows.map((r) => r.shift).filter(Boolean)).size > 1) return;
+  if (joint)
+    return connected(
+      q,
+      rows.filter((r) => r.days.size && r.hits),
+    );
   const anchors =
     kind === 'identity' ? q.words.filter((w) => rows.some((r) => r.text.includes(w))) : [];
   const cost = kind === 'quantity' && /多少元|多少钱|价格|花了多少/u.test(question);
@@ -204,12 +235,55 @@ export function evidencePair(question: string, sources: string[]): number[] | un
       const link = shared.filter((w) => !q.words.includes(w)).length;
       const hits = a.hits + b.hits;
       const topic = shared.length - link;
-      if (!shared.length || !hits || (kind === 'identity' ? !link && topic < 2 : !topic)) continue;
+      const indirect = kind === 'time' && link && a.hits && b.hits;
+      if (
+        !shared.length ||
+        !hits ||
+        (kind === 'identity' ? !link && topic < 2 : !topic && !indirect)
+      )
+        continue;
       const dates = q.days.size ? a.days.size + b.days.size : 0;
-      const score = hits + 2 * topic + (kind === 'identity' ? 2 * link : 0) + dates;
+      const title = a.titles && b.titles ? 4 : 0;
+      // Two independent mentions of the same attribute, or a shared name
+      // absent from the question, carry more weight than a one-sided match.
+      const score = hits + 3 * topic + 2 * link + dates + title;
       if (score >= 4) pairs.push({ score, ids: [a.id, b.id] });
     }
   pairs.sort((a, b) => b.score - a.score);
-  if (!pairs.length || (pairs[1] && pairs[0].score - pairs[1].score < 2)) return;
-  return pairs[0].ids;
+  const pair =
+    pairs.length && (!pairs[1] || pairs[0].score - pairs[1].score >= 2) ? pairs[0].ids : undefined;
+  if (!extended || vehicle || (pair && kind !== 'quantity')) return pair;
+  if (rows.length > 4 && kind === 'quantity' && rows.filter((r) => measure.test(r.text)).length > 4)
+    return;
+  const group = connected(q, rows);
+  if (!pair) return group;
+  if (!group || group.length < 3 || !pair.every((i) => group.includes(i))) return pair;
+  // A unique pair can still omit a later movement of the same stock.
+  return rows.some(
+    (r) =>
+      group.includes(r.id) &&
+      !pair.includes(r.id) &&
+      measure.test(r.text) &&
+      /又[买领用得]|[再补][买领充]|退[了还款]|另付|用掉|送给|扣除/u.test(r.text),
+  )
+    ? group
+    : pair;
+}
+
+// Select the small, connected set around the question. Do not trim an
+// ambiguous collection to four by recency or add a record just to fill a slot.
+function connected(q: Topic, rows: Candidate[]) {
+  const linked = (a: Candidate, b: Candidate) => {
+    if (a === b || !(a.hits || b.hits)) return false;
+    const shared = a.words.filter((w) => b.words.includes(w));
+    return shared.some((w) => q.words.includes(w)) || (shared.length >= 2 && a.hits + b.hits >= 2);
+  };
+  const selected = rows.filter((a) => rows.some((b) => linked(a, b)));
+  if (selected.length < 2 || selected.length > 4) return;
+  const joint = q.days.size === 2;
+  if (joint && ![...q.days].every((d) => selected.some((r) => r.days.has(d)))) return;
+  if (selected.some((a) => selected.some((b) => !compatible(a, b, !joint)))) return;
+  const reached = new Set([selected[0]]);
+  for (const a of reached) for (const b of selected) if (linked(a, b)) reached.add(b);
+  if (reached.size === selected.length) return selected.map((r) => r.id);
 }

@@ -19,7 +19,7 @@ import type {
 } from './types.js';
 import { planTurn } from './reasoner.js';
 import { extractFacts, isConversationStatement } from '../memory/engine.js';
-import { offScene } from '../language/chinese.js';
+import { offScene, reasoningTask } from '../language/chinese.js';
 import { schedulePeriod } from '../language/chinese-factual-evidence.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
@@ -63,6 +63,7 @@ interface SelectionRequest extends ModelRoute {
   recent?: string[];
   reasoner?: boolean;
   mind?: boolean;
+  privateArchive?: boolean;
   semantic?: SemanticConfig;
   excludedKeys?: ReadonlySet<string>;
   suppressHistory?: boolean;
@@ -111,6 +112,7 @@ export async function selectMemory({
   recent = [],
   reasoner = true,
   mind = reasoner,
+  privateArchive = false,
   semantic,
   excludedKeys = new Set(),
   suppressHistory = false,
@@ -480,6 +482,9 @@ export async function selectMemory({
   let passageAttempted = false;
   const factLookup =
     chinese && !suppressHistory && (search && !semantic ? factual : factualQuestion(text));
+  const allowFact = useMind && (!isConversationStatement(read.text) || wantsSource(read.text));
+  const scene = !factualQuestion(read.text);
+  let fallback: (() => RecallDecision | null) | undefined;
   if (factLookup && revision === engine.revision()) {
     const corrected = currentCorrection(
       engine,
@@ -499,6 +504,24 @@ export async function selectMemory({
     revision === engine.revision()
   ) {
     const anchoredState = states.some((s) => s.kind !== 'episode' && (s.lexicalScore ?? 0) >= 0.6);
+    // A long archive may return ranked passages before the online selector.
+    // Try the same private evidence checks first, after explicit corrections.
+    if (
+      allowFact &&
+      !scene &&
+      !recent.length &&
+      reasoningTask(read.text) &&
+      mine &&
+      ownerOnly &&
+      !states.some((s) => s.mode === 'adapt')
+    ) {
+      const { localReading } = await import('./active-recall.js');
+      signal?.throwIfAborted();
+      if (revision !== engine.revision()) return early(skipped);
+      const candidate = localReading({ engine, read, live, signal, revision }, privateArchive);
+      if (candidate?.direct) return early(candidate.resolve() ?? skipped);
+      fallback = candidate?.resolve;
+    }
     const rank = !anchoredState && passageCollection(passageRequest());
     if (rank) {
       const local = initial && revision === engine.revision() ? initial : engine.recall(read);
@@ -572,8 +595,9 @@ export async function selectMemory({
       excludedKeys,
       live,
       revision,
-      allowFact: !isConversationStatement(read.text) || wantsSource(read.text),
-      scene: !factualQuestion(read.text),
+      allowFact,
+      scene,
+      fallback,
     });
     signal?.throwIfAborted();
     if (revision !== engine.revision()) return early(skipped);

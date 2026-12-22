@@ -1,5 +1,6 @@
 import { reasoningTask } from '../language/chinese.js';
 import { balanceCheck } from './balance-check.js';
+import { timeRelations } from './time-relations.js';
 import { positiveInteger, numeral } from '../language/exact-number.js';
 import { fitsPeriod, lengthOf, slotClock } from '../language/duration-plan.js';
 import { eventDay, normalizeWeekdays } from '../language/event-day.js';
@@ -394,7 +395,13 @@ export function crossReading(q: string, quotes: string[]) {
   if (!kind || quotes.length !== 2) return;
   if (kind === 'identity')
     return '先从动作找出当事人的特征，再用同一称呼、编号、物品或分工从另一条原话找到姓名。核对谁对谁做了什么。缺少唯一对应关系时不要猜。';
-  const check = timeCheck(q, quotes) ?? balanceCheck(q, quotes) ?? product(q, quotes);
+  const temporal = kind === 'duration' || kind === 'time';
+  if (kind === 'time' && quotes.some((s) => /比.{1,12}[快慢]/u.test(s))) {
+    return '先确认记录中时间所用的钟和问题所问的钟。快的钟读数更大，换回慢钟要减掉差值。只采用两条原话中明确对应的时差，条件不足时不要猜。';
+  }
+  const check = temporal
+    ? (timeRelations(q, quotes) ?? timeCheck(q, quotes))
+    : (balanceCheck(q, quotes) ?? product(q, quotes));
   const step =
     kind === 'duration'
       ? '核对起止时刻是否跨日，按问题决定是否扣除中断时间。'
