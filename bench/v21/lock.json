@@ -11,6 +11,7 @@
     "abstention": 6
   },
   "sha256": {
+    "rawBaselines": "ba4c2187c04d0e8b8ae2c5fb6111b77cfc85c69677c2453c94badf5d1dfd5533",
     "inferRetrieval": "33999091200effe3a0a35df40c6a59c512cbb0e65ca841ae1006adae2e4b8f98",
     "controlProtocol": "98c3f4f4b04e41846ef73d0aff505eba3fcebab36b44b3c5c0b8abb18bdd15b7",
     "controlArtifact": "ad689cab64ea01c5deb0d3989bd659da5366e2c02f5a88eedb2ef00881a96c14",
