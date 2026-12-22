@@ -97,7 +97,17 @@ function recurring(q: string, quotes: string[]) {
   if (t === undefined || !minutes) return;
   const answer = t + (n - 1) * minutes;
   const fits = (i: number, m: number) => fitsPeriod(hours[i][0], Math.floor(m / 60));
-  if (answer >= 1440 || !fits(0, answer) || !fits(1, t) || !fits(2, t) || !fits(2, answer)) return;
+  // A period can qualify the ordinal. The third departure of the afternoon
+  // need not be the third departure of the day.
+  if (
+    answer >= 1440 ||
+    !fits(0, t) ||
+    !fits(0, answer) ||
+    !fits(1, t) ||
+    !fits(2, t) ||
+    !fits(2, answer)
+  )
+    return;
   return `${wallTime(t)} + (${n} − 1) × ${minutes}分钟 = ${wallTime(answer)}`;
 }
 

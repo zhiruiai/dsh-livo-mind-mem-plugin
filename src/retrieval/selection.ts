@@ -119,6 +119,8 @@ export async function selectMemory({
   live = false,
 }: SelectionRequest): Promise<SelectedMemory> {
   signal?.throwIfAborted();
+  // Keep the authorized audience and subject together across async reads.
+  read = { ...read, audience: read.audience?.slice() };
   const early = (result: RecallDecision): SelectedMemory => ({ result, plan: null, states: [] });
   const skipped: RecallDecision = {
     action: 'skip',

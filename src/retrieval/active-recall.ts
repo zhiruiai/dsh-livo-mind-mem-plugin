@@ -133,6 +133,13 @@ export function localReading(
   }: Pick<ActiveRecallOptions, 'engine' | 'read' | 'live' | 'signal' | 'revision'>,
   extended: boolean,
 ) {
+  if (
+    read.subject !== read.speaker ||
+    read.audience?.length !== 1 ||
+    read.audience[0] !== read.subject
+  )
+    return;
+  read = { ...read, audience: [read.subject] };
   const now = () => (live ? { ...read, at: Date.now() } : read);
   const observations = engine.listObservations(now());
   const values = observations.map((r) => r.value);
@@ -141,7 +148,9 @@ export function localReading(
   const rows = ids.map((i) => observations[i]);
   const hint =
     rows.length > 2 ? '核对日期、人物和对象，只合并相关的条件。信息不足时说不知道。' : '';
-  if (!fitsWholeSources(rows.map((r) => r.value))) return;
+  // A partial group can imply a false balance. Block later passage and
+  // selector fallbacks from silently narrowing this known set.
+  if (!fitsWholeSources(rows.map((r) => r.value))) return { direct: true, resolve: () => null };
   const topics = contentWords(read.text);
   const direct =
     ids.length > 2 ||
@@ -301,11 +310,11 @@ export async function activeRecall({
       if (!hit || hit.value !== row.value || proposal.use !== 'explicit') return null;
       for (const item of hit.support) evidence.set(item.id, { ...item, sourceForm: 'whole' });
     } else if (row.kind === 'observation') {
+      if (conflictsWithEvent(read.text, row.value)) return skip;
       if (
         !row.id ||
         proposal.use !== 'explicit' ||
         !sourceIds.has(row.id) ||
-        conflictsWithEvent(read.text, row.value) ||
         visible.get(row.id)?.value !== row.value
       )
         return null;

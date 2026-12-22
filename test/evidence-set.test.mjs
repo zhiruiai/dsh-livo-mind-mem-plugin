@@ -73,6 +73,31 @@ test('local multi-record selection survives a growing personal collection', asyn
   );
   assert(!prompt.includes('植物园'));
 });
+test('matching the class alone cannot justify a quantity or time calculation', async () => {
+  const rows = ['周六木工课我学做了凳子。', '周六木工课结束大家合影。', '周六木工课大家都很开心。'];
+  for (const q of [question, '周六木工课一共上了多久？']) {
+    const { result } = await read(rows, q);
+    assert.notEqual(result.reason, 'mind_evidence');
+  }
+  rows[2] = '周日木工课大家都很开心。';
+  const { result } = await read(rows, '周六和周日的木工课两天一共用了多少块榉木板？');
+  assert.notEqual(result.reason, 'mind_evidence');
+});
+test('a sale, distribution or consumption can change an apparent two-record balance', async () => {
+  for (const action of ['卖掉了', '分给同学', '消耗了']) {
+    const rows = [stock[0], stock[2], '周六我' + action + '两块榉木板。'];
+    const { prompt } = await read(rows);
+    assert(
+      rows.every((s) => prompt.includes(s)),
+      prompt,
+    );
+  }
+  for (const other of ['周六木工课我用掉了两瓶水。', '周六木工课我送给同学两块松木板。']) {
+    const { prompt } = await read([stock[0], stock[2], other]);
+    assert(!prompt.includes(other), prompt);
+    assert(prompt.includes(stock[0]) && prompt.includes(stock[2]), prompt);
+  }
+});
 test('no widening outside a private turn or after a correction', async () => {
   for (const extra of [
     { privateArchive: false },
@@ -153,6 +178,30 @@ test('a comparison can use both requested dates, but not another week', async ()
   );
 });
 
+test('a weekend includes both days in the same week, without reviving a rejected date', async () => {
+  const choose = (...ids) => ({
+    async *stream() {
+      const text = JSON.stringify({ intent: 'fact', ids });
+      yield { type: 'block-end', index: 1, block: { type: 'text', text } };
+      yield { type: 'finish', reason: { kind: 'stop' } };
+    },
+  });
+  const old = '上周六摄影展金奖颁给了丁思佳。';
+  const stale = await read([old], '本周六摄影展金奖颁给了谁？', { llm: choose(1) });
+  assert(!stale.prompt.includes(old), stale.prompt);
+  const q = '本周末我买了多少块榉木板？';
+  const rows = ['本周六我买了八块榉木板。', '本周日我买了四块榉木板。'];
+  const { prompt } = await read(rows, q, { llm: choose(1, 2) });
+  assert(
+    rows.every((s) => prompt.includes(s)),
+    prompt,
+  );
+  const previous = await read(rows, q.replace('本周', '上周'), { llm: choose(1, 2) });
+  assert(
+    rows.every((s) => !previous.prompt.includes(s)),
+    previous.prompt,
+  );
+});
 test('a connected set is withheld when there are too many equally relevant sources', async () => {
   const { result } = await read([...stock, '周六木工课制作玩具还用掉了三块榉木板。']);
   assert.notEqual(result.reason, 'mind_evidence');
@@ -168,8 +217,23 @@ test('the reader sees complete sources even if a hint would exceed the limit', a
   );
   assert([...prompt].length <= 240);
   const oversized = rows.map((s) => s + '材质说明'.repeat(6));
-  const { prompt: short } = await read(oversized);
-  assert(!short.includes('材质说明'));
+  for (const count of [0, 8]) {
+    const noise = Array.from(
+      { length: count },
+      (_, i) => '我读过的第' + i + '期杂志介绍了植物园。',
+    );
+    let calls = 0;
+    const llm = {
+      async *stream() {
+        calls++;
+        throw Error('should not select a subset');
+      },
+    };
+    const { prompt: short, result } = await read([...oversized, ...noise], question, { llm });
+    assert(!short.includes('材质说明'));
+    assert.equal(result.action, 'skip');
+    assert.equal(calls, 0);
+  }
 });
 test('timed personal activities are retained without opening up phone number capture', async () => {
   const q = '星期三白天我和小宁可以连续视频聊天的时间，最长有几分钟？';
@@ -186,6 +250,28 @@ test('timed personal activities are retained without opening up phone number cap
   ])
     assert(!safeSource(line));
 });
+test('an availability window never admits a contact field as the speaker', (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const prefixes = [
+    '小陶只有分机六二',
+    '小陶只有电话一二三',
+    '小陶微信壹贰叁',
+    '小陶热线壹贰叁',
+    '周三白天分机六',
+    '周五幺两洞',
+    '周三微信',
+    '壹贰叁星期五',
+    '周二白天帮我',
+  ];
+  for (const [i, prefix] of prefixes.entries()) {
+    const text = prefix + '只有上午八点到十一点能接视频电话。';
+    const turn = { ...scope, id: 'call-' + i, at: i + 1, text };
+    engine.write({ ...turn, facts: engine.extractFacts(turn), captureEpisodes: 'conversation' });
+    assert.deepEqual(engine.listObservations({ ...scope, at: i + 2 }), [], prefix);
+    assert(!safeSource(text), prefix);
+  }
+});
 test('an ordinal needs the headway for the requested stop, not a competing schedule', async () => {
   const records = [
     '从东门发车的校车首班是08:12。',
@@ -198,6 +284,51 @@ test('an ordinal needs the headway for the requested stop, not a competing sched
     prompt,
   );
   assert(!prompt.includes('南门'), prompt);
+});
+
+test('a caller cannot redirect a pending read into another private archive', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  for (const [i, text] of stock.entries()) {
+    engine.write({
+      ...scope,
+      id: 'stock-' + i,
+      at: i + 1,
+      text,
+      captureEpisodes: 'conversation',
+      facts: [],
+    });
+  }
+  const read = {
+    ...scope,
+    subject: 'other',
+    speaker: 'other',
+    audience: ['other'],
+    text: question,
+    at: 10,
+  };
+  const pending = selectMemory({
+    engine,
+    read,
+    mind: true,
+    reasoner: false,
+    privateArchive: true,
+    provider: 'local',
+    model: 'fixture',
+    llm: {
+      async *stream() {
+        throw Error('offline');
+      },
+    },
+  });
+  read.subject = 'owner';
+  read.audience[0] = 'owner';
+  const { result } = await pending;
+  assert.deepEqual(result.evidence, []);
+  assert.equal(
+    localReading({ engine, read, live: false, revision: engine.revision() }, true),
+    undefined,
+  );
 });
 
 test('a delayed group is indivisible on expiry, cancellation or a changed revision', (t) => {

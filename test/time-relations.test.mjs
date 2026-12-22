@@ -93,6 +93,14 @@ test('a route at a named stop can have a full vehicle label and a common short n
   check(q.replace('景区', '南线'), base.replace('景区', '南线'), step);
 });
 
+test('an ordinal within a period must start counting within that period', () => {
+  const base = '今天东门校车首班是11:30。';
+  const step = '今天东门校车每两小时发一班。';
+  const q = '今天下午从东门发出的第三班校车是几点？';
+  check(q, base, step);
+  check(q.replace('下午', ''), base, step, '11:30 + (3 − 1) × 120分钟 = 15:30');
+});
+
 test('a cadence can specify a repeated timed action', () => {
   const q = '今天音乐喷泉第四次启动是几点几分？';
   const base = '今天音乐喷泉第一次启动是18:36。';

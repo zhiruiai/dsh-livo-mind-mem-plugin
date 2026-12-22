@@ -13,6 +13,7 @@ const duration = /分钟|小时|刻钟/u;
 const clock = /\d{1,2}[:：]\d\d|[\d零一二两三四五六七八九十][点时]/u;
 const measure =
   /[\d零一二两三四五六七八九十百千万](?:毫|厘|千|公)?[元块张次件双片人支本条袋包份克米斤升只枚颗个箱盒套杯瓶页组捆盘段卷]/u;
+const countedItem = new RegExp(measure.source + '(\\p{Script=Han}{1,10})[。.]?$', 'u');
 const change =
   /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|送[出走给]|分[给掉发]|剩|卖|花掉|支出/u;
 const rate = /每|单价/u;
@@ -99,6 +100,7 @@ export function conflictsWithEvent(question: string, source: string) {
   if (a.size !== 1 || b.size !== 1) return false;
   const [left] = a,
     [right] = b;
+  if (left.endsWith('周末') && right.replace(/周[六日]$/u, '周末') === left) return false;
   // Do not equate a relative day with an absolute date without a reference clock.
   return (
     left !== right &&
@@ -166,7 +168,7 @@ export function selectSources(
   if (!seeds.length || seeds.length > 12) return;
   const links = new Set(seeds.flatMap((s) => describe(s).words));
   const seen = new Set<string>();
-  const rows = sources
+  let rows = sources
     .map((text, id) => {
       if (seen.has(text)) return;
       seen.add(text);
@@ -203,6 +205,14 @@ export function selectSources(
     })
     .filter((r) => !!r);
   if (rows.length > 12 || rows.length < 2) return;
+  // When stock records explicitly name the item, a movement of another
+  // item at the same activity is not evidence about this balance.
+  if (kind === 'quantity' && /剩下?(?:多少|几)/u.test(question)) {
+    const names = rows.map((r) => countedItem.exec(r.text)?.[1]);
+    const target = names.find((s) => s && s.length >= 2 && question.includes(s));
+    if (target && names.filter((s) => s === target).length >= 2)
+      rows = rows.filter((r, i) => !names[i] || r.text.includes(target));
+  }
   // A role may have different owners on different shifts. Incidental matches
   // in a longer roster cannot establish which shift the question refers to.
   if (kind === 'identity' && new Set(rows.map((r) => r.shift).filter(Boolean)).size > 1) return;
@@ -210,6 +220,7 @@ export function selectSources(
     return connected(
       q,
       rows.filter((r) => r.days.size && r.hits),
+      kind,
     );
   const anchors =
     kind === 'identity' ? q.words.filter((w) => rows.some((r) => r.text.includes(w))) : [];
@@ -255,16 +266,16 @@ export function selectSources(
   if (!extended || vehicle || (pair && kind !== 'quantity')) return pair;
   if (rows.length > 4 && kind === 'quantity' && rows.filter((r) => measure.test(r.text)).length > 4)
     return;
-  const group = connected(q, rows);
-  if (!pair) return group;
-  if (!group || group.length < 3 || !pair.every((i) => group.includes(i))) return pair;
+  const group = connected(q, rows, kind);
+  if (!group || !pair) return pair ?? group;
+  if (group.length < 3 || !pair.every((i) => group.includes(i))) return pair;
   // A unique pair can still omit a later movement of the same stock.
   return rows.some(
     (r) =>
       group.includes(r.id) &&
       !pair.includes(r.id) &&
       measure.test(r.text) &&
-      /又[买领用得]|[再补][买领充]|退[了还款]|另付|用掉|送给|扣除/u.test(r.text),
+      (change.test(r.text) || /又[买领用得]|[再补][买领充]|另付/u.test(r.text)),
   )
     ? group
     : pair;
@@ -272,7 +283,7 @@ export function selectSources(
 
 // Select the small, connected set around the question. Do not trim an
 // ambiguous collection to four by recency or add a record just to fill a slot.
-function connected(q: Topic, rows: Candidate[]) {
+function connected(q: Topic, rows: Candidate[], kind: ReturnType<typeof reasoningTask>) {
   const linked = (a: Candidate, b: Candidate) => {
     if (a === b || !(a.hits || b.hits)) return false;
     const shared = a.words.filter((w) => b.words.includes(w));
@@ -280,6 +291,14 @@ function connected(q: Topic, rows: Candidate[]) {
   };
   const selected = rows.filter((a) => rows.some((b) => linked(a, b)));
   if (selected.length < 2 || selected.length > 4) return;
+  // Topic overlap alone does not supply operands. Comparisons may use
+  // two measurements without an explicit increase or decrease.
+  if (kind === 'quantity' && selected.filter((r) => measure.test(r.text)).length < 2) return;
+  if (
+    (kind === 'time' || kind === 'duration') &&
+    !selected.some((a, i) => selected.slice(i + 1).some((b) => supports(kind, a.text, b.text)))
+  )
+    return;
   const joint = q.days.size === 2;
   if (joint && ![...q.days].every((d) => selected.some((r) => r.days.has(d)))) return;
   if (selected.some((a) => selected.some((b) => !compatible(a, b, !joint)))) return;
