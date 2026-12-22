@@ -1,0 +1,13 @@
+{
+  "version": "1.1.0-rc.12",
+  "questions": 16,
+  "answerable": 12,
+  "recordsEach": 4,
+  "sha256": {
+    "inputs": "7d5eb58c6b41cdaf717e3017ffa09645d85c848805169f0e6632100bab44d75a",
+    "gold": "c2156e4457f0d029086ae745bd84775b867f392dd057893c1d5ecc8f754e817c",
+    "protocol": "c206d8a9e2ffbc364dc1fc93064579f25be76c7baf1c839cbebf76bacb13fca8",
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+  },
+  "role": "Independent confirmation, all 16 first turns and 12 answerable items. Report interruptions and host recovery. Do not combine with RC11."
+}
