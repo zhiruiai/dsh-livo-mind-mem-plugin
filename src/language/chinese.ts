@@ -526,3 +526,21 @@ export function effectiveMidnight(spec: string, at: number, timeZone?: string): 
   }
   return null;
 }
+
+// A bridge is a request to inspect possible connections, never permission
+// to add an unselected source or to treat an inference as a recorded fact.
+export function reasoningTask(q: string) {
+  if (/逐字|原话|翻译|转述|比较|为什么|分别|几号|星期几|周几|哪天|几月|几年|解释|凭据/u.test(q))
+    return;
+  if (/几点|何时|什么时候/u.test(q)) return 'time';
+  if (
+    /多久|多长时间|多少|几[次天周杯瓶页箱张个分钟时人份颗盒本盘件支袋块幅枚辆组只包趟轮]/u.test(q)
+  )
+    return 'quantity';
+  if (
+    /谁|哪位|姓名|本名|姓什么|(?:的人|同事|朋友|同学|室友|老师|师傅|孩子|队员|同伴|邻居|家长|那位|队友).{0,3}叫什么/u.test(
+      q,
+    )
+  )
+    return 'identity';
+}

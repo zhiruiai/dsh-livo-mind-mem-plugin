@@ -18,7 +18,7 @@ interface AnswerCheck {
 import { unavailableAnswer } from './answerability.js';
 export declare function recoverMemoryAnswer(answer: string, text: string, data: AnswerContext | null): string;
 export declare function directMemoryAnswer(text: string, data: AnswerContext | null): string | null;
-export declare function checkStream(stream: AsyncIterable<StreamChunk>, check: AnswerCheck, stillCurrent: () => boolean, extract?: () => Promise<string | undefined>): AsyncGenerator<StreamChunk>;
+export declare function checkStream(stream: AsyncIterable<StreamChunk>, check: AnswerCheck, stillCurrent: () => boolean, extract?: () => Promise<string | undefined>, brief?: string): AsyncGenerator<StreamChunk>;
 export declare function replyFromRecord(next: () => AsyncIterable<StreamChunk>, answer: string, valid: () => boolean): AsyncGenerator<StreamChunk>;
 export declare function textReply(answer: string | (() => string), usage?: Extract<StreamChunk, {
     type: 'usage';

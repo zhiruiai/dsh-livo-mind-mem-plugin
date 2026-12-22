@@ -442,3 +442,116 @@ test('a name, a directly stated relation and an explicit possessor remain recove
     assert.equal(await fixture({ ask, sources: [source], extract }).run(), extract, ask);
   }
 });
+
+test('an answer-only request returns the last stated result of a calculation, with its unit', async () => {
+  const f = fixture({
+    ask: '这些木块总共有几块？',
+    sources: ['我做了四组木块，每组八块。', '做完后给邻居送去五块。'],
+  });
+  f.req.system = '请简短回答，只给答案，不加解释。';
+  assert.equal(
+    await f.run('四组共有 4 × 8 = 32 块。\n送出去五块，剩下 32 − 5 = 27 块。\n答案：27 块。'),
+    '27块',
+  );
+  assert.equal(f.calls.length, 0);
+});
+
+test('concise calculations keep the final answer and decline to truncate a caveat, range, or mixed stream', async () => {
+  const ask = '这趟我一共付了多少元？';
+  const sources = ['动车票付了六十元。', '接驳巴士又用了八元。'];
+  const query = (system = '只返回最终结果。', extra = {}) => {
+    const f = fixture({ ask, sources, ...extra });
+    f.req.system = system;
+    return f;
+  };
+  const verbose = '相加即可：60 + 8 = 68 元。\n\n**68元**';
+  assert.equal(await query().run(verbose), '68元');
+  assert.equal(await query().run('两项相加，60+8=68元。'), '68元');
+  assert.equal(await query().run('两项支出：60 + 8 = 68 元。答案：68。'), '68');
+  for (const answer of [
+    '60 + 8 = 68 元。可能还要退票。\n答案：68元。',
+    '60 + 8 = 68 元。如果走另一条线则不同。\n答案：68元。',
+    '两项支出：60 + 8 = 68 元。\n答案：66元。',
+    '60+8=68元，不能确定其余费用。\n答案：68元。',
+    '60+8=68元。\n答案：68人。',
+    '60+8=68元。\n答案：60至68元。',
+    '60+8=68元。\n答案：68元。详情还要再核对。',
+    '我拿到的收据，60+8=68元。另有服务费。',
+    '费用单：60+8=68元。\n答案：68元。\n答案：69元。',
+    '原句里写着“60 + 8 = 68 元”。\n答案：68元。',
+    '试算 60+8=68元，实际金额未知。\n答案：68元。',
+    '60+8=68元。\n答案：68元，或我有记错。',
+  ])
+    assert.equal(await query().run(answer), answer, answer);
+  for (const system of [
+    '',
+    '请简单说一下',
+    '先解释原因，最后只给答案。',
+    '请用JSON，只返回最终结果。',
+  ])
+    assert.equal(await query(system).run(verbose), verbose, system);
+  assert.equal(await query(undefined, { visible: () => false }).run(verbose), verbose);
+  assert.equal(await query(undefined, { enabled: false }).run(verbose), verbose);
+  const f = query();
+  f.revise();
+  assert.equal(await f.run(verbose), verbose);
+  const parts = response(verbose);
+  const incomplete = parts.slice(0, 2);
+  assert.equal(await query().run([parts[1], parts[0], ...parts.slice(2)]), verbose);
+  assert.equal(await query().run(incomplete), verbose);
+  assert.equal(await query().run([...incomplete, parts.at(-1)]), verbose);
+  assert.equal(
+    await query().run([...parts.slice(0, -1), { type: 'finish', reason: { kind: 'length' } }]),
+    verbose,
+  );
+});
+
+test('only the requested unit may replace a worked result', async () => {
+  for (const [ask, sources, long, short] of [
+    [
+      '夹子一共几枚？',
+      ['桌上有四组。', '每组有三枚夹子。'],
+      '4 × 3 = 12 枚夹子。\n答案：12枚夹子。',
+      '12枚',
+    ],
+    [
+      '车几点到站？',
+      ['公交车上午10:19出发。', '车程需要四十八分钟。'],
+      '10:19 + 48分钟 = 11:07。\n答案：11:07。',
+      '11:07',
+    ],
+    [
+      '还剩多少克？',
+      ['有四袋装面粉。', '每袋一百二十克。'],
+      '120 × 4 = 480克\n\n480 克。',
+      '480克',
+    ],
+  ]) {
+    const f = fixture({ ask, sources });
+    f.req.system = '请只写答案。';
+    assert.equal(await f.run(long), short);
+    assert.equal(f.calls.length, 0);
+  }
+});
+
+test('compact answers cannot hide invalid arithmetic, incompatible units or competing conclusions', async () => {
+  const opts = { ask: '两次一共收了多少元？', sources: ['早市收了十八元。', '晚市收了二十四元。'] };
+  for (const answer of [
+    '合计 18 + 24 = 41 元。\n答案：41元。',
+    '18+24=42元。\n还要再核实，12 + 24 = 36元。',
+    '不含运费：18+24=42元。',
+    '约为 18+24=42元。',
+    '共 18 + 24 = 42 元。\n以上只是示例。',
+    '18元+24个=42个。\n答案：42个。',
+    '可以从表格中找到：\n- 金额=42元。',
+    '备注：费用有争议。\n18 + 24 = 42 元。',
+  ]) {
+    const f = fixture(opts);
+    f.req.system = '只给答案。';
+    assert.equal(await f.run(answer), answer);
+  }
+  const h = fixture(opts);
+  h.req.system = '请不要只给答案，核实每项。';
+  const original = '18 + 24 = 42 元。';
+  assert.equal(await h.run(original), original);
+});

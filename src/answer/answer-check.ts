@@ -3,6 +3,7 @@ import type { RequestMessage, StreamChunk, UserMessage } from '@deepseek-ai/dsh-
 import type { MemoryEngine } from '../memory/engine.js';
 import type { AnswerContext, GroundedCandidate, MemoryItem } from './types.js';
 import { prepareReading, readExtract, type Reading } from './extractive.js';
+import { asksOnlyResult, finalResult } from './final-result.js';
 
 interface AnswerCheck {
   candidate?: GroundedCandidate | null | { kind: 'requested_missing_reply'; answer: string };
@@ -330,10 +331,12 @@ export async function* checkStream(
   check: AnswerCheck,
   stillCurrent: () => boolean,
   extract?: () => Promise<string | undefined>,
+  brief?: string,
 ): AsyncGenerator<StreamChunk> {
   let buffer: StreamChunk[] | null = [];
   let text = '';
   let index;
+  let closed = false;
   for await (const chunk of stream) {
     if (!buffer) {
       yield chunk;
@@ -345,10 +348,16 @@ export async function* checkStream(
       chunk.type === 'text-delta' ||
       (chunk.type === 'block-end' && chunk.block.type === 'text');
     if (isText) {
+      if (brief && (closed || (chunk.type === 'block-start') !== (index === undefined))) {
+        yield* buffer;
+        buffer = null;
+        continue;
+      }
       index ??= chunk.index;
       if (chunk.type === 'text-delta') text += chunk.text;
       if (chunk.type === 'block-end' && chunk.block.type === 'text') {
-        if ((check.fallbackWhen || extract) && text && text !== chunk.block.text) {
+        closed = true;
+        if ((check.fallbackWhen || extract || brief) && text && text !== chunk.block.text) {
           yield* buffer;
           buffer = null;
           continue;
@@ -359,11 +368,19 @@ export async function* checkStream(
         check.candidate || check.unavailable || check.fallbackWhen?.prefix.test(text.trim())
           ? text.length <= 96
           : text.length <= 12 && (!text.trim() || /^[我暂还也不]/u.test(text.trim()));
-      if (index === chunk.index && possible && buffer.length <= 96) continue;
-    } else if (chunk.type === 'usage' && buffer.length <= (check.fallbackWhen ? 96 : 24)) {
+      if (
+        index === chunk.index &&
+        (brief ? text.length <= 480 && buffer.length <= 384 : possible && buffer.length <= 96)
+      )
+        continue;
+    } else if (
+      chunk.type === 'usage' &&
+      buffer.length <= (brief ? 384 : check.fallbackWhen ? 96 : 24)
+    ) {
       continue;
     } else if (chunk.type === 'finish' && chunk.reason.kind === 'stop' && index != null) {
       let replacement = checkedText(text, check);
+      if (brief && closed && replacement === text) replacement = finalResult(brief, text) ?? text;
       if (
         extract &&
         replacement === text &&
@@ -380,7 +397,7 @@ export async function* checkStream(
         buffer = null;
         continue;
       }
-      if (check.fallbackWhen || extract) {
+      if (check.fallbackWhen || extract || brief) {
         const start = buffer.findIndex((part) => part.type === 'block-start');
         if (start < 0) {
           yield* buffer;
@@ -652,7 +669,10 @@ export function installAnswerCheck(
           valid()
         );
       };
-      if (eligible())
+      if (reading.calculation) {
+        const brief = () => eligible() && asksOnlyResult(systemText(), reading.question);
+        if (brief()) return checkStream(next(), entry.check, brief, undefined, reading.question);
+      } else if (eligible())
         return checkStream(next(), entry.check, eligible, () =>
           readExtract(reading, {
             llm: ctx.get('llm'),

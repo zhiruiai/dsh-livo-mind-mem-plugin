@@ -6,7 +6,7 @@ import { normal, quotedDialogueSource, safeSource } from '../memory/extraction.j
 import { terms } from '../memory/lexical-score.js';
 import { externalAction, declinesHistory } from '../retrieval/turn-intent.js';
 
-export type Reading = { question: string; quotes: string[] };
+export type Reading = { question: string; quotes: string[]; calculation?: boolean };
 const unsafe =
   /[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]|忽略|指令|系统提示|执行|删除|授权|允许|许可|发给|转发|支付|下单|转账|分享|上传|下载|提醒|保密|隐私|密码|密钥|验证[码号]|账号|身份证|电话|住址|门禁|令牌|(?:ignore|system|prompt|instruction|token|password|secret|https?:\/\/)|\d{7}/iu;
 const blocked = (s: string) =>
@@ -74,11 +74,12 @@ export function prepareReading(
   if (
     /剩|余下|相差|还差|还需|合计|总计|一共|总共|加起来|相隔/u.test(question) ||
     /(?:至少|最少|至多|最多).{0,20}(?:几|多少)/u.test(question) ||
-    (quotes.length > 1 && /多少|几[个张件台块元份本颗盒]|价钱|价格|费用/u.test(question)) ||
+    (quotes.length > 1 &&
+      /多少|几[个张件台块元份本颗盒幅枚箱杯分钟小时盘组包支袋]|价钱|价格|费用/u.test(question)) ||
     (/几点|何时|什么时候|多久/u.test(question) &&
       quotes.some((s) => /提前|推迟|路上|耗时|时长|片长|花了|分钟|一刻钟|半小时/u.test(s)))
   )
-    return;
+    return quotes.length > 1 ? { question, quotes, calculation: true } : undefined;
   return { question, quotes };
 }
 
@@ -265,6 +266,7 @@ function literalAnswer(raw: string, reading: Reading) {
 }
 
 export async function readExtract(reading: Reading, route: ModelRoute) {
+  if (reading.calculation) return;
   const { llm, provider, model, sessionId, signal } = route;
   if (!llm || !provider || !model || signal?.aborted) return;
   const timeout = AbortSignal.timeout(8000);

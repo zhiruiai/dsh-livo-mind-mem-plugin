@@ -181,3 +181,17 @@ test('two necessary records can be nominated in either order without exposing an
   assert.doesNotMatch(prompt, /看展览|20:00/u);
   assert.match(policy, /跨记录/u);
 });
+
+test('reading an indirect identity depends on the earlier attribution, not just a role in the latest record', () => {
+  const lines = ['排班定了，林宁管灯光，姜涛管场务。', '管场务的同事收走了我的围巾。'];
+  const prompt = read('帮忙保管围巾的同事叫什么名字？', lines);
+  assert.match(prompt, /姓名/u);
+  assert(prompt.includes(lines[0]) && prompt.includes(lines[1]));
+  assert.doesNotMatch(read('那间屋子叫什么名字？', lines), /姓名/u);
+  assert.doesNotMatch(read('帮忙保管围巾的同事叫什么名字？', lines.slice(-1)), /姓名/u);
+});
+test('cross-reading does not manufacture a name or number for unsupported questions', () => {
+  const lines = ['蜡笔上都贴了标签。', '每盒装得不一样。'];
+  assert.match(read('我一共买了几盒蜡笔？', lines), /不要猜/u);
+  assert.doesNotMatch(read('蜡笔颜色有几种，分别是什么？', lines), /数值和单位/u);
+});
