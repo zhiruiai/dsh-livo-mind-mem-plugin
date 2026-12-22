@@ -66,6 +66,21 @@ Web sessions are isolated by default. For memory across chats on your own device
 
 Both used the same local BGE model. The comparison reused verified Mem0 rankings with `infer: false`. The public questions were visible during development. The overall Hit@1 gap was **14.38 percentage points** with a 95% paired bootstrap interval of 10.67 to 17.26 points across people. The Hit@2 interval includes zero.
 
+### Can the reader find two facts in an archive of 88 entries?
+
+Three notebooks cost ¥16 each. In a separate session the buyer said they spent 600 points, worth ¥1 per 50 points. RC14 retrieved the discount and a story about pens. It reported the **¥12** discount as the amount paid. Mem0 verbatim got **¥36** right.
+
+| First answers in DSH · 32 new Chinese questions | MindMem RC14 | Mem0 verbatim | Mem0 extraction |
+| --- | ---: | ---: | ---: |
+| Overall | 22/32 | **27/32** | 17/32 |
+| Answerable | 18/26 | **24/26** | 11/26 |
+| Quantity subset | 8/12 | **11/12** | 5/12 |
+| Correct abstentions | 4/6 | 3/6 | **6/6** |
+
+**Lower write overhead, with a gap in retrieval.** For the same 88 DSH writes, auxiliary calls fell from 92 in RC13 to 41 in RC14. Total language model calls including host replies fell from 180 to 129. RC14 answered all 18 answerable questions with both supporting records in context and missed the other eight. Excluding questions directly affected by extraction errors left 21 cases with 13, 16 and 14 correct answers respectively. These are local, project-authored tests.
+
+[Answers and failure analysis](bench/v19/README.md) · [Model usage](bench/v19/dsh/README.md) · [Write cost verification](bench/v19/control/verify.mjs)
+
 ### Can two memories answer one question?
 
 A gardener named Qian Bo grows loofahs. In a later session, you mention lending a ladder to the neighbor growing loofahs. Asked who borrowed it, MindMem answered **Qian Bo** in a real DSH session.
