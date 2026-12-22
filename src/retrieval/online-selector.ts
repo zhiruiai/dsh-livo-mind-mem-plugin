@@ -8,6 +8,7 @@ interface Candidate {
   mode: string;
   cue?: string;
   value: string;
+  sourceIds?: readonly string[];
   evidence?: readonly (Evidence & { quote?: string })[];
 }
 
@@ -97,7 +98,9 @@ function options(candidates: Candidate[]): Option[] {
       !Array.isArray(state.evidence)
     )
       continue;
-    for (const e of state.evidence.slice(0, 2)) {
+    // Nominate a consolidated state once. Only the local resolver needs
+    // the older utterances that support its present value.
+    for (const e of state.evidence.slice(0, state.sourceIds ? 1 : 2)) {
       const quote = e?.quote ?? e?.text;
       if (!bounded(e?.id, 240) || (state.mode !== 'adapt' && !bounded(quote, 800))) continue;
       if (rows.some((r) => r.key === state.key && r.id === e.id)) continue;
@@ -109,7 +112,7 @@ function options(candidates: Candidate[]): Option[] {
         cue,
         value: state.value,
       };
-      if (state.mode !== 'adapt' && quote !== view.value) view.source = quote;
+      if (!state.sourceIds && state.mode !== 'adapt' && quote !== view.value) view.source = quote;
       const cost = JSON.stringify(view).length;
       if (size + cost > 3600) continue;
       size += cost;

@@ -1,4 +1,5 @@
 import type { MemoryEngine } from '../memory/engine.js';
+import { preferenceHistory } from '../memory/consolidation.js';
 import type { Observation } from '../memory/types.js';
 import type { RecallDecision, TurnRead } from './types.js';
 import { requestsVerbatim } from '../language/chinese.js';
@@ -107,6 +108,7 @@ export function linkedRecall(
       }
     | 'conflict'
     | undefined =
+    preferenceHistory(read, visible) ??
     revisionChain(text, visible) ??
     changedField(text, visible) ??
     revisedFact(text, visible) ??

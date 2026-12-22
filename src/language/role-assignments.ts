@@ -1,7 +1,13 @@
 import { parseBoundaries, sensitiveBoundaryInput } from './boundaries.js';
 
 type Source = { value: string; at: number };
-type Match<Row> = { answer: string; evidence: Row[]; anchors: string[] };
+type Match<Row> = {
+  answer: string;
+  evidence: Row[];
+  anchors: string[];
+  sameWeek?: boolean;
+  includeSince?: number;
+};
 
 const changed =
   /更正|调整|改派|改由|改为|改成|换人|换成|换了|改了|变更|有变|作废|失效|过期|取消|撤销|撤回|停用|离职|退出|接替|接任|代替|不再|不是|不负责|不管|禁止|不要|不可|不能|未定|待定|另选|尚未/u;
@@ -200,6 +206,87 @@ function eventHolder<Row extends Source>(
   return result;
 }
 
+// A past transfer describes its recipient by a duty, not just a weekday.
+// Bind the complete object and verb before interpreting any weekly roster.
+const recipientQuestion =
+  /^(?:你还?记得)?我(?:把|将)([\p{Script=Han}]{2,16}?)(转交给|交给|递给|还给|送给|借给)(?:了谁|谁了)吗?$/u;
+const delivery =
+  /^我(?:把|将)([\p{Script=Han}]{2,16}?)(转交给|交给|递给|还给|送给|借给)了(?:周|星期)([一二三四五六日天])(值日|值班)的(?:那位)?(同学|同事|队友|人)$/u;
+const weekly =
+  /^(?:我们?(班|部门|组|队|公司))?(?:本周|这周|这个星期|本星期)的?(值日|值班)(?:表|安排|名单)(?:排好了|定好了|如下)?[，,:：](.+)$/u;
+
+function weeklyRecipient<Row extends Source>(
+  q: RegExpExecArray,
+  rows: Row[],
+): Match<Row> | 'conflict' | undefined {
+  const [, item, verb] = q;
+  const mentions = rows.filter((r) => r.value.includes(item));
+  const transfer = mentions[0];
+  if (!transfer) return;
+  const ref = delivery.exec(clean(transfer.value));
+  if (!ref || ref[1] !== item || ref[2] !== verb) return;
+  const [, , , day, duty, who] = ref;
+  const lists = rows.filter((r) => r !== transfer && r.value.includes(duty));
+  const source = lists[0];
+  if (!source) return;
+  const roster = weekly.exec(clean(source.value));
+  if (
+    !roster ||
+    roster[2] !== duty ||
+    mentions.length !== 1 ||
+    lists.length !== 1 ||
+    !usable(source.value) ||
+    !usable(transfer.value) ||
+    source.at >= transfer.at
+  )
+    return 'conflict';
+  const group = roster[1];
+  if (
+    who !== '人' &&
+    ((group === '班' && who !== '同学') ||
+      (group === '队' && who !== '队友') ||
+      (/^(?:部门|公司)$/u.test(group) && who !== '同事'))
+  )
+    return 'conflict';
+  const names = new Map<string, string>();
+  for (const part of roster[3].split(/[，,、；;]/u)) {
+    const slot = /^(?:周|星期)([一二三四五六日天])(?:是|由|为|[:：])([\p{Script=Han}]{2,4})$/u.exec(
+      part,
+    );
+    if (
+      !slot ||
+      !person.test(slot[2]) ||
+      /缺席|休息|[无没]人|另定|待排|空缺|请假|轮空|放假|(?:周|星期)[一二三四五六日天]|[的了吧呢]|不详|好像|应该|似乎/u.test(
+        slot[2],
+      )
+    )
+      return 'conflict';
+    const key = slot[1].replace('天', '日');
+    if (names.has(key)) return 'conflict';
+    names.set(key, slot[2]);
+  }
+  const answer = names.get(day.replace('天', '日'));
+  if (!answer) return 'conflict';
+  if (
+    rows.some(
+      (r) =>
+        r !== transfer &&
+        r !== source &&
+        r.at >= source.at &&
+        (changed.test(r.value) ||
+          /(?:周|星期)[一二三四五六日天]|记错|说错|不对|换班|调班|请假|代班|顶班/u.test(r.value)),
+    )
+  )
+    return 'conflict';
+  return {
+    answer,
+    evidence: [source, transfer],
+    anchors: [item, duty],
+    sameWeek: true,
+    includeSince: source.at,
+  };
+}
+
 export function roleAssignment<Row extends Source>(
   text: string,
   rows: Row[],
@@ -221,4 +308,6 @@ export function roleAssignment<Row extends Source>(
   if (holder) return currentCustodian(holder, rows);
   const event = enquiry.exec(q) ?? responsible.exec(q);
   if (event) return eventHolder(event, rows);
+  const recipient = recipientQuestion.exec(q);
+  if (recipient) return weeklyRecipient(recipient, rows);
 }

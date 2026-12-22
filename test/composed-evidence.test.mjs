@@ -310,6 +310,67 @@ test('identifying someone by a role requires a common scene, date and unique pre
   assert.equal(changed.verify(), null);
 });
 
+const stops = ['周末我通常去北馆。', '不再去北馆了，改去南馆。', '不再去南馆了，改去西馆。'];
+
+test('a preference has distinct first, previous and current answers with live proof', async (t) => {
+  for (const [when, expected] of [
+    ['现在', '西馆'],
+    ['最早', '北馆'],
+    ['上次改之前', '南馆'],
+  ]) {
+    const { verify, result, put } = await ask(t, '我周末' + when + '通常去哪里？', [
+      ...stops,
+      '周末我现在去西馆。',
+    ]);
+    assert.equal(result.reason, 'linked_recall', when);
+    assert.equal(verify(), expected, when);
+    assert.equal(verify({ audience: ['u', 'guest'] }), null);
+    put('刚才说错了，周末的安排取消了。', 21);
+    assert.equal(verify({ at: 22 }), null);
+  }
+  const { verify } = await ask(t, '关于饮料，我现在偏好什么？', [
+    '关于饮料，我习惯花茶。',
+    '工作日我去书店。',
+    '从花茶换成豆浆。',
+  ]);
+  assert.equal(verify(), '豆浆');
+  const quiet = await ask(t, '关于饮料，我现在偏好什么？', [
+    '关于饮料，我喜欢花茶。',
+    '从花茶换成豆浆。',
+  ]);
+  assert.equal(quiet.result.action, 'adapt');
+  assert.equal(quiet.verify(), null);
+  const moved = await ask(t, '现在我周末一般都去哪儿？', [
+    '我现在周末一般都去河边。',
+    '后来我不去河边了，改去山顶。',
+    '从山顶改去球场。',
+  ]);
+  assert.equal(moved.verify(), '球场');
+  const again = await ask(t, '我周末上次改之前通常去哪里？', [...stops, '从西馆换到北馆。']);
+  assert.equal(again.verify(), '西馆');
+});
+
+test('a detached, ambiguous or qualified preference cannot become a verified answer', async (t) => {
+  const q = '我周末现在通常去哪里？';
+  for (const lines of [
+    [stops[0], stops[2]],
+    [stops[0], '工作日我通常去北馆。', ...stops.slice(1)],
+    [...stops, '周末我现在去东馆或者书店。'],
+    [...stops, '我可能要换到公园。'],
+    [...stops, '我不去西馆了。'],
+    [...stops, '周末我现在去那里。'],
+    [...stops, '周末我现在去西馆的路上。'],
+    [...stops, '我不再去西馆了，改去朋友推荐的地方。'],
+    [...stops, '刚刚的说法撤回。'],
+    [...stops, '今天周末我去公园。'],
+  ]) {
+    const { verify } = await ask(t, q, lines);
+    assert.equal(verify(), null, lines.join(''));
+  }
+  const { verify } = await ask(t, '我周末最早现在通常去哪里？', stops);
+  assert.equal(verify(), null);
+});
+
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {
   const { result, put, verify } = await ask(t, query, votes);
   assert.equal(result.reason, 'linked_recall');

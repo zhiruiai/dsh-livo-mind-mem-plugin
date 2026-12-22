@@ -248,13 +248,7 @@ export async function activeRecall({
       if (!state) return null;
       const hit = resolveConsolidatedState({ engine, read: query, state });
       if (!hit || hit.value !== row.value || proposal.use !== 'explicit') return null;
-      // Revalidate every dependency. A self-contained newest statement can
-      // stand alone, an elliptical correction also needs its subject anchor.
-      const newest = hit.evidence[0];
-      const required = newest.text.includes(hit.cue)
-        ? [newest]
-        : [newest, hit.evidence[hit.evidence.length - 1]];
-      for (const item of required) evidence.set(item.id, item);
+      for (const item of hit.support) evidence.set(item.id, { ...item, sourceForm: 'whole' });
     } else if (row.kind === 'observation') {
       if (
         !row.id ||
@@ -263,7 +257,7 @@ export async function activeRecall({
         visible.get(row.id)?.value !== row.value
       )
         return null;
-      evidence.set(row.id, row.evidence[0]);
+      if (!evidence.has(row.id)) evidence.set(row.id, row.evidence[0]);
     } else {
       const hit = engine.recall({ ...query, selection: { keys: [key], source: 'semantic' } });
       if (hit.reason === 'conflicting_evidence') return clarify;
@@ -280,10 +274,13 @@ export async function activeRecall({
       }
       if (proposal.use !== 'explicit') return null;
       if (proposal.keys.length === 1 && row.kind !== 'episode') return hit;
-      for (const e of row.evidence) if (sourceIds.has(e.id)) evidence.set(e.id, e);
+      for (const e of row.evidence)
+        if (sourceIds.has(e.id) && !evidence.has(e.id)) evidence.set(e.id, e);
     }
   }
-  if (!evidence.size || evidence.size > 2) return null;
+  // The two-option limit applies to selections. A single state may need
+  // more than two original utterances to establish its current meaning.
+  if (!evidence.size) return null;
   return {
     action: 'explicit',
     reason: 'mind_evidence',

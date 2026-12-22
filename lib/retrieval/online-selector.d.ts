@@ -6,6 +6,7 @@ interface Candidate {
     mode: string;
     cue?: string;
     value: string;
+    sourceIds?: readonly string[];
     evidence?: readonly (Evidence & {
         quote?: string;
     })[];

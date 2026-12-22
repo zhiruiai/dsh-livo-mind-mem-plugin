@@ -166,7 +166,9 @@ function resolveContext(
         id: e.id,
         at: e.at,
         quote: e.excerpt || e.text,
-        ...(result.reason === 'speaker_quote' && !e.excerpt && { sourceForm: 'whole' }),
+        ...((result.reason === 'speaker_quote' ||
+          (result.reason === 'mind_evidence' && e.sourceForm === 'whole')) &&
+          !e.excerpt && { sourceForm: 'whole' }),
       })),
     };
   }

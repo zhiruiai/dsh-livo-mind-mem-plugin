@@ -18,7 +18,7 @@ interface TopicGroup {
   kind: ConsolidatedKind;
   cue: string;
   at: number;
-  sources: Observation[];
+  sources: { event: Observation; value: string; independent: boolean }[];
   values: Set<string>;
   provisional?: boolean;
 }
@@ -72,6 +72,9 @@ function declarative(text: string) {
   );
 }
 
+const destination =
+  /^(?:我(?:一般|通常|现在|目前)?在?|在|现在我|目前我)?(周末|工作日|午休时|出差时|排练后|放学后)我?(?:一般|通常|往往|总是|一直|习惯|喜欢|现在|目前|后来|以后|改为|改成){0,3}都?(?:会去|改去|转去|换去|去)([^，,。；;]{1,60})$/u;
+
 // Closed patterns cover an attributed slot and a complete literal value. A
 // later change may refer to the previous value without repeating the label.
 function named(text: string): Slot | undefined {
@@ -82,10 +85,7 @@ function named(text: string): Slot | undefined {
       s,
     );
   if (m) return { cue: m[1], kind: 'preference', value: m[2] };
-  m =
-    /^(?:我(?:一般|通常)?在?|在)?(周末|工作日|午休时|出差时|排练后|放学后)(?:我)?(?:一般|通常|往往|总是|一直|习惯|现在|目前|后来|以后|改为|改成)*(?:会去|改去|转去|换去|去)([^，,。；;]{1,60})$/u.exec(
-      s,
-    );
+  m = destination.exec(s);
   if (m) return { cue: m[1] + '去处', kind: 'preference', value: m[2] };
   m = /^我(?:目前|现在|最近|一直)?(?:的)?(?:目标是|计划完成|正在准备)([^，,。；;]{2,55})$/u.exec(s);
   if (m) return { cue: m[1], kind: 'goal', value: s };
@@ -125,10 +125,10 @@ function amendment(text: string) {
   if (!declarative(text)) return;
   const s = trimValue(text);
   const m =
-    /^(?:我(?:们)?(?:现在|以后)?|现在|以后)?(?:不再去|不再用|不用|不去|不是)([^，,。；;]{1,55}?)(?:了)?[，,]\s*(?:现在|以后)?(?:改去|改用|换成|改成|改到|换到|而是|是)([^，,。；;]{1,65})$/u.exec(
+    /^(?:后来)?(?:我(?:们)?(?:现在|以后|后来)?|现在|以后)?(?:不再去|不再用|不用|不去|不是)([^，,。；;]{1,55}?)(?:了)?[，,]\s*(?:现在|以后)?(?:改去|改用|换成|改成|改到|换到|而是|是)([^，,。；;]{1,65})$/u.exec(
       s,
     ) ??
-    /^从([^，,。；;]{1,55}?)(?:换成|换到|改到|改用|改成)([^，,。；;]{1,65})$/u.exec(s) ??
+    /^从([^，,。；;]{1,55}?)(?:换成|换到|改到|改用|改成|改去)([^，,。；;]{1,65})$/u.exec(s) ??
     /^I (?:switched|changed|moved) from (.+?) to ([^,.!]{1,75})$/iu.exec(s);
   if (m) return { old: normalize(m[1]), value: m[2] };
 }
@@ -149,7 +149,13 @@ function keyFor(read: MemoryRead, kind: string, cue: string) {
   );
 }
 
-function add(groups: Map<string, TopicGroup>, read: MemoryRead, slot: Slot, event: Observation) {
+function add(
+  groups: Map<string, TopicGroup>,
+  read: MemoryRead,
+  slot: Slot,
+  event: Observation,
+  independent = true,
+) {
   const key = keyFor(read, slot.kind, slot.cue);
   let group = groups.get(key);
   if (!group) {
@@ -159,17 +165,20 @@ function add(groups: Map<string, TopicGroup>, read: MemoryRead, slot: Slot, even
   if (event.at !== group.at) group.values.clear();
   group.values.add(slot.value);
   group.provisional = slot.provisional === true;
-  group.sources.push(event);
+  group.sources.push({ event, value: slot.value, independent });
   group.at = event.at;
 }
 
+const uncertainChoice =
+  /或|也行|看情况|不一定|再说|暂时|今天|明天|这周|本周|有时|偶尔|不去|不再|以后再|算了|(?:那里|那儿|那边|别处|别的|的地方|的路上|途中)$/u;
+const retracted = /撤回|作废|说错|记错|刚才.*不对/u;
+
 function current(group: TopicGroup): ConsolidatedState | undefined {
   if (!group || group.provisional || group.sources.length < 2 || group.values.size !== 1) return;
-  // Keep the original subject anchor plus the most recent supporting events.
-  const sources =
-    group.sources.length <= maxSources
-      ? group.sources
-      : [group.sources[0], ...group.sources.slice(1 - maxSources)];
+  if (group.kind === 'preference' && uncertainChoice.test(group.sources.at(-1)!.value)) return;
+  // Never splice the original topic onto a disconnected tail of amendments.
+  const sources = group.sources.slice(-maxSources);
+  if (!sources.some((s) => s.independent)) return;
   return {
     key: group.key,
     cue: group.cue,
@@ -177,11 +186,11 @@ function current(group: TopicGroup): ConsolidatedState | undefined {
     mode: 'explicit',
     value: [...group.values][0],
     at: group.at,
-    sourceIds: sources.map((s) => s.id),
+    sourceIds: sources.map((s) => s.event.id),
   };
 }
 
-function build(events: Observation[], read: MemoryRead): ConsolidatedState[] {
+function groupEvents(events: Observation[], read: MemoryRead) {
   const groups = new Map<string, TopicGroup>();
   for (const event of events) {
     const change = amendment(event.value);
@@ -195,6 +204,7 @@ function build(events: Observation[], read: MemoryRead): ConsolidatedState[] {
           read,
           { cue: matches[0].cue, kind: matches[0].kind, value: change.value },
           event,
+          false,
         );
       else for (const group of matches) group.values.clear();
       continue;
@@ -203,20 +213,76 @@ function build(events: Observation[], read: MemoryRead): ConsolidatedState[] {
     if (slot) {
       add(groups, read, slot, event);
     } else if (
-      declarative(event.value) &&
-      /不再|不去|取消|已撤|已停|作废|暂停|改了|换了|变了|\b(?:cancelled|canceled|no longer|stopped)\b/iu.test(
-        event.value,
-      )
+      !/[?？]/u.test(event.value) &&
+      (retracted.test(event.value) ||
+        /不再|不去|取消|已撤|已停|作废|暂停|改了|换了|变了|改去|换到|可能去|也许去|\b(?:cancelled|canceled|no longer|stopped)\b/iu.test(
+          event.value,
+        ))
     ) {
       for (const group of groups.values()) {
-        const mentions = [group.cue, ...group.values].some(
+        const mentions = [group.cue.replace(/去处$/u, ''), ...group.values].some(
           (s) => s.length >= 2 && normalize(event.value).includes(normalize(s)),
         );
-        if (mentions) group.values.clear();
+        if (mentions || retracted.test(event.value)) group.values.clear();
       }
     }
   }
-  return [...groups.values()].map(current).filter((state) => state !== undefined);
+  return groups;
+}
+
+function build(events: Observation[], read: MemoryRead): ConsolidatedState[] {
+  return [...groupEvents(events, read).values()]
+    .map(current)
+    .filter((state) => state !== undefined);
+}
+
+// Decode the question before touching the archive. A version refers to a
+// distinct value, so repeating a preference does not create another change.
+export function preferenceHistory(read: MemoryRead & { text: string }, visible: Observation[]) {
+  const times =
+    read.text.match(/最初|最早|一开始|上次改之前|改之前|之前|原来|以前|现在|目前|如今/gu) ?? [];
+  if (times.length > 1) return;
+  const [when = ''] = times;
+  const question = read.text
+    .trim()
+    .replace(when, '')
+    .replace(/呢?[?？]?$/u, '');
+  const place = destination.exec(question);
+  if (place && !/^(?:哪儿|哪里|什么地方)$/u.test(place[2])) return;
+  const cue = place
+    ? place[1] + '去处'
+    : /^(?:关于|说到|在)([^，,：:。]{2,28}?)(?:方面|时)?[，,:：]\s*我(?:更喜欢|喜欢|偏好|习惯)(?:什么|哪种)$/u.exec(
+        question,
+      )?.[1];
+  if (!cue) return;
+  const events = visible.toSorted((a, b) => a.at - b.at);
+  const group = groupEvents(events, read).get(keyFor(read, 'preference', cue));
+  if (!group || group.sources.length < 2) return;
+  const rows = group.sources.map((s) => s.event);
+  const values = group.sources.map((s) => s.value);
+  if (
+    !current(group) ||
+    rows.some((e, i) => i > 0 && e.at === rows[i - 1].at) ||
+    values.some((v) => !/^[\p{L}\p{N} -]{1,32}$/u.test(v) || uncertainChoice.test(v)) ||
+    events.some(
+      (e) =>
+        e.at >= rows[0].at &&
+        !rows.includes(e) &&
+        (e.value.includes(place?.[1] ?? cue) ||
+          retracted.test(e.value) ||
+          /换到|改去|改成|不去|不再|不对/u.test(e.value)),
+    )
+  )
+    return 'conflict' as const;
+  const index = /最初|最早|一开始/u.test(when)
+    ? 0
+    : /之前|原来|以前/u.test(when)
+      ? values.findLastIndex((v) => v !== values.at(-1))
+      : values.length - 1;
+  if (index < 0) return 'conflict' as const;
+  const start = group.sources.findLastIndex((s, i) => i <= index && s.independent);
+  if (start < 0 || rows.length - start > maxSources) return 'conflict' as const;
+  return { answer: values[index], evidence: rows.slice(start) };
 }
 
 // A model can nominate a literal topic across otherwise unparsed sentences.
@@ -372,7 +438,8 @@ export function resolveConsolidatedState({
     sources.some((e, i) => e.id !== state.sourceIds[i])
   )
     return null;
-  const checked = build(all, read).find((s) => s.key === state.key) ?? nominated(all, read, state);
+  const group = groupEvents(all, read).get(state.key);
+  const checked = group ? current(group) : nominated(all, read, state);
   if (
     !checked ||
     checked.value !== state.value ||
@@ -383,10 +450,15 @@ export function resolveConsolidatedState({
     engine.revision() !== revision
   )
     return null;
-  return {
-    ...checked,
-    evidence: sources
-      .toReversed()
-      .map((e) => ({ id: e.id, text: e.value, at: e.at, kind: 'episode' })),
-  };
+  // Reconstruct dependencies from the checked observations. Each elliptical
+  // amendment depends on its predecessor up to the latest independent account.
+  const start =
+    group && group.kind !== 'goal'
+      ? group.sources.slice(-maxSources).findLastIndex((s) => s.independent)
+      : 0;
+  if (start < 0) return null;
+  const evidence = sources
+    .toReversed()
+    .map((e) => ({ id: e.id, text: e.value, at: e.at, kind: 'episode' }));
+  return { ...checked, evidence, support: evidence.slice(0, sources.length - start) };
 }

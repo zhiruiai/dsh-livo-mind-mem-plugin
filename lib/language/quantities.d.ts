@@ -17,7 +17,7 @@ declare function sold(q: RegExpExecArray, [a, b]: readonly [string, string]): {
     calculation: string;
 } | undefined;
 export declare const sale: readonly [RegExp, typeof sold];
-declare function batchBalance([, actionType, item, measure]: RegExpExecArray, [first, second]: readonly [string, string]): {
+declare function batchBalance([, who, actionType, item, measure]: RegExpExecArray, [first, second]: readonly [string, string]): {
     anchors: string[];
     answer: string;
     calculation: string;

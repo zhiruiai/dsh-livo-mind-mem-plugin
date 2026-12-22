@@ -76,6 +76,68 @@ test('Chinese active recall follows a state outside lexical search to both neces
   assert.ok([...rendered].length <= 240);
 });
 
+async function changeOfPlan(t, lines) {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  lines.forEach((line,i) => put(engine, 'turn-' + i, i+1, line));
+  let options;
+  const llm = { async *stream(request) {
+    options = JSON.parse(request.messages[0].content[0].text).options;
+    const topic = options.find(o => o.cue === '周末去处');
+    const answer = topic ? {intent:'fact',ids:[topic.id]} : {intent:'skip',ids:[]};
+    yield {type:'block-end',index:0,block:{type:'text',text:JSON.stringify(answer)}};
+    yield {type:'finish',reason:{kind:'stop'}};
+  }};
+  const {result} = await selectMemory({engine,read,llm,provider:'test',model:'fixture',reasoner:false,mind:true});
+  const context = responseContext(result,null,new Set(),[],read.text);
+  return {options,context,render: budget => renderMemoryContext(context, read.text, budget)};
+}
+
+test('a selected state recovers the latest complete chain, excluding superseded anchors', async t => {
+  const history = ['周末我通常去雪山。','周末我通常去北馆。','不再去北馆了，改去南馆。','不再去南馆了，改去西馆。'];
+  const {context,render} = await changeOfPlan(t,history);
+  assert.deepEqual(context.evidence.map(e => e.quote),history.slice(1).reverse());
+  assert.match(render(),/周末我通常去北馆[\s\S]+改去南馆[\s\S]+改去西馆/u);
+  assert.doesNotMatch(render(),/雪山/u);
+  assert.equal(render(36),'');
+});
+
+test('a revision chain occupies one model option without uploading old quotes to the selector', async t => {
+  const {options,render} = await changeOfPlan(t,[
+    '周末我通常去雪山。','周末我通常去北馆。','不再去北馆了，改去南馆。'
+  ]);
+  const entries = options.filter(o => o.cue === '周末去处');
+  assert.equal(entries.length,1);
+  assert.equal(entries[0].value,'南馆');
+  assert.doesNotMatch(JSON.stringify(options), /雪山|北馆/u);
+  assert.match(render(), /周末我通常去北馆[\s\S]+改去南馆/u);
+});
+
+test('never clip an amendment or splice a detached tail onto an old topic', async t => {
+  const history = ['周末我通常去江北区少儿图书馆。','不再去江北区少儿图书馆了，改去南馆。','从南馆换到西馆。'];
+  const {context,render} = await changeOfPlan(t,history);
+  assert.ok(context.evidence.every(e => e.sourceForm === 'whole'));
+  const full = '用户先后说过（按时间顺序）：' + history.map(s=>JSON.stringify(s)).join('\n');
+  assert.equal(render(full.length),full);
+  assert.equal(render(full.length-1),'');
+  const chain = ['周末我通常去第0馆。', ...Array.from({length:8},(_,i)=>'从第'+i+'馆换到第'+(i+1)+'馆。')];
+  const engine = new MemoryEngine(':memory:');
+  t.after(()=>engine.close());
+  chain.forEach((line,i) => put(engine,'turn-'+i,i+1,line));
+  assert.deepEqual((await consolidateEpisodes({engine,read})).states,[]);
+});
+
+test('an unbound cancellation or an uncertain replacement invalidates a derived destination', async t => {
+  for(const update of ['周末的安排取消了。','我刚才说错了。','现在我周末可能去江边。','从南馆换到河边或者公园。']){
+    const engine = new MemoryEngine(':memory:');
+    t.after(()=>engine.close());
+    put(engine,'first',1,'周末我通常去北馆。');
+    put(engine,'change',2,'不再去北馆了，改去南馆。');
+    put(engine,'late',3,update);
+    assert.deepEqual((await consolidateEpisodes({engine,read})).states,[],update);
+  }
+});
+
 test('a committed topic index survives restart and loses every link on source erasure', async t => {
   const folder = mkdtempSync(join(tmpdir(),'mind-topic-index-'));
   const file = join(folder,'topics.sqlite');

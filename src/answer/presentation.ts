@@ -162,6 +162,8 @@ function selectedLines(
   const available = budget - [...prefix].length - sources.length + 1;
   const lengths = sources.map((s) => [...literal(s.quote)].length);
   let quotes = sources.map((s, i) => {
+    // The topic and every intervening amendment stand or fall together.
+    if (!ranked && s.sourceForm === 'whole') return literal(s.quote);
     const other = lengths.reduce(
       (total, n, j) => total + (i === j ? 0 : Math.min(n, Math.floor(available / sources.length))),
       0,
@@ -311,7 +313,8 @@ export function renderMemoryContext(
     const sources = (data.evidence ?? []).filter(
       (e): e is Evidence & { quote: string } => typeof e.quote === 'string' && !!e.quote.trim(),
     );
-    const focused = focusedConversationFact(text, sources);
+    const focused =
+      !sources.some((s) => s.sourceForm === 'whole') && focusedConversationFact(text, sources);
     if (focused) {
       const quote = '用户原话：' + literal(focused.quote);
       const pair = focused.missingAssignment

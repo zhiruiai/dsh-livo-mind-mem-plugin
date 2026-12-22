@@ -1,5 +1,5 @@
 import type { MemoryEngine } from './engine.js';
-import type { MemoryRead, TopicHint } from './types.js';
+import type { MemoryRead, Observation, TopicHint } from './types.js';
 type ConsolidatedKind = 'fact' | 'preference' | 'goal';
 export interface ConsolidatedState extends TopicHint {
     key: string;
@@ -23,6 +23,12 @@ interface ConsolidationOptions {
     signal?: AbortSignal;
     maxEvents?: number;
 }
+export declare function preferenceHistory(read: MemoryRead & {
+    text: string;
+}, visible: Observation[]): "conflict" | {
+    answer: string;
+    evidence: Observation[];
+} | undefined;
 /** Side-effect-free offline update of a single authorized scope. Optional
  * propose({events,signal}) returns literal-topic suggestions, never writes. */
 export declare function consolidateEpisodes({ engine, read, propose, hints, signal, maxEvents, }: ConsolidationOptions): Promise<{
@@ -37,6 +43,12 @@ export declare function resolveConsolidatedState({ engine, read, state, }: {
     state: ConsolidatedState;
 }): {
     evidence: {
+        id: string;
+        text: string;
+        at: number;
+        kind: string;
+    }[];
+    support: {
         id: string;
         text: string;
         at: number;
