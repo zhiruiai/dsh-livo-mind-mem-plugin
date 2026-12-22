@@ -78,18 +78,21 @@ A gardener named Qian Bo grows loofahs. In a later session, you mention lending 
 
 **How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. [Inspect the individual answers](bench/v14/README.md).
 
-### Which two of four similar memories belong together?
+### Payment time or ticket confirmation?
 
-Your notes mention when you reached the bus stop on Wednesday, the timetable, the actual arrival and another trip on Thursday. To answer “How long did I wait on Wednesday?”, the assistant needs the two observed times. RC12 checks dates, distinguishes plans from observations and calculates revised start times for explicit schedule changes.
+You paid for a ticket at 08:58, received confirmation at 09:07 and paid for a second ticket at 09:31. Your notes also mention a ticket you bought for your sister yesterday. Asked in a fresh DSH session how far apart today's two payments were, MindMem answered **33 minutes**. On this set of 16 new Chinese questions, it scored **4/4** on time calculations and **4/4** on questions about people.
 
 | First DSH answer · explanations allowed, final conclusion graded | MindMem | Mem0 verbatim | Mem0 extraction |
 | --- | ---: | ---: | ---: |
 | [RC11 · First set](bench/v16/README.md) | **13/16** | 12/16 | 5/16 |
 | [RC12 · Independent confirmation](bench/v17/README.md) | 11/16 | **13/16** | 7/16 |
-| Answerable questions · RC12 | 7/12 | **10/12** | 6/12 |
-| Correct abstentions · RC12 | **4/4** | 3/4 | 1/4 |
+| [RC13 · Third set](bench/v18/README.md) | **13/16** | 12/16 | 5/16 |
+| Answerable questions · RC13 | **10/12** | **10/12** | 4/12 |
+| Correct abstentions · RC13 | **3/4** | 2/4 | 1/4 |
 
-MindMem correctly abstained on all four underspecified questions in each trial. RC12 also abstained on four answerable questions. The second trial did not reproduce RC11’s lead over Mem0 verbatim. These are small project-authored sets with different questions. RC11 had interrupted requests and two Mem0 extraction answers reached the token cap in RC12. [Inspect evidence and answers](bench/v17/dsh/stress.json) · [Check the blind review](bench/v17/dsh/review.json)
+**The one-point margin came from a correct abstention.** RC13 tied Mem0 verbatim on answerable questions and trailed on quantities, 2/4 to 3/4. Two MindMem answers and one verbatim answer hit the token cap and counted as misses. Two independent blinded AI reviewers agreed with the scoring program on all 48 answers. The three trials used different, small, project-authored sets. The results do not establish a consistent lead.
+
+[Inspect all answers](bench/v18/dsh/stress.json) · [Read the blind reviews and error analysis](bench/v18/README.md) · [Check model usage and scoring](bench/v18/dsh/README.md)
 
 [Previous answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 

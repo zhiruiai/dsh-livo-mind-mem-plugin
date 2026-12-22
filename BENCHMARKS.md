@@ -1,5 +1,9 @@
 # 记忆质量与宿主验证
 
+## 真实 DSH 中文首答
+
+[RC13 独立评测](bench/v18/README.md)记录了 112 个会话和 48 份最终回答。MindMem 首答正确 13/16，Mem0 原文和提取模式分别为 12/16 和 5/16。可答题与原文组打平，数量题仍落后。报告同时列出两次盲审、截断、模型调用和长库取证的限制。先前的 [RC11](bench/v16/README.md) 和 [RC12](bench/v17/README.md) 使用另外两批题目。
+
 ## 桌面端中文检索性能
 
 [复测脚本](bench/reliability/recall.mjs)使用合成中文记录，在 Windows x64、Node.js 24.18.0 上运行。基线为 [RC44](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/commit/2ff5cb63c71b288f27ae8101436ee51b399c8801)。计时范围限于本地 SQLite 和检索逻辑，关闭外部模型和向量服务，不含 DSH 启动或生成回答。
