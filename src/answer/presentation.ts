@@ -14,6 +14,7 @@ import { chineseDay, personalRecord, timeField } from '../language/personal-reco
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import { calculateEvidence } from '../language/derived-answer.js';
+import { crossReading } from './cross-reading.js';
 
 const fieldNames = new Map([
   ['name', '称呼'],
@@ -44,6 +45,8 @@ function displayItem(item: MemoryItem): string {
   if (typeof item?.value !== 'string' || !item.value.trim()) return '';
   const value = item.value.trim();
   if (item.action === 'adapt') {
+    if (item.kind === 'preference')
+      return '按偏好' + literal(value) + '完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。';
     const spoken = realizeConversationAct(value);
     if (spoken) return '这次适用的对话约定可以直接这样回应用户：' + literal(spoken);
     return '本轮适用的约定是' + literal(value) + '。回复可以提出这一做法，外部操作另需本轮授权。';
@@ -217,6 +220,28 @@ function selectedLines(
     if ([...(line + '\n' + guidance)].length <= budget) line += '\n' + guidance;
   }
   if ([...line].length > budget) return [];
+  if (
+    !ranked &&
+    !dialogue &&
+    sources.length === 2 &&
+    sources[0].id !== sources[1].id &&
+    Number(sources[0].at) < Number(sources[1].at) &&
+    sources.every(
+      (s, i) =>
+        s.id &&
+        Number.isFinite(s.at) &&
+        s.sourceForm !== 'excerpt' &&
+        !hostRoleLine.test(s.quote) &&
+        !speakerLine(s.quote) &&
+        quotes[i] === literal(s.quote),
+    )
+  ) {
+    const hint = crossReading(
+      text,
+      sources.map((s) => s.quote),
+    );
+    if (hint && [...(line + hint)].length < budget) return [line, hint];
+  }
   const intent = data.tentativeIntent;
   return typeof intent === 'string' && intent && [...(line + intent)].length < budget
     ? [line, intent]

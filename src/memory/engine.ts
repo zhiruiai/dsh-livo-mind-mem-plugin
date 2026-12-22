@@ -4,7 +4,10 @@ import {
   chineseVersion,
   contextualReplacement,
   effectiveMidnight,
+  extractChinese,
   matchesVerbatimField,
+  preferenceScene,
+  withdrawnPreference,
 } from '../language/chinese.js';
 import {
   boundaryReply,
@@ -231,13 +234,23 @@ function decision(
   return { action, reason, key, value, evidence, guidance: guide[action] };
 }
 
+function activityPreference(r: StateRow) {
+  return (
+    r.kind === 'preference' &&
+    r.mode === 'adapt' &&
+    /^(?:scope\/[^/]+\/)?preference\//u.test(r.key) &&
+    /我.+时/u.test(r.quote)
+  );
+}
+
 // Retain at most one view, bounded by row count and UTF-16 text size.
 // Scoped facts and spoken agreements depend on the exact words of the query.
 function reusableView(rows: StoredStateRow[]) {
   if (rows.length < 12 || rows.length > 16_384) return false;
   let remaining = 4 * 1024 * 1024;
   for (const r of rows) {
-    if (r.key.startsWith('scope/') || r.key.startsWith('when/')) return false;
+    if (r.key.startsWith('scope/') || r.key.startsWith('when/') || activityPreference(r))
+      return false;
     for (const value of Object.values(r)) if (typeof value === 'string') remaining -= value.length;
     if (remaining < 0) return false;
   }
@@ -823,6 +836,17 @@ export class MemoryEngine {
       };
     });
   }
+  #wholeSource(row: StateRow) {
+    const receipt = this.#db
+      .prepare('SELECT digest FROM mem_receipts WHERE role=? AND subject=? AND id=?')
+      .get(row.role, row.subject, row.id);
+    const members = JSON.parse(row.audience);
+    return (
+      receipt?.digest === digest(['source', row.recorded, members, row.quote]) ||
+      (row.kind === 'preference' &&
+        receipt?.digest === digest(['command-write', members, row.quote]))
+    );
+  }
   #groups(input: MemoryRead, sceneInventory = false, keys?: Set<string> | null): StateRow[][] {
     const role = string(input.role, 'role'),
       subject = string(input.subject, 'subject');
@@ -952,6 +976,23 @@ export class MemoryEngine {
             return false;
           if (r.key.startsWith('boundary/')) return false; // only the attested boundary reader can resolve this namespace
           if (rules.some((rule) => supersededByBoundary(r.quote, rule))) return false;
+          // An explicit reset still shadows older versions and the default in this scope.
+          if (activityPreference(r)) {
+            if (withdrawnPreference(r.value)) return false;
+            const actor = input.speaker ?? (members.length === 1 ? members[0] : null);
+            const scope = r.key.startsWith('scope/') ? r.key.split('/')[1] : '';
+            if (actor !== r.subject || (context && !preferenceScene(context, scope, r.cue)))
+              return false;
+            // Older rows may have dropped the project qualifier. Never promote an excerpt.
+            const [source] = extractChinese(r.quote);
+            return (
+              source?.kind === 'preference' &&
+              keyFor(source.key) === r.key &&
+              source.cue === r.cue &&
+              source.value === r.value &&
+              this.#wholeSource(r)
+            );
+          }
           if (r.kind === 'commitment' && r.key.startsWith('when/')) {
             const speech = spokenAgreementSource(r.quote);
             if (speech) {
@@ -985,13 +1026,7 @@ export class MemoryEngine {
               // A selector-supplied substring may omit a restriction before or
               // after the apparent agreement. The complete admitted input and
               // its exact participants must match the original event receipt.
-              const receipt = this.#db
-                .prepare('SELECT digest FROM mem_receipts WHERE role=? AND subject=? AND id=?')
-                .get(r.role, r.subject, r.id);
-              if (
-                receipt?.digest !== digest(['source', r.recorded, JSON.parse(r.audience), r.quote])
-              )
-                return false;
+              if (!this.#wholeSource(r)) return false;
               if (legacyAction) r.value = speech.action;
               r.spoken = speech.state;
               r.speechCondition = speech.condition;
@@ -1483,7 +1518,12 @@ export class MemoryEngine {
     const confirmed: typeof ranked = [];
     for (const [index, rows] of groups.entries()) {
       const key = rows[0].key;
-      if (rows.some((r) => r.mode === 'adapt' && mentionsCueInsteadOfInvoking(text, r.cue)))
+      // A current, exact task request ("帮我…") is not an override of its own style preference.
+      const task = rows.every(activityPreference);
+      if (
+        !task &&
+        rows.some((r) => r.mode === 'adapt' && mentionsCueInsteadOfInvoking(text, r.cue))
+      )
         continue;
       if (
         (!selected || input.selection?.source === 'semantic' || /\p{Script=Han}/u.test(text)) &&
@@ -1491,7 +1531,7 @@ export class MemoryEngine {
         reportsOrNegatesCue(text, rows)
       )
         continue;
-      const lexical = scoreRows(rows, index);
+      const lexical = task ? 1 : scoreRows(rows, index);
       if (rows[0].kind !== 'episode' && lexical >= 0.6)
         confirmed.push({ score: lexical, key, rows });
       const literal = rows.every(
@@ -1584,7 +1624,10 @@ export class MemoryEngine {
         hit.literalTrigger = true;
       if (!selected && /\p{Script=Han}/u.test(text)) {
         const labels = [...fieldNames(key), rows[0].cue];
-        if (labels.some((label) => label.length >= 2 && normal(text).includes(normal(label))))
+        if (
+          rows.every(activityPreference) ||
+          labels.some((label) => label.length >= 2 && normal(text).includes(normal(label)))
+        )
           hit.grounding = 'direct';
       }
       return hit;

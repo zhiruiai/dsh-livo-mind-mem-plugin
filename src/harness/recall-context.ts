@@ -206,6 +206,9 @@ function resolveContext(
       key: item.key,
       action: item.action === 'adapt' || plan?.use === 'adapt' ? 'adapt' : 'explicit',
       value: item.value.slice(0, 1200),
+      ...(item.action === 'adapt' &&
+        item.evidence.every((e) => e.kind === 'preference') &&
+        isChineseTurn(text) && { kind: 'preference' }),
       ...(item.evidence.some((e) => e.kind === 'episode') && { kind: 'episode' }),
       evidence: citations(item),
     }));
@@ -219,12 +222,19 @@ function resolveContext(
   );
   const explicitOnly = items.every((item) => item.action === 'explicit');
   const visibleItems = items.map((item) =>
-    item.action === 'adapt' ? { action: 'adapt', value: item.value } : item,
+    item.action === 'adapt'
+      ? {
+          action: 'adapt',
+          value: item.value,
+          ...(item.kind === 'preference' && { kind: item.kind }),
+        }
+      : item,
   );
   const grounding = result.grounding;
   const agreement =
     visibleItems.length === 1 &&
     visibleItems[0].action === 'adapt' &&
+    visibleItems[0].kind !== 'preference' &&
     (grounding === 'direct' || grounding === 'matched_scene');
   if (items.length)
     return {

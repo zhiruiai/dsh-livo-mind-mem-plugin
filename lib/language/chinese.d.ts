@@ -7,6 +7,8 @@ export interface ChineseFact {
     quote?: string;
     startDate?: string;
 }
+export declare function withdrawnPreference(value: string): boolean;
+export declare function preferenceScene(text: string, scope: string, cue: string): boolean;
 export declare function extractChinese(text: string, canonical?: (field: string) => string): ChineseFact[];
 export declare function contextualReplacement(text: string): {
     old: string;

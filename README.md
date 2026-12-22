@@ -72,7 +72,7 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 
 换成 Qwen2.5-1.5B 后，同组分别为 **2/8、3/8、1/8**。另 24 道新题，三组分别为 **6/24、6/24、7/24**。RC6 得分全部来自正确拒答，跨记录推理仍是短板。
 
-[逐题回答与复跑方法](bench/v13/README.md) · [旧版延迟与原始记录](docs/rc45-results.md) · [LongMemEval 与 LoCoMo 历史成绩](bench/international-rc35/README.md) · [评测档案](BENCHMARKS.md)
+[上轮逐题回答与复跑方法](bench/v13/README.md) · [旧版延迟与原始记录](docs/rc45-results.md) · [LongMemEval 与 LoCoMo 历史成绩](bench/international-rc35/README.md) · [评测档案](BENCHMARKS.md)
 
 ## 工作原理
 
@@ -90,7 +90,7 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 > [!WARNING]
 > 默认执行 `/mindmem forget test` 会删除该字段及同源关联字段，还会清空当前用户、当前角色截至删除时的**全部对话引文和经历**，包括其他话题。DSH 日志与独立备份需另行管理。
 
-**源码预览 · `1.1.0-rc.7`**　周末从北馆改去南馆，后来又换到西馆。问「上次改之前去哪儿？」时，MindMem 会回查每次改口的原话，核对后再答「南馆」。[原理与边界](docs/livo-evidence.md) · [真实 DSH 对照与逐题回答](bench/v13/README.md)
+**源码预览 · `1.1.0-rc.8`**　周末从北馆改去南馆，后来又换到西馆。问「上次改之前去哪儿？」时，MindMem 会回查每次改口的原话，核对后再答「南馆」。[原理与边界](docs/livo-evidence.md) · [真实 DSH 对照与逐题回答](bench/v14/README.md)
 
 本版还支持中文分摊、批量余量、停留时间、排班交接，以及[选择保留独立字段的原话](docs/guide.md#保留无关字段的原话)。插件索引仍默认安装正式版 `1.0.0`。
 

@@ -5,6 +5,7 @@ import { stateOrigin } from '../memory/engine.js';
 import { personalRecord, recordIndex } from '../language/personal-record.js';
 
 interface EmbeddingInput {
+  dialogue?: boolean;
   key: string;
   value: string;
   kind: string;
@@ -27,6 +28,8 @@ interface VectorCache {
 }
 
 const caches = new WeakMap<MemoryEngine, VectorCache>();
+const cacheLimit = 4096;
+export const dialogueQuoteLimit = 2;
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const bounded = (n: number | undefined, fallback: number, max: number) =>
   typeof n === 'number' && Number.isSafeInteger(n) ? Math.max(1, Math.min(max, n)) : fallback;
@@ -116,12 +119,14 @@ async function embed(
  */
 export async function rankStates({
   states,
+  dialogueQuotes,
   text,
   config,
   signal,
   cacheScope,
 }: {
   states: EmbeddingInput[];
+  dialogueQuotes?: ReadonlyMap<string, string>;
   text: string;
   config?: SemanticConfig;
   signal?: AbortSignal;
@@ -162,7 +167,8 @@ export async function rankStates({
       config.apiKeyEnv ?? '',
       token ? hash(token) : '',
     ];
-    const docs = batch.map((state) => {
+    let remaining = Math.min(dialogueQuoteLimit, cacheLimit - batch.length);
+    const docs = batch.flatMap((state) => {
       const label = state.kind === 'episode' ? '' : state.key.slice(0, 160);
       const calendar = observations && personalRecord(state.value);
       const content =
@@ -179,7 +185,20 @@ export async function rankStates({
                 : [label, (state.cue ?? '').slice(0, 240), state.value.slice(0, 500)]
                     .filter(Boolean)
                     .join('\n');
-      return { key: state.key, content, fingerprint: hash([...scope, content]) };
+      const doc = (value: string, excerpt = false) => ({
+        key: state.key,
+        excerpt,
+        content: value,
+        fingerprint: hash([...scope, value]),
+      });
+      // Score both views under one source key. Only a literal excerpt of
+      // this authenticated transcript may be submitted alongside its text.
+      const quote =
+        remaining > 0 && observations && state.dialogue && dialogueQuotes?.get(state.key);
+      if (typeof quote !== 'string' || !quote || quote.length > 160 || !state.value.includes(quote))
+        return [doc(content)];
+      remaining--;
+      return [doc(content), doc(quote, true)];
     });
     const cache = cacheFor(origin.engine, origin.revision, docs);
     const missing = new Map<string, string>();
@@ -218,10 +237,13 @@ export async function rankStates({
       let dot = 0;
       for (let i = 0; i < query.length; i++) dot += query[i] * vector[i];
       const score = Math.max(-1, Math.min(1, dot));
-      ranked.set(doc.key, Math.max(score, ranked.get(doc.key) ?? -Infinity));
+      // Keep the whole transcript score. A stronger local match contributes
+      // half the gap, so a few shared words cannot dominate by themselves.
+      const prior = ranked.get(doc.key) ?? -Infinity;
+      ranked.set(doc.key, Math.max(prior, doc.excerpt ? (prior + score) / 2 : score));
     }
     for (const [key, vector] of fresh) cache.set(key, vector);
-    while (cache.size > 4096) cache.delete(cache.keys().next().value!);
+    while (cache.size > cacheLimit) cache.delete(cache.keys().next().value!);
     return [...ranked].map(([key, score]) => ({ key, score })).sort((a, b) => b.score - a.score);
   } catch {
     signal?.throwIfAborted();

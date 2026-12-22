@@ -131,6 +131,30 @@ function spokenAgreement(text: string): ChineseFact | null {
   };
 }
 
+export function withdrawnPreference(value: string): boolean {
+  return /^(?:不再有(?:固定|特别)?偏好|取消(?:之前|原来)的偏好)了?$/u.test(value);
+}
+
+// Removing a single named scope must leave exactly the requested activity.
+// This also handles an object qualified by the scope, e.g. 写…的周报.
+export function preferenceScene(text: string, scope: string, cue: string): boolean {
+  const turn = normalized(text).replace(/[。!?]+$/u, '');
+  const parts = scope ? turn.split(scope) : ['', turn];
+  if (parts.length !== 2 || !cue || offScene(text)) return false;
+  const [before, after] = parts;
+  const task = /^(?:在|关于|针对)?$/u.test(before)
+    ? after.replace(/^(?:中|内|里)?[,:\s]*/u, '')
+    : before.replace(/(?:给|为)$/u, '') + after.replace(/^(?:中|内|里|的)/u, '');
+  const request =
+    /^(?:我(?:正在|正|在|要|准备|打算|想|需要)|(?:请|麻烦|能否|能不能|可以)?你?(?:帮我|给我|替我|为我)|请你?)(.+)$/u.exec(
+      task,
+    );
+  return (
+    request?.[1].replace(/(?:吗|吧|[,。](?:请)?帮我(?:看看|看一下|开个头))$/u, '') ===
+    normalized(cue)
+  );
+}
+
 export function extractChinese(
   text: string,
   canonical: (field: string) => string = normalized,
@@ -232,14 +256,20 @@ export function extractChinese(
     ];
   }
   const pref = body.match(
-    /^我(?:在)?(.{2,40}?)(?:的时候|时)[，,]?\s*(?:我)?(?:更喜欢|更希望|习惯|偏好)(.{1,80})$/u,
+    /^我(?:在)?([^，,。；;]{2,40}?)(?:的时候|时)[，,]?\s*(?:我)?(?:现在|以后|今后)?((?:更喜欢|更希望|习惯|偏好)(.{1,80})|(?:不再有|取消).{1,16})$/u,
   );
-  if (pref) {
+  if (pref && (pref[3] || withdrawnPreference(pref[2]))) {
+    const key = 'preference/' + normalized(pref[1]);
     return [
-      item('preference/' + normalized(pref[1]), pref[2], pref[1], {
-        kind: 'preference',
-        mode: 'adapt',
-      }),
+      item(
+        context ? 'scope/' + normalized(context[1]) + '/' + key : key,
+        pref[3] ?? pref[2],
+        pref[1],
+        {
+          kind: 'preference',
+          mode: 'adapt',
+        },
+      ),
     ];
   }
   // Do not generalize a past-only or future-dated clause into current time.

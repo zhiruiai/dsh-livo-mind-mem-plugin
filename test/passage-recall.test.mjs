@@ -309,6 +309,94 @@ test('a true paraphrase with no sparse anchor searches beyond the first provider
   assert.equal(svc.requests.length,2);
 });
 
+test('a short attributed answer can surface in a long transcript without lowering the evidence threshold', async (t) => {
+  const engine = setup(t);
+  const question = '岑晓的展览最终定在哪个展厅？';
+  const answer = '黎平：你这次的展览最终定在哪个展厅？\r\n岑晓：在东塔三层的荷花厅。';
+  const text = [
+    '方晴：今天路上很堵，我比平时多花了半小时。',
+    '黎平：我刚才到的，坐的地铁还算顺利。',
+    answer,
+    '方晴：下午还打算带朋友去街角的咖啡馆，听说那家新出了好几种豆子。',
+    '黎平：他们家的拉花还是很有特色的。你们可以点两杯一起尝尝。',
+    '方晴：好的，我先去把行李放回旅馆，晚点过来。',
+  ].join('\r\n');
+  assert.ok(text.length > 160);
+  assert.equal(
+    engine.importDialogue({ ...scope, speaker: 'A', id: 'chat', text, at: 1 }).stored,
+    1,
+  );
+  const semantic = await service(t, ({ input }) =>
+    embeddings(input, (s) => (s === question ? 1 : s === answer ? 0.91 : 0.36)),
+  );
+  const lookup = (extra = {}, config = semantic) =>
+    rankPassages({
+      engine,
+      read: { ...read, speaker: 'A', text: question, ...extra },
+      semantic: config,
+    });
+  const hit = await lookup();
+  assert.equal(hit[0]?.id, 'chat');
+  assert.equal(hit[0].quote, answer);
+  assert.equal(hit[0].text, text);
+  assert.equal(semantic.requests.length, 1);
+  assert.deepEqual(new Set(semantic.requests[0].input), new Set([question, text, answer]));
+  // A locally strong reply needs support from the surrounding conversation.
+  assert.deepEqual(await lookup({}, { ...semantic, evidenceMinScore: 0.75 }), []);
+  assert.deepEqual(semantic.requests[1].input, [question]);
+  const count = semantic.requests.length;
+  assert.deepEqual(await lookup({ speaker: 'other' }), []);
+  assert.deepEqual(await lookup({ audience: ['A', 'guest'] }), []);
+  assert.equal(semantic.requests.length, count);
+});
+
+test('a dialogue projection cannot inject a quote from another source', async (t) => {
+  const { rankStates } = await import('../lib/retrieval/semantic.js');
+  const engine = setup(t);
+  const text = '岑晓：我的画展在三层。\n方晴：我周末去看看。';
+  const reader = { ...read, speaker: 'A', text: '岑晓的画展在哪儿？' };
+  engine.importDialogue({ ...scope, speaker: 'A', id: 'exhibit', text, at: 1 });
+  const states = engine.listObservations(reader, 'passage');
+  const config = await service(t, ({ input }) => embeddings(input, () => 0.8));
+  const dialogueQuotes = new Map([[states[0].key, '岑晓：我的画展在顶楼。']]);
+  await rankStates({ states, config, text: reader.text, dialogueQuotes });
+  assert.deepEqual(config.requests[0].input, [reader.text, text]);
+});
+
+test('long transcripts share the provider batch and the cache, bounded to two excerpts', async (t) => {
+  const engine = setup(t);
+  const question = '岑晓的画展在哪个展厅？';
+  const replies = [];
+  for (let i = 0; i < 63; i++) {
+    const answer = '岑晓：我的画展在编号为' + i + '的展厅。';
+    const text = [
+      '宁云：' + '我的周末还没有旅行安排。'.repeat(6),
+      answer,
+      '宁云：' + '那我晚点再订车票。'.repeat(9),
+    ].join('\n');
+    assert.ok(text.length > 160);
+    assert.equal(
+      engine.importDialogue({ ...scope, speaker: 'A', id: 'chat' + i, text, at: 1 }).stored,
+      1,
+    );
+    replies.push(answer);
+  }
+  const semantic = await service(t, ({ input }) => embeddings(input, () => 0.9));
+  const lookup = () =>
+    rankPassages({ engine, read: { ...read, speaker: 'A', text: question }, semantic });
+  await lookup();
+  assert.deepEqual(
+    semantic.requests.map((r) => r.input.length),
+    [64, 2],
+  );
+  assert.equal(
+    semantic.requests.flatMap((r) => r.input).filter((s) => replies.includes(s)).length,
+    2,
+  );
+  await lookup();
+  assert.deepEqual(semantic.requests[2].input, [question]);
+});
+
 test('an imported transcript cannot borrow matching words from unrelated turns to outrank a specific event', async (t) => {
   const e = setup(t),
     question = '林溪的版画展在哪座城市举办？';

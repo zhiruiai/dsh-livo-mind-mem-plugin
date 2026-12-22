@@ -1,6 +1,7 @@
 import type { MemoryEngine } from '../memory/engine.js';
 import type { RankedKey, SemanticConfig } from './types.js';
 interface EmbeddingInput {
+    dialogue?: boolean;
     key: string;
     value: string;
     kind: string;
@@ -14,13 +15,15 @@ interface CacheScope {
     subject: string;
     audience: readonly string[];
 }
+export declare const dialogueQuoteLimit = 2;
 /**
  * Rank one bounded snapshot from MemoryEngine.listStates. Each state object
  * carries an out-of-band origin. Refuse mixed scopes, stale snapshots and
  * unmarked inputs before sending any state to the configured provider.
  */
-export declare function rankStates({ states, text, config, signal, cacheScope, }: {
+export declare function rankStates({ states, dialogueQuotes, text, config, signal, cacheScope, }: {
     states: EmbeddingInput[];
+    dialogueQuotes?: ReadonlyMap<string, string>;
     text: string;
     config?: SemanticConfig;
     signal?: AbortSignal;

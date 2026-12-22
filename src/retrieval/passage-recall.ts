@@ -6,7 +6,7 @@ import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.
 import { contentWords } from '../language/chinese.js';
 import { speechReference, utteranceSummary } from '../language/dialogue.js';
 import { declinesHistory, externalAction } from './turn-intent.js';
-import { rankStates } from './semantic.js';
+import { dialogueQuoteLimit, rankStates } from './semantic.js';
 import { rankEnglishSources } from './english-recall.js';
 import { rankChinesePassages } from './chinese-passage-rank.js';
 import { rankChineseSources } from './chinese-source-rank.js';
@@ -475,7 +475,7 @@ async function rankVisible(
     }
   }
   // Score an imported conversation on the passage we can actually cite.
-  // The original authorized row remains the unit of semantic search.
+  // Short attributed exchanges can be obscured in a long conversation.
   const words = queryTerms(read.text);
   const terms = sparseTerms(read.text, words);
   const excerpts = new Map(
@@ -488,8 +488,20 @@ async function rankVisible(
     ? new Map<string, LexicalScore>()
     : lexicalScores(passages, read.text, words, terms);
   const nominees = english || !semantic?.model ? rows : shortlist(rows, lexical, semantic);
+  const dialogueQuotes = new Map<string, string>();
+  // Spend the two citation slots on the strongest literal matches.
+  // Do not embed a question without its reply.
+  const candidates = nominees
+    .filter((row) => row.dialogue && row.value.length > 160 && lexical.get(row.key)?.anchors)
+    .sort((a, b) => lexical.get(b.key)!.sparseScore - lexical.get(a.key)!.sparseScore);
+  for (const row of candidates) {
+    const quote = excerpts.get(row.key)?.quote;
+    if (quote && !/[?？]$/u.test(quote)) dialogueQuotes.set(row.key, quote);
+    if (dialogueQuotes.size === dialogueQuoteLimit) break;
+  }
   const ranked = await rankStates({
     states: nominees,
+    dialogueQuotes,
     text: read.text,
     config: semantic,
     signal,
