@@ -1,0 +1,17 @@
+{
+  "version": "1.1.0-rc.11",
+  "source": "dcc531da7933628fa4267308e72241474a79561c",
+  "sha256": {
+    "artifact": "df12a03593da1fd9eeff96572fd4ba842fb27b09c3f207829bc1078d998c7dd5",
+    "inputs": "4ccbdd1e036ad448d3cc9508a693fe57ff8a310de911e2e20abacf38cc2f954b",
+    "gold": "65b332de7e24cd91b2be3d6d41037f8bfbf75bec6e8c8d9f848e70909d3b2bfa",
+    "protocol": "0e5ce442d91acf2127b0c1e22c081745d9022fa3c88db0b210a7607d139005d7",
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86",
+    "clarification": "011b6d5db84909aa7a573158a99b15481f8a963c2aa7d370d1eaec8731edc6ad",
+    "generator": "f30ca5a14a5ca77a6901d11e5d081fff5a25b1de47bfea432eed63bb5e12998f"
+  },
+  "questions": 16,
+  "answerable": 12,
+  "recordsEach": 4,
+  "role": "Use the first actual DSH answer. Score all 16 and the 12 answerable cases. Keep interrupted and missing answers as unsuccessful in full-denominator rates. Also report common completions. A post-start clarification fixes stale 8/6 wording and interruption handling in the compact protocol. Preserve original files and scores."
+}
