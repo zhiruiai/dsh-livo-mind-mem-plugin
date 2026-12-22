@@ -87,6 +87,10 @@ __pycache__/
 !/bench/v19/dsh/stress.json
 !/bench/v19/dsh/review.json
 !/bench/v19/dsh/second.json
+!/bench/v19/control/
+/bench/v19/control/*
+!/bench/v19/control/writes.json
+!/bench/v19/control/verify.mjs
 !/bench/v14/
 /bench/v14/*
 !/bench/v14/README.md
