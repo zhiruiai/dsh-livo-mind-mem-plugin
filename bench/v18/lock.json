@@ -1,9 +1,11 @@
 {
   "version": "1.1.0-rc.13",
+  "source": "f5fcf69a57e95a42a550d50895d9eb9fcf052ed9",
   "questions": 16,
   "answerable": 12,
   "recordsEach": 4,
   "sha256": {
+    "artifact": "774920a9328e6ddd6b6a290b74166cf4bf1dde34f45251dae7b9455a53d89a56",
     "inputs": "c89105b401b981b1981ea679034be4d18914fe6db105d3d52d7ef1d3cf9027ee",
     "gold": "99d8ce9a96c8a09f4ed1df12223b20e8f3f374eeafe3a97db0d7d5ca1326e628",
     "protocol": "393be697971e4b45afef1cda75d893666aad11c2693558be0d83c04d8a57fd81",
