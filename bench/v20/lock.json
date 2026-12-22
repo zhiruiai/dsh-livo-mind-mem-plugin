@@ -1,0 +1,20 @@
+{
+  "version": "1.1.0-rc.15",
+  "questions": 32,
+  "answerable": 26,
+  "records": 88,
+  "categories": {
+    "quantity": 12,
+    "time": 8,
+    "people": 6,
+    "abstention": 6
+  },
+  "sha256": {
+    "history": "22b5e37b8857b2ffb388a8a75fa91e5d3e67260378dd7f584a86fe0dc691bb2b",
+    "inputs": "5c8a2d6504a54aa628af8ce0aa5e048b74fe2720fabb877dea166286d2297b78",
+    "gold": "8c69103fddb43175c6de496a3128b5c07178faa09116ee688c7e31093a09c01f",
+    "protocol": "05d7012e48d28c294835aa32c8cb5aa5614444373caadbad2c9801396f1ef24f",
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+  },
+  "role": "New independent archive and questions. Compare all 32 first answers, then answerable items and every category. Count incomplete answers as misses. Report shared-history extraction interruptions and the subset without directly affected gold records separately."
+}
