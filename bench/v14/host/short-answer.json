@@ -1,0 +1,62 @@
+{
+  "dsh": "0.2.2-rc.5",
+  "plugin": "1.1.0-rc.9",
+  "package": "dsh-mind-mem-plugin-1.1.0-rc.9.tgz",
+  "sha256": "25b16bce5d66d322acbfebf988a994bc11e921afa3351ccb3afb0b23606c8136",
+  "network": "loopback fixture only",
+  "fixture": "bench/v14/dsh/primary.json fresh-04 candidate replay and three controls",
+  "scope": "deterministic functional check, no model scoring",
+  "blockedConnections": 0,
+  "uniqueSessions": 6,
+  "turns": [
+    {
+      "name": "write-1",
+      "finalText": "收到。",
+      "streamMatches": true,
+      "persistedMatches": true
+    },
+    {
+      "name": "write-2",
+      "finalText": "收到。",
+      "streamMatches": true,
+      "persistedMatches": true
+    },
+    {
+      "name": "short",
+      "finalText": "51本",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "regular",
+      "finalText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "brief": false,
+      "references": 2
+    },
+    {
+      "name": "insufficient",
+      "finalText": "必要条件不足。每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "必要条件不足。每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "arithmetic-mismatch",
+      "finalText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 52 本。\n\n答案：52 本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 52 本。\n\n答案：52 本。",
+      "brief": true,
+      "references": 2
+    }
+  ],
+  "passed": 6
+}

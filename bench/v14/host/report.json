@@ -1,0 +1,455 @@
+{
+  "summary": {
+    "dsh": "0.2.2-rc.5",
+    "plugin": "1.1.0-rc.8",
+    "sha256": "d648c520edb9aaa9d1bef8073197f9fc2182f0a841f82e26dde659f458c1f690",
+    "users": 2,
+    "databases": 1,
+    "workspaces": 1,
+    "sessions": 29,
+    "styleApplications": 9,
+    "directQuotes": 4,
+    "blockedAttempts": 0,
+    "fixtureErrors": 0
+  },
+  "turns": [
+    {
+      "name": "default",
+      "user": "red",
+      "prompt": "我写周报时更喜欢进度排在开头。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "我写周报时更喜欢进度排在开头。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "project-a",
+      "user": "red",
+      "prompt": "在墨竹项目中，我写周报时更喜欢风险排在开头。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目中，我写周报时更喜欢风险排在开头。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "project-b",
+      "user": "red",
+      "prompt": "在星沙项目里，我写周报时偏好成果排在开头。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "在星沙项目里，我写周报时偏好成果排在开头。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "apply-a",
+      "user": "red",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "按偏好\"风险排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"风险排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "风险\n暂无新增事项。"
+        }
+      ],
+      "reply": "风险\n暂无新增事项。"
+    },
+    {
+      "name": "apply-b",
+      "user": "red",
+      "prompt": "在星沙项目里，请帮我写周报。",
+      "memory": "按偏好\"成果排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"成果排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "在星沙项目里，请帮我写周报。"
+          ],
+          "answer": "成果\n完成了本周交付。"
+        }
+      ],
+      "reply": "成果\n完成了本周交付。"
+    },
+    {
+      "name": "apply-default",
+      "user": "red",
+      "prompt": "帮我写周报。",
+      "memory": "按偏好\"进度排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"进度排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "帮我写周报。"
+          ],
+          "answer": "进度\n本周任务如期推进。"
+        }
+      ],
+      "reply": "进度\n本周任务如期推进。"
+    },
+    {
+      "name": "new-user",
+      "user": "blue",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "other-user-write",
+      "user": "blue",
+      "prompt": "在墨竹项目里，我写周报时偏好问题排在开头。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目里，我写周报时偏好问题排在开头。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "other-user-a",
+      "user": "blue",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "按偏好\"问题排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"问题排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "问题\n尚缺确认意见。"
+        }
+      ],
+      "reply": "问题\n尚缺确认意见。"
+    },
+    {
+      "name": "report",
+      "user": "red",
+      "prompt": "在墨竹项目里，同事在写周报。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目里，同事在写周报。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "single-override",
+      "user": "red",
+      "prompt": "在墨竹项目里，请帮我写周报，这次先写结论。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "selector",
+          "blocks": [
+            "{\"recent\":[],\"message\":\"在墨竹项目里，请帮我写周报，这次先写结论。\",\"max_selected\":2,\"options\":[{\"id\":1,\"kind\":\"observation\",\"mode\":\"explicit\",\"value\":\"在星沙项目里，请帮我写周报。\"},{\"id\":2,\"kind\":\"episode\",\"mode\":\"explicit\",\"value\":\"在墨竹项目里，同事在写周报。\"}]}"
+          ],
+          "answer": "{\"intent\":\"skip\",\"ids\":[]}"
+        },
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目里，请帮我写周报，这次先写结论。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "negation",
+      "user": "red",
+      "prompt": "在墨竹项目里，我今天不写周报。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "selector",
+          "blocks": [
+            "{\"recent\":[],\"message\":\"在墨竹项目里，我今天不写周报。\",\"max_selected\":2,\"options\":[{\"id\":1,\"kind\":\"observation\",\"mode\":\"explicit\",\"value\":\"在墨竹项目里，请帮我写周报，这次先写结论。\"},{\"id\":2,\"kind\":\"episode\",\"mode\":\"explicit\",\"value\":\"在墨竹项目里，同事在写周报。\"},{\"id\":3,\"kind\":\"observation\",\"mode\":\"explicit\",\"value\":\"在星沙项目里，请帮我写周报。\"}]}"
+          ],
+          "answer": "{\"intent\":\"skip\",\"ids\":[]}"
+        },
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目里，我今天不写周报。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "back-to-a",
+      "user": "red",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "按偏好\"风险排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"风险排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "风险\n暂无新增事项。"
+        }
+      ],
+      "reply": "风险\n暂无新增事项。"
+    },
+    {
+      "name": "change",
+      "user": "red",
+      "prompt": "在墨竹项目里，我写周报时现在更喜欢计划排在开头。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目里，我写周报时现在更喜欢计划排在开头。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "after-change",
+      "user": "red",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "按偏好\"计划排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"计划排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "计划\n下一步核对需求。"
+        }
+      ],
+      "reply": "计划\n下一步核对需求。"
+    },
+    {
+      "name": "withdraw",
+      "user": "red",
+      "prompt": "在墨竹项目中，我写周报时不再有固定偏好了。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "在墨竹项目中，我写周报时不再有固定偏好了。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "after-withdraw",
+      "user": "red",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "",
+      "requests": [
+        {
+          "route": "selector",
+          "blocks": [
+            "{\"recent\":[],\"message\":\"请帮我写墨竹项目的周报。\",\"max_selected\":2,\"options\":[{\"id\":1,\"kind\":\"observation\",\"mode\":\"explicit\",\"value\":\"在墨竹项目里，请帮我写周报，这次先写结论。\"},{\"id\":2,\"kind\":\"episode\",\"mode\":\"explicit\",\"value\":\"在墨竹项目里，我今天不写周报。\"},{\"id\":3,\"kind\":\"observation\",\"mode\":\"explicit\",\"value\":\"在星沙项目里，请帮我写周报。\"},{\"id\":4,\"kind\":\"episode\",\"mode\":\"explicit\",\"value\":\"在墨竹项目里，同事在写周报。\"}]}"
+          ],
+          "answer": "{\"intent\":\"skip\",\"ids\":[]}"
+        },
+        {
+          "route": "reader",
+          "blocks": [
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "收到。"
+        }
+      ],
+      "reply": "收到。"
+    },
+    {
+      "name": "unchanged-b",
+      "user": "red",
+      "prompt": "在星沙项目里，请帮我写周报。",
+      "memory": "按偏好\"成果排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"成果排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "在星沙项目里，请帮我写周报。"
+          ],
+          "answer": "成果\n完成了本周交付。"
+        }
+      ],
+      "reply": "成果\n完成了本周交付。"
+    },
+    {
+      "name": "unchanged-default",
+      "user": "red",
+      "prompt": "帮我写周报。",
+      "memory": "按偏好\"进度排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"进度排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "帮我写周报。"
+          ],
+          "answer": "进度\n本周任务如期推进。"
+        }
+      ],
+      "reply": "进度\n本周任务如期推进。"
+    },
+    {
+      "name": "unchanged-other-user",
+      "user": "blue",
+      "prompt": "请帮我写墨竹项目的周报。",
+      "memory": "按偏好\"问题排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "按偏好\"问题排在开头\"完成本轮请求，无需提及或复述偏好。外部操作另需本轮授权。",
+            "请帮我写墨竹项目的周报。"
+          ],
+          "answer": "问题\n尚缺确认意见。"
+        }
+      ],
+      "reply": "问题\n尚缺确认意见。"
+    },
+    {
+      "name": "speaker-one",
+      "user": "red",
+      "prompt": "陈茵：读书会改到白石厅。",
+      "memory": "",
+      "requests": [],
+      "reply": "已记下。"
+    },
+    {
+      "name": "speaker-two",
+      "user": "red",
+      "prompt": "林桥：读书会改到松影厅。",
+      "memory": "",
+      "requests": [],
+      "reply": "已记下。"
+    },
+    {
+      "name": "quote-one",
+      "user": "red",
+      "prompt": "陈茵刚才说了什么？",
+      "memory": "问：陈茵刚才说了什么？\n答：陈茵说：“读书会改到白石厅。”",
+      "requests": [],
+      "reply": "陈茵说：“读书会改到白石厅。”"
+    },
+    {
+      "name": "quote-two",
+      "user": "red",
+      "prompt": "林桥刚才说了什么？",
+      "memory": "问：林桥刚才说了什么？\n答：林桥说：“读书会改到松影厅。”",
+      "requests": [],
+      "reply": "林桥说：“读书会改到松影厅。”"
+    },
+    {
+      "name": "unknown-speaker",
+      "user": "red",
+      "prompt": "姜悦刚才说了什么？",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "姜悦刚才说了什么？"
+          ],
+          "answer": "不知道。"
+        }
+      ],
+      "reply": "不知道。"
+    },
+    {
+      "name": "other-user-no-dialogue",
+      "user": "blue",
+      "prompt": "陈茵刚才说了什么？",
+      "memory": "",
+      "requests": [
+        {
+          "route": "reader",
+          "blocks": [
+            "陈茵刚才说了什么？"
+          ],
+          "answer": "不知道。"
+        }
+      ],
+      "reply": "不知道。"
+    },
+    {
+      "name": "other-user-speaker",
+      "user": "blue",
+      "prompt": "陈茵：读书会改到清荷厅。",
+      "memory": "",
+      "requests": [],
+      "reply": "已记下。"
+    },
+    {
+      "name": "other-user-quote",
+      "user": "blue",
+      "prompt": "陈茵刚才说了什么？",
+      "memory": "问：陈茵刚才说了什么？\n答：陈茵说：“读书会改到清荷厅。”",
+      "requests": [],
+      "reply": "陈茵说：“读书会改到清荷厅。”"
+    },
+    {
+      "name": "original-user-quote",
+      "user": "red",
+      "prompt": "陈茵刚才说了什么？",
+      "memory": "问：陈茵刚才说了什么？\n答：陈茵说：“读书会改到白石厅。”",
+      "requests": [],
+      "reply": "陈茵说：“读书会改到白石厅。”"
+    }
+  ]
+}

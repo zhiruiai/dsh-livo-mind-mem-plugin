@@ -41,6 +41,8 @@ __pycache__/
 /bench/v14/host/*
 !/bench/v14/host/README.md
 !/bench/v14/host/report.json
+!/bench/v14/host/short-answer.json
+!/bench/v14/format-sensitivity.mjs
 !/bench/v14/host/verify.mjs
 !/bench/v14/perltqa/
 /bench/v14/perltqa/*

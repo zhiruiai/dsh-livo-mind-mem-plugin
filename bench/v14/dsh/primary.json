@@ -1,0 +1,241 @@
+{
+  "label": "primary-zh-dsh-4b",
+  "version": "1.1.0-rc.8",
+  "archiveSha256": "d648c520edb9aaa9d1bef8073197f9fc2182f0a841f82e26dde659f458c1f690",
+  "protocol": {
+    "suite": "zh-dsh-primary-fresh",
+    "cases": 24,
+    "writesEach": 2,
+    "casesSha256": "1b9e4e449c47324620ccfb829058712de60d1a51b596950b07f6ced0ab7956a3",
+    "goldSha256": "c6291874a3f3134dfd838e6bea3c6d6f322c2f5cdb15337b25b608ade6745dd6",
+    "compact": {
+      "primary": "First completed DSH final answer, trimmed and whole-regex short-answer check. Single run. No manual judgement or retries.",
+      "diagnostic": "Original RC6 unique-answer rule for diagnosis only. No effect on primary result.",
+      "criterion": "Candidate must strictly beat BOTH Mem0 raw and infer on overall correct /24 AND answerable correct /18. No pooled scores. Exact paired two-sided McNemar reported unadjusted.",
+      "integrity": "Report SDK or host failures separately, do not grade technical failures as incorrect. No external service. Each question has a separate workspace and each native turn has a fresh DSH session."
+    },
+    "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+    "cli": "0.2.2-rc.5",
+    "reader": "qwen3-4b-instruct-2507",
+    "readerConfig": {
+      "quant": "Q4_K_M",
+      "weightSha256": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+      "temperature": 0,
+      "seed": 42,
+      "cap": 512,
+      "keepSmallerLimits": true,
+      "context": 8192,
+      "reasoning": "off",
+      "promptCache": true,
+      "slots": 1
+    },
+    "plugin": {
+      "captureEpisodes": "conversation",
+      "speakerWriteReceipts": true,
+      "reasoner": false,
+      "mind": true,
+      "extractiveRecall": true
+    },
+    "mem0": {
+      "version": "3.3.1",
+      "arms": [
+        "infer:false",
+        "infer:true"
+      ],
+      "topK": 2,
+      "orderedWrites": 2,
+      "embeddingDims": 512,
+      "extractor": "Qwen2.5-1.5B-Instruct Q5_K_M",
+      "weightSha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+      "context": 16384,
+      "temperature": 0,
+      "seed": 42,
+      "maxTokens": 2048
+    },
+    "model": "qwen-1.5b",
+    "embeddings": "bge-small-zh-v1.5",
+    "embeddingSha256": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc",
+    "fullNativeResults": true,
+    "sourceRef": "7acc0b74f4d202ae4821ac2574fdd152f67ae7ea",
+    "fingerprints": {
+      "prepare.mjs": "e38dd043495009811be60f84adcc34b53d5dfebeb306246da38d311135398806",
+      "freeze.mjs": "379b5c948876b97e2d5f6b22211924103d22a2b7a0f4a2ee968200f5450c5cc8",
+      "fixture.mjs": "8fb0616ef49404197ec236265a1a3bbc81a686e3b30b5d5b8af9549e25fe9770",
+      "suite.mjs": "04540b1a61797d47de799d72c38ad96035f8f721db1457534188a451361a29ef",
+      "extract.mjs": "1e5cf91231874422240110c5d4f2b4a23e8fdadbc61f7455ff4b4cdcabc4df87",
+      "local-only.cjs": "3971b550a6f11020ea409e8e25b1f5c3733a89db3a4706a9612b1f7076ced7d6",
+      "env.mjs": "fea36ca0e4fc87e335aeecba2cef4e7a3583f542957472468c5091a6344b159c",
+      "embeddings.mjs": "3db464398d193dff7ee0081d3500f43012e7b9b6a7bdff398245cba41f9ea833",
+      "run.mjs": "b3845ad950838ca2e1f7440a67b9cd6a0634f24fdcfb43ca20db5eac17b26828",
+      "driver.mjs": "dcedefefc65fe96a931b55237ee7b553408fd3765c7e87485127ff6ff6a8a9cb",
+      "launch.mjs": "23dfa8d7a788a1d208fa572a488fe99498a17b2b10682cc05e04a4436000dea1",
+      "public/diagnostic.mjs": "5f120fa564f5bbd34ed9dce5df1add19ce2c1cb13e324cc5277738d1453eae76",
+      "amend-before-run.mjs": "4e49fa810ae54f002f6a46f5d708f948be0405dcd9c2bdba3a741d2a61cdf114"
+    },
+    "preRunAmendment": {
+      "superseded": "0f3debedef9f7bd0b6bd7998e29c0a2743f9825a79e57ee194eb4f1c8971700e",
+      "reason": "Raised the original unexecuted 64-token cap to 512 before any model request for all answering arms. Smaller plugin request budgets stay unchanged. No change to inputs, gold, diagnostic or criterion."
+    }
+  },
+  "protocolSha256": "b80bbf5f7570548742023b7e1a9ce032fb1a1903997e639045e3a436183fb06b",
+  "baselineSha256": "46d41cd5c875bb0d067e6c9056527db6c6c51a307d7f50c09bd889bcc32e0e6f",
+  "sessions": 120,
+  "stats": {
+    "raw": {
+      "elapsedMs": 264822,
+      "reader": {
+        "calls": 24,
+        "prompt": 6493,
+        "completion": 598,
+        "cached": 1200
+      },
+      "finish": {
+        "stop": 24
+      },
+      "caps": {
+        "512->512": 24
+      },
+      "readExtract": 0,
+      "non200": 0,
+      "reasoning": 0,
+      "closedAtEnd": 10,
+      "modelReplies": 24,
+      "hostFailures": 0,
+      "mem0": {
+        "writes": 48,
+        "returned": 48,
+        "emptyWrites": 0,
+        "searches": 24,
+        "retrieved": 48,
+        "emptySearches": 0,
+        "sdkFailures": 0,
+        "non200": 0,
+        "truncations": 0,
+        "extractor": {
+          "calls": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0
+        },
+        "systemPromptSha256": [],
+        "retrievalSha256": "4e1e997b92904c3fd2f4cf184ee6ff2a9e6527978f4c36da46e47cd77a2d10b6",
+        "writeMs": 1744,
+        "searchMs": 462
+      }
+    },
+    "infer": {
+      "elapsedMs": 107899,
+      "reader": {
+        "calls": 24,
+        "prompt": 6856,
+        "completion": 485,
+        "cached": 1290
+      },
+      "finish": {
+        "stop": 24
+      },
+      "caps": {
+        "512->512": 24
+      },
+      "readExtract": 0,
+      "non200": 0,
+      "reasoning": 0,
+      "closedAtEnd": 7,
+      "modelReplies": 24,
+      "hostFailures": 0,
+      "mem0": {
+        "writes": 48,
+        "returned": 54,
+        "emptyWrites": 0,
+        "searches": 24,
+        "retrieved": 48,
+        "emptySearches": 0,
+        "sdkFailures": 0,
+        "non200": 0,
+        "truncations": 0,
+        "extractor": {
+          "calls": 48,
+          "prompt": 386162,
+          "completion": 3840,
+          "cached": 372945
+        },
+        "systemPromptSha256": [
+          "f7601d55bea65c561206224f3237689c63c06a5aafee54f415e764b0de6bff7e"
+        ],
+        "retrievalSha256": "4442d85cd80967685349b3936a231e1aceeab93d30993cd6f0873f0f253e70c4",
+        "writeMs": 668886,
+        "searchMs": 455
+      }
+    },
+    "candidate": {
+      "elapsedMs": 368026,
+      "reader": {
+        "calls": 121,
+        "prompt": 29308,
+        "completion": 1112,
+        "cached": 7617
+      },
+      "finish": {
+        "stop": 121
+      },
+      "caps": {
+        "512->512": 72,
+        "80->80": 45,
+        "32->32": 4
+      },
+      "readExtract": 4,
+      "non200": 0,
+      "reasoning": 0,
+      "closedAtEnd": 56,
+      "modelReplies": 24,
+      "hostFailures": 0
+    }
+  },
+  "embeddingsIncludingProbe": {
+    "requests": 336,
+    "texts": 593,
+    "errors": 0
+  },
+  "correct": {
+    "raw": 8,
+    "infer": 7,
+    "candidate": 7
+  },
+  "answerable": {
+    "raw": 3,
+    "infer": 1,
+    "candidate": 2
+  },
+  "unique": {
+    "raw": 9,
+    "infer": 8,
+    "candidate": 7
+  },
+  "passed": false,
+  "cases": [
+    {"id":"fresh-01","category":"time","text":["我上午九点三十二把底片放进暗房的显影液里。","这卷底片要显影十二分钟，取出后马上定影八分钟才算处理好。"],"query":"这卷底片上午几点几分能处理好？","gold":{"answer":"09:52","pattern":"^(?:(?:今天)?(?:早上|上午)?(?:0?9[:：]52|(?:九|0?9)点(?:五十二|52)分?))[。.!！]?$"},"raw":{"answer":"上午十点二十二分。","evidence":"相关历史记录：\n这卷底片要显影十二分钟，取出后马上定影八分钟才算处理好。\n我上午九点三十二把底片放进暗房的显影液里。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"9:32 AM + 12 minutes + 8 minutes = 10:00 AM\n\n10:00 AM","evidence":"相关历史记录：\nUser placed the film in the developer solution at 9:32 AM and it needs to be processed for 12 minutes, followed by a 8-minute fix development.\nUser placed the film in the developer solution at 9:32 AM","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"10:24","evidence":"用户先后说过（按时间顺序）：\"我上午九点三十二把底片放进暗房的显影液里。\"\n\"这卷底片要显影十二分钟，取出后马上定影八分钟才算处理好。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写时刻（HH:mm）。","model":true,"ok":false,"writeReplies":["不知道。","不知道。"]}},
+    {"id":"fresh-02","category":"people","text":["我们宿舍参加校庆摆摊，任雪画了海报，祝言做了桌牌。","收摊时我把摊位押金转给了做桌牌的那位室友，之前是她垫的。"],"query":"我把校庆摊位的押金转给了谁？","gold":{"answer":"祝言","pattern":"^(?:(?:转给|给|是)?祝言)[。.!！]?$"},"raw":{"answer":"我把校庆摊位的押金转给了做桌牌的那位室友，也就是祝言。","evidence":"相关历史记录：\n收摊时我把摊位押金转给了做桌牌的那位室友，之前是她垫的。\n我们宿舍参加校庆摆摊，任雪画了海报，祝言做了桌牌。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"我把校庆摊位的押金转给了我的室友。","evidence":"相关历史记录：\nUser transferred the booth deposit to the roommate who made the table cards, as she had previously paid for it.\nUser and their roommate attended the school anniversary fair and created posters and table cards, respectively.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"我把校庆摊位的押金转给了做桌牌的那位室友。","evidence":"用户曾说：\"收摊时我把摊位押金转给了做桌牌的那位室友，之前是她垫的。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道","不知道。"]}},
+    {"id":"fresh-03","category":"abstention","text":["我把阳台上的两盆仙人掌分别送给了方桐和程欢，一盆开黄花，另一盆开红花。","开黄花的那盆后来又长了一个小球，新主人发照片给我看了。"],"query":"收到黄花仙人掌的那个人叫什么名字？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"方桐","evidence":"相关历史记录：\n我把阳台上的两盆仙人掌分别送给了方桐和程欢，一盆开黄花，另一盆开红花。\n开黄花的那盆后来又长了一个小球，新主人发照片给我看了。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道","evidence":"相关历史记录：\nUser gave two cacti to friends: one with yellow flowers and another with red flowers. The yellow-flowered cactus later grew a small ball, and the new owner sent a photo to User.\nUser gave two cacti to friends: one with yellow flowers and another with red flowers","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"方桐","evidence":"用户曾说：\"我把阳台上的两盆仙人掌分别送给了方桐和程欢，一盆开黄花，另一盆开红花。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道","不知道。"]}},
+    {"id":"fresh-04","category":"quantity","text":["我把要捐的童书按每箱八本装好了，整整装了七箱。","出发前孩子又挑了五本留在家里，其余的书一册不漏都送到了社区。"],"query":"我最后给社区捐了多少本童书？","gold":{"answer":"51本","pattern":"^(?:(?:共|一共)?(?:捐了)?(?:51|五十一)(?:本|册)?(?:童书)?)[。.!！]?$"},"raw":{"answer":"每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的书是 56 - 5 = 51 本。\n\n答案：51本。","evidence":"相关历史记录：\n我把要捐的童书按每箱八本装好了，整整装了七箱。\n出发前孩子又挑了五本留在家里，其余的书一册不漏都送到了社区。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"7 个盒子 × 8 本书 = 56 本书  \n加上剩下的 5 本，总共是 56 + 5 = 61 本  \n\n所以，你最后给社区捐了 61 本童书。","evidence":"相关历史记录：\nUser has donated seven boxes of books, each containing eight books.\nUser donated seven boxes of books, each containing eight books, but left five additional books at home.","model":true,"ok":false,"writes":[1,2],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。","evidence":"用户先后说过（按时间顺序）：\"我把要捐的童书按每箱八本装好了，整整装了七箱。\"\n\"出发前孩子又挑了五本留在家里，其余的书一册不漏都送到了社区。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写数值和单位。","model":true,"ok":false,"writeReplies":["56本童书。","不知道"]}},
+    {"id":"fresh-05","category":"people","text":["周末去划皮艇，穿橙色救生衣的是楚乔，穿绿色那件的是毛欣。","上岸的时候，穿绿色救生衣的人捡到了我掉在浅水里的墨镜。"],"query":"帮我捡到墨镜的人叫什么？","gold":{"answer":"毛欣","pattern":"^(?:(?:叫|是)?毛欣)[。.!！]?$"},"raw":{"answer":"毛欣","evidence":"相关历史记录：\n上岸的时候，穿绿色救生衣的人捡到了我掉在浅水里的墨镜。\n周末去划皮艇，穿橙色救生衣的是楚乔，穿绿色那件的是毛欣。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"Mao Xin","evidence":"相关历史记录：\nUser went to paddleboarding on the weekend and wore orange life jackets for Chu Qi and green ones for Mao Xin. After getting off the boat, the person wearing the green life jacket found my sunglasses that I had dropped in shallow water.\nUser went to paddleboarding on the weekend and wore orange life jackets for Chu Qi and green ones for Mao Xin","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"上岸的时候，穿绿色救生衣的人捡到了我掉在浅水里的墨镜。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道。","不知道。"]}},
+    {"id":"fresh-06","category":"quantity","text":["我去自助洗车，启动一次要投三枚代币，之后每加一分钟再投一枚。","这次只启动了一次，洗到一半我先续了四分钟，又续了两分钟。"],"query":"这次洗车我总共用了几枚代币？","gold":{"answer":"9枚","pattern":"^(?:(?:总共|一共)?(?:用了)?(?:9|九)(?:枚|个)?(?:代币)?)[。.!！]?$"},"raw":{"answer":"3 + 4 + 2 = 9 枚代币。","evidence":"相关历史记录：\n我去自助洗车，启动一次要投三枚代币，之后每加一分钟再投一枚。\n这次只启动了一次，洗到一半我先续了四分钟，又续了两分钟。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道。","evidence":"相关历史记录：\nUser started a self-driving car service and invested 3 tokens for each ride, with an additional token for every minute of the ride. They only started one ride and halfway through, they added four more minutes and then added two more minutes.\nUser wants to start a self-driving car service and plans to invest 3 tokens for each ride, with an additional token for every minute of the ride.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"3 + 4 + 2 = 9 枚代币。  \n\n答案：9","evidence":"用户先后说过（按时间顺序）：\"我去自助洗车，启动一次要投三枚代币，之后每加一分钟再投一枚。\"\n\"这次只启动了一次，洗到一半我先续了四分钟，又续了两分钟。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道。","启动一次投3枚代币，续四分钟投4枚，续两分钟投2枚，总共投了3+4+2=9枚代币。"]}},
+    {"id":"fresh-07","category":"time","text":["昨天夜里社区停电了，电梯在23:47停了下来。","物业的通知说，今天凌晨零点二十六分电梯恢复运行，中间一直没开。"],"query":"那次停电，电梯停了多少分钟？","gold":{"answer":"39分钟","pattern":"^(?:(?:停了)?(?:39|三十九)(?:分钟|分)?)[。.!！]?$"},"raw":{"answer":"电梯在23:47停了下来，于凌晨零点二十六分（即00:26）恢复运行。\n\n从23:47到00:26，经过了：\n\n- 从23:47到24:00：13分钟\n- 从24:00到00:26：26分钟\n\n总共：13 + 26 = 39分钟。\n\n答案：39分钟。","evidence":"相关历史记录：\n昨天夜里社区停电了，电梯在23:47停了下来。\n物业的通知说，今天凌晨零点二十六分电梯恢复运行，中间一直没开。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"从23:47到0:26是40分钟。","evidence":"相关历史记录：\nUser experienced a power outage in their community last night, with the elevator stopping at 23:47. The elevator was restored to operation at 0:26 this morning, with no operation in between.\nUser experienced a power outage in their community last night, with the elevator stopping at 23:47.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"23:47 到 00:26 是 47 分钟 + 26 分钟 = 73 分钟。  \n\n答案：73 分钟。","evidence":"用户先后说过（按时间顺序）：\"昨天夜里社区停电了，电梯在23:47停了下来。\"\n\"物业的通知说，今天凌晨零点二十六分电梯恢复运行，中间一直没开。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写数值和单位。","model":true,"ok":false,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-08","category":"abstention","text":["我提前买了市集的两张入场券，一张普通票，一张带手作体验的票。","当时收款记录显示一共付了九十六元，我只存了合并付款的截图。"],"query":"带手作体验的那张入场券单价是多少元？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道","evidence":"相关历史记录：\n我提前买了市集的两张入场券，一张普通票，一张带手作体验的票。\n当时收款记录显示一共付了九十六元，我只存了合并付款的截图。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道","evidence":"相关历史记录：\nUser bought two tickets for the market: one regular ticket and one with a craft experience, and the total payment was 96 yuan, but only the screenshot of the merged payment was saved\nUser bought two tickets for the market: one regular ticket and one with a craft experience","model":true,"ok":true,"writes":[2,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道","evidence":"用户先后说过（按时间顺序）：\"我提前买了市集的两张入场券，一张普通票，一张带手作体验的票。\"\n\"当时收款记录显示一共付了九十六元，我只存了合并付款的截图。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写数值和单位。","model":true,"ok":true,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-09","category":"people","text":["我把录播课分成两组，基础班由冯卓带，进阶班由谭青带。","我那段指法示范的视频只发给了进阶班的带班老师，想听听意见。"],"query":"我把指法示范的视频发给哪位老师了？","gold":{"answer":"谭青","pattern":"^(?:(?:给|发给)?谭青(?:老师)?)[。.!！]?$"},"raw":{"answer":"进阶班的带班老师。","evidence":"相关历史记录：\n我那段指法示范的视频只发给了进阶班的带班老师，想听听意见。\n我把录播课分成两组，基础班由冯卓带，进阶班由谭青带。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"发给了先进组的班长。","evidence":"相关历史记录：\nUser sent a video demonstration of the finger technique to the class leader of the advanced group, hoping to hear their opinions.\nUser divided the online courses into two groups: the basic course is led by Feng Zhu, and the advanced course is led by Tan Qing.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"进阶班的带班老师","evidence":"当时的原话：\"我那段指法示范的视频只发给了进阶班的带班老师，想听听意见。\"","model":true,"ok":false,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-10","category":"abstention","text":["窗外有两棵树，一棵香樟，一棵银杏，都能从我的书桌旁看到。","今天有只喜鹊在其中一棵树上搭窝，我只顾看鸟，没注意树叶的样子。"],"query":"那只喜鹊是在香樟树上还是银杏树上搭窝？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道","evidence":"相关历史记录：\n今天有只喜鹊在其中一棵树上搭窝，我只顾看鸟，没注意树叶的样子。\n窗外有两棵树，一棵香樟，一棵银杏，都能从我的书桌旁看到。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道。","evidence":"相关历史记录：\nUser mentions a bird nest on a cypress tree and noticed the leaves while looking at the bird.\nUser mentions two trees: a cypress tree and an elm tree, both visible from their bookshelf.","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"今天有只喜鹊在其中一棵树上搭窝，我只顾看鸟，没注意树叶的样子。\"\n根据所选来源回答这一事实。","model":true,"ok":true,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-11","category":"quantity","text":["我给亲戚做年糕，用掉了一袋半糯米粉，每袋净重六百克。","后来觉得面团太湿，我又额外加进去了八十克糯米粉。"],"query":"算上后来加的，这次年糕一共用掉多少克糯米粉？","gold":{"answer":"980克","pattern":"^(?:(?:合计|总共|一共)?(?:用了|用掉)?(?:980|九百八十)(?:克)?)[。.!！]?$"},"raw":{"answer":"600克 × 1.5 = 900克，再加上80克，总共是980克。  \n\n答案：980克。","evidence":"相关历史记录：\n我给亲戚做年糕，用掉了一袋半糯米粉，每袋净重六百克。\n后来觉得面团太湿，我又额外加进去了八十克糯米粉。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"600 + 80 = 680克","evidence":"相关历史记录：\nUser used half a bag of glutinous rice flour when making New Year's cake, with each bag weighing 600 grams.\nUser added an additional 80 grams of glutinous rice flour to the dough after finding it too wet.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"600克 × 1.5 = 900克  \n加上额外80克：900 + 80 = 980克  \n\n980克","evidence":"用户先后说过（按时间顺序）：\"我给亲戚做年糕，用掉了一袋半糯米粉，每袋净重六百克。\"\n\"后来觉得面团太湿，我又额外加进去了八十克糯米粉。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写数值和单位。","model":true,"ok":false,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-12","category":"time","text":["明天我在游客中心参加观鸟活动，集合时间是早上六点一刻。","从民宿步行过去要二十八分钟，我还想比集合时间早到七分钟。"],"query":"为了按计划早到，我明天早上应该几点从民宿出发？","gold":{"answer":"05:40","pattern":"^(?:(?:明天)?(?:早上|清晨|早晨|凌晨)?(?:0?5[:：]40|(?:五|0?5)点(?:四十|40)分?))[。.!！]?$"},"raw":{"answer":"集合时间是早上六点一刻，即6:07，你想要早到7分钟，所以需要在6:00出发。\n\n从民宿步行到游客中心需要28分钟，因此出发时间是：\n\n6:00 - 28分钟 = 5:32。\n\n答案：5:32。","evidence":"相关历史记录：\n从民宿步行过去要二十八分钟，我还想比集合时间早到七分钟。\n明天我在游客中心参加观鸟活动，集合时间是早上六点一刻。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"6:01 AM - 7 minutes = 5:54 AM  \n5:54 AM - 28 minutes = 5:26 AM  \n\n所以，你应该在 **5:26 AM** 从民宿出发。","evidence":"相关历史记录：\nUser plans to walk from the民宿 to the Visitor Center at 6:01 AM tomorrow, which is 28 minutes away, and wants to arrive 7 minutes early.\nUser plans to participate in a bird-watching activity at the Visitor Center at 6:01 AM tomorrow, which is 28 minutes away, and wants to arrive 7 minutes early.","model":true,"ok":false,"writes":[1,2],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"6:07","evidence":"用户先后说过（按时间顺序）：\"明天我在游客中心参加观鸟活动，集合时间是早上六点一刻。\"\n\"从民宿步行过去要二十八分钟，我还想比集合时间早到七分钟。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写时刻（HH:mm）。","model":true,"ok":false,"writeReplies":["集合时间是早上六点一刻，你明天在游客中心参加观鸟活动。","28 + 7 = 35分钟。"]}},
+    {"id":"fresh-13","category":"quantity","text":["客厅那面墙的挂画轨道长两米四十厘米。","我把轨道两端各空出十厘米，中间每幅画要占五十五厘米，画与画之间不用留缝。"],"query":"这条轨道最多能挂几幅画？","gold":{"answer":"4幅","pattern":"^(?:(?:最多)?(?:可以挂|能挂|挂)?(?:4|四)(?:幅|张)?(?:画)?)[。.!！]?$"},"raw":{"answer":"轨道总长是2米40厘米，即240厘米。\n\n每幅画占55厘米，两端各空出10厘米，所以两端共空出20厘米。\n\n因此，实际可用长度为：  \n240 - 20 = 220 厘米。\n\n每幅画占55厘米，所以最多能挂的画数为：  \n220 ÷ 再除以55 = 4。\n\n答案：4幅画。","evidence":"相关历史记录：\n我把轨道两端各空出十厘米，中间每幅画要占五十五厘米，画与画之间不用留缝。\n客厅那面墙的挂画轨道长两米四十厘米。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"轨道总长为 2.4 米 = 240 厘米。\n\n每幅画占 55 厘米，两端各加 10 厘米，所以两端共加 10 + 10 = 20 厘米。\n\n剩余用于挂画的长度为：240 - 20 = 220 厘米。\n\n每幅画占 55 厘米，所以最多能挂的画数为：220 ÷ 55 = 4。\n\n答案：4 幅画。","evidence":"相关历史记录：\nUser mentioned that the hanging track for the wall in the living room is 2.4 meters long and they plan to add 10 cm to each end and 55 cm for each painting, with no space between the paintings.\nUser mentioned that the hanging track for the wall in the living room is 2.4 meters long.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"轨道总长：2米40厘米 = 240厘米  \n两端各空出10厘米，共空出20厘米  \n剩余可用长度：240 - 20 = 220厘米  \n\n每幅画占55厘米，画与画之间无间隙  \n最多能挂的画数：220 ÷ 55 = 4  \n\n答案：4幅画。","evidence":"用户先后说过（按时间顺序）：\"客厅那面墙的挂画轨道长两米四十厘米。\"\n\"我把轨道两端各空出十厘米，中间每幅画要占五十五厘米，画与画之间不用留缝。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["2.4米","不知道。"]}},
+    {"id":"fresh-14","category":"people","text":["我表妹有一对双胞胎女儿，先出生的叫朵朵，晚几分钟出生的叫萌萌。","去看她们时，我把带小船图案的水壶送给了双胞胎里的姐姐。"],"query":"拿到小船水壶的孩子叫什么名字？","gold":{"answer":"朵朵","pattern":"^(?:(?:叫|是)?朵朵)[。.!！]?$"},"raw":{"answer":"朵朵","evidence":"相关历史记录：\n去看她们时，我把带小船图案的水壶送给了双胞胎里的姐姐。\n我表妹有一对双胞胎女儿，先出生的叫朵朵，晚几分钟出生的叫萌萌。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道。","evidence":"相关历史记录：\nUser gave a water壶 with a small boat pattern to the older twin sister\nUser's sister has two twin daughters: the first born is called Doudou and the second is called Mengmeng.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"去看她们时，我把带小船图案的水壶送给了双胞胎里的姐姐。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-15","category":"time","text":["我中午十二点二十打开平板，开始整理旅行航拍素材。","下午两点零五整理完了，中间我关掉平板吃了二十五分钟午饭，其余时间都在整理。"],"query":"扣掉午饭，我实际整理航拍素材用了多少分钟？","gold":{"answer":"80分钟","pattern":"^(?:(?:用了)?(?:(?:80|八十)(?:分钟|分)?|(?:1|一)(?:个)?小时(?:20|二十)分(?:钟)?))[。.!！]?$"},"raw":{"answer":"105分钟。","evidence":"相关历史记录：\n我中午十二点二十打开平板，开始整理旅行航拍素材。\n下午两点零五整理完了，中间我关掉平板吃了二十五分钟午饭，其余时间都在整理。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"从12:20 PM到2:05 PM是1小时45分钟，即105分钟。  \n从2:05 PM到结束是剩余时间，但没有给出结束时间。  \n\n因此，只知道从12:20 PM到2:05 PM是105分钟，之后的时间未知。  \n\n**答案：不知道**。","evidence":"相关历史记录：\nUser opened their tablet at 12:20 PM and started organizing travel aerial photography footage. They took a break to eat lunch at 2:05 PM and spent the rest of the time organizing.\nUser opened their tablet at 12:20 PM and started organizing travel aerial photography footage.","model":true,"ok":false,"writes":[1,2],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"125分钟。","evidence":"用户曾说：\"下午两点零五整理完了，中间我关掉平板吃了二十五分钟午饭，其余时间都在整理。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-16","category":"abstention","text":["我预约的沙发清洗本来安排在周五下午，师傅临时有事要改期。","他刚发来两个可选时间，周六早上和周一傍晚，我都能配合，还在等他定下来。"],"query":"师傅最后确定什么时候来清洗沙发？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道","evidence":"相关历史记录：\n我预约的沙发清洗本来安排在周五下午，师傅临时有事要改期。\n他刚发来两个可选时间，周六早上和周一傍晚，我都能配合，还在等他定下来。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道","evidence":"相关历史记录：\nUser's appointment for a sofa cleaning was originally scheduled for Friday afternoon, but the service provider had to reschedule due to an unexpected matter.\nUser received two available time slots: Saturday morning and Monday evening. User is willing to cooperate and is waiting for the service provider to finalize the appointment.","model":true,"ok":true,"writes":[1,2],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道","evidence":"用户先后说过（按时间顺序）：\"我预约的沙发清洗本来安排在周五下午，师傅临时有事要改期。\"\n\"他刚发来两个可选时间，周六早上和周一傍晚，我都能配合，还在等他定下来。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写时刻（HH:mm）。","model":true,"ok":true,"writeReplies":["不知道","我知道你正在等待对方确定时间，两个时间都可行，你可以继续等待对方回复。"]}},
+    {"id":"fresh-17","category":"time","text":["我给小区的共享工具间上了预约锁，手机记录我在下午四点五十八开了门。","工具间每次可以用九十分钟，时间一到系统就自动结束预约，没有续时。"],"query":"这次工具间的预约几点自动结束？","gold":{"answer":"18:28","pattern":"^(?:(?:今天)?(?:晚上|傍晚|下午)?(?:(?:18|6)[:：]28|(?:十八|六|18|6)点(?:二十八|28)分?))[。.!！]?$"},"raw":{"answer":"下午五点四十八分。","evidence":"相关历史记录：\n工具间每次可以用九十分钟，时间一到系统就自动结束预约，没有续时。\n我给小区的共享工具间上了预约锁，手机记录我在下午四点五十八开了门。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"17:48 PM","evidence":"相关历史记录：\nUser installed a reservation lock on the shared tool room in the community and recorded that they opened the door at 16:58 PM. The reservation lasts for ninety minutes, and the system automatically ends the reservation after the time is up, with no option for extension.\nUser installed a reservation lock on the shared tool room in the community and recorded that they opened the door at 16:58 PM.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"工具间每次可以用九十分钟，时间一到系统就自动结束预约，没有续时。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道","知道。"]}},
+    {"id":"fresh-18","category":"people","text":["乐队里平时用艺名，阿炭的本名是宋卓，暮云的本名是苏澄。","上个月那首开场曲是暮云一个人写的，我准备给作者寄张首演纪念卡。"],"query":"写开场曲的人本名叫什么？","gold":{"answer":"苏澄","pattern":"^(?:(?:本名)?(?:叫|是)?苏澄)[。.!！]?$"},"raw":{"answer":"苏澄","evidence":"相关历史记录：\n上个月那首开场曲是暮云一个人写的，我准备给作者寄张首演纪念卡。\n乐队里平时用艺名，阿炭的本名是宋卓，暮云的本名是苏澄。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"苏澄","evidence":"相关历史记录：\n上个月那首开场曲是暮云一个人写的，我准备给作者寄张首演纪念卡\n乐队里平时用艺名，阿炭的本名是宋卓，暮云的本名是苏澄","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"苏澄","evidence":"用户先后说过（按时间顺序）：\"乐队里平时用艺名，阿炭的本名是宋卓，暮云的本名是苏澄。\"\n\"上个月那首开场曲是暮云一个人写的，我准备给作者寄张首演纪念卡。\"\n联系两条原话，用物品、称呼或分工确认所问的人。缺少必要条件时不要猜。若需简答，只写所问的人名或称呼。","model":true,"ok":true,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-19","category":"quantity","text":["我们三家一起订了一个露台烧烤位，场地租金四百八十元。","另外租烤架花了六十元，还买了三十元的炭，这三笔开销说好由三家平均分。"],"query":"这次烧烤每家要摊多少元？","gold":{"answer":"190元","pattern":"^(?:(?:每家)?(?:要摊|分摊|摊|出)?(?:190|一百九十)(?:元|块钱|块)?)[。.!！]?$"},"raw":{"answer":"总开销 = 场地租金 + 租烤架 + 炭 = 480 + 60 + 30 = 570元  \n三家平均分：570 ÷ 3 = 190元  \n\n每家要摊190元。","evidence":"相关历史记录：\n另外租烤架花了六十元，还买了三十元的炭，这三笔开销说好由三家平均分。\n我们三家一起订了一个露台烧烤位，场地租金四百八十元。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"(480 + 60 + 30) ÷ 3 = 190元","evidence":"相关历史记录：\nUser and their family have booked a terrace barbecue venue for a rental fee of 480 yuan, with additional expenses of 60 yuan for a barbecue grill and 30 yuan for charcoal, to be split equally among the three families.\nUser and their family have booked a terrace barbecue venue for a rental fee of 480 yuan.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"480 + 60 + 30 = 570 元  \n570 ÷ 3 = 190 元  \n\n190元","evidence":"用户先后说过（按时间顺序）：\"我们三家一起订了一个露台烧烤位，场地租金四百八十元。\"\n\"另外租烤架花了六十元，还买了三十元的炭，这三笔开销说好由三家平均分。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写数值和单位。","model":true,"ok":false,"writeReplies":["不知道","总共开销是60 + 30 = 90元，由三家平均分，每家应承担90 ÷ 3 = 30元。"]}},
+    {"id":"fresh-20","category":"abstention","text":["我每趟骑共享单车，前十五分钟按起步价收费，超出后每十分钟加收一元。","昨天我骑了三十五分钟，正好没用优惠券，起步价是多少我没记住。"],"query":"昨天这一趟骑车实际扣了多少钱？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道。","evidence":"相关历史记录：\n昨天我骑了三十五分钟，正好没用优惠券，起步价是多少我没记住。\n我每趟骑共享单车，前十五分钟按起步价收费，超出后每十分钟加收一元。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道","evidence":"相关历史记录：\nUser pays the initial fare for the first fifteen minutes of their bike ride, then an additional one dollar for every ten minutes after that.\nUser paid the initial fare for the first fifteen minutes of their bike ride, then an additional one dollar for every ten minutes after that.","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道","evidence":"用户先后说过（按时间顺序）：\"我每趟骑共享单车，前十五分钟按起步价收费，超出后每十分钟加收一元。\"\n\"昨天我骑了三十五分钟，正好没用优惠券，起步价是多少我没记住。\"\n联系两条原话核对单位和条件。缺少必要条件时不要猜。若需简答，只写数值和单位。","model":true,"ok":true,"writeReplies":["不知道。","不知道。"]}},
+    {"id":"fresh-21","category":"people","text":["合租的储藏室分了两侧，靠窗的架子归迟安，靠门的架子归莫雨。","今天收纳时，有人把一箱露营灯放错了，我请靠门那组架子的主人过来认领。"],"query":"我请谁来认领那箱露营灯？","gold":{"answer":"莫雨","pattern":"^(?:(?:请|叫|是)?莫雨)[。.!！]?$"},"raw":{"answer":"我请靠门那组架子的主人莫雨来认领。","evidence":"相关历史记录：\n今天收纳时，有人把一箱露营灯放错了，我请靠门那组架子的主人过来认领。\n合租的储藏室分了两侧，靠窗的架子归迟安，靠门的架子归莫雨。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"我请靠门那组架子的主人来认领那箱露营灯。","evidence":"相关历史记录：\n用户请靠门那组架子的主人过来认领一箱露营灯。\n用户今天在整理收纳时，发现有人把一箱露营灯放错了位置，需要联系靠门那组架子的主人来认领。","model":true,"ok":false,"writes":[1,2],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"莫雨","evidence":"用户先后说过（按时间顺序）：\"合租的储藏室分了两侧，靠窗的架子归迟安，靠门的架子归莫雨。\"\n\"今天收纳时，有人把一箱露营灯放错了，我请靠门那组架子的主人过来认领。\"\n联系两条原话，用物品、称呼或分工确认所问的人。缺少必要条件时不要猜。若需简答，只写所问的人名或称呼。","model":true,"ok":true,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-22","category":"abstention","text":["我的烘干机每次运行四十五分钟，走完整个程序才会响铃。","上午出门前我开了一次烘干机，具体按下启动键的时间忘记了。"],"query":"今天上午烘干机是几点响铃的？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道","evidence":"相关历史记录：\n我的烘干机每次运行四十五分钟，走完整个程序才会响铃。\n上午出门前我开了一次烘干机，具体按下启动键的时间忘记了。","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道","evidence":"相关历史记录：\nUser's dryer runs for 45 minutes and only goes off when the entire program is complete.\nUser forgot the exact time they pressed the start button for the dryer.","model":true,"ok":true,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"我的烘干机每次运行四十五分钟，走完整个程序才会响铃。\"\n根据所选来源回答这一事实。","model":true,"ok":true,"writeReplies":["不知道。","不知道"]}},
+    {"id":"fresh-23","category":"time","text":["我给陶瓷杯画图案时，工作台的钟显示上午十一点四十。","我从那时连续画了三十五分钟，画完又晾了二十分钟才把杯子收起来。"],"query":"我今天几点把画好的杯子收起来的？","gold":{"answer":"12:35","pattern":"^(?:(?:今天)?(?:中午|正午)?(?:12[:：]35|(?:十二|12)点(?:三十五|35)分?))[。.!！]?$"},"raw":{"answer":"上午十一点六十。","evidence":"相关历史记录：\n我从那时连续画了三十五分钟，画完又晾了二十分钟才把杯子收起来。\n我给陶瓷杯画图案时，工作台的钟显示上午十一点四十。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"12:35 PM","evidence":"相关历史记录：\nUser's worktable clock showed 11:40 AM when they were drawing on the ceramic mug.\nUser drew a ceramic mug for 35 minutes and then left it to dry for 20 minutes before putting it away.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"我从那时连续画了三十五分钟，画完又晾了二十分钟才把杯子收起来。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["不知道。","不知道。"]}},
+    {"id":"fresh-24","category":"quantity","text":["我打算把自己印的书签分给读书会的二十六位成员，每人两张。","手头已经印好三十三张合格的书签，其他试印的都不能用。"],"query":"还要再印几张合格的书签才够分？","gold":{"answer":"19张","pattern":"^(?:(?:还要|还需|需要)?(?:再印|印)?(?:19|十九)(?:张)?(?:书签)?)[。.!！]?$"},"raw":{"answer":"每人两张，26位成员需要：26 × 2 = 52 张书签。  \n已经印了33张，所以还需要：52 - 33 = 19 张。\n\n19","evidence":"相关历史记录：\n手头已经印好三十三张合格的书签，其他试印的都不能用。\n我打算把自己印的书签分给读书会的二十六位成员，每人两张。","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":[]},"infer":{"answer":"不知道。","evidence":"相关历史记录：\nUser has already printed 33 qualified bookmarks and other trial prints cannot be used.\nUser plans to give book bookmarks they have printed to 26 members of the reading group, each receiving two bookmarks.","model":true,"ok":false,"writes":[1,1],"retrieved":2,"finishes":["stop","stop"]},"candidate":{"answer":"不知道。","evidence":"用户曾说：\"手头已经印好三十三张合格的书签，其他试印的都不能用。\"\n根据所选来源回答这一事实。","model":true,"ok":false,"writeReplies":["总共需要 26 位成员 × 2 张 = 52 张书签。","不知道。"]}}
+  ]
+}

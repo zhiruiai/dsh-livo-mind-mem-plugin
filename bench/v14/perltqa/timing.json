@@ -1,0 +1,58 @@
+{
+  "scope": "Separate development microbenchmark, not full-suite timings or DSH answer generation.",
+  "sample": "First four public PerLTQA profiles in mixed order. For each profile, 48 questions at floor(i*N/48) for i=0..47.",
+  "method": "In-memory stores. Alternate the two readers on each question. Repeat the same questions against warm stores. One local BGE service. No response replay.",
+  "metric": "Wall-clock milliseconds per selectMemory plus responseContext. Includes any embedding calls. Local load may vary. No Mem0 timing in this run.",
+  "fields": {
+    "calls": "embedding HTTP requests",
+    "items": "texts submitted for embedding",
+    "bytes": "request body bytes",
+    "maxBatch": "largest embedding batch in texts"
+  },
+  "baseline": "Development snapshot 7acc0b7 before dual-view retrieval. This broad-corpus run matched the RC6 retrieval ranking for the same four profiles.",
+  "candidate": "Same development snapshot with two additional verbatim excerpts and averaged scores. The RC8 semantic and passage retrieval modules match this build. Other modules changed before the RC8 freeze.",
+  "baselineMeasurements": {
+    "fresh": {
+      "queries": 192,
+      "p50": 22.347,
+      "p95": 63.396,
+      "totalMs": 25393.186,
+      "calls": 179,
+      "items": 504,
+      "bytes": 192233,
+      "maxBatch": 64
+    },
+    "repeat": {
+      "queries": 192,
+      "p50": 24.327,
+      "p95": 33.786,
+      "totalMs": 4132.342,
+      "calls": 178,
+      "items": 178,
+      "bytes": 16894,
+      "maxBatch": 1
+    }
+  },
+  "candidateMeasurements": {
+    "fresh": {
+      "queries": 192,
+      "p50": 41.525,
+      "p95": 92.47,
+      "totalMs": 29293.079,
+      "calls": 178,
+      "items": 692,
+      "bytes": 229682,
+      "maxBatch": 64
+    },
+    "repeat": {
+      "queries": 192,
+      "p50": 21.337,
+      "p95": 33.416,
+      "totalMs": 4100.731,
+      "calls": 177,
+      "items": 177,
+      "bytes": 16804,
+      "maxBatch": 1
+    }
+  }
+}
