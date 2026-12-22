@@ -7,6 +7,11 @@
     "reason": "Independent code review found a contact filter bypass and scope and evidence handling issues. This archive never ran the new questions. Neither the test content nor the Mem0 answers had been disclosed."
   },
   "questions": 16,
+  "offlineFollowup": {
+    "purpose": "Separate exploratory retrieval check defined after DSH runs, before opening transcripts. Append the 64 new records to the earlier 160, then reverse all 224. Count full evidence pairs, exact matches and unrelated cases on the 12 answerable questions. No model, no change to the submitted package or primary score.",
+    "patchSha256": "e83ca4af236be22fbb223075c5f9bd82d7f95504a5277b78d32f7684674d83d7",
+    "scriptSha256": "072e0f86366ef4636e938b55b80091d385d1ecf2b412f60f55c78df673bb7c08"
+  },
   "answerable": 12,
   "recordsEach": 4,
   "sha256": {
