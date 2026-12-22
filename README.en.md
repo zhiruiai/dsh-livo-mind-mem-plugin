@@ -78,9 +78,18 @@ A gardener named Qian Bo grows loofahs. In a later session, you mention lending 
 
 **How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. [Inspect the individual answers](bench/v14/README.md).
 
-**Which two of four similar memories belong together?** The [RC11 trial](bench/v16/README.md) allowed explanations and graded the final conclusion. MindMem answered **13 of 16** new Chinese questions correctly, compared with 12 for Mem0 verbatim and 5 for Mem0 extraction. MindMem abstained correctly on all four underspecified questions. Mem0 verbatim got one more of the 12 answerable questions right. On the 13 questions all systems completed cleanly, MindMem and Mem0 verbatim both scored 10. The sample is small and some requests failed.
+### Which two of four similar memories belong together?
 
-RC12 checks week references, separates timetables from observed arrivals and calculates revised start times for explicit schedule changes. [Independent RC12 check](bench/v17/README.md) · [RC10 findings](bench/v15/README.md)
+Your notes mention when you reached the bus stop on Wednesday, the timetable, the actual arrival and another trip on Thursday. To answer “How long did I wait on Wednesday?”, the assistant needs the two observed times. RC12 checks dates, distinguishes plans from observations and calculates revised start times for explicit schedule changes.
+
+| First DSH answer · explanations allowed, final conclusion graded | MindMem | Mem0 verbatim | Mem0 extraction |
+| --- | ---: | ---: | ---: |
+| [RC11 · First set](bench/v16/README.md) | **13/16** | 12/16 | 5/16 |
+| [RC12 · Independent confirmation](bench/v17/README.md) | 11/16 | **13/16** | 7/16 |
+| Answerable questions · RC12 | 7/12 | **10/12** | 6/12 |
+| Correct abstentions · RC12 | **4/4** | 3/4 | 1/4 |
+
+MindMem correctly abstained on all four underspecified questions in each trial. RC12 also abstained on four answerable questions. The second trial did not reproduce RC11’s lead over Mem0 verbatim. These are small project-authored sets with different questions. RC11 had interrupted requests and two Mem0 extraction answers reached the token cap in RC12. [Inspect evidence and answers](bench/v17/dsh/stress.json) · [Check the blind review](bench/v17/dsh/review.json)
 
 [Previous answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 
