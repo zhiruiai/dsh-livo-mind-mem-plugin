@@ -112,7 +112,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.13`** Suppose you started with 30 boards, picked up 8 more, used 6 and gave away 5. Two messages could leave out a change. With conversation capture enabled in a private session, MindMem can bring up to four relevant statements about the same stock into the answer. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v18/README.md)
+**Source preview · `1.1.0-rc.14`** Suppose you started with 30 boards, picked up 8 more, used 6 and gave away 5. Two messages could leave out a change. With conversation capture enabled in a private session, MindMem can bring up to four relevant statements about the same stock into the answer. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v18/README.md)
 
 The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 

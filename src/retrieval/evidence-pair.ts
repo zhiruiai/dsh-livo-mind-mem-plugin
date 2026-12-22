@@ -8,16 +8,33 @@ import { terms } from '../memory/lexical-score.js';
 // that the user did not name in the question.
 const common =
   /[\d零〇一二两三四五六七八九十百千万我你他的了]|开始|结束|完成|一起|实际|多久|多少|几[点分个]|后来|今天|昨天|上次|这次|那次|这批|那批|之后|现在|上午|早上|中午|下午|晚上|时间|小时|分钟|厘米|公斤|千克|毫升|共用|合计|总共|还有|还剩|谁|请问|哪位|那些|这些|自己|这场|活动/u;
-const revision = /记错|说错|更正|纠正|撤销|收回|作废|取消|改成|改为|更新为|替换|忘掉|别用|不再/u;
+const revision =
+  /记错|说错|更正|纠正|撤销|收回|作废|取消|改[成为到]|调整[为到]|更新为|替换|忘掉|别用|不再/u;
+// A conditional grace period describes a deadline, not a cancellation.
+// Require the whole clause so an actual withdrawal later in the note wins.
+function amendment(s: string) {
+  return (
+    revision.test(s) &&
+    revision.test(
+      s.replace(
+        /(?:迟到|超时|超过)[零一二两三四五六七八九十百\d]+(?:分钟|小时)(?:后|就|则)?不再保留(?=[。，,.]|$)/gu,
+        '',
+      ),
+    )
+  );
+}
 const duration = /分钟|小时|刻钟/u;
 const clock = /\d{1,2}[:：]\d\d|[\d零一二两三四五六七八九十][点时]/u;
 const measure =
   /[\d零一二两三四五六七八九十百千万](?:毫|厘|千|公)?[元块张次件双片人支本条袋包份克米斤升只枚颗个箱盒套杯瓶页组捆盘段卷]/u;
-const countedItem = new RegExp(measure.source + '(\\p{Script=Han}{1,10})[。.]?$', 'u');
+const countedItem = new RegExp(measure.source + '(\\p{Script=Han}{1,10})(?=[。,.，！!]|$)', 'u');
+const fraction =
+  /(?:[零一二两三四五六七八九十百\d]+分之[零一二两三四五六七八九十百\d]+|\d+(?:\.\d+)?[%％]|一半|半数)/u;
+const quantified = (s: string) => measure.test(s) || fraction.test(s);
 const change =
-  /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|送[出走给]|分[给掉发]|剩|卖|花掉|支出/u;
+  /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|损耗|挑出|剔除|淘汰|破损|不合格|送[出走给]|发[出放]|分[给掉发]|剩|卖|花掉|支出/u;
 const rate = /每|单价/u;
-const past = /[去前]年|上个?月|上一?[期届场]|上周(?![一二三四五六日天末])/u;
+const past = /[去前]年|上个?月|上一?(?:学期|[期届场])|上周(?![一二三四五六日天末])/u;
 
 function describe(text: string) {
   const normalized = normalizeWeekdays(text);
@@ -32,15 +49,21 @@ function describe(text: string) {
   const words = [...terms(normalized.replace(eventDay, ' '))].filter((w) => !common.test(w));
   const shift = /上午|早上|早晨|早班|[昨今明前后]早/u.test(text)
     ? 'am'
-    : /下午|晚上|晚班|傍晚|[昨今明前后]晚/u.test(text)
-      ? 'pm'
-      : undefined;
+    : /晚上|晚班|傍晚|[昨今明前后]晚/u.test(text)
+      ? 'evening'
+      : /下午/u.test(text)
+        ? 'pm'
+        : /中午|正午/u.test(text)
+          ? 'noon'
+          : undefined;
   const titles = text.match(/《[^《》]+》/gu);
   return { text, words, days, shift, titles };
 }
 
 function overlap(words: string[], text: string) {
-  return words.filter((w) => text.includes(w)).length;
+  let hits = 0;
+  for (const w of words) if (text.includes(w)) hits++;
+  return hits;
 }
 type Topic = ReturnType<typeof describe>;
 const labels = ['组', '队', '社', '班'].map(
@@ -49,10 +72,12 @@ const labels = ['组', '队', '社', '班'].map(
       '([\\p{Script=Han}]{2})' +
         (end === '班' ? '(?<![一二三四五六七八九十头首末])' : '') +
         end +
-        '(?!员|长|友|织|会|合|次|车)',
+        '(?!员|长|友|织|会|合|次|车|级)',
       'u',
     ),
 );
+const shortGroup =
+  /[甲乙丙丁戊己庚辛壬癸红黄蓝绿紫橙黑白][组队班]|(?:^|(?<=[给和由与、]))[一二三四五六七八九十][组班](?!车|船|次)/gu;
 function compatible(a: Topic, b: Topic, sameDay = true) {
   const home = /家里|家中|家用/u,
     work = /工作室|公司|办公室/u;
@@ -61,6 +86,9 @@ function compatible(a: Topic, b: Topic, sameDay = true) {
   if (sameDay && a.days.size && b.days.size && ![...a.days].some((d) => b.days.has(d)))
     return false;
   if (a.titles && b.titles && !a.titles.some((t) => b.titles?.includes(t))) return false;
+  const leftGroups = a.text.match(shortGroup),
+    rightGroups = b.text.match(shortGroup);
+  if (leftGroups && rightGroups) return new Set([...leftGroups, ...rightGroups]).size === 1;
   for (const label of labels) {
     const left = label.exec(a.text)?.[1],
       right = label.exec(b.text)?.[1];
@@ -119,16 +147,89 @@ function supports(kind: ReturnType<typeof reasoningTask>, a: string, b: string) 
   if (kind === 'identity') return true;
   if (kind === 'quantity')
     return (
-      measure.test(a) &&
-      measure.test(b) &&
-      (change.test(a) !== change.test(b) || rate.test(a) !== rate.test(b))
+      quantified(a) &&
+      quantified(b) &&
+      (change.test(a) !== change.test(b) ||
+        rate.test(a) !== rate.test(b) ||
+        fraction.test(a) !== fraction.test(b))
     );
   return (
     (clock.test(a) && (clock.test(b) || duration.test(b))) || (clock.test(b) && duration.test(a))
   );
 }
 
+// A cancellation can be scoped to another day or class. A rescheduling
+// notice mentioning a new date alone can still affect the original date.
+function affects(q: Topic, text: string) {
+  if (text.includes('取消') && !revision.test(text.replace('取消', ''))) {
+    const other = describe(text);
+    if (other.days.size <= 1 && conflictsWithEvent(q.text, text)) return false;
+    const a = q.text.match(shortGroup),
+      b = text.match(shortGroup);
+    if (a?.length === 1 && b?.length === 1 && a[0].at(-1) === b[0].at(-1) && a[0] !== b[0])
+      return false;
+  }
+  // Incidental phrases do not describe the amended action. Explicit
+  // corrections and withdrawals never receive this exception.
+  return (
+    revision.test(text.replace(/改成|改为|取消/gu, '')) ||
+    overlap(q.words, text.replace(/出发前|工作人员/gu, '')) > 0
+  );
+}
+
 type Candidate = Topic & { id: number; hits: number };
+
+function shortlist(
+  q: Topic,
+  sources: string[],
+  kind: ReturnType<typeof reasoningTask>,
+  archive: boolean,
+  changes: string[],
+) {
+  const changed = changes.filter((s) => overlap(q.words, s));
+  if (changed.length && !archive) return;
+  // First find the literal topic. For an indirect question the other account
+  // may mention just a role or item found in one of those sources. Bound both
+  // passes before doing quadratic work. Defer broad matches to normal recall.
+  let hits = [
+    ...new Set(sources.filter((s) => s.length <= 200 && !amendment(s) && overlap(q.words, s))),
+  ];
+  // Empty indicates a veto. A normal passage fallback must not recover the
+  // same stale pair after a cancellation or a correction.
+  if (changed.some((s) => affects(q, s))) return hits.length >= 2 ? 'veto' : undefined;
+  if (archive && hits.length > 12) {
+    // Very frequent terms are poor anchors. Never take an arbitrary first
+    // twelve records or let a later write break a tie.
+    q.words = q.words.filter((w) => hits.filter((s) => s.includes(w)).length <= 12);
+    hits = hits.filter((s) => overlap(q.words, s));
+  }
+  const strong = new Set(archive ? hits.filter((s) => overlap(q.words, s) >= 2) : []);
+  if (strong.size > 12) return;
+  const seeds =
+    strong.size < 2
+      ? hits
+      : hits.filter((s) => {
+          if (strong.has(s)) return true;
+          // A two-character item may be the only connection to a later purchase.
+          if (kind !== 'quantity') return false;
+          if (quantified(s) && change.test(s) && /剩|还有/u.test(q.text)) return true;
+          const item = countedItem.exec(s)?.[1];
+          return item && q.text.includes(item);
+        });
+  if (!seeds.length || seeds.length > 12) return;
+  // An indirect source must link to one account. Combining a common word
+  // from each of two unrelated accounts creates a spurious connection.
+  const links = seeds.map((s) => describe(s).words.filter((w) => !archive || !q.words.includes(w)));
+  const linked = (s: string) => {
+    if (archive && strong.size >= 2 && kind === 'quantity') return false;
+    return links.some((words) => {
+      let needed = archive ? 2 : 1;
+      for (const word of words) if (s.includes(word) && --needed === 0) return true;
+      return false;
+    });
+  };
+  return { seeds, linked };
+}
 
 // The wider view is only for a private archive. Keep the original selection
 // contract for callers that require a unique pair, including online fallback.
@@ -160,23 +261,20 @@ export function selectSources(
   const vehicle = elapsed && /等(?:候)?(?:那[辆班趟])?(\p{Script=Han}{1,5}车)/u.exec(question)?.[1];
   const joint = extended && q.days.size === 2 && /都|也|同时|共同|既|两天/u.test(question);
   if (!q.words.length || (q.days.size > 1 && !joint)) return;
-  if (sources.some((text) => revision.test(text) && overlap(q.words, text))) return;
-  // First find the literal topic. For an indirect question the other account
-  // may mention just a role or item found in one of those sources. Bound both
-  // passes before doing quadratic work. Defer broad matches to normal recall.
-  const seeds = [...new Set(sources.filter((s) => s.length <= 200 && overlap(q.words, s)))];
-  if (!seeds.length || seeds.length > 12) return;
-  const links = new Set(seeds.flatMap((s) => describe(s).words));
+  const archive = extended && sources.length > 12;
+  const changes = sources.filter(amendment);
+  const pool = shortlist(q, sources, kind, archive, changes);
+  if (!pool) return;
+  if (pool === 'veto') return [];
+  const { seeds, linked } = pool;
   const seen = new Set<string>();
   let rows = sources
     .map((text, id) => {
-      if (seen.has(text)) return;
+      if (seen.has(text) || amendment(text)) return;
       seen.add(text);
       if (
         !seeds.includes(text) &&
-        ((!extended && kind !== 'identity') ||
-          text.length > 200 ||
-          ![...terms(text)].some((w) => links.has(w)))
+        ((!extended && kind !== 'identity') || text.length > 200 || !linked(text))
       )
         return;
       if (
@@ -205,6 +303,27 @@ export function selectSources(
     })
     .filter((r) => !!r);
   if (rows.length > 12 || rows.length < 2) return;
+  if (kind === 'quantity') {
+    const ratio = rows.some((r) => fraction.test(r.text));
+    if (q.shift) rows = rows.filter((r) => !r.shift || r.shift === q.shift);
+    // A percentage needs a denominator from the same sitting. Do not
+    // fall back to a mixed pair of snippets when that link is missing.
+    if (ratio && (rows.length < 2 || new Set(rows.map((r) => r.shift).filter(Boolean)).size > 1))
+      return extended ? [] : undefined;
+  }
+  // A correction can name the connecting role rather than the object
+  // asked for. Never present an uncorrected association as a complete pair.
+  if (
+    extended &&
+    changes.some(
+      (s) =>
+        /更正|记错|说错|纠正|撤销|忘掉/u.test(s) &&
+        rows.some((a, i) =>
+          a.words.some((w) => s.includes(w) && rows.slice(i + 1).some((b) => b.words.includes(w))),
+        ),
+    )
+  )
+    return [];
   // When stock records explicitly name the item, a movement of another
   // item at the same activity is not evidence about this balance.
   if (kind === 'quantity' && /剩下?(?:多少|几)/u.test(question)) {
@@ -225,7 +344,7 @@ export function selectSources(
   const anchors =
     kind === 'identity' ? q.words.filter((w) => rows.some((r) => r.text.includes(w))) : [];
   const cost = kind === 'quantity' && /多少元|多少钱|价格|花了多少/u.test(question);
-  const pairs = [];
+  const pairs: { score: number; ids: number[] }[] = [];
   for (const [i, a] of rows.entries())
     for (const b of rows.slice(i + 1)) {
       if (!compatible(a, b) || !supports(kind, a.text, b.text) || a.text === b.text) continue;
@@ -234,18 +353,25 @@ export function selectSources(
         ((a.shift && b.shift && a.shift !== b.shift) || !waitEndpoints(vehicle, a.text, b.text))
       )
         continue;
-      // Two lists of members do not imply who performed the action.
-      if (
-        3 * anchors.filter((w) => !a.text.includes(w) && !b.text.includes(w)).length >
-        anchors.length
-      )
-        continue;
       if (cost && [a, b].some((r) => change.test(r.text) && !/[元钱]|单价|折扣/u.test(r.text)))
         continue;
       const shared = a.words.filter((w) => b.words.includes(w));
       const link = shared.filter((w) => !q.words.includes(w)).length;
       const hits = a.hits + b.hits;
       const topic = shared.length - link;
+      // Two lists of members do not imply who performed the action. In a
+      // long archive, incidental matches elsewhere may inflate the denominator.
+      if (
+        !(
+          archive &&
+          topic >= 2 &&
+          link >= 2 &&
+          !rows.some((r) => r.hits > Math.max(a.hits, b.hits))
+        ) &&
+        3 * anchors.filter((w) => !a.text.includes(w) && !b.text.includes(w)).length >
+          anchors.length
+      )
+        continue;
       const indirect = kind === 'time' && link && a.hits && b.hits;
       if (
         !shared.length ||
@@ -264,7 +390,19 @@ export function selectSources(
   const pair =
     pairs.length && (!pairs[1] || pairs[0].score - pairs[1].score >= 2) ? pairs[0].ids : undefined;
   if (!extended || vehicle || (pair && kind !== 'quantity')) return pair;
-  if (rows.length > 4 && kind === 'quantity' && rows.filter((r) => measure.test(r.text)).length > 4)
+  // Close identity matches can share one event. Keep all competing
+  // assignments for the reader, without adding a second unrelated event.
+  if (archive && kind === 'identity' && pairs.length > 1) {
+    const tied = pairs.filter((p) => pairs[0].score - p.score < 2);
+    const candidates = new Set(tied.flatMap((p) => p.ids));
+    const cluster = rows.filter((r) => candidates.has(r.id));
+    if (
+      cluster.some((r) => tied.every((p) => p.ids.includes(r.id))) &&
+      cluster.some((r) => r.hits === Math.max(...rows.map((item) => item.hits)))
+    )
+      return connected(q, cluster, kind);
+  }
+  if (rows.length > 4 && kind === 'quantity' && rows.filter((r) => quantified(r.text)).length > 4)
     return;
   const group = connected(q, rows, kind);
   if (!group || !pair) return pair ?? group;
@@ -274,7 +412,7 @@ export function selectSources(
     (r) =>
       group.includes(r.id) &&
       !pair.includes(r.id) &&
-      measure.test(r.text) &&
+      quantified(r.text) &&
       (change.test(r.text) || /又[买领用得]|[再补][买领充]|另付/u.test(r.text)),
   )
     ? group
@@ -293,7 +431,7 @@ function connected(q: Topic, rows: Candidate[], kind: ReturnType<typeof reasonin
   if (selected.length < 2 || selected.length > 4) return;
   // Topic overlap alone does not supply operands. Comparisons may use
   // two measurements without an explicit increase or decrease.
-  if (kind === 'quantity' && selected.filter((r) => measure.test(r.text)).length < 2) return;
+  if (kind === 'quantity' && selected.filter((r) => quantified(r.text)).length < 2) return;
   if (
     (kind === 'time' || kind === 'duration') &&
     !selected.some((a, i) => selected.slice(i + 1).some((b) => supports(kind, a.text, b.text)))

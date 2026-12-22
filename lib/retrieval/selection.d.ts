@@ -20,5 +20,5 @@ interface SelectionRequest extends ModelRoute {
 }
 export declare function factsForTurn(text: string, plan: TurnPlan | null, direct?: MemoryFact[]): MemoryFact[] | Required<Pick<MemoryFact, "key" | "value" | "mode" | "kind" | "cue" | "quote">>[] | undefined;
 export declare function factsForWrite(engine: MemoryEngine, read: TurnRead, plan: TurnPlan | null): MemoryFact[] | Required<Pick<MemoryFact, "key" | "value" | "mode" | "kind" | "cue" | "quote">>[] | undefined;
-export declare function selectMemory({ engine, read, llm, provider, model, sessionId, signal, recent, reasoner, mind, privateArchive, semantic, excludedKeys, suppressHistory, live, }: SelectionRequest): Promise<SelectedMemory>;
+export declare function selectMemory({ engine, read, llm, provider, model, sessionId, signal, timeoutMs, recent, reasoner, mind, privateArchive, semantic, excludedKeys, suppressHistory, live, }: SelectionRequest): Promise<SelectedMemory>;
 export {};

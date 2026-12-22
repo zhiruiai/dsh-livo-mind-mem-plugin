@@ -36,7 +36,7 @@ import {
   recentSpeechEvidence,
   speechReference,
 } from '../language/dialogue.js';
-import { quotedDialogueSource } from '../memory/extraction.js';
+import { quotedDialogueSource, safeSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
 import { requiresPlan } from '../language/derived-answer.js';
@@ -99,6 +99,24 @@ function dialogueDecision(evidence: Observation[]): RecallDecision {
   };
 }
 
+// A question can omit its question mark. Only take the inexpensive path
+// for a complete observation, never an instruction, correction or follow-up.
+function standaloneEntry(text: string) {
+  return (
+    /^.{8,}[。.]$/u.test(text) &&
+    /[有是在了周年月日时分点一二三四五六七八九十两\d]/u.test(text) &&
+    !/[你您请哪啥几吗呢吧问]|继续|接着|接下来|补充|上[次回]|之前|刚才|照旧|按原|沿用|回到|老规矩|提过|说过|还是|再[说讲聊看]|一遍|能[否发把]|好不好|行不行/u.test(
+      text,
+    ) &&
+    !/约定|提醒|建议|帮忙|更正|改[为到成]|错了|取消|作废|收回|撤[销回]|不[是对再用算]|不清楚|不知道|别再/u.test(
+      text,
+    ) &&
+    !isSceneReport(text) &&
+    !quotedDialogueSource(text) &&
+    safeSource(text)
+  );
+}
+
 // Same turn-level selector for the plugin and replay/evaluation. A replay
 // supplies its historical cutoff; a live request rechecks at admission time.
 export async function selectMemory({
@@ -109,6 +127,7 @@ export async function selectMemory({
   model,
   sessionId,
   signal,
+  timeoutMs,
   recent = [],
   reasoner = true,
   mind = reasoner,
@@ -356,7 +375,15 @@ export async function selectMemory({
       if ((!selected.length || topicOnly) && foreignProfileQuestion(read.text, observations))
         return early(skipped);
       const describe = /^(?:请)?(?:介绍|描述)(?:一下)?/u.test(read.text);
-      if (selected.length && !(topicOnly && semantic && observations.length >= 12 && !describe))
+      if (
+        selected.length &&
+        !(
+          topicOnly &&
+          (semantic || (privateArchive && reasoningTask(text))) &&
+          observations.length >= 12 &&
+          !describe
+        )
+      )
         return early({
           ...dialogueDecision(selected.map(({ row }) => row)),
           reason: 'attributed_recall',
@@ -486,6 +513,27 @@ export async function selectMemory({
     chinese && !suppressHistory && (search && !semantic ? factual : factualQuestion(text));
   const allowFact = useMind && (!isConversationStatement(read.text) || wantsSource(read.text));
   const scene = !factualQuestion(read.text);
+  // With no conversation to continue or agreement to apply, a standalone
+  // observation needs no selector. Admission and the host reply still run.
+  if (
+    useMind &&
+    !reasoner &&
+    privateArchive &&
+    mine &&
+    ownerOnly &&
+    !recent.length &&
+    !excludedKeys.size &&
+    !allowFact &&
+    scene &&
+    !factual &&
+    standaloneEntry(text) &&
+    states.every(
+      (s) =>
+        s.mode === 'explicit' &&
+        (s.kind === 'episode' || (s.kind === 'fact' && s.lexicalScore === 0)),
+    )
+  )
+    return early({ ...skipped, reason: 'no_factual_request' });
   let fallback: (() => RecallDecision | null) | undefined;
   if (factLookup && revision === engine.revision()) {
     const corrected = currentCorrection(
@@ -590,6 +638,7 @@ export async function selectMemory({
       model,
       sessionId,
       signal,
+      timeoutMs,
       recent,
       states,
       denseStates,
@@ -612,7 +661,17 @@ export async function selectMemory({
   }
   let plan =
     reasoner && llm && provider && model && (!useMind || !wantsSource(read.text))
-      ? await planTurn({ llm, provider, model, sessionId, signal, text: read.text, states, recent })
+      ? await planTurn({
+          llm,
+          provider,
+          model,
+          sessionId,
+          signal,
+          timeoutMs,
+          text: read.text,
+          states,
+          recent,
+        })
       : null;
   signal?.throwIfAborted();
   if (revision !== engine.revision()) {

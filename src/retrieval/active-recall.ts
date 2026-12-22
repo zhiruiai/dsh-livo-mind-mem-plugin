@@ -145,6 +145,7 @@ export function localReading(
   const values = observations.map((r) => r.value);
   const ids = selectSources(read.text, values, extended);
   if (!ids) return;
+  if (!ids.length) return { direct: true, resolve: () => null };
   const rows = ids.map((i) => observations[i]);
   const hint =
     rows.length > 2 ? '核对日期、人物和对象，只合并相关的条件。信息不足时说不知道。' : '';
@@ -153,6 +154,7 @@ export function localReading(
   if (!fitsWholeSources(rows.map((r) => r.value))) return { direct: true, resolve: () => null };
   const topics = contentWords(read.text);
   const direct =
+    (extended && observations.length > 12) ||
     ids.length > 2 ||
     observations.some((r, i) => !ids.includes(i) && topics.some((word) => r.value.includes(word)));
   const resolve = (): RecallDecision | null => {

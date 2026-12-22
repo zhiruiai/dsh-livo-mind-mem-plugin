@@ -317,6 +317,15 @@ export function preferenceHistory(read: MemoryRead & { text: string }, visible: 
   return { answer: values[index], evidence: rows.slice(start) };
 }
 
+const firstPerson = /(?:我|\bI\b|\bmy\b|\bour\b)/iu;
+function currentStatement(text: string) {
+  return (
+    /^(?:目前我|现在我|如今我|我(?:现在|目前|仍然|已经确定|最近一直|终于确定)|I (?:currently|now|still)|my .{2,45} (?:currently|now|still))/iu.test(
+      text,
+    ) && !/[；;。.!！].*\S/u.test(trimValue(text))
+  );
+}
+
 // A model can nominate a literal topic across otherwise unparsed sentences.
 // It never gets to invent a label, a paraphrased value or an interpretation.
 // The only eligible value is a complete present-tense, first-person statement.
@@ -362,14 +371,7 @@ function nominated(
     )
   )
     return;
-  if (
-    !/^(?:目前我|现在我|如今我|我(?:现在|目前|仍然|已经确定|最近一直|终于确定)|I (?:currently|now|still)|my .{2,45} (?:currently|now|still))/iu.test(
-      latest.value,
-    ) ||
-    /[；;。.!！].*\S/u.test(trimValue(latest.value))
-  )
-    return;
-  if (chosen.some((e) => !/(?:我|\bI\b|\bmy\b|\bour\b)/iu.test(e.value))) return;
+  if (!currentStatement(latest.value) || chosen.some((e) => !firstPerson.test(e.value))) return;
   return {
     key: keyFor(read, 'fact', cue),
     cue,
@@ -425,7 +427,10 @@ export async function consolidateEpisodes({
     const visible = window
       .filter((e) => declarative(e.value))
       .map(({ id, at, value }) => ({ id, at, text: value }));
-    if (visible.length >= 2) {
+    // No nomination can pass without a first-person observation and a
+    // later current statement. Keep the full window when asking the model.
+    const first = visible.findIndex((e) => firstPerson.test(e.text));
+    if (first >= 0 && visible.some((e, i) => i > first && currentStatement(e.text))) {
       try {
         const options = await propose({ events: visible, signal });
         signal?.throwIfAborted();
