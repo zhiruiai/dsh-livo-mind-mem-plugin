@@ -1,3 +1,4 @@
+export declare function namesActor(event: string, roster: string, requireCurrent?: boolean): boolean;
 export declare function sameEvent(values: string[]): boolean;
 export declare function sameBatch(question: string, source: string, other: string): boolean;
 export declare function conflictsWithEvent(question: string, source: string): boolean;

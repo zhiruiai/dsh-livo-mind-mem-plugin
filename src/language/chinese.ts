@@ -534,7 +534,7 @@ export function reasoningTask(q: string) {
     return;
   if (/几点|何时|什么时候/u.test(q)) return 'time';
   if (/多久|多长时间|(?:多少|几)(?:分钟|小时|个小时)/u.test(q)) return 'duration';
-  if (/多少|几[次天周杯瓶页箱张个分钟时人份颗盒本盘件支袋块幅枚辆组只包趟轮]/u.test(q))
+  if (/多少|几[次天周杯瓶页箱张个分钟时人位名岁斤克份颗盒本盘件支袋块幅枚辆组只包趟轮]/u.test(q))
     return 'quantity';
   if (
     /谁|哪位|姓名|本名|姓什么|(?:的人|同事|朋友|同学|室友|老师|师傅|孩子|队员|同伴|邻居|家长|那位|队友|演员|选手|志愿者|负责人).{0,3}叫什么/u.test(

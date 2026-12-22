@@ -103,11 +103,11 @@ function dialogueDecision(evidence: Observation[]): RecallDecision {
 // past event and a measured detail before omitting a selector request.
 function completedEvent(text: string) {
   return (
-    /昨天|前天|那天|当时|那次|上周|已经|[买付领收借用租拿选挑带分花交坐去试做包走到还下给对]了|核对过/u.test(
+    /昨[天早晚]|前天|那[天次晚]|当时|上(?:个?周|月)|已经|[买付领收借用租拿选挑带分花交坐去试做包走到还下给对完过看待装减写]了|核对过|用掉|收到|拿到|收工时|上岸时/u.test(
       text,
     ) &&
     /[一二三四五六七八九十两\d]/u.test(text) &&
-    !/现在|目前|正在|刚|准备|打算|还有|就要|我[得想要快能该]|需要|应该|怎么|谁|能不能|安排|开始|希望|计划|下[次周]|明天|之后|以后/u.test(
+    !/现在|目前|正在|眼下|轮到|刚|准备|打算|还[有得要]|就要|我[得想要快能该]|需要|应该|怎么|谁|能不能|安排|开始|希望|计划|下[次周]|明天|之后|以后/u.test(
       text,
     )
   );

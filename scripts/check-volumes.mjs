@@ -13,7 +13,7 @@ try {
   stage = 'plugin';
   const dir = await realpath(plugin);
   const pkg = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
-  assert(pkg.name === 'dsh-mind-mem-plugin' && pkg.version === '1.1.0-rc.15');
+  assert(pkg.name === 'dsh-mind-mem-plugin' && pkg.version === '1.1.0-rc.16');
   const load = (name) => import(pathToFileURL(join(dir, 'lib', 'memory', name + '.js')).href);
   const { MemoryEngine } = await load('engine');
   const { storageCommand } = await load('storage');

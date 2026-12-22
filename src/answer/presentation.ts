@@ -8,7 +8,7 @@ import { asksPersonalFact, unsupportedField } from './answerability.js';
 import { groundedAnswerCandidate } from './grounded-answer.js';
 import { unresolvedChange } from './fact-answer.js';
 import { sensitiveBoundaryInput } from '../language/boundaries.js';
-import { contentWords, requestsVerbatim } from '../language/chinese.js';
+import { contentWords, reasoningTask, requestsVerbatim } from '../language/chinese.js';
 import { realizeConversationAct } from '../language/conversation-act.js';
 import { chineseDay, personalRecord, timeField } from '../language/personal-record.js';
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
@@ -247,6 +247,10 @@ function selectedLines(
       sources.map((s) => s.quote),
     );
     if (hint && [...(line + hint)].length < budget) return [line, hint];
+  }
+  if (ranked && !dialogue && reasoningTask(text)) {
+    const hint = '若只有范围或条件不足以确定所问的具体答案，就答不知道。默认用一两句作答。';
+    if ([...(line + hint)].length < budget) return [line, hint];
   }
   const intent = data.tentativeIntent;
   return typeof intent === 'string' && intent && [...(line + intent)].length < budget

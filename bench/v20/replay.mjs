@@ -1,5 +1,5 @@
 // Development replay only. No answering model, no new DSH scores.
-// node bench/v20/replay.mjs MODEL_DIR [checkout] [--mixed] [--reverse]
+// node bench/v20/replay.mjs MODEL_DIR [checkout] [--rc15] [--mixed] [--reverse]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -14,10 +14,22 @@ const { MemoryEngine } = await load('memory/engine');
 const { selectMemory } = await load('retrieval/selection');
 const { responseContext } = await load('harness/recall-context');
 const { renderMemoryContext } = await load('answer/presentation');
-const { history, cases } = JSON.parse(
-  readFileSync(new URL('../v19/dsh/stress.json', import.meta.url)),
-);
+const rc15 = process.argv.includes('--rc15');
+const trial = (version) =>
+  JSON.parse(readFileSync(new URL('../v' + version + '/dsh/stress.json', import.meta.url)));
+const { history, cases } = trial(rc15 ? 20 : 19);
 if (process.argv.includes('--mixed')) {
+  if (rc15) {
+    const previous = trial(19);
+    const start = history.length;
+    history.push(...previous.history.map((r) => ({ ...r, id: 'rc14-' + r.id })));
+    for (const row of previous.cases)
+      cases.push({
+        ...row,
+        id: 'rc14-' + row.id,
+        gold: { ...row.gold, relevantPositions: row.gold.relevantPositions.map((p) => p + start) },
+      });
+  }
   for (const version of [15, 16, 17, 18]) {
     const name = version === 15 ? 'interference' : 'stress';
     const path = new URL('../v' + version + '/dsh/' + name + '.json', import.meta.url);
@@ -31,7 +43,8 @@ if (process.argv.includes('--mixed')) {
       });
     }
   }
-  assert.equal(new Set(history.map((r) => r.text)).size, 312);
+  assert.equal(new Set(history.map((r) => r.text)).size, rc15 ? 400 : 312);
+  assert.equal(new Set(history.map((r) => r.id)).size, history.length);
 }
 const scope = { role: 'helper', subject: 'owner', speaker: 'owner', audience: ['owner'] };
 const engine = new MemoryEngine(':memory:');
@@ -62,7 +75,7 @@ try {
   const unavailable = history
     .filter((r) => !visible.some((x) => x.value === r.text))
     .map((r) => r.id);
-  if (!process.argv.includes('--mixed')) assert.deepEqual(unavailable, []);
+  if (!rc15 && !process.argv.includes('--mixed')) assert.deepEqual(unavailable, []);
   else console.log({ visible: visible.length, unavailable });
   let both = 0,
     exact = 0,

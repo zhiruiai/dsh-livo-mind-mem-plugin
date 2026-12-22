@@ -282,6 +282,25 @@ test('inverse promotions match exhaustive forward pricing, including unreachable
   }
 });
 
+test('the reader can decline exact amounts when only bounds are known', () => {
+  const rows = ['满六十岁的客人可以领银色卡。', '排在门口的客人领取了银色卡，没写出生日期。'];
+  const prompt = context('门口的客人具体几岁？', rows);
+  assert.match(prompt, /不知道/u);
+  assert.match(prompt, /范围|上下限/u);
+  assert.doesNotMatch(prompt, / = /u);
+  assert(rows.every((s) => prompt.includes(s)));
+  const ranked = renderMemoryContext(
+    {
+      tentative: true,
+      selectedSources: true,
+      sourceOrder: 'relevance',
+      evidence: rows.map((quote, i) => ({ quote, id: String(i), at: i + 1, sourceForm: 'whole' })),
+    },
+    '上次门口那位客人几岁？',
+  );
+  assert.match(ranked, /不知道/u);
+});
+
 test('comparison hints distinguish a multiple from the requested difference', () => {
   const q = '画廊售出的长幅比短幅多多少张？';
   const lines = ['画廊售出的长幅张数是短幅的五倍。', '画廊售出九张短幅。'];

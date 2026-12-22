@@ -79,6 +79,8 @@ test('completed personal errands can be logged without selecting history', async
     '上周日我在后街买了两袋咖啡豆。',
     '周四我在体育馆领了三条毛巾。',
     '昨天我收到了两张新照片。',
+    '我在仓库清点完了三十只杯子。',
+    '昨晚我在图书室一共待了四十分钟。',
   ])
     await read(text);
   assert.deepEqual(calls, []);
@@ -104,6 +106,8 @@ test('a follow-up, correction or active situation retains the normal recall path
     '我又到了上次买了两袋咖啡的地方。',
     '我买了第二盒同款茶叶，也算上第一盒。',
     '我买了第二盒茶叶，一起算个总价。',
+    '我买了两罐咖啡，轮到我了。',
+    '眼下我买了两袋豆子，还得再去一趟。',
     '周五春游照片是怎么分的？',
     '照上回的分工整理周五的春游照片。',
     '沿用上回的春游照片分工。',

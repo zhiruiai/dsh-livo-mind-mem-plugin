@@ -1,10 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
+import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { responseContext } from '../lib/harness/recall-context.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
-import { sameBatch, selectSources } from '../lib/retrieval/evidence-pair.js';
+import { namesActor, sameBatch, selectSources } from '../lib/retrieval/evidence-pair.js';
+
+test('the role must be attached to the named person in the current clause', () => {
+  const event = '旧物交换日搬书箱的是向荷现在的邻居。';
+  assert(namesActor(event, '向荷的邻居是林真。'));
+  assert(namesActor(event, '向荷跟我说，她目前的邻居叫林真。'));
+  for (const other of [
+    '向荷告诉我，陈旭的邻居叫宋琳。',
+    '向荷上个月的邻居叫宋琳，现在搬走了。',
+    '向荷的同事叫蔡菲，陈旭的邻居叫宋琳。',
+    '向荷的邻居叫林真还是陈旭？',
+    '向荷以前的邻居叫宋琳。',
+  ])
+    assert(!namesActor(event, other), other);
+  assert(!namesActor('小组派代表搬书。', '这个小组是书友会的团队。'));
+  assert(!namesActor('老师带新生报到。', '数学老师是王田。'));
+  assert(!namesActor('搬书的是李家宁现在的邻居。', '王家宁现在的邻居叫宋琳。'));
+  assert(namesActor('搬书的是李家宁现在的邻居。', '李家宁现在的邻居叫林真。'));
+});
 
 test('a clock change scoped to another day does not move this departure', () => {
   const q = '周一西站快线第三班几点出发？';
@@ -123,6 +142,136 @@ test('a vector match must not mix purchases on different days', async (t) => {
   const noise = Array.from({ length: 16 }, (_, i) => '第' + i + '家店出售雨衣。');
   const { prompt } = await recall([...rows, ...noise], '我买的蜡笔一共有多少支？', options);
   assert(prompt.includes(rows[0]) && prompt.includes(rows[2]) && !prompt.includes(rows[1]), prompt);
+});
+
+test('a crowded archive keeps explicit alias links ahead of incidental one-term matches', () => {
+  const query = '周四橘园茶会递给我雨笠的同事真名叫什么？';
+  const main = '周四橘园茶会上，小芷把雨笠递给了我。';
+  const alias = '通讯录上小芷是张凡，小米是陈苏。';
+  const distractors = ['同事', '真名', '雨笠', '茶会'].flatMap((w) =>
+    Array.from({ length: 6 }, (_, i) => '我备忘簿第' + i + '栏专门记' + w + '。'),
+  );
+  const sources = [main, alias, '橘园茶会准备了九套茶具。', ...distractors];
+  for (const rows of [sources, sources.toReversed()]) {
+    const ids = selectSources(query, rows, true, 'rank');
+    assert(
+      ids?.length <= 12 && ids.includes(rows.indexOf(main)) && ids.includes(rows.indexOf(alias)),
+    );
+  }
+});
+
+test('changing someone else’s travel plan cannot revoke an unrelated role', () => {
+  const rows = [
+    '林溪社木工班有两个人，林杉负责木料，杜玲负责工具。',
+    '林溪社两个人中负责木料的人给了我雨衣。',
+    '剧团有三个人把出行方式改成自驾。',
+  ];
+  const noise = Array.from({ length: 14 }, (_, i) => '第' + i + '家店出售雨伞。');
+  const ids = selectSources('林溪社谁给了我雨衣？', [...rows, ...noise], true);
+  assert.deepEqual(ids, [0, 1]);
+});
+
+test('a named role can bridge to an updated household even when the question omits the name', async (t) => {
+  const event = '旧物交换日搬书箱的是向荷现在的邻居。';
+  const who = '向荷现在的邻居叫陈鹏，上个月的邻居陈杨已经搬走了。';
+  const other = '旧物交换日我收到三件毛衣。';
+  const more = '旧物交换日我和吴峰整理了桌子。';
+  const noise = Array.from({ length: 16 }, (_, i) => '第' + i + '家店出售雨衣。');
+  const rows = [event, who, other, more];
+  const { prompt } = await recall(
+    [...rows, ...noise],
+    '旧物交换日是谁搬了书箱？',
+    prefer(t, rows, [0.81, 0.39, 0.72, 0.65]),
+  );
+  assert(prompt.includes(who) && prompt.includes(event), prompt);
+});
+
+test('a completed third-party delivery is not a request to the assistant', () => {
+  for (const s of [
+    '昨天那盆花是我让小吴别帮我送过去的。',
+    '昨天图纸是我让小舟禁止替我送过去的。',
+    '昨天花瓶究竟是不是我让小白替我送过去的。',
+  ])
+    assert(!isConversationStatement(s), s);
+  assert(isConversationStatement('昨天活动用的花盆是我让小白顺路替我送过去的。'));
+  for (const text of [
+    '昨天活动用的花盆请小白替我送过去。',
+    '替我送一下花盆。',
+    '昨天我让你替我送过去的。',
+    '如果是我让小白帮我送过去的。',
+    '昨天是我让小白替我送过去的，再帮我查地址。',
+    '昨天是我让小白替我删除的。',
+  ])
+    assert(!isConversationStatement(text), text);
+});
+
+test('a dated handoff can resolve a nickname using an explicit earlier alias', async (t) => {
+  const alias = '大家通讯录上的小航是魏雷，小章是聂琴。';
+  const handoff = '上周社团带去的海报是我让小航顺路替我送过去的。';
+  const other = '社团本周带去的海报由吕磊整理。';
+  const rows = [alias, handoff, other];
+  const noise = Array.from({ length: 15 }, (_, i) => '第' + i + '家店出售雨衣。');
+  const { prompt } = await recall(
+    [...noise, ...rows],
+    '上周社团送海报的同事真名叫什么？',
+    prefer(t, rows, [0.4, 0.79, 0.71]),
+  );
+  assert(prompt.includes(alias) && prompt.includes(handoff), prompt);
+  for (const correction of [
+    '小航的姓名别用了。',
+    '小航的备注改为苏珂。',
+    '小航的通讯录备注已更新为苏珂。',
+  ]) {
+    const result = await recall(
+      [...noise, ...rows, correction],
+      '上周社团送海报的同事真名叫什么？',
+      { semantic: { url: 'http://127.0.0.1:1/v1/embeddings', model: 'fixture' } },
+    );
+    assert(!result.prompt.includes(alias), result.prompt);
+  }
+});
+
+test('a weekend union can cite two daily totals from a single log and an overlap from another', async (t) => {
+  const rows = [
+    '河湾美术节周六来了十八名学员，周日来了十三名。',
+    '周末河湾美术节有五名学员两天都来了。',
+    '周末河湾美术节请了四位厨师。',
+  ];
+  const noise = Array.from({ length: 15 }, (_, i) => '第' + i + '家店出售雨衣。');
+  const { prompt } = await recall(
+    [...noise, ...rows],
+    '周末河湾美术节，学员去重后共有几位？',
+    prefer(t, rows, [0.84, 0.8, 0.61]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+  assert(!prompt.includes(rows[2]), prompt);
+});
+
+test('overnight rates can link to a single stay across two dates', async (t) => {
+  const rows = [
+    '松湖客栈我从周五入住，下周一一早退房，期间一直住这里。',
+    '松湖客栈第一晚九十元，续住每晚七十元。',
+    '松湖客栈这次接站要三十元。',
+  ];
+  const noise = Array.from({ length: 15 }, (_, i) => '第' + i + '家店出售雨衣。');
+  const { prompt } = await recall(
+    [...noise, ...rows],
+    '松湖客栈我这次住宿要付多少元？',
+    prefer(t, rows, [0.82, 0.87, 0.63]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+  for (const unrelated of [
+    '同事在松湖客栈周五入住周日退房，住了两晚。',
+    '松湖客栈我原定周五入住周日退房，后来没去。',
+  ]) {
+    const bad = selectSources(
+      '松湖客栈我这次住宿要付多少元？',
+      [unrelated, ...rows, ...noise],
+      true,
+      'rank',
+    );
+    assert(!bad?.includes(0), unrelated);
+  }
 });
 
 test('a semantic gap cannot remove movements from the same balance', async (t) => {
