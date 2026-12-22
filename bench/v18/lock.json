@@ -1,11 +1,16 @@
 {
   "version": "1.1.0-rc.13",
-  "source": "f5fcf69a57e95a42a550d50895d9eb9fcf052ed9",
+  "source": "db7b6e4a4e8dcd0d7469d34fc3c97b347e31da0a",
+  "supersededBeforeEvaluation": {
+    "source": "f5fcf69a57e95a42a550d50895d9eb9fcf052ed9",
+    "artifact": "774920a9328e6ddd6b6a290b74166cf4bf1dde34f45251dae7b9455a53d89a56",
+    "reason": "Independent code review found a contact filter bypass and scope and evidence handling issues. This archive never ran the new questions. Neither the test content nor the Mem0 answers had been disclosed."
+  },
   "questions": 16,
   "answerable": 12,
   "recordsEach": 4,
   "sha256": {
-    "artifact": "774920a9328e6ddd6b6a290b74166cf4bf1dde34f45251dae7b9455a53d89a56",
+    "artifact": "bf97ba9d8079a03eccba398d4076e3a45f52d9a1de1910da834d239448061e3b",
     "inputs": "c89105b401b981b1981ea679034be4d18914fe6db105d3d52d7ef1d3cf9027ee",
     "gold": "99d8ce9a96c8a09f4ed1df12223b20e8f3f374eeafe3a97db0d7d5ca1326e628",
     "protocol": "393be697971e4b45afef1cda75d893666aad11c2693558be0d83c04d8a57fd81",
