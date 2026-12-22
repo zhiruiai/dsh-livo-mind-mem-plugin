@@ -34,6 +34,7 @@ jobs:
           node bench/v20/verify.mjs
           node bench/v19/archive.mjs
           node bench/v19/cost.mjs
+          node bench/v19/cost.mjs --rc15
           node bench/v16/replay.mjs --rc11 --rc12
           python3 bench/v12/perltqa/audit.py --verify bench/v14/perltqa
       - name: Install DeepSeek Harness and its package manager
