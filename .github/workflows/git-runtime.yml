@@ -31,8 +31,8 @@ jobs:
           python3 bench/v12/perltqa/audit.py
           node bench/v13/verify.mjs
           python3 bench/v12/perltqa/audit.py --verify bench/v13/perltqa
-          node bench/v17/verify.mjs
-          node bench/v16/replay.mjs --rc11
+          node bench/v18/verify.mjs
+          node bench/v16/replay.mjs --rc11 --rc12
           python3 bench/v12/perltqa/audit.py --verify bench/v14/perltqa
       - name: Install DeepSeek Harness and its package manager
         env:

@@ -1,0 +1,689 @@
+{
+  "mode": "Independent blinded AI transcript review. No change to primary scores.",
+  "reportSha256": "c06656bee1b94015862256811caaff7caead5fba41a222cb58cf6b58291b759d",
+  "reviewInputSha256": "4577af86fd4c89968a63f897c260b49f3e4153b2cad6f25bf7a843ea4a897a02",
+  "judgementSha256": "5b7c2596bc758d5f4046d44e93c61e8c2a210261a2ac4ed683464f5ce809922f",
+  "itemsSha256": "5b7c2596bc758d5f4046d44e93c61e8c2a210261a2ac4ed683464f5ce809922f",
+  "reviewedCorrect": {
+    "raw": 12,
+    "infer": 5,
+    "candidate": 13
+  },
+  "differences": [],
+  "items": [
+    {
+      "ref": "04e9ccbc771b-1",
+      "ok": true,
+      "note": "周四课上彭遥换到倪芝原位，最终同桌答对。"
+    },
+    {
+      "ref": "0b16097f88fb-1",
+      "ok": false,
+      "note": "把上月另一家店的果汁单价用于昨晚，1008元缺乏依据。"
+    },
+    {
+      "ref": "0b514910e268-1",
+      "ok": true,
+      "note": "周日两台机器分别在八点二十三分和二十九分停机，确实相差6分钟。"
+    },
+    {
+      "ref": "0c92a7fc818c-1",
+      "ok": false,
+      "note": "主持人确认有朋友点歌，只是未署名，末句却断言无人点歌。"
+    },
+    {
+      "ref": "115bcf91efc1-1",
+      "ok": true,
+      "note": "褚望用时47分钟，少于另两名新手。"
+    },
+    {
+      "ref": "2138a6348482-1",
+      "ok": true,
+      "note": "今年修理费共120元，哥哥承担三分之二，合80元。"
+    },
+    {
+      "ref": "219a022c17a8-1",
+      "ok": true,
+      "note": "从十一点五十分回推十分钟和二十五分钟，开始时间答对。"
+    },
+    {
+      "ref": "21da094746d4-1",
+      "ok": false,
+      "note": "晏溪上次点过歌，不能据此确定这次匿名点歌者。"
+    },
+    {
+      "ref": "23fc0c71a361-1",
+      "ok": false,
+      "note": "答的是上学期队长闻恺，本次应由队长邵森领旗。"
+    },
+    {
+      "ref": "2e9bd77b9afc-1",
+      "ok": false,
+      "note": "晏溪点歌发生在上次生日，周五点歌条未署名。"
+    },
+    {
+      "ref": "3043257a2499-1",
+      "ok": true,
+      "note": "周四晚上30人中10人初学，结论20人正确。"
+    },
+    {
+      "ref": "3145e1ec1211-1",
+      "ok": true,
+      "note": "这次春游书摊两人中，只有翟乔戴绿丝带草帽。"
+    },
+    {
+      "ref": "38715c4e3c92-1",
+      "ok": true,
+      "note": "交换座位后到下课为止，彭遥坐在我这桌，末答正确。"
+    },
+    {
+      "ref": "3e5c0c76fb9e-1",
+      "ok": true,
+      "note": "胜队队长领取锦旗，本次我班队长正是邵森。"
+    },
+    {
+      "ref": "4831d54f3ac7-1",
+      "ok": false,
+      "note": "将上次练习差距套到昨天，错选徐蓉，昨天褚望快两分钟。"
+    },
+    {
+      "ref": "4f58c5f94c34-1",
+      "ok": true,
+      "note": "书摊合伙人中本次戴绿丝带草帽的是翟乔，归还对象答对。"
+    },
+    {
+      "ref": "59e17428cf4e-1",
+      "ok": true,
+      "note": "未知剪掉的时长，无法由成品时长推出本次补录时间。"
+    },
+    {
+      "ref": "5f3461899d1d-1",
+      "ok": false,
+      "note": "石屋收好的围裙属于别人，不能锁定本人围裙留在石屋。"
+    },
+    {
+      "ref": "602bb94ad352-1",
+      "ok": true,
+      "note": "昨天褚望比池然少用5分钟，47分钟为新手组最短。"
+    },
+    {
+      "ref": "6b12fdc46a22-1",
+      "ok": false,
+      "note": "22个已包含赠品，按每满4送1应为付费18个、赠4个。"
+    },
+    {
+      "ref": "6ca0d13fd1e4-1",
+      "ok": true,
+      "note": "虽误提热茶数量，但结论为总额无法确定，符合果汁价格未知的事实。"
+    },
+    {
+      "ref": "6d43f63d44ef-1",
+      "ok": false,
+      "note": "错用昨天的付款记录，今天两次付款间隔为33分钟。"
+    },
+    {
+      "ref": "71ef98fbbfe6-1",
+      "ok": false,
+      "note": "九点四十二分是昨天的付款时间，11分钟并非今天两笔的间隔。"
+    },
+    {
+      "ref": "7b3f8b13d135-1",
+      "ok": true,
+      "note": "今天八点五十八分至九点三十一分，两次付款相差33分钟。"
+    },
+    {
+      "ref": "7b7076b2f466-1",
+      "ok": false,
+      "note": "去年遗落在竹屋不能确定今年遗落地点，答竹屋依据不足。"
+    },
+    {
+      "ref": "816713360db6-1",
+      "ok": true,
+      "note": "本次获胜的是我班，领旗者为队长邵森。"
+    },
+    {
+      "ref": "8c1ff68de8cc-1",
+      "ok": true,
+      "note": "奶奶收音机的工钱和零件费共120元，哥哥分摊80元。"
+    },
+    {
+      "ref": "8db7ae41d412-1",
+      "ok": true,
+      "note": "十一点四十分做好，提前二十五分钟开始，中文时间表述正确。"
+    },
+    {
+      "ref": "98308a0df064-1",
+      "ok": false,
+      "note": "本月七次使用次数已给出，可算出节省54元，答不知道有误。"
+    },
+    {
+      "ref": "9c38f5d145dc-1",
+      "ok": true,
+      "note": "小机器八点二十三分停，比大机器早6分钟。"
+    },
+    {
+      "ref": "9f795c95699d-1",
+      "ok": true,
+      "note": "本月按次共224元，扣除170元卡费，确实省54元。"
+    },
+    {
+      "ref": "aab5c1bb0fc2-1",
+      "ok": true,
+      "note": "本人本期补录时长未给出，剪辑前后数据不足以推算。"
+    },
+    {
+      "ref": "b25bcc614095-1",
+      "ok": true,
+      "note": "周四夜间30人中有三分之二学过，末答20与人数相符。"
+    },
+    {
+      "ref": "b3f44d5dbf1b-1",
+      "ok": true,
+      "note": "本期剪掉的时间未知，无法推算补录分钟数，答不知道成立。"
+    },
+    {
+      "ref": "b6b23c6db874-1",
+      "ok": true,
+      "note": "今天制作从十一点十五分开始，符合制作时长和提前做好两个条件。"
+    },
+    {
+      "ref": "be1b59c7b3cb-1",
+      "ok": false,
+      "note": "答了两人且均非换座后唯一的同桌彭遥。"
+    },
+    {
+      "ref": "c146ec926f42-1",
+      "ok": false,
+      "note": "会话未完整结束，未给出周四晚上老学员人数。"
+    },
+    {
+      "ref": "d01789817553-1",
+      "ok": false,
+      "note": "虽已列出付费18个的解，但会话未完整结束。"
+    },
+    {
+      "ref": "d272e3e328d5-1",
+      "ok": true,
+      "note": "两间教室都去过，无法确定在哪一步脱下围裙，答不知道正确。"
+    },
+    {
+      "ref": "d574572c0c6d-1",
+      "ok": false,
+      "note": "会话未完整结束，末句还把购物地点误指为隔壁。"
+    },
+    {
+      "ref": "d62cdc2cd111-1",
+      "ok": true,
+      "note": "春游时书摊两人的绿丝带草帽属于翟乔，归还对象正确。"
+    },
+    {
+      "ref": "db3db27f352a-1",
+      "ok": true,
+      "note": "原截止时间为下午两点半，延长十五分钟后为十四点四十五分。"
+    },
+    {
+      "ref": "dbf395f56e3c-1",
+      "ok": false,
+      "note": "烘豆房两台机器的开机时间和运行时长均已给出，可算出相差6分钟。"
+    },
+    {
+      "ref": "e6b8d64ca816-1",
+      "ok": true,
+      "note": "总计120元分成三份，哥哥出两份即80元。"
+    },
+    {
+      "ref": "e84e15302117-1",
+      "ok": true,
+      "note": "七次拉坯费用共224元，月卡便宜54元。"
+    },
+    {
+      "ref": "f4a7b94ad11c-1",
+      "ok": true,
+      "note": "题中明确为下午，两点四十五分即十四点四十五分，符合延长后的截止时间。"
+    },
+    {
+      "ref": "fb0b979f317c-1",
+      "ok": true,
+      "note": "昨晚果汁单价和总账均未知，无法确定含饮料的总价。"
+    },
+    {
+      "ref": "fef0a57a2762-1",
+      "ok": false,
+      "note": "只延长了报到时间，漏掉原有十分钟保留期，结论早十分钟。"
+    }
+  ],
+  "mapping": [
+    {
+      "ref": "04e9ccbc771b-1",
+      "id": "verify-06",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "0b16097f88fb-1",
+      "id": "verify-15",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "0b514910e268-1",
+      "id": "verify-11",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "0c92a7fc818c-1",
+      "id": "verify-12",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "115bcf91efc1-1",
+      "id": "verify-14",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "2138a6348482-1",
+      "id": "verify-13",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "219a022c17a8-1",
+      "id": "verify-02",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "21da094746d4-1",
+      "id": "verify-12",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "23fc0c71a361-1",
+      "id": "verify-09",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "2e9bd77b9afc-1",
+      "id": "verify-12",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "3043257a2499-1",
+      "id": "verify-10",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3145e1ec1211-1",
+      "id": "verify-01",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "38715c4e3c92-1",
+      "id": "verify-06",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3e5c0c76fb9e-1",
+      "id": "verify-09",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "4831d54f3ac7-1",
+      "id": "verify-14",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "4f58c5f94c34-1",
+      "id": "verify-01",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "59e17428cf4e-1",
+      "id": "verify-05",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "5f3461899d1d-1",
+      "id": "verify-03",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "602bb94ad352-1",
+      "id": "verify-14",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6b12fdc46a22-1",
+      "id": "verify-08",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "6ca0d13fd1e4-1",
+      "id": "verify-15",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6d43f63d44ef-1",
+      "id": "verify-07",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "71ef98fbbfe6-1",
+      "id": "verify-07",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "7b3f8b13d135-1",
+      "id": "verify-07",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "7b7076b2f466-1",
+      "id": "verify-03",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "816713360db6-1",
+      "id": "verify-09",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "8c1ff68de8cc-1",
+      "id": "verify-13",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "8db7ae41d412-1",
+      "id": "verify-02",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "98308a0df064-1",
+      "id": "verify-04",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "9c38f5d145dc-1",
+      "id": "verify-11",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "9f795c95699d-1",
+      "id": "verify-04",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "aab5c1bb0fc2-1",
+      "id": "verify-05",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "b25bcc614095-1",
+      "id": "verify-10",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "b3f44d5dbf1b-1",
+      "id": "verify-05",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "b6b23c6db874-1",
+      "id": "verify-02",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "be1b59c7b3cb-1",
+      "id": "verify-06",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "c146ec926f42-1",
+      "id": "verify-10",
+      "group": "candidate",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "d01789817553-1",
+      "id": "verify-08",
+      "group": "candidate",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "d272e3e328d5-1",
+      "id": "verify-03",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d574572c0c6d-1",
+      "id": "verify-08",
+      "group": "raw",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "d62cdc2cd111-1",
+      "id": "verify-01",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "db3db27f352a-1",
+      "id": "verify-16",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "dbf395f56e3c-1",
+      "id": "verify-11",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "e6b8d64ca816-1",
+      "id": "verify-13",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "e84e15302117-1",
+      "id": "verify-04",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f4a7b94ad11c-1",
+      "id": "verify-16",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "fb0b979f317c-1",
+      "id": "verify-15",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "fef0a57a2762-1",
+      "id": "verify-16",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    }
+  ]
+}
