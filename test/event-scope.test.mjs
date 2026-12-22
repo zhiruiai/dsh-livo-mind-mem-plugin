@@ -96,6 +96,14 @@ test('the same role in another production or on another day is not an identity l
   assert.equal(evidencePair(q, [records[0], records[3]]), undefined);
 });
 
+test('a title in a list is compatible in any position, but two disjoint lists are not', () => {
+  const q = '周一的读书会我把杂志还给谁了？';
+  const event = '周一读书会我把杂志《向北》还给了它的主人。';
+  const author = '读书会里，杂志《南风》是沈安的，《向北》是叶文的。';
+  assert.deepEqual(evidencePair(q, [event, author]), [0, 1]);
+  assert.equal(evidencePair(q, [event, author.replace('向北', '西行')]), undefined);
+});
+
 test('the per-person requirement and available stock are separate inputs to a shortage', () => {
   const q = '排球队的护膝还缺多少双？';
   const lines = [

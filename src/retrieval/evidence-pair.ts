@@ -33,8 +33,8 @@ function describe(text: string) {
     : /下午|晚上|晚班|傍晚|[昨今明前后]晚/u.test(text)
       ? 'pm'
       : undefined;
-  const title = /《[^《》]+》/u.exec(text)?.[0];
-  return { text, words, days, shift, title };
+  const titles = text.match(/《[^《》]+》/gu);
+  return { text, words, days, shift, titles };
 }
 
 function overlap(words: string[], text: string) {
@@ -50,7 +50,7 @@ function compatible(a: Topic, b: Topic) {
   if ((home.test(a.text) && work.test(b.text)) || (work.test(a.text) && home.test(b.text)))
     return false;
   if (a.days.size && b.days.size && ![...a.days].some((d) => b.days.has(d))) return false;
-  if (a.title && b.title && a.title !== b.title) return false;
+  if (a.titles && b.titles && !a.titles.some((t) => b.titles?.includes(t))) return false;
   for (const label of labels) {
     const left = label.exec(a.text)?.[1],
       right = label.exec(b.text)?.[1];
