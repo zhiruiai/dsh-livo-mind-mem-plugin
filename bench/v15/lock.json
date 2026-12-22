@@ -6,7 +6,9 @@
     "inputs": "d0e16cf9811b740162bf91004f997618d53df30c4c06405694aeb64435139caf",
     "gold": "af97be7a80ae59420cad01ebcf8dfdc216f2e1eab1b461b5793c836edbe11956",
     "scorer": "7bb31e27c39a73496171554db1a4b5223558e579508fbf41506d7348ffe7ef9a",
-    "protocol": "2d8be871a4ab8c5e7abe6fe6c3a29fd5237d37ef18bf79e08df06be14b0d6b9e"
+    "protocol": "2d8be871a4ab8c5e7abe6fe6c3a29fd5237d37ef18bf79e08df06be14b0d6b9e",
+    "baselines": "c9e974825b6a084c81f766c51886d56dfe28ef0911e40355c081f153bee0a7ba",
+    "rawBaselines": "903e3368a2fa278f5e1c22391fc60e9a16b401303e5c4aff05de28344c8bfd61"
   },
   "questions": 8,
   "recordsEach": 4,
