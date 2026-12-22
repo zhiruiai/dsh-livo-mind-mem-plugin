@@ -546,6 +546,37 @@ test('a revision scoped to the afternoon cannot erase the morning, or the revers
   assert.equal((await ask(t, '现在周四晚上我去哪儿练舞？', earlier)).verify(), '艺术中心');
 });
 
+test('link a recipient through the earlier gift, not through the description of its giver', async (t) => {
+  const q = '那本画册我寄给谁了？';
+  const received = '我收到两份礼物，丁瑜送了围巾，唐林送了帽子。';
+  const sent = '我给送我围巾的同事寄了一本画册。';
+  const link = await ask(t, q, [received, sent]);
+  assert.equal(link.verify(), '丁瑜');
+  assert.equal(link.verify({ audience: ['u', 'guest'] }), null);
+  link.put('说错了，是另一位同事。', 21);
+  assert.equal(link.verify({ at: 22 }), null);
+  assert.equal((await ask(t, q, [received, sent.replace('围巾', '帽子')])).verify(), '唐林');
+  const books = '我收到了三本书，小江送了童话，小秦送给我诗集，小白送了画集。';
+  const thanks = '我给送给我诗集的同学送了一盒饼干。';
+  const other = '这盒饼干我送给了谁？';
+  assert.equal((await ask(t, other, [books, thanks])).verify(), '小秦');
+  assert.equal((await ask(t, other, [books.replace('三本', '四本'), thanks])).verify(), null);
+  assert.equal((await ask(t, other, [books.replace('三本', '两本'), thanks])).verify(), null);
+  for (const pair of [
+    [sent, received],
+    [received.replace('我收到', '我姐姐收到'), sent],
+    [received.replace('帽子', '围巾'), sent],
+    [received.replace('围巾', '长围巾'), sent],
+    [received.replace('送了', '借了'), sent],
+    [received, sent.replace('一本', '两本')],
+    [received, sent.replace('寄了', '送了')],
+    [received, sent.replace('画册', '纪念画册')],
+    [received, sent.replace('送我', '送她')],
+    [received, sent, '还有一位同事也送了我围巾。'],
+  ])
+    assert.equal((await ask(t, q, pair)).verify(), null, pair.join(' '));
+});
+
 test('two comparisons with a common middle prove one rank in a closed group', async (t) => {
   const { result, put, verify } = await ask(t, query, votes);
   assert.equal(result.reason, 'linked_recall');

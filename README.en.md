@@ -55,22 +55,24 @@ Web sessions are isolated by default. For memory across chats on your own device
 
 ## Benchmarks
 
-**The biggest gain came from remembering events.** On the 4,501 event questions in [PerLTQA](https://aclanthology.org/2024.sighan-1.18/), MindMem ranked the reference first 3,395 times and Mem0 OSS did so 2,392 times. That accounts for **1,003 of the 1,090** additional hits overall.
+**Event recall stands out.** Across 4,501 Chinese event questions in [PerLTQA](https://aclanthology.org/2024.sighan-1.18/), MindMem ranked the reference first 3,391 times, **999 more** than Mem0 with raw writes. Multi-speaker dialogue remains a weakness.
 
-| Chinese retrieval | MindMem RC45 automatic writes | Mem0 OSS 3.3.1 raw writes |
+| Chinese retrieval | MindMem 1.1 RC6 automatic writes | Mem0 OSS 3.3.1 raw writes |
 | --- | ---: | ---: |
-| Hit@1 · 4,501 event questions | **75.43%** | 53.14% |
-| Hit@1 · all 8,593 questions | **63.07%** | 50.39% |
-| Hit@2 · all questions | **73.37%** | 70.62% |
-| Median lookup time · 958 live queries | 18.02 ms | **8.98 ms** |
+| Hit@1 · 4,501 event questions | **75.34%** | 53.14% |
+| Hit@1 · all 8,593 questions | **63.27%** | 50.39% |
+| Hit@2 · all questions | **73.73%** | 70.62% |
+| Hit@2 · 2,838 dialogue questions | 55.04% | **61.66%** |
 
-Both used the same local BGE model. The overall Hit@1 gap was **12.68 percentage points**. The comparison reused verified Mem0 rankings with `infer: false`. A live rerun of 958 questions matched the rankings. The public questions were visible during development. The 95% confidence interval for the Hit@2 difference includes zero.
+Both used the same local BGE model. The comparison reused verified Mem0 rankings with `infer: false`. The public questions were visible during development. The overall Hit@1 gap was **12.88 percentage points** with a 95% paired bootstrap interval of 9.20 to 15.78 points across people. The Hit@2 interval includes zero.
 
 ### End-to-end answers
 
-On 36 fresh Chinese questions in DSH with local Qwen2.5-1.5B, MindMem scored **13/36** and Mem0 **12/36**. Both correctly abstained on all 12 unanswerable questions and missed all 12 cross-record calculations. The difference in final answers was statistically inconclusive.
+On eight Chinese questions about changing preferences in DSH with local Qwen3-4B, RC6 scored **6/8**, Mem0 raw **5/8** and Mem0 with extraction **2/8**. This host sensitivity check reused Mem0 retrievals. The sample is small and compute costs differ.
 
-[Method and limitations](docs/rc45-results.md) · [Raw counts](docs/rc45-metrics.json) · [Earlier LongMemEval and LoCoMo results](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
+With Qwen2.5-1.5B the same systems scored **2/8, 3/8 and 1/8**. On another 24 fresh questions they scored **6/24, 6/24 and 7/24**. All RC6 successes with this smaller host were correct abstentions. Reasoning across records still needs work.
+
+[Individual answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 
 ## How it works
 
@@ -88,7 +90,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.6`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v13/README.md)
+**Source preview · `1.1.0-rc.7`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v13/README.md)
 
 The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 

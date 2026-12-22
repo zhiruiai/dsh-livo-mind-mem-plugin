@@ -136,6 +136,13 @@ function asserted(question: string, left: string, right: string) {
   return true;
 }
 
+// A reader can copy all of “借书的同学”, just “同学”, or the modifier “借书”.
+// None supplies an identity. A question about the possessor asks for the modifier.
+const describedRole =
+  '的(?:[那这某一][名位个])?(?:同学|朋友|同事|邻居|室友|队友|队员|搭档|老师|师傅|教练|志愿者|负责人|选手|人)';
+const roleEnding = new RegExp(describedRole + '$', 'u');
+const roleFollowing = new RegExp('^' + describedRole, 'u');
+
 // The model proposes a span. Validate its boundaries and ownership in the
 // clause that contains it, not just somewhere in the same message.
 function scopedSpan(question: string, answer: string, before: string, after: string) {
@@ -150,7 +157,10 @@ function scopedSpan(question: string, answer: string, before: string, after: str
     const requested = question.split(/几|多少/u, 1)[0];
     if (!requested || left.replace(/一共|合计|总计|总共/u, '') !== requested) return false;
   }
-  if (/谁|哪位/u.test(question) && unnamedPerson(answer, left)) return false;
+  if (/谁|哪位/u.test(question)) {
+    if (unnamedPerson(answer, left) || roleEnding.test(left.slice(-1) + answer)) return false;
+    if (!/(?:谁|哪位)的/u.test(question) && roleFollowing.test(right)) return false;
+  }
   if (/(?:找|问|请教|咨询)哪位/u.test(question) && !/(?:找|问|请教|咨询)/u.test(left)) return false;
   if (/《[^》]*$/u.test(left) || /^[^《]*》/u.test(right)) {
     if (!left.endsWith('《') || !right.startsWith('》')) return false;

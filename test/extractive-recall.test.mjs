@@ -413,3 +413,32 @@ test('the fallback reader must not copy operands, group totals or anonymous plac
   const group = {ask:'我这个月卖了几幅油画？',sources:['我这个月一共卖了三幅油画。'],extract:'三幅'};
   assert.equal(await fixture(group).run(), '三幅');
 });
+
+test('a relative clause describes a person without identifying them', async () => {
+  for (const [ask, source, extract] of [
+    ['那本相册我寄给谁了？', '今天我给送我相框的朋友寄了一本相册。', '相框的朋友'],
+    ['那本相册我寄给谁了？', '今天我给送我相框的朋友寄了一本相册。', '朋友'],
+    ['那本相册我寄给谁了？', '今天我给送我相框的朋友寄了一本相册。', '相框'],
+    ['谁替我整理了书架？', '借我小说的同学替我整理了书架。', '借我小说的同学'],
+    ['钥匙我交给谁了？', '我把钥匙交给负责值班的志愿者。', '负责值班的志愿者'],
+    ['哪位队员保管奖杯？', '昨天到场的队员保管奖杯。', '到场的队员'],
+    ['谁替我照顾花园？', '住在楼上的邻居替我照顾花园。', '楼上的邻居'],
+    ['谁整理了照片？', '负责冲印的那位同事整理了照片。', '负责冲印的那位同事'],
+  ]) {
+    const f = fixture({ ask, sources: [source], extract });
+    assert.equal(await f.run(), '不知道。', extract);
+    assert.equal(f.calls.length, 1, ask);
+  }
+});
+
+test('a name, a directly stated relation and an explicit possessor remain recoverable', async () => {
+  for (const [ask, source, extract] of [
+    ['那本相册我寄给谁了？', '今天我给张宁寄了一本相册。', '张宁'],
+    ['谁替我整理了书架？', '借我小说的同学小夏替我整理了书架。', '小夏'],
+    ['谁替我照顾花园？', '邻居替我照顾花园。', '邻居'],
+    ['小林是谁的同学？', '小林是陈芳的同学。', '陈芳'],
+    ['阿海是什么人？', '阿海是晓芳的同事。', '晓芳的同事'],
+  ]) {
+    assert.equal(await fixture({ ask, sources: [source], extract }).run(), extract, ask);
+  }
+});
