@@ -76,7 +76,9 @@ A gardener named Qian Bo grows loofahs. In a later session, you mention lending 
 | Independent set · RC9 | **13/24** | 10/24 | 7/24 |
 | Answerable subset · RC9 | **7/18** | 4/18 | 2/18 |
 
-**How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. RC10 can check for a missing premise in time and quantity questions. [Inspect both rounds and failures](bench/v14/README.md) · [Distractor test allowing explanations](bench/v15/README.md)
+**How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. [Inspect the individual answers](bench/v14/README.md).
+
+**What happens with similar but irrelevant memories?** In the [RC10 trial](bench/v15/README.md) explanations were allowed. Each system scored 3/4 on the questions all three completed. RC10 missed opening quantities or prices twice. RC11 matches dates, entities and activities before combining evidence. [Check the independent RC11 trial, first answers and interruptions](bench/v16/README.md).
 
 [Previous answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 
@@ -96,7 +98,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.10`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v14/README.md)
+**Source preview · `1.1.0-rc.11`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v14/README.md)
 
 The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 

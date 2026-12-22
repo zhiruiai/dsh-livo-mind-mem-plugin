@@ -1,13 +1,14 @@
 import type { MemoryEngine } from '../memory/engine.js';
 import type { Evidence, MemoryState, Observation } from '../memory/types.js';
 import type { ModelRoute, RankedKey, RecallDecision, SemanticConfig, TurnRead } from './types.js';
-import { contentWords, offScene } from '../language/chinese.js';
+import { contentWords, offScene, reasoningTask } from '../language/chinese.js';
 import {
   consolidateEpisodes,
   resolveConsolidatedState,
   type ConsolidatedState,
 } from '../memory/consolidation.js';
 import { selectOnlineEvidence } from './online-selector.js';
+import { evidencePair } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
 
 interface ActiveRecallOptions extends ModelRoute {
@@ -149,6 +150,55 @@ export async function activeRecall({
   const structured = states
     .filter(hasEvidence)
     .filter((row) => row.kind !== 'episode' && row.kind !== 'boundary');
+  // Short, private lookups can establish a pair locally. This selects raw
+  // sources, never an answer. Do not bypass a scoped view or an amendment.
+  const pairable =
+    allowFact &&
+    !scene &&
+    !recent?.length &&
+    reasoningTask(read.text) &&
+    read.speaker === read.subject &&
+    read.audience?.length === 1 &&
+    read.audience[0] === read.subject &&
+    semantic?.observationSearch !== false &&
+    !excludedKeys.size &&
+    !structured.some((s) => s.mode === 'adapt');
+  const pair =
+    pairable &&
+    evidencePair(
+      read.text,
+      observations.map((r) => r.value),
+    );
+  const localPair = (): RecallDecision | null => {
+    if (!pair) return null;
+    signal?.throwIfAborted();
+    const rows = pair.map((i) => observations[i]);
+    const visible = live ? engine.listObservations(now()) : observations;
+    if (
+      !current() ||
+      rows.some((r) => !visible.some((v) => v.id === r.id && v.at === r.at && v.value === r.value))
+    )
+      return null;
+    return {
+      action: 'explicit',
+      reason: 'mind_evidence',
+      tentative: true,
+      key: rows[0].key,
+      value: null,
+      evidence: rows.map(({ id, at, value }) => ({ id, at, text: value, sourceForm: 'whole' })),
+    };
+  };
+  // Prefer a scoped pair over a competing match that only mentions the
+  // topic. Without such competition leave the usual model decision intact.
+  if (pair) {
+    const topics = contentWords(read.text);
+    if (
+      observations.some(
+        (r, i) => !pair.includes(i) && topics.some((word) => r.value.includes(word)),
+      )
+    )
+      return localPair();
+  }
   const dense =
     semantic && semantic.observationSearch !== false && observations.length
       ? await rankStates({ states: observations, text: read.text, config: semantic, signal })
@@ -222,7 +272,8 @@ export async function activeRecall({
     allowFact,
     behaviorOnly: scene && candidates.some((row) => row.mode === 'adapt'),
   });
-  if (!proposal || !current()) return null;
+  if (!current()) return null;
+  if (!proposal) return localPair();
   const clarify: RecallDecision = { action: 'clarify', reason: 'selector_uncertain', evidence: [] };
   const skip: RecallDecision = {
     action: 'skip',

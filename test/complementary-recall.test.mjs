@@ -117,3 +117,30 @@ test('a single endpoint can ask for the other end of the same activity', async (
   assert.equal(calls.length, 2);
   assert.doesNotMatch(calls[1].system, /3/u);
 });
+
+test('a total change is not the starting quantity, and a matching weekday alone is not a subject', async () => {
+  const s = setup({
+    query: '周二我带去的布料还剩多少米？',
+    input: [
+      '周二我给剧团带了三卷布料，每卷六米。',
+      '周二我一共用掉八米布料。',
+      '周三我给剧团带了二十米布料。',
+      '周二我给其他人带了一米松紧带。',
+    ],
+  });
+  assert.deepEqual((await s.run()).sourceIds, ['source-1', 'source-0']);
+  assert.equal(s.calls.length, 2);
+  assert.doesNotMatch(s.calls[1].system, /[34]/u);
+});
+test('a refund is only a change to the price', async () => {
+  const s = setup({
+    query: '退了差价之后，印刷厂海报实际花了多少元？',
+    input: [
+      '印刷厂的海报订了两套，每套十九元。',
+      '海报那一单后来退了我七元差价。',
+      '画框退了我二十元。',
+    ],
+  });
+  assert.deepEqual((await s.run()).sourceIds, ['source-1', 'source-0']);
+  assert.equal(s.calls.length, 2);
+});

@@ -1,4 +1,5 @@
 import { contentWords, reasoningTask } from '../language/chinese.js';
+import { sameBatch } from './evidence-pair.js';
 import type { Evidence } from '../memory/types.js';
 import type { ModelRoute, StreamPart, TurnPlan } from './types.js';
 import { unsupportedField } from '../answer/answerability.js';
@@ -170,6 +171,14 @@ function missingCondition(q: string, source: string) {
     }
   }
   if (task === 'quantity') {
+    // “一共用掉” is the total consumed, not the amount originally present.
+    if (
+      amount.test(source) &&
+      /剩|余下|还差|退|折扣|优惠|差价|实际|实付|到手/u.test(q) &&
+      /用掉|消耗|送[出给]|领走|使用了|卖出|退|减免|优惠|折扣|差价/u.test(source) &&
+      !/还剩|余下|实际[付花]|实付/u.test(source)
+    )
+      return amount;
     if (
       /剩|还差|余下|合计|一共|总共/u.test(q) &&
       !/还剩|合计|总共|一共/u.test(source) &&
@@ -398,7 +407,8 @@ export async function selectOnlineEvidence({
     const observation = ({ view }: Option) =>
       view.kind === 'observation' || view.kind === 'episode';
     if (!observation(selected)) return result;
-    const need = missingCondition(text, selected.view.source ?? selected.view.value);
+    const source = selected.view.source ?? selected.view.value;
+    const need = missingCondition(text, source);
     if (!need) return result;
     const topics = contentWords(text).filter((w) => !generic.test(w));
     if (!topics.length) return result;
@@ -409,7 +419,8 @@ export async function selectOnlineEvidence({
           r.id !== selected.id &&
           r.key !== selected.key &&
           need.test(r.view.source ?? r.view.value) &&
-          topics.some((word) => (r.view.source ?? r.view.value).includes(word)),
+          topics.some((word) => (r.view.source ?? r.view.value).includes(word)) &&
+          (need !== amount || sameBatch(text, source, r.view.source ?? r.view.value)),
       )
       .map((r) => r.view.id);
     if (!ids.length) return result;
