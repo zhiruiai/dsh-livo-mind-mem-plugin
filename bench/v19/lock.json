@@ -5,11 +5,13 @@
   "records": 88,
   "categories": { "quantity": 12, "time": 8, "people": 6, "abstention": 6 },
   "sha256": {
+    "rawRetrieval": "61a03a661a2fede1a6805676e59d9ffb754b4395a9c936d07380e3fa66ce4057",
     "history": "cda39485199917b06bfc8824c9071c0112f4869ded099222eed2e6f2a987d9ff",
     "inputs": "b2e87fa2a99ef072720dc30bfce9ebf150ca2f220dd29d7363a8d612fa32d2f6",
     "gold": "b76a32e3090232439cc78e317f6b390b083d3776485bfceaf3c9ed601f3d1311",
     "protocol": "3d02029795a8fd6248c233ec13f175a842da17778421543d93f7ee0591dec2fb",
-    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86",
+    "costProtocol": "f7a33e961de53761d6ce5a2379017f957974b026ae6bfe26b59b8134d96a81fe"
   },
   "role": "New Chinese first answers from one shared archive. Compare all questions, answerable questions and each category separately. Count incomplete answers as misses. Report real model usage separately from offline simulations."
 }
