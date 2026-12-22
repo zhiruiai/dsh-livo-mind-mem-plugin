@@ -68,6 +68,10 @@ Both used the same local BGE model. The comparison reused verified Mem0 rankings
 
 ### Can the reader find two facts in an archive of 88 entries?
 
+**Second trial · RC15 and Mem0 verbatim each scored 22/32.** In a fresh archive of 88 entries, RC15 led 19 to 16 on answerable items and 9 to 7 on quantities. It correctly abstained on 3 of 6 questions, compared with 6 of 6 for verbatim. Both independent AI reviewers scored the three arms 24, 25 and 5 on meaning. [Second trial with transcripts and truncations](bench/v20/README.md)
+
+#### First trial · RC14
+
 Three notebooks cost ¥16 each. In a separate session the buyer said they spent 600 points, worth ¥1 per 50 points. RC14 retrieved the discount and a story about pens. It reported the **¥12** discount as the amount paid. Mem0 verbatim got **¥36** right.
 
 | First answers in DSH · 32 new Chinese questions | MindMem RC14 | Mem0 verbatim | Mem0 extraction |
