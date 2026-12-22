@@ -1,7 +1,8 @@
 import { reasoningTask } from '../language/chinese.js';
 import { balanceCheck } from './balance-check.js';
 import { positiveInteger, numeral } from '../language/exact-number.js';
-import { lengthOf, slotClock } from '../language/duration-plan.js';
+import { fitsPeriod, lengthOf, slotClock } from '../language/duration-plan.js';
+import { eventDay, normalizeWeekdays } from '../language/event-day.js';
 import { wallTime } from '../language/elapsed-time.js';
 
 const point =
@@ -15,12 +16,15 @@ const ambiguous =
   /大约|大概|约莫|约[凌早上下中晚一二三四五六七八九十\d]|左右|差不多|估计|有时|也许|可能|如果|或|[没未不]|改|更正|说错|暂停|取消|临时|晚点|时区|当地时间|朋友|同事|家人|别人|[你他她?？]|(?:^|[，,。])[小老阿]\p{Script=Han}{1,2}(?:的|说|在)|\d\.\d|[十\d]几|[十\d]到[一二三四五六七八九十\d]|[秒百千]|(?:小时|分钟|点|刻钟)(?:多|左右|以上|以内)/u;
 const continuity =
   /(?:不能迟到|[，,](?:(?:中间|期间)一直没(?:有)?(?:开机?|停过?|恢复)|没有(?:续时|延长|中断)))[。.]?$/u;
-function clock(s: string) {
+const period = /凌晨|早上|上午|中午|下午|傍晚|晚上/gu;
+function clock(s: string, fallback?: string) {
   const matches = s.match(point) ?? [];
   if (matches.length !== 1) return;
-  const periods = s.match(/凌晨|早上|上午|中午|下午|傍晚|晚上/gu) ?? [];
+  const periods = s.match(period) ?? [];
   if (periods.length > 1) return;
-  return slotClock((periods[0] ?? '') + matches[0]);
+  const label = periods[0] ?? (/[:：]/u.test(matches[0]) ? '' : fallback);
+  const time = slotClock((label ?? '') + matches[0]);
+  if (time !== undefined && fitsPeriod(fallback, Math.floor(time / 60))) return time;
 }
 
 function interval(first: number, second: number, next: boolean, excluded: number) {
@@ -39,8 +43,76 @@ function interval(first: number, second: number, next: boolean, excluded: number
   );
 }
 
+const opening = /开始|开[场课演赛映播讲]/u;
+const movement = /提前|提早|推迟|延迟|延后|顺延/u;
+
+function sameDay([a, b, q]: string[][]) {
+  return (
+    a.length <= 1 && b.length <= 1 && q.length <= 1 && a[0] === b[0] && (!q[0] || q[0] === a[0])
+  );
+}
+
+// Match the full event label and endpoint before shifting a scheduled start.
+// A reason for the change can mention a delay before the actual notice.
+function shiftedStart(q: string, quotes: string[]) {
+  const [base, notice] = movement.test(quotes[0]) ? quotes.toReversed() : quotes;
+  const lines = [base, notice, q].map(normalizeWeekdays);
+  const durations = notice.match(span);
+  if (durations?.length !== 1 || notice.match(point) || base.match(span)) return;
+  if (ambiguous.test(base) || ambiguous.test(notice.replace(/晚点(?=[^，,。]+[，,])/u, ''))) return;
+  const dayPeriod = /[昨今明]晚/u.test(base)
+    ? '晚上'
+    : /[昨今明]早/u.test(base)
+      ? '早上'
+      : undefined;
+  const start = clock(base, dayPeriod);
+  if (start === undefined || lines.some((s) => (s.match(period) ?? []).length > 1)) return;
+  if (!fitsPeriod(notice.match(period)?.[0], Math.floor(start / 60))) return;
+  const actions = lines.map((s) => s.match(opening)?.[0]).filter((s) => s && s !== '开始');
+  if (new Set(actions).size > 1) return;
+
+  const [original, changed, query] = lines.map((s) =>
+    s
+      .replace(/[。?]$/u, '')
+      .replace(eventDay, '')
+      .replace(period, '')
+      .replace(opening, '开始')
+      .replace(/(^|,|我[给为])的/gu, '$1'),
+  );
+  const update =
+    /^(\p{Script=Han}{2,20}?)(?:的?开始时间)?(?:现在|将|要|已经)?(?:比原计划)?~了?#(?:开始)?$/u.exec(
+      changed.replace(span, '#').replace(movement, '~').split(',').at(-1)!,
+    );
+  if (!update) return;
+  const [, event] = update;
+  const anchor =
+    /^(?:我[给为])?(\p{Script=Han}{2,20}?)(?:(?:做|发|写|准备)了[^,]{1,10},)?(?:原定|原计划)(?:在|于)?@开始$/u.exec(
+      original.replace(point, '@'),
+    );
+  const request =
+    /^(\p{Script=Han}{2,20}?)(?:现在|调整到|改到|改为|定在|是)?(?:几点(?:几分)?|何时|什么时候)开始$/u.exec(
+      query.split(',').at(-1)!,
+    );
+  if (anchor?.[1] !== event || request?.[1] !== event) return;
+  const targetPeriod = q.match(period)?.[0] ?? dayPeriod;
+  return clockShift(start, [lengthOf(durations[0]) ?? 0], /提[前早]/u.test(notice), targetPeriod);
+}
+
 function timeCheck(q: string, quotes: string[]) {
-  const [a, b] = quotes;
+  const days = [...quotes, q].map((s) => normalizeWeekdays(s).match(eventDay) ?? []);
+  if (opening.test(q) && quotes.some((s) => movement.test(s))) {
+    if (!sameDay(days) || quotes.join(',').split(movement).length !== 2) return;
+    if (
+      /之前|可能|原定|原计划|如果|[你他她不]/u.test(q) ||
+      /撤回|作废|假设|拟定|暂定|打算|另|次日|翌日|前一天|[前后][早晚]|调整过|再次/u.test(
+        quotes.join(','),
+      )
+    )
+      return;
+    if (quotes.some((s) => /原定|原计划/u.test(s))) return shiftedStart(q, quotes);
+    if (quotes.some((s) => /第.{1,3}场|[早午晚首末]场/u.test(s))) return;
+  }
+  let [a, b] = quotes;
   const omit = /(?:扣掉|扣除|去掉|除去|不算)(暂停|休息)(?:的?时间)?[，,]/u.exec(q)?.[1];
   const pair = omit && a.match(point);
   const split = pair && pair.length === 2;
@@ -53,12 +125,11 @@ function timeCheck(q: string, quotes: string[]) {
     ambiguous.test((split ? b.replace(omit, '') : b).replace(continuity, ''))
   )
     return;
-  const days = (a + b + q).match(/(?:周|星期|礼拜)[一二三四五六日天]|\d+月\d+日/gu) ?? [];
-  if (new Set(days).size > 1) return;
-  const topic = q.replace(
-    /[昨今明][天早晚]|上午|下午|中午|晚上|时间|开始|几点|结束|分钟|持续|一共|总共|用了|多久|[这那]次|我|的|实际/gu,
-    ' ',
-  );
+  if (new Set(days.flat().filter((d) => !/[天早晚]$/u.test(d))).size > 1) return;
+  const topic = normalizeWeekdays(q)
+    .replace(eventDay, ' ')
+    .replace(period, ' ')
+    .replace(/时间|开始|几点|结束|分钟|持续|一共|总共|用了|多久|[这那]次|我|的|实际/gu, ' ');
   const terms = Array.from(topic.matchAll(/(?=(\p{Script=Han}{2}))/gu), (m) => m[1]);
   // Preserve a named event at the start of the source, including its modifiers.
   const title = topic.trim().match(/^\p{Script=Han}{2,}/u)?.[0];
@@ -97,8 +168,37 @@ function timeCheck(q: string, quotes: string[]) {
       return;
     return interval(from, to, /次日|翌日|第二天/u.test(a.slice(cut)), minutes);
   }
+  // Only re-order an observed wait when the two endpoints have distinct roles.
+  const wait =
+    /我在(\p{Script=Han}{2,12}?)等(\p{Script=Han}{0,5}[车船])(?:等了?)?(?=多久|多少分钟|几分钟)/u.exec(
+      q,
+    );
+  const morning = wait && /早班[车船]/u.test(a + b);
+  if (wait) {
+    const [, stop, service] = wait;
+    const arrival = new RegExp(
+      `我(?:到${stop}(?:${service}站)?(?=的|时|[，,。])|在${stop}开始等)`,
+      'u',
+    );
+    const boarded = new RegExp(
+      `${service}(?:开|驶)?到${stop}(?=的|时|[，,。]).*我(?:马上|立刻)?就?上了?${service.at(-1)}`,
+      'u',
+    );
+    if (arrival.test(b)) [a, b] = [b, a];
+    if (
+      uncertain ||
+      !sameDay(days) ||
+      /时刻表|预告|应当|次日|第二天|翌日/u.test(a + b) ||
+      !arrival.test(a) ||
+      arrival.test(b) ||
+      boarded.test(a) ||
+      !boarded.test(b) ||
+      (morning && /凌晨|中午|下午|傍晚|晚上|[昨今明]晚/u.test(a + b + q))
+    )
+      return;
+  }
   const first = clock(a),
-    second = clock(b);
+    second = clock(b, morning ? '早上' : undefined);
   if (first !== undefined && second !== undefined) {
     const subject =
       /^(?![我今昨]|次日|第二天|翌日)(\p{Script=Han}{2,4})(?=凌晨|早上|上午|下午|晚上|中午)/u.exec(
@@ -143,8 +243,6 @@ function timeCheck(q: string, quotes: string[]) {
   const spans = offset.match(span);
   if (timed.match(span) || offset.match(point) || !spans || spans.length > 2) return;
   const parts = spans.map((s) => lengthOf(s) ?? 0);
-  const minutes = parts.reduce((x, y) => x + y, 0);
-  if (parts.includes(0) || minutes >= 1440) return;
   const [prefix, between, end] = offset.split(span);
   const chain =
     end !== undefined &&
@@ -211,7 +309,7 @@ function timeCheck(q: string, quotes: string[]) {
     if (finish.test(q) !== finish.test(timed) || (/延长/u.test(prefix) && !finish.test(timed)))
       return;
   }
-  if (/提前|提早|推迟|延迟|延后|顺延/u.test(end ?? between)) return;
+  if (movement.test(end ?? between)) return;
   if (end !== undefined && !margin && (!chain || earlier || later)) return;
   if ((earlier && later) || (leave && !earlier && !/出发|动身|启程/u.test(timed))) return;
   const automatic =
@@ -227,7 +325,14 @@ function timeCheck(q: string, quotes: string[]) {
     )
       return;
   }
+  return clockShift(start, parts, Boolean(earlier));
+}
+
+function clockShift(start: number, parts: number[], earlier: boolean, periodName?: string) {
+  const minutes = parts.reduce((x, y) => x + y, 0);
+  if (parts.includes(0) || minutes >= 1440) return;
   const target = start + (earlier ? -minutes : minutes);
+  if (!fitsPeriod(periodName, Math.floor(((target + 1440) % 1440) / 60))) return;
   const day = target < 0 ? '前一天' : target >= 1440 ? '次日' : '';
   const sign = earlier ? ' − ' : ' + ';
   return (

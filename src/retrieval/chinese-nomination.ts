@@ -1,6 +1,7 @@
 import type { MemoryEngine } from '../memory/engine.js';
 import type { MemoryState, Observation } from '../memory/types.js';
 import { chineseVersion, contentWords, offScene } from '../language/chinese.js';
+import { conflictsWithEvent } from './evidence-pair.js';
 import {
   asksForHelp,
   compoundField,
@@ -202,7 +203,7 @@ export async function sourceForRequest(
   // can expire even when the SQLite revision has not changed.
   const eligible = engine.listObservations(live ? { ...query, at: Date.now() } : query);
   const row = eligible.find((s) => s.key === head.key);
-  if (!row) return;
+  if (!row || conflictsWithEvent(query.text, row.value)) return;
   const expected = expectedAnswer(query.text);
   if (expected && !expected.test(row.value)) return;
   return {

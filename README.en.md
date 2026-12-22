@@ -78,7 +78,9 @@ A gardener named Qian Bo grows loofahs. In a later session, you mention lending 
 
 **How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. [Inspect the individual answers](bench/v14/README.md).
 
-**What happens with similar but irrelevant memories?** In the [RC10 trial](bench/v15/README.md) explanations were allowed. Each system scored 3/4 on the questions all three completed. RC10 missed opening quantities or prices twice. RC11 matches dates, entities and activities before combining evidence. [Check the independent RC11 trial, first answers and interruptions](bench/v16/README.md).
+**Which two of four similar memories belong together?** The [RC11 trial](bench/v16/README.md) allowed explanations and graded the final conclusion. MindMem answered **13 of 16** new Chinese questions correctly, compared with 12 for Mem0 verbatim and 5 for Mem0 extraction. MindMem abstained correctly on all four underspecified questions. Mem0 verbatim got one more of the 12 answerable questions right. On the 13 questions all systems completed cleanly, MindMem and Mem0 verbatim both scored 10. The sample is small and some requests failed.
+
+RC12 checks week references, separates timetables from observed arrivals and calculates revised start times for explicit schedule changes. [Independent RC12 check](bench/v17/README.md) · [RC10 findings](bench/v15/README.md)
 
 [Previous answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 
@@ -98,7 +100,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.11`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v14/README.md)
+**Source preview · `1.1.0-rc.12`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v14/README.md)
 
 The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 
