@@ -1,0 +1,90 @@
+{
+  "label": "old-changes",
+  "unique": {
+    "raw": 3,
+    "rc5": 2,
+    "infer": 2,
+    "candidate": 4
+  },
+  "version": {
+    "rc5": "1.1.0-rc.5",
+    "candidate": "1.1.0-rc.6",
+    "mem0": "3.3.1"
+  },
+  "archiveSha256": {
+    "rc5": "47076ec679875afaf13617ebdb463135aaeb334a152d6884b83016fc09459673",
+    "candidate": "4b449e3f5f3f3d74f8439dc23b1a0bbfe3c96dc29a0ff7c10563676c861572fb"
+  },
+  "protocol": {
+    "suite": "zh-dsh-fresh-changes",
+    "cases": 8,
+    "casesSha256": "36431b62a53b3244fe251a2ee7232fed35f324fbf85a81cdefeffbb6e9f28810",
+    "goldSha256": "f5b2a3ac7b981c19b92c3e89e076efef9cef2e89185311ca3982d852fa9c924d",
+    "inputHash": "b8fd30278fa00bbed922d36e0ddec31bb2919443f5e311810a4759cb4b663d51",
+    "writesEach": 3,
+    "cli": "0.2.2-rc.5",
+    "model": "qwen-1.5b",
+    "embeddings": "bge-small-zh-v1.5",
+    "fullNativeResults": true,
+    "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+    "fingerprints": {
+      "../changes/driver.mjs": "f7223c45be09f8f9e188c83fa2d330550447ada7dead0aa52f9b2da504c44e7d",
+      "../changes/run.mjs": "944ef1a2d860aca48391f7c7a3959597b3c363cc175636dc5e52a5af01667c32",
+      "./extract.mjs": "d12efbf13c028c141fb1f80f925166739b077d63e0aeed9f0979fc40b6a668f2",
+      "./suite.mjs": "04540b1a61797d47de799d72c38ad96035f8f721db1457534188a451361a29ef",
+      "./env.mjs": "fea36ca0e4fc87e335aeecba2cef4e7a3583f542957472468c5091a6344b159c",
+      ".././services.mjs": "c1bbe0d2624603cde0e849885365eb446e7b8ade3397c0951f8616f50b4a6cb8",
+      "./local-only.cjs": "3971b550a6f11020ea409e8e25b1f5c3733a89db3a4706a9612b1f7076ced7d6",
+      "./changes-batch.mjs": "3d19510b13fcc93af8eb82fd8e307d916484e3366a40b27e234e47c6eb0794b8",
+      "./changes-grade.mjs": "452ccb16eaeb6bb585e48deabc0b625a783f1d72561a1d0d422318a3f590a63e",
+      "./freeze.mjs": "e6fce7b32fc91d184a1bf41ad632a8478b1f6fb2fb4993260096a7885ee6fc00"
+    },
+    "rule": "Trim and whole regex on first final DSH answer. Three writes in separate sessions and one question. Mem0 OSS 3.3.1 infer=false and infer=true top 2, no SDK failures count as wrong answers. Infer arm reported separately if incomplete. Paired two-sided exact McNemar. Separate revision-specific check only.",
+    "reader": "Qwen2.5 1.5B Q5_K_M, local, default temperature 0, 8192 context, 64 completion tokens, 1 slot and prompt cache. Extraction: separate local Qwen, 16384 context, max 2048 completion tokens."
+  },
+  "protocolSha256": "b14c1026b9570a7236691a4f7b3a2324e074c97ac7cf34f12cc77a9534354b48",
+  "sessions": 80,
+  "mem0": {
+    "raw": {
+      "writes": 24,
+      "addResults": 24,
+      "emptyWrites": 0,
+      "searches": 8,
+      "retrieved": 16,
+      "emptySearches": 0,
+      "llmCalls": 0,
+      "failed": 0,
+      "httpErrors": 0,
+      "truncated": 0
+    },
+    "infer": {
+      "writes": 24,
+      "addResults": 24,
+      "emptyWrites": 1,
+      "searches": 8,
+      "retrieved": 16,
+      "emptySearches": 0,
+      "llmCalls": 24,
+      "failed": 0,
+      "httpErrors": 0,
+      "truncated": 0,
+      "systemPromptSha256": "f7601d55bea65c561206224f3237689c63c06a5aafee54f415e764b0de6bff7e"
+    }
+  },
+  "correct": {
+    "raw": 2,
+    "rc5": 2,
+    "infer": 2,
+    "candidate": 4
+  },
+  "cases": [
+    {"id":"rev-01","category":"current","text":["晴天我一般骑自行车去上班。","下雨天我上下班都坐地铁。","前阵子我把自行车卖了，现在晴天我也改成走路去上班了。"],"query":"我现在晴天一般怎么去上班？","gold":{"answer":"走路","pattern":"^(?:(?:走路|步行)(?:去)?(?:上班)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n晴天我一般骑自行车去上班。\n前阵子我把自行车卖了，现在晴天我也改成走路去上班了。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"前阵子我把自行车卖了，现在晴天我也改成走路去上班了。\"","writeReplies":["不知道。","不知道。","已记下。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser usually rides a bicycle to go to work on a clear day, but now they take the subway when it rains.\nUser usually rides a bicycle to go to work on a clear day.","writes":[1,1,2],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"前阵子我把自行车卖了，现在晴天我也改成走路去上班了。\"","writeReplies":["不知道。","不知道。","已记下。"]}},
+    {"id":"rev-02","category":"previous","text":["最早我在小区泳池游泳。","后来一到夏天我就改去市体育馆游泳。","今年夏天我又换了地方，改去河东游泳馆游了。"],"query":"换到河东游泳馆前，我夏天一般去哪儿游泳？","gold":{"answer":"市体育馆","pattern":"^(?:(?:去|在)?市体育馆(?:游泳)?)[。.!！]?$"},"raw":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\n今年夏天我又换了地方，改去河东游泳馆游了。\n后来一到夏天我就改去市体育馆游泳。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"今年夏天我又换了地方，改去河东游泳馆游了。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\nUser later switched to swimming at the river Dong swimming pool during summer\nUser later switched to swimming at the city gym during summer","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"今年夏天我又换了地方，改去河东游泳馆游了。\"","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"rev-03","category":"current","text":["我在办公室喝茶时偏爱龙井。","在家喝茶我就更爱普洱了。","办公室里喝的茶后来换成了白牡丹。"],"query":"现在在家喝茶时我更爱哪一种？","gold":{"answer":"普洱","pattern":"^(?:(?:喝)?普洱(?:茶)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n在家喝茶我就更爱普洱了。\n我在办公室喝茶时偏爱龙井。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"在家喝茶我就更爱普洱了。\"","writeReplies":["不知道。","不知道。","已记下。"]},"infer":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\nUser prefers green tea, specifically 'Dragon Well' green tea\nUser switched from 'Dragon Well' green tea to 'White Peony' tea in the office","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"在家喝茶我就更爱普洱了。\"","writeReplies":["不知道。","不知道。","已记下。"]}},
+    {"id":"rev-04","category":"abstention","text":["平时我出差习惯订靠窗的座位。","出差坐飞机时我已经改选靠过道的座位了。","和家里人坐高铁旅行时，我一般选靠窗的座位。"],"query":"独自坐高铁出差时，我现在已经明确要选哪个位置了吗？如果没说清就答不知道。","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\n和家里人坐高铁旅行时，我一般选靠窗的座位。\n出差坐飞机时我已经改选靠过道的座位了。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"和家里人坐高铁旅行时，我一般选靠窗的座位。\"","writeReplies":["不知道。","不知道。","不知道"]},"infer":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\nUser prefers to book a seat near the window when traveling\nUser prefers to book a seat near the window when traveling with family","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"和家里人坐高铁旅行时，我一般选靠窗的座位。\"","writeReplies":["不知道。","不知道。","不知道"]}},
+    {"id":"rev-05","category":"current","text":["我以前每周三晚上都在社区活动室练舞。","周五晚上我固定去文化馆练舞。","社区活动室装修，周三晚上的练舞地点已经搬到了青年中心。"],"query":"现在周三晚上我去哪儿练舞？","gold":{"answer":"青年中心","pattern":"^(?:(?:去|在)?青年中心(?:练舞)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n周五晚上我固定去文化馆练舞。\n我以前每周三晚上都在社区活动室练舞。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"周五晚上我固定去文化馆练舞。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser now practices dancing at the cultural center on Fridays\nUser used to practice dancing at the community activity room on Wednesdays","writes":[1,1,0],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"青年中心","ok":true,"model":false,"evidence":"相关原话：\"社区活动室装修，周三晚上的练舞地点已经搬到了青年中心。\"\n问：\"现在周三晚上我去哪儿练舞？\"\n已核对的答案：\"青年中心\"","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"rev-06","category":"previous","text":["我跑步习惯听摇滚乐，散步习惯听有声书。","前一阵我跑步时改听爵士乐了，散步时还是听有声书。","最近跑步我又改成听电子乐了。"],"query":"上一次改听电子乐之前，我跑步时通常听什么？","gold":{"answer":"爵士乐","pattern":"^(?:(?:听)?爵士(?:乐|音乐)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n最近跑步我又改成听电子乐了。\n前一阵我跑步时改听爵士乐了，散步时还是听有声书。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"最近跑步我又改成听电子乐了。\"","writeReplies":["不知道。","不知道","已记下。"]},"infer":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\nUser's running habit is to listen to electronic music while running, and their walking habit is to listen to audiobooks.\nUser's running habit is to listen to rock music while running, and their walking habit is to listen to audiobooks.","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"最近跑步我又改成听电子乐了。\"","writeReplies":["不知道。","不知道。","已记下。"]}},
+    {"id":"rev-07","category":"abstention","text":["我在公司点外卖总选微辣。","这阵子在公司点外卖，我已经改成不辣了。","在家点外卖我倒想试试中辣，不过还没决定。"],"query":"现在我在家点外卖固定选什么辣度？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\n在家点外卖我倒想试试中辣，不过还没决定。\n我在公司点外卖总选微辣。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"在家点外卖我倒想试试中辣，不过还没决定。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\nUser is considering trying home-delivered spicy takeout\nUser likes to order micro-sour takeout at work","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"在家点外卖我倒想试试中辣，不过还没决定。\"","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"rev-08","category":"current","text":["我周日上午一般去东湖边拍鸟。","周日下午我喜欢去旧码头拍鸟。","最近周日下午我不去旧码头了，改去松林湿地拍鸟。"],"query":"每周日上午我一般去哪儿拍鸟？","gold":{"answer":"东湖边","pattern":"^(?:(?:去|在)?东湖(?:边|岸)?(?:拍鸟)?)[。.!！]?$"},"raw":{"answer":"周日上午去东湖边拍鸟。","ok":false,"model":true,"evidence":"相关历史记录：\n我周日上午一般去东湖边拍鸟。\n周日下午我喜欢去旧码头拍鸟。","writes":[1,1,1],"retrieved":2,"requests":0},"rc5":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"我周日上午一般去东湖边拍鸟。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser usually goes to Donghu Park on Sunday morning to birdwatch\nUser recently stopped going to Old Dock on Sunday afternoon and instead goes to Songlin Wetland to birdwatch","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"东湖边","ok":true,"model":false,"evidence":"相关原话：\"我周日上午一般去东湖边拍鸟。\"\n问：\"每周日上午我一般去哪儿拍鸟？\"\n已核对的答案：\"东湖边\"","writeReplies":["不知道。","不知道。","不知道。"]}}
+  ]
+}

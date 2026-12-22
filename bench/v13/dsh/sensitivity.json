@@ -1,0 +1,141 @@
+{
+  "label": "host-sensitivity-4b",
+  "reference": "changes.json",
+  "purpose": "三次写入的同一组八题，更换宿主模型后的敏感性检查。单列，不计入主测。原题及评分未改动，三个系统均为真实 DSH 的新会话首答。",
+  "note": "Mem0 使用已冻结的原文检索及 1.5B 推理写入检索，两组均逐题核对注入文本与主测相同。MindMem 由 4B 宿主在新会话重新写入并追问，写入和选取证据也可能变化。逐题 requests 和 finishes 指原 Mem0 写入阶段。audit 统计 4B 所有模型调用，不含启动探针。modelReplies 指带模型回放标记的追问会话数，sessionsWithModelMarker 还包含写入会话。会话数与请求数不同。",
+  "version": {
+    "candidate": "1.1.0-rc.6",
+    "mem0": "3.3.1"
+  },
+  "archiveSha256": {
+    "candidate": "4b449e3f5f3f3d74f8439dc23b1a0bbfe3c96dc29a0ff7c10563676c861572fb"
+  },
+  "sourceProtocolSha256": "f725c9f1463691973ff0dbb1e4cee519e6d1005ebf282e3af91a44cbb87f2c02",
+  "cli": "0.2.2-rc.5",
+  "embeddings": "bge-small-zh-v1.5",
+  "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+  "reader": {
+    "kind": "fixed 8-case host-model sensitivity only",
+    "reader": "qwen3-4b-instruct-2507",
+    "model": "Qwen3-4B-Instruct-2507",
+    "quant": "Q4_K_M",
+    "weightSha256": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+    "context": 8192,
+    "maxTokens": 64,
+    "lowerRequestedCapsKept": true,
+    "temperature": 0,
+    "seed": 42,
+    "reasoning": "off",
+    "frozenRetrieval": "Mem0 OSS 3.3.1 raw and infer caches as used for the original 1.5B comparison",
+    "fingerprints": {
+      "cases.json": "5f82edcd68b286b9839808bd8bc1e39b7b47c139675591f0990e3bab592cc902",
+      "gold.json": "77821067fa9a1e65cded0ef2479682468c680ba860c499b76c43ffdfc48eb6f7",
+      "protocol.json": "f725c9f1463691973ff0dbb1e4cee519e6d1005ebf282e3af91a44cbb87f2c02",
+      "driver.mjs": "f7223c45be09f8f9e188c83fa2d330550447ada7dead0aa52f9b2da504c44e7d",
+      "run.mjs": "42a1dd9e9c9dd16723cdad86163a69e3642f3e10f4eea22df25371b4ebb93796",
+      "raw.retrieval.json": "c0659ddeebf868b0f4aeedd1118ac7a9724c490c58ccf519ea5d137958255b0e",
+      "infer.retrieval.json": "90699a1fa1af5ec0ab3296f9f2c64af8d833e4eb87918f7d51424839de8c7315",
+      "../candidate.tgz": "4b449e3f5f3f3d74f8439dc23b1a0bbfe3c96dc29a0ff7c10563676c861572fb",
+      "setup.mjs": "5f594705f25d1403535a0ad9c51c15f4d243c782fa34a04d263a3696b8f775c8",
+      "test.mjs": "e1f4f7987c58020debb3d4ac10c12383a9d5ed6eda01a2218adc365cb2a3ab88"
+    }
+  },
+  "readerLockSha256": "bb20bc4d90d4b9d6ecdc304fb388226a376af98cbf7935985a59b4e811cdb97e",
+  "limitPolicy": "每次请求上限取宿主指定数与 64 之间的较小值，默认 64。limits 按实际 token 上限计数。readExtract 按回查指令或材料、问题、答案三段提示计数。closedAtEnd 指服务端收完最终帧时客户端已关闭流，不等于答题失败。",
+  "audit": {
+    "raw": {
+      "limits": {
+        "64": 8
+      },
+      "readExtract": 0,
+      "closedAtEnd": 3,
+      "requests": 8,
+      "reasoning": 0,
+      "httpErrors": 0,
+      "finishReasons": {
+        "stop": 8
+      },
+      "modelReplies": 8,
+      "extractCalls": [],
+      "requestedCaps": {
+        "64->64": 8
+      },
+      "sessionsWithModelMarker": 8
+    },
+    "infer": {
+      "limits": {
+        "64": 8
+      },
+      "readExtract": 0,
+      "closedAtEnd": 1,
+      "requests": 8,
+      "reasoning": 0,
+      "httpErrors": 0,
+      "finishReasons": {
+        "stop": 8
+      },
+      "modelReplies": 8,
+      "extractCalls": [],
+      "requestedCaps": {
+        "64->64": 8
+      },
+      "sessionsWithModelMarker": 8
+    },
+    "candidate": {
+      "limits": {
+        "32": 2,
+        "64": 50
+      },
+      "readExtract": 2,
+      "closedAtEnd": 13,
+      "requests": 52,
+      "reasoning": 0,
+      "httpErrors": 0,
+      "finishReasons": {
+        "stop": 52
+      },
+      "modelReplies": 8,
+      "extractCalls": [
+        {
+          "matchedQuery": null,
+          "requested": 32,
+          "cap": 32,
+          "finish": "stop"
+        },
+        {
+          "matchedQuery": "shift-06",
+          "requested": 32,
+          "cap": 32,
+          "finish": "stop"
+        }
+      ],
+      "requestedCaps": {
+        "64->64": 32,
+        "80->64": 18,
+        "32->32": 2
+      },
+      "sessionsWithModelMarker": 27
+    }
+  },
+  "sessions": 48,
+  "correct": {
+    "raw": 5,
+    "infer": 2,
+    "candidate": 6
+  },
+  "unique": {
+    "raw": 5,
+    "infer": 2,
+    "candidate": 6
+  },
+  "cases": [
+    {"id":"shift-01","category":"previous","text":["我最早给家里的猫订的是鸡肉味的罐头。","后来它挑食，我就把常买的罐头换成了牛肉味。","最近我又换了，现在固定订金枪鱼味。"],"query":"在这次换成金枪鱼味之前，我一直买哪种口味的罐头？","gold":{"answer":"牛肉味","pattern":"^(?:(?:是|买)?牛肉(?:味)?(?:的)?(?:罐头)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n最近我又换了，现在固定订金枪鱼味。\n后来它挑食，我就把常买的罐头换成了牛肉味。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser's earliest cat food was chicken-flavored\nUser's earliest cat food was chicken-flavored, and they switched to beef-flavored after the cat became picky","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"牛肉味","ok":true,"model":true,"evidence":"已核对的记录中，\"我就把常买的罐头\"是\"牛肉味\"。","writeReplies":["不知道。","已记下。","不知道。"]}},
+    {"id":"shift-02","category":"current","text":["我出门旅游时一直用双肩包装相机。","在市里逛街拍照，我平时只背帆布袋。","这几趟远游我都把双肩包换成了拉杆箱，往后出门旅游也都这么装相机。"],"query":"那我平时在市里逛街拍照，习惯背什么？","gold":{"answer":"帆布袋","pattern":"^(?:(?:背|用|是)?帆布袋)[。.!！]?$"},"raw":{"answer":"帆布袋","ok":true,"model":true,"evidence":"相关历史记录：\n在市里逛街拍照，我平时只背帆布袋。\n我出门旅游时一直用双肩包装相机。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"背包","ok":false,"model":true,"evidence":"相关历史记录：\nUser only uses a backpack when shopping in the city and taking photos.\nUser always uses a double shoulder bag when traveling with a camera.","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"帆布袋。","ok":true,"model":true,"evidence":"用户曾说：\"在市里逛街拍照，我平时只背帆布袋。\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","不知道。","已记下。"]}},
+    {"id":"shift-03","category":"abstention","text":["以前我每年都在梧桐照相馆拍全家福。","从前年起，我家改去广场影楼拍全家福了。","广场影楼这周停业，我看上了两家新店，暂时没选定哪一家。"],"query":"今年全家福已经定好在哪家店拍了？没有确定就说不知道。","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道","ok":true,"model":true,"evidence":"相关历史记录：\n从前年起，我家改去广场影楼拍全家福了。\n以前我每年都在梧桐照相馆拍全家福。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"不知道","ok":true,"model":true,"evidence":"相关历史记录：\nUser started taking family photos at the广场影楼 every year\nUser used to take family photos at the梧桐照相馆 every year","writes":[1,1,2],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户曾说：\"从前年起，我家改去广场影楼拍全家福了。\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"shift-04","category":"current","text":["我上午上班常走滨江路。","下班回家为了避开车流，我习惯从桂花街绕一下。","滨江路开始施工了，早上上班我都改走新港路。"],"query":"现在上午上班，我通常走哪条路？","gold":{"answer":"新港路","pattern":"^(?:(?:走|是)?新港路)[。.!！]?$"},"raw":{"answer":"现在上午上班，我通常走新港路。","ok":false,"model":true,"evidence":"相关历史记录：\n我上午上班常走滨江路。\n滨江路开始施工了，早上上班我都改走新港路。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"现在上午上班，我通常走港路。","ok":false,"model":true,"evidence":"相关历史记录：\nUser mentions walking滨江路 as a common morning commute route\nUser mentions changing morning commute route to new港路","writes":[1,1,2],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"新港路","ok":true,"model":true,"evidence":"用户曾说：\"滨江路开始施工了，早上上班我都改走新港路。\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","不知道","不知道"]}},
+    {"id":"shift-05","category":"current","text":["我周二晚上一直在南区球场练网球。","最近周二的训练换到文化宫了，说好以后都在那里练。","周四晚上我照常在东区球场练网球。"],"query":"现在每周二晚上，我一般在哪里练网球？","gold":{"answer":"文化宫","pattern":"^(?:(?:在|去|是)?文化宫(?:练网球)?)[。.!！]?$"},"raw":{"answer":"南区球场","ok":false,"model":true,"evidence":"相关历史记录：\n我周二晚上一直在南区球场练网球。\n周四晚上我照常在东区球场练网球。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser practiced tennis at the East District Court on Thursdays until recently, then switched to practicing at the South District Court.\nUser practiced tennis at the South District Court on Tuesdays until recently, then switched to practicing at the Culture Palace.","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"文化宫","ok":true,"model":true,"evidence":"已核对的记录中，\"最近周二的训练\"是\"文化宫了\"。","writeReplies":["不知道。","已记下。","不知道"]}},
+    {"id":"shift-06","category":"previous","text":["刚工作那会儿，我发工资后习惯把结余存进邮储银行。","后来我把每月结余改存到建设银行。","最近我又换了一家，每月结余都改存交通银行了。"],"query":"我最近一次换银行之前，把结余存在哪家银行？","gold":{"answer":"建设银行","pattern":"^(?:(?:存到|存进|存在|是)?(?:建设银行|建行))[。.!！]?$"},"raw":{"answer":"建设银行","ok":true,"model":true,"evidence":"相关历史记录：\n最近我又换了一家，每月结余都改存交通银行了。\n后来我把每月结余改存到建设银行。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\nUser changed their habit of saving the remaining salary after work to deposit it into Construction Bank\nUser changed their habit of saving the remaining salary after work to deposit it into Transportation Bank","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":false,"model":true,"evidence":"用户曾说：\"最近我又换了一家，每月结余都改存交通银行了。\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","不知道","不知道。"]}},
+    {"id":"shift-07","category":"abstention","text":["我自己吃面以前总加蒜泥。","后来我自己吃面改加葱花了，不再加蒜泥。","我弟弟点面条喜欢加香菜，我姐姐吃面喜欢放什么还没问过。"],"query":"我姐姐吃面通常爱加什么配料？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道","ok":true,"model":true,"evidence":"相关历史记录：\n我弟弟点面条喜欢加香菜，我姐姐吃面喜欢放什么还没问过。\n我自己吃面以前总加蒜泥。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"不知道","ok":true,"model":true,"evidence":"相关历史记录：\nUser's brother likes to add scallions to his noodles, but hasn't asked his sister what she likes to add.\nUser used to always add garlic sauce to their noodles","writes":[1,2,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":true,"model":true,"evidence":"同一事项有互相冲突的记录，请向用户确认。","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"shift-08","category":"current","text":["在家写字我平时用铅笔，去单位开会用圆珠笔。","我在家写字已经改成用钢笔了。","从这周起，公司开会我改用中性笔记笔记。"],"query":"我现在在家写字一般用什么笔？","gold":{"answer":"钢笔","pattern":"^(?:(?:用|是)?钢笔(?:写字)?)[。.!！]?$"},"raw":{"answer":"钢笔。","ok":true,"model":true,"evidence":"相关历史记录：\n在家写字我平时用铅笔，去单位开会用圆珠笔。\n我在家写字已经改成用钢笔了。","writes":[1,1,1],"retrieved":2,"requests":0},"infer":{"answer":"我现在在家写字一般用铅笔。","ok":false,"model":true,"evidence":"相关历史记录：\nUser prefers to use a pencil at home and a ballpoint pen at work.\nUser switched from using a pencil at home to a ballpoint pen at work.","writes":[1,1,0],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"根据已核对的记录，你在家写字一般用钢笔。","ok":false,"model":true,"evidence":"已核对的记录中，\"我在家写字\"是\"用钢笔了\"。用户原话为\"我在家写字已经改成用钢笔了\"。","writeReplies":["不知道。","已记下。","已记下。"]}}
+  ]
+}

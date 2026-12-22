@@ -1,0 +1,168 @@
+{
+  "protocol_sha256": "f6b1127265ea6e7f82facc60649ac1773d5d99b31a363785e8ec9163de197590",
+  "arms": {
+    "candidate": {
+      "artifact": "4b449e3f5f3f3d74f8439dc23b1a0bbfe3c96dc29a0ff7c10563676c861572fb",
+      "transport": {
+        "requests": 7966,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "stored": 2004,
+      "empty_returns": 454,
+      "rows_sha256": "64c846558160e6b62ca4158a3a4f948b054a0cb167dc77123e49ef52089fc0ce"
+    },
+    "mem0": {
+      "artifact": "mem0ai/oss@3.3.1",
+      "transport": {
+        "requests": 10988,
+        "non2xx": 0,
+        "fetchErrors": 0,
+        "bodyErrors": 0
+      },
+      "stored": 2155,
+      "empty_returns": 0,
+      "rows_sha256": "dc3ff0a6970a4c576fc6323a7a19a0003d4c2bbb9af9d6d97577685cce1260d8"
+    }
+  },
+  "overall": {
+    "questions": 8593,
+    "candidate_observed_reference": 7846,
+    "hit_at_1": {
+      "candidate": 5437,
+      "mem0": 4330,
+      "candidate_only": 1975,
+      "mem0_only": 868,
+      "delta_pp": 12.883,
+      "ci95_person_bootstrap_pp": [
+        9.204,
+        15.781
+      ]
+    },
+    "hit_at_2": {
+      "candidate": 6336,
+      "mem0": 6068,
+      "candidate_only": 1314,
+      "mem0_only": 1046,
+      "delta_pp": 3.119,
+      "ci95_person_bootstrap_pp": [
+        -0.889,
+        6.199
+      ]
+    }
+  },
+  "sections": {
+    "profile": {
+      "questions": 357,
+      "candidate_observed_reference": 357,
+      "hit_at_1": {
+        "candidate": 321,
+        "mem0": 305,
+        "candidate_only": 31,
+        "mem0_only": 15,
+        "delta_pp": 4.482,
+        "ci95_person_bootstrap_pp": [
+          0.888,
+          7.769
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 330,
+        "mem0": 320,
+        "candidate_only": 20,
+        "mem0_only": 10,
+        "delta_pp": 2.801,
+        "ci95_person_bootstrap_pp": [
+          -0.301,
+          5.66
+        ]
+      }
+    },
+    "social": {
+      "questions": 897,
+      "candidate_observed_reference": 897,
+      "hit_at_1": {
+        "candidate": 676,
+        "mem0": 635,
+        "candidate_only": 159,
+        "mem0_only": 118,
+        "delta_pp": 4.571,
+        "ci95_person_bootstrap_pp": [
+          -1.299,
+          10.658
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 758,
+        "mem0": 786,
+        "candidate_only": 69,
+        "mem0_only": 97,
+        "delta_pp": -3.122,
+        "ci95_person_bootstrap_pp": [
+          -7.745,
+          2.021
+        ]
+      }
+    },
+    "events": {
+      "questions": 4501,
+      "candidate_observed_reference": 4388,
+      "hit_at_1": {
+        "candidate": 3391,
+        "mem0": 2392,
+        "candidate_only": 1264,
+        "mem0_only": 265,
+        "delta_pp": 22.195,
+        "ci95_person_bootstrap_pp": [
+          17.387,
+          25.877
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 3686,
+        "mem0": 3212,
+        "candidate_only": 810,
+        "mem0_only": 336,
+        "delta_pp": 10.531,
+        "ci95_person_bootstrap_pp": [
+          5.841,
+          14.239
+        ]
+      }
+    },
+    "dialogues": {
+      "questions": 2838,
+      "candidate_observed_reference": 2204,
+      "hit_at_1": {
+        "candidate": 1049,
+        "mem0": 998,
+        "candidate_only": 521,
+        "mem0_only": 470,
+        "delta_pp": 1.797,
+        "ci95_person_bootstrap_pp": [
+          -1.499,
+          4.902
+        ]
+      },
+      "hit_at_2": {
+        "candidate": 1562,
+        "mem0": 1750,
+        "candidate_only": 415,
+        "mem0_only": 603,
+        "delta_pp": -6.624,
+        "ci95_person_bootstrap_pp": [
+          -11.553,
+          -2.175
+        ]
+      }
+    }
+  },
+  "mode": "auto",
+  "inputs_sha256": "02956b427efe1916372b211dcfe7ff85180e81f20b1a9aa114ac72cefc79fec3",
+  "gold_sha256": "7ec96d695e3a14a90fb6e83c726e539f48fd31002b09205a277bf67aea20742a",
+  "base_protocol_sha256": "6ece158940262874753d86cbe92b0161bcb4a903ddab50603f55ccd900b7480e",
+  "driver_sha256": "42c4f5dd8168969ea494d9c2e14df963a7680db6ae0dbf5ed1f7d61d814d8b00",
+  "score_sha256": "6da5a2b881f40aa204976c8c9213bad9f24efa50712cdab2758f9c22adfbcefb",
+  "provenance": "Candidate rerun, Mem0 3.3.1 infer:false cached rankings, local bge-small-zh-v1.5."
+}

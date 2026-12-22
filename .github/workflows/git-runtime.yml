@@ -29,6 +29,8 @@ jobs:
           node --test bench/international-rc29/metrics.test.mjs
           node bench/v12/verify.mjs
           python3 bench/v12/perltqa/audit.py
+          node bench/v13/verify.mjs
+          python3 bench/v12/perltqa/audit.py --verify bench/v13/perltqa
       - name: Install DeepSeek Harness and its package manager
         env:
           DSH_VERSION: ${{ matrix.dsh }}

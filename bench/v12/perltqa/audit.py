@@ -83,7 +83,9 @@ def verify(folder):
 
 if not __debug__:
     raise RuntimeError("Run with Python assertions enabled")
-if len(sys.argv) > 1:
+if sys.argv[1:2] == ["--verify"]:
+    base = Path(sys.argv[2])
+elif len(sys.argv) > 1:
     base = base / sys.argv[1]
     extract(base)
 verify(base)
