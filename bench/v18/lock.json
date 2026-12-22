@@ -10,6 +10,7 @@
   "answerable": 12,
   "recordsEach": 4,
   "sha256": {
+    "rawBaselines": "4927698dba439ef029dec1660234dfafe468253e3ec90b2bc7586bda9dfa7611",
     "artifact": "bf97ba9d8079a03eccba398d4076e3a45f52d9a1de1910da834d239448061e3b",
     "inputs": "c89105b401b981b1981ea679034be4d18914fe6db105d3d52d7ef1d3cf9027ee",
     "gold": "99d8ce9a96c8a09f4ed1df12223b20e8f3f374eeafe3a97db0d7d5ca1326e628",
