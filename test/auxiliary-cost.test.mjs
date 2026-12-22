@@ -73,6 +73,17 @@ test('an unrelated field does not make every journal note an online lookup', asy
   assert(calls.length || result.action === 'adapt');
 });
 
+test('completed personal errands can be logged without selecting history', async (t) => {
+  const { calls, read } = fixture(t);
+  for (const text of [
+    '上周日我在后街买了两袋咖啡豆。',
+    '周四我在体育馆领了三条毛巾。',
+    '昨天我收到了两张新照片。',
+  ])
+    await read(text);
+  assert.deepEqual(calls, []);
+});
+
 test('a follow-up, correction or active situation retains the normal recall path', async (t) => {
   const { calls, read } = fixture(t);
   for (const text of [
@@ -88,6 +99,11 @@ test('a follow-up, correction or active situation retains the normal recall path
     '春游照片的分工有变化，周二讲错了。',
     '这个功能需要你解释一下。',
     '我快拍第一张了。',
+    '我刚刚在西街买了三本书，现在想退货。',
+    '昨天我收到了两张新照片，还要继续筛选。',
+    '我又到了上次买了两袋咖啡的地方。',
+    '我买了第二盒同款茶叶，也算上第一盒。',
+    '我买了第二盒茶叶，一起算个总价。',
     '周五春游照片是怎么分的？',
     '照上回的分工整理周五的春游照片。',
     '沿用上回的春游照片分工。',

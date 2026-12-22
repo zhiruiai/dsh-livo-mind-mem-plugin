@@ -168,6 +168,9 @@ export function quantityStep(q: string, quotes: string[]) {
   const text = [q, ...quotes].join('\n');
   if (gift.test(text)) return '核对满赠条件，实收量与付费量分开算。';
   if (proportional.test(text)) return '先核对比例对应的总数。求其余部分时才用互补比例。';
+  if (/倍/u.test(text)) return '先确认倍数的基准，区分“是几倍”和“多几倍”。问相差多少再做减法。';
+  if (/多少元|多少钱|价格|花了多少/u.test(q))
+    return '先算各项金额再结算，区分实付、优惠和找零。只有合计不能推断分项。';
   if (/均分|平分|平均分/u.test(text)) return '先核对参与分配的数量和份数，再均分。';
   if (/只算一次|不重复|去重/u.test(text)) return '合并两组时，重复项只算一次。';
   return '先统一单位，区分总量与单份，再按先后结算增减。';

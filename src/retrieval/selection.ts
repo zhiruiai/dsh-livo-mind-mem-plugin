@@ -99,6 +99,20 @@ function dialogueDecision(evidence: Observation[]): RecallDecision {
   };
 }
 
+// A first-person narrative can also announce an active situation. Require a
+// past event and a measured detail before omitting a selector request.
+function completedEvent(text: string) {
+  return (
+    /昨天|前天|那天|当时|那次|上周|已经|[买付领收借用租拿选挑带分花交坐去试做包走到还下给对]了|核对过/u.test(
+      text,
+    ) &&
+    /[一二三四五六七八九十两\d]/u.test(text) &&
+    !/现在|目前|正在|刚|准备|打算|还有|就要|我[得想要快能该]|需要|应该|怎么|谁|能不能|安排|开始|希望|计划|下[次周]|明天|之后|以后/u.test(
+      text,
+    )
+  );
+}
+
 // A question can omit its question mark. Only take the inexpensive path
 // for a complete observation, never an instruction, correction or follow-up.
 function standaloneEntry(text: string) {
@@ -111,7 +125,8 @@ function standaloneEntry(text: string) {
     !/约定|提醒|建议|帮忙|更正|改[为到成]|错了|取消|作废|收回|撤[销回]|不[是对再用算]|不清楚|不知道|别再/u.test(
       text,
     ) &&
-    !isSceneReport(text) &&
+    !/同款|同样|一样|相同|算上|[一合并再].{0,5}算|照着|接上|一起[看比]|也来/u.test(text) &&
+    (!isSceneReport(text) || completedEvent(text)) &&
     !quotedDialogueSource(text) &&
     safeSource(text)
   );
@@ -565,10 +580,14 @@ export async function selectMemory({
       ownerOnly &&
       !states.some((s) => s.mode === 'adapt')
     ) {
-      const { localReading } = await import('./active-recall.js');
+      const { archiveReading } = await import('./active-recall.js');
       signal?.throwIfAborted();
       if (revision !== engine.revision()) return early(skipped);
-      const candidate = localReading({ engine, read, live, signal, revision }, privateArchive);
+      const candidate = await archiveReading(
+        { engine, read, live, signal, revision, semantic },
+        privateArchive,
+      );
+      if (revision !== engine.revision()) return early(skipped);
       if (candidate?.direct) return early(candidate.resolve() ?? skipped);
       fallback = candidate?.resolve;
     }

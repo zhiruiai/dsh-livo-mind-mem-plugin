@@ -281,3 +281,15 @@ test('inverse promotions match exhaustive forward pricing, including unreachable
     }
   }
 });
+
+test('comparison hints distinguish a multiple from the requested difference', () => {
+  const q = '画廊售出的长幅比短幅多多少张？';
+  const lines = ['画廊售出的长幅张数是短幅的五倍。', '画廊售出九张短幅。'];
+  const ask = context(q, lines);
+  assert.match(ask, /几倍|倍数/u);
+  assert.match(ask, /差额|相差/u);
+  assert.doesNotMatch(ask, / = /u);
+  const price = context('文具一共付了多少元？', ['我买了五本书。', '折后文具和书合计四十元。']);
+  assert.match(price, /分项/u);
+  assert.doesNotMatch(price, / = /u);
+});

@@ -30,7 +30,8 @@ const measure =
 const countedItem = new RegExp(measure.source + '(\\p{Script=Han}{1,10})(?=[。,.，！!]|$)', 'u');
 const fraction =
   /(?:[零一二两三四五六七八九十百\d]+分之[零一二两三四五六七八九十百\d]+|\d+(?:\.\d+)?[%％]|一半|半数)/u;
-const quantified = (s: string) => measure.test(s) || fraction.test(s);
+const multiplier = /[零一二两三四五六七八九十百\d]倍/u;
+const quantified = (s: string) => measure.test(s) || fraction.test(s) || multiplier.test(s);
 const change =
   /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|损耗|挑出|剔除|淘汰|破损|不合格|送[出走给]|发[出放]|分[给掉发]|剩|卖|花掉|支出/u;
 const rate = /每|单价/u;
@@ -70,7 +71,7 @@ const labels = ['组', '队', '社', '班'].map(
   (end) =>
     new RegExp(
       '([\\p{Script=Han}]{2})' +
-        (end === '班' ? '(?<![一二三四五六七八九十头首末])' : '') +
+        (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜])' : '') +
         end +
         '(?!员|长|友|织|会|合|次|车|级)',
       'u',
@@ -95,6 +96,15 @@ function compatible(a: Topic, b: Topic, sameDay = true) {
     if (left && right && left !== right) return false;
   }
   return true;
+}
+
+export function sameEvent(values: string[]) {
+  const topics = values.map(describe);
+  return topics.every((r, i) => topics.slice(i + 1).every((other) => compatible(r, other)));
+}
+
+function movement(text: string) {
+  return quantified(text) && (change.test(text) || /又[买领用得]|[再补][买领充]|另付/u.test(text));
 }
 
 export function sameBatch(question: string, source: string, other: string) {
@@ -148,15 +158,23 @@ function waitEndpoints(vehicle: string, a: string, b: string) {
   const end = arrived(a) ? b : a;
   return end.includes(vehicle) && /上(?:了)?车|到站|驶来|开来|抵达|进站/u.test(end);
 }
+const ordinal = /第[零一二两三四五六七八九十百\d]+[位名号班轮个]/u;
 function supports(kind: ReturnType<typeof reasoningTask>, a: string, b: string) {
   if (kind === 'identity') return true;
+  if (
+    kind === 'time' &&
+    ((ordinal.test(a) && clock.test(b) && duration.test(b)) ||
+      (ordinal.test(b) && clock.test(a) && duration.test(a)))
+  )
+    return true;
   if (kind === 'quantity')
     return (
       quantified(a) &&
       quantified(b) &&
       (change.test(a) !== change.test(b) ||
         rate.test(a) !== rate.test(b) ||
-        fraction.test(a) !== fraction.test(b))
+        fraction.test(a) !== fraction.test(b) ||
+        multiplier.test(a) !== multiplier.test(b))
     );
   return (
     (clock.test(a) && (clock.test(b) || duration.test(b))) || (clock.test(b) && duration.test(a))
@@ -170,10 +188,11 @@ function otherDayClockChange(q: Topic, text: string) {
   if (!q.days.size || parts.length !== 2 || /[，；,;。.!！?？].+|[\r\n]/u.test(text)) return false;
   const [event, time] = parts;
   return (
-    clock.test(time) &&
-    /^(?:上午|下午|晚上|早上|中午)?[零一二两三四五六七八九十\d:：点时分半]{2,10}(?:才?出发|才?发车|才?开船|才?开始)?[。.]?$/u.test(
-      time,
-    ) &&
+    ((clock.test(time) &&
+      /^(?:上午|下午|晚上|早上|中午)?[零一二两三四五六七八九十\d:：点时分半]{2,10}(?:才?出发|才?发车|才?开船|才?开始)?[。.]?$/u.test(
+        time,
+      )) ||
+      /^(?:每[位人场个轮])?[零一二两三四五六七八九十百\d]{1,4}(?:分钟|小时)[。.]?$/u.test(time)) &&
     !revision.test(event) &&
     differentDays(q.days, describe(event).days)
   );
@@ -262,6 +281,7 @@ export function selectSources(
   question: string,
   sources: string[],
   extended: boolean,
+  mode: 'local' | 'rank' = 'local',
 ): number[] | undefined {
   const kind = reasoningTask(question);
   if (
@@ -288,6 +308,9 @@ export function selectSources(
   if (!pool) return;
   if (pool === 'veto') return [];
   const { seeds, linked } = pool;
+  const ranking = archive && mode === 'rank';
+  // Both days of an intersection or both endpoints of a wait are required.
+  if (ranking && (joint || vehicle)) return;
   const seen = new Set<string>();
   let rows = sources
     .map((text, id) => {
@@ -295,6 +318,7 @@ export function selectSources(
       seen.add(text);
       if (
         !seeds.includes(text) &&
+        !(ranking && overlap(q.words, text)) &&
         ((!extended && kind !== 'identity') || text.length > 200 || !linked(text))
       )
         return;
@@ -302,7 +326,7 @@ export function selectSources(
         text.length > 200 ||
         !safeSource(text) ||
         quotedDialogueSource(text) ||
-        /[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|提醒我|假设|例如|如果|上次|上回|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买|卖)/u.test(
+        /[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|提醒我|假设|例如|如果|上次|上回|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
           text,
         )
       )
@@ -338,7 +362,7 @@ export function selectSources(
     extended &&
     changes.some(
       (s) =>
-        /更正|记错|说错|纠正|撤销|忘掉/u.test(s) &&
+        /更正|记错|说错|纠正|撤销|忘掉|作废|收回/u.test(s) &&
         rows.some((a, i) =>
           a.words.some((w) => s.includes(w) && rows.slice(i + 1).some((b) => b.words.includes(w))),
         ),
@@ -355,7 +379,11 @@ export function selectSources(
   }
   // A role may have different owners on different shifts. Incidental matches
   // in a longer roster cannot establish which shift the question refers to.
+  if (ranking && kind === 'identity' && rows.filter((r) => r.hits >= 2).length >= 2)
+    rows = rows.filter((r) => !r.shift || r.hits >= 2);
   if (kind === 'identity' && new Set(rows.map((r) => r.shift).filter(Boolean)).size > 1) return;
+  const cost = kind === 'quantity' && /多少元|多少钱|价格|花了多少/u.test(question);
+  if (ranking) return rows.map((r) => r.id);
   if (joint)
     return connected(
       q,
@@ -364,7 +392,6 @@ export function selectSources(
     );
   const anchors =
     kind === 'identity' ? q.words.filter((w) => rows.some((r) => r.text.includes(w))) : [];
-  const cost = kind === 'quantity' && /多少元|多少钱|价格|花了多少/u.test(question);
   const pairs: { score: number; ids: number[] }[] = [];
   for (const [i, a] of rows.entries())
     for (const b of rows.slice(i + 1)) {
@@ -429,13 +456,7 @@ export function selectSources(
   if (!group || !pair) return pair ?? group;
   if (group.length < 3 || !pair.every((i) => group.includes(i))) return pair;
   // A unique pair can still omit a later movement of the same stock.
-  return rows.some(
-    (r) =>
-      group.includes(r.id) &&
-      !pair.includes(r.id) &&
-      quantified(r.text) &&
-      (change.test(r.text) || /又[买领用得]|[再补][买领充]|另付/u.test(r.text)),
-  )
+  return rows.some((r) => group.includes(r.id) && !pair.includes(r.id) && movement(r.text))
     ? group
     : pair;
 }

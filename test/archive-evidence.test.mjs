@@ -73,6 +73,150 @@ async function recall(texts, text, options = {}) {
   }
 }
 
+test('a private archive reranks competing purchases using one bounded embedding batch', async (t) => {
+  const q = '我在西街商场买记事本实际付了多少元？';
+  const product = '我在西街商场买了两本记事本，每本二十元，没买别的东西。';
+  const discount = '结账买记事本时，我用了西街商场的五元券，只有这一项优惠。';
+  const noise = Array.from({ length: 14 }, (_, i) => '第' + i + '场画展的墙壁是灰色的。');
+  const other = '我在西街商场买了三盒粉笔。';
+  const rejected = '我没买记事本，西街商场的记事本标价一元。';
+  const semantic = { url: 'http://127.0.0.1:1/v1/embeddings', model: 'fixed' };
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const { input } = JSON.parse(body);
+    requests.push(input);
+    return Response.json({
+      data: input.map((s, index) => ({
+        index,
+        embedding: s === q ? [1, 0] : s === discount ? [1, 0.1] : s === product ? [1, 0.3] : [0, 1],
+      })),
+    });
+  });
+  const rows = [...noise, product, discount, other, rejected];
+  const { prompt, calls } = await recall(rows, q, { semantic });
+  assert(prompt.includes(product) && prompt.includes(discount), prompt);
+  assert(!prompt.includes(other) && !prompt.includes(rejected));
+  assert.equal(calls, 0);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(new Set(requests[0]), new Set([q, product, discount, other]));
+  const corrected = await recall([...rows, '更正，西街商场买记事本的优惠券作废了。'], q, {
+    semantic,
+  });
+  assert(!corrected.prompt.includes(discount));
+  assert.equal(requests.length, 1);
+});
+
+function prefer(t, rows, scores) {
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const data = JSON.parse(body).input.map((s, index) => {
+      const score = scores[rows.indexOf(s)] ?? 1;
+      return { index, embedding: [score, Math.sqrt(1 - score * score)] };
+    });
+    return Response.json({ data });
+  });
+  return { semantic: { url: 'http://127.0.0.1:1/v1/embeddings', model: 'fixture' } };
+}
+
+test('a vector match must not mix purchases on different days', async (t) => {
+  const rows = ['周六我买了三盒蜡笔。', '周日每盒蜡笔装八支。', '周六每盒蜡笔装十二支。'];
+  const options = prefer(t, rows, [0.95, 0.85, 0.52]);
+  const noise = Array.from({ length: 16 }, (_, i) => '第' + i + '家店出售雨衣。');
+  const { prompt } = await recall([...rows, ...noise], '我买的蜡笔一共有多少支？', options);
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[2]) && !prompt.includes(rows[1]), prompt);
+});
+
+test('a semantic gap cannot remove movements from the same balance', async (t) => {
+  const rows = [
+    '周六木工课开始时我带去三十块榉木板。',
+    '周六木工课我又领了八块榉木板。',
+    '周六木工课制作椅子用掉了六块榉木板。',
+    '周六木工课我还送给搭档五块榉木板。',
+  ];
+  const options = prefer(t, rows, [0.95, 0.5, 0.85, 0.55]);
+  const noise = Array.from({ length: 16 }, (_, i) => '第' + i + '家店出售雨衣。');
+  for (const ending of ['还有多少块', '剩多少块', '最后有多少块']) {
+    const { prompt } = await recall(
+      [...rows, ...noise],
+      '周六木工课结束后，这批榉木板' + ending + '？',
+      options,
+    );
+    assert(
+      rows.every((s) => prompt.includes(s)),
+      prompt,
+    );
+  }
+});
+
+test('a duration update on a different day leaves a timed appointment intact', () => {
+  const q = '周一上午青山剧场轮到我试音是几点？';
+  const rows = ['周一上午青山剧场试音从九点开始，每人十分钟。', '周一上午的试音我抽到第三位。'];
+  const choose = (notice) => selectSources(q, [...rows, notice], true);
+  assert.deepEqual(choose('青山剧场周三试音改成每人八分钟。'), [0, 1]);
+  assert(!choose('青山剧场周一试音改成每人八分钟。')?.length);
+  assert(!choose('青山剧场试音改到周三，每人八分钟。')?.length);
+});
+
+test('semantic reranking cannot restore an invalidated roster through a shared role', async (t) => {
+  const rows = [
+    '周四茶艺课主持人把蓝色茶壶借给我。',
+    '周四海洋社的主持人是关欣。',
+    '周四茶艺课的主持人是薛文。',
+    '海洋社的主持人名单作废了。',
+  ];
+  const noise = Array.from({ length: 16 }, (_, i) => '第' + i + '家店出售雨衣。');
+  const { prompt } = await recall(
+    [...rows, ...noise],
+    '周四茶艺课上谁把蓝色茶壶借给我？',
+    prefer(t, rows, [0.9, 0.87, 0.6, 0]),
+  );
+  assert(!prompt.includes('关欣'), prompt);
+});
+
+test('an already scheduled correction can become visible during vector lookup', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const scope = { role: 'helper', speaker: 'owner', subject: 'owner', audience: ['owner'] };
+  const now = Date.now();
+  let clock = now;
+  t.mock.method(Date, 'now', () => clock);
+  const rows = ['周六我买了三盒蜡笔。', '周六每盒蜡笔装八支。', '周六我买的蜡笔是绿色的。'];
+  const noise = Array.from({ length: 16 }, (_, i) => '第' + i + '家店出售雨衣。');
+  for (const [i, text] of [...noise, ...rows, '更正，周六买蜡笔的数量记错了。'].entries()) {
+    engine.write({
+      ...scope,
+      text,
+      id: 'm' + i,
+      at: i === 19 ? now + 100 : now - 100 + i,
+      facts: [],
+      captureEpisodes: 'conversation',
+    });
+  }
+  const options = prefer(t, rows, [0.95, 0.8, 0.53]);
+  const fetch = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', (...args) => {
+    clock = now + 300;
+    return fetch(...args);
+  });
+  const { result } = await selectMemory({
+    engine,
+    read: { ...scope, text: '我买的蜡笔一共有多少支？', at: now },
+    provider: 'test',
+    model: 'test',
+    mind: true,
+    live: true,
+    privateArchive: true,
+    reasoner: false,
+    ...options,
+    llm: {
+      async *stream() {
+        throw Error('offline');
+      },
+    },
+  });
+  assert(clock > now);
+  assert.deepEqual(result.evidence, []);
+});
+
 test('combine an evening class size and its fraction, excluding the afternoon session', async () => {
   const question = '周二晚上来的陶笛学员里，之前上过课的有多少人？';
   const whole = '周二晚上有四个陶笛小组，每组来了六个学员。';
@@ -242,7 +386,7 @@ test('incidental verbs in other notes cannot displace a shared object and its ow
   assert.equal(result.reason, 'mind_evidence');
 });
 
-test('two plausible owners of the same object keep the event description and both alternatives', async () => {
+test('two plausible owners of the same object keep the event description and both alternatives', async (t) => {
   const target = [
     '周四竹编班散场时，负责修门的人把扳手递给我。',
     '周四竹编班负责修门的人是林杉，负责关灯的是李维。',
@@ -254,6 +398,15 @@ test('two plausible owners of the same object keep the event description and bot
     '周四乐团散场时我把下次上课时间写在了白板上。',
   ];
   const q = '周四竹编班散场时，谁把扳手递给我？';
+  const reranked = await recall(
+    [...noise, ...target, ...other],
+    q,
+    prefer(t, [...target, ...other], [0.9, 0.8, 0.63, 0.4, 0.37]),
+  );
+  assert(
+    target.every((s) => reranked.prompt.includes(s)),
+    reranked.prompt,
+  );
   const { prompt } = await recall([...noise, ...target, ...other], q);
   assert(
     target.every((s) => prompt.includes(s)),
