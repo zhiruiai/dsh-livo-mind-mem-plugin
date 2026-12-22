@@ -1,0 +1,89 @@
+{
+  "dsh": "0.2.2-rc.5",
+  "plugin": "1.1.0-rc.10",
+  "package": "dsh-mind-mem-plugin-1.1.0-rc.10.tgz",
+  "sha256": "df48d7a577e8d60cb54cf2f9257c6d4b95f050e32bc1ffaccde8265ac7f5b4ff",
+  "network": "loopback fixture only",
+  "fixture": "bench/v14/dsh/primary.json fresh-04 candidate replay and six controls",
+  "scope": "deterministic functional check, no model scoring",
+  "blockedConnections": 0,
+  "uniqueSessions": 9,
+  "turns": [
+    {
+      "name": "write-1",
+      "finalText": "收到。",
+      "streamMatches": true,
+      "persistedMatches": true
+    },
+    {
+      "name": "write-2",
+      "finalText": "收到。",
+      "streamMatches": true,
+      "persistedMatches": true
+    },
+    {
+      "name": "short",
+      "finalText": "51本",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "regular",
+      "finalText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "brief": false,
+      "references": 2
+    },
+    {
+      "name": "insufficient",
+      "finalText": "必要条件不足。每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "必要条件不足。每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 51 本。\n\n答案：51 本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "arithmetic-mismatch",
+      "finalText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 52 本。\n\n答案：52 本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "每箱8本，共7箱，总共是 8 × 7 = 56 本。\n\n孩子留下5本，所以捐出的是 56 - 5 = 52 本。\n\n答案：52 本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "thousands-separator",
+      "finalText": "1,200 + 30 = 230本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "1,200 + 30 = 230本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "lower-bound",
+      "finalText": "至少 12 + 3 = 15本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "至少 12 + 3 = 15本。",
+      "brief": true,
+      "references": 2
+    },
+    {
+      "name": "unknown-prefix",
+      "finalText": "不知道。\n12 + 3 = 15本。",
+      "streamMatches": true,
+      "persistedMatches": true,
+      "rawText": "不知道。\n12 + 3 = 15本。",
+      "brief": true,
+      "references": 2
+    }
+  ],
+  "passed": 9
+}

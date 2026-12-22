@@ -28,13 +28,14 @@ const oldQueries = new Set(previous.map((r) => normal(r.query)));
 const oldQuotes = new Set(previous.flatMap((r) => r.text).map(normal));
 console.log('Previous unique queries and source statements', oldQueries.size, oldQuotes.size);
 
-function auditNovelty(cases) {
-  assert.equal(cases.length, lock.questions);
+export function auditNovelty(cases, count = lock.questions, writes = 2) {
+  assert.equal(cases.length, count);
+  assert(cases.every((r) => r.text.length === writes));
   const queries = cases.map((r) => normal(r.query));
   const quotes = cases.flatMap((r) => r.text).map(normal);
   assert.equal(queries.length, new Set(queries).size);
   assert.equal(quotes.length, new Set(quotes).size);
-  assert.equal(quotes.length, 2 * cases.length);
+  assert.equal(quotes.length, writes * cases.length);
   const old = new Set([...oldQueries, ...oldQuotes]);
   const shared = [...queries, ...quotes].filter((value) => old.has(value));
   console.log('Whole-line matches with old suites', shared.length);

@@ -25,6 +25,13 @@ __pycache__/
 !/bench/v15/verify.mjs
 !/bench/v15/lock.json
 !/bench/v15/short-answer.json
+!/bench/v15/complement.json
+!/bench/v15/dsh/
+/bench/v15/dsh/*
+!/bench/v15/dsh/README.md
+!/bench/v15/dsh/interference.json
+!/bench/v15/dsh/score.mjs
+!/bench/v15/dsh/verify.mjs
 !/bench/v14/
 /bench/v14/*
 !/bench/v14/README.md

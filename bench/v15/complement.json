@@ -1,0 +1,70 @@
+{
+  "dsh": "0.2.2-rc.5",
+  "plugin": "1.1.0-rc.10",
+  "package": "dsh-mind-mem-plugin-1.1.0-rc.10.tgz",
+  "sha256": "df48d7a577e8d60cb54cf2f9257c6d4b95f050e32bc1ffaccde8265ac7f5b4ff",
+  "network": "loopback fixture only",
+  "scope": "deterministic selector and injection checks only, no model scoring",
+  "blockedConnections": 0,
+  "uniqueSessions": 6,
+  "records": [
+    "我这次风筝试飞共用了四十五分钟。",
+    "我做陶艺拉坯花了八十分钟。",
+    "我今天09:25结束了风筝试飞。"
+  ],
+  "question": "风筝几点开始试飞的？",
+  "controls": [
+    {
+      "name": "valid",
+      "recordIds": [
+        2,
+        3,
+        1
+      ],
+      "first": 1,
+      "offered": [
+        2
+      ],
+      "second": 2,
+      "sameSelectorPayload": true,
+      "tokenLimit": 8,
+      "readerMatchesLog": true,
+      "memory": "用户先后说过（按时间顺序）：\"我这次风筝试飞共用了四十五分钟。\"\n\"我今天09:25结束了风筝试飞。\"\n若两条指同一事项，可核算：09:25 − 45分钟 = 08:40。核对两条原话是否指同一件事。回答所问的最终结果，避免把中间值当答案。缺少必要条件时不要猜。"
+    },
+    {
+      "name": "skip",
+      "recordIds": [
+        3,
+        4,
+        2
+      ],
+      "first": 2,
+      "offered": [
+        3
+      ],
+      "second": 0,
+      "sameSelectorPayload": true,
+      "tokenLimit": 8,
+      "readerMatchesLog": true,
+      "memory": "用户曾说：\"我今天09:25结束了风筝试飞。\"\n根据所选来源回答这一事实。"
+    },
+    {
+      "name": "unrelated",
+      "recordIds": [
+        4,
+        5,
+        2
+      ],
+      "first": 2,
+      "offered": [
+        4
+      ],
+      "second": 5,
+      "sameSelectorPayload": true,
+      "tokenLimit": 8,
+      "readerMatchesLog": true,
+      "memory": "用户曾说：\"我今天09:25结束了风筝试飞。\"\n根据所选来源回答这一事实。"
+    }
+  ],
+  "passed": 3
+}
