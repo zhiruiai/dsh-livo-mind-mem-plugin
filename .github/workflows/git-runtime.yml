@@ -27,6 +27,8 @@ jobs:
         run: |
           node bench/desktop-core-v1/verify-rc29.mjs
           node --test bench/international-rc29/metrics.test.mjs
+          node bench/v12/verify.mjs
+          python3 bench/v12/perltqa/audit.py
       - name: Install DeepSeek Harness and its package manager
         env:
           DSH_VERSION: ${{ matrix.dsh }}

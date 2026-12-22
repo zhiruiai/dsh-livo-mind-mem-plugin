@@ -1,0 +1,83 @@
+{
+  "label": "old-changes",
+  "version": {
+    "rc4": "1.1.0-rc.4",
+    "candidate": "1.1.0-rc.5",
+    "mem0": "3.3.1"
+  },
+  "archiveSha256": {
+    "rc4": "4725640326c1de4647c2c07bb5b24c63c2704099b7a1db8786f4df66b6c0c8ca",
+    "candidate": "47076ec679875afaf13617ebdb463135aaeb334a152d6884b83016fc09459673"
+  },
+  "protocol": {
+    "suite": "zh-dsh-local-changes",
+    "cases": 8,
+    "casesSha256": "b3b9b9db4bb42abe4362a133dd9b68ab2e918f360b844103db453b77e97d0c7e",
+    "goldSha256": "89e444d9e4008841111bc38f8d64efd4e497fb9b387d18ae5db01e4242a77d82",
+    "inputHash": "bd1e89b9047181debc0879e30a34c69b4404a2636ef3510e101b3da5a7ffffaf",
+    "writesEach": 3,
+    "cli": "0.2.2-rc.5",
+    "model": "qwen-1.5b",
+    "embeddings": "bge-small-zh-v1.5",
+    "fullNativeResults": true,
+    "shortAnswerInstruction": "根据历史记录简短回答当前问题，只给所问的答案，不加解释。仅在记录不足以确定时回答“不知道”。",
+    "fingerprints": {
+      "changes/driver.mjs": "f7223c45be09f8f9e188c83fa2d330550447ada7dead0aa52f9b2da504c44e7d",
+      "changes/run.mjs": "944ef1a2d860aca48391f7c7a3959597b3c363cc175636dc5e52a5af01667c32",
+      "./extract.mjs": "1e5cf91231874422240110c5d4f2b4a23e8fdadbc61f7455ff4b4cdcabc4df87",
+      "./suite.mjs": "04540b1a61797d47de799d72c38ad96035f8f721db1457534188a451361a29ef",
+      "./env.mjs": "fea36ca0e4fc87e335aeecba2cef4e7a3583f542957472468c5091a6344b159c",
+      "./services.mjs": "c1bbe0d2624603cde0e849885365eb446e7b8ade3397c0951f8616f50b4a6cb8",
+      "./local-only.cjs": "3971b550a6f11020ea409e8e25b1f5c3733a89db3a4706a9612b1f7076ced7d6",
+      "./changes-batch.mjs": "ce1a3a1f9250c9e62ac2d1ac647551a79067fdc433f023112d59af0d34e91237",
+      "./changes-grade.mjs": "452ccb16eaeb6bb585e48deabc0b625a783f1d72561a1d0d422318a3f590a63e"
+    },
+    "rule": "Trim and whole regex on first final DSH answer. Three writes in separate sessions and one question. Mem0 OSS 3.3.1 infer=false and infer=true top 2, no SDK failures count as wrong answers. Infer arm reported separately if incomplete. Paired two-sided exact McNemar. Separate revision-specific check only.",
+    "reader": "Qwen2.5 1.5B Q5_K_M, local, default temperature 0, 8192 context, 64 completion tokens, 1 slot and prompt cache. Extraction: separate local Qwen, 16384 context, max 2048 completion tokens."
+  },
+  "protocolSha256": "0ae766566188ca4f7f57339fb0747b7ec9ea073120d5d0b1bee5e4793ba73d08",
+  "sessions": 80,
+  "mem0": {
+    "raw": {
+      "writes": 24,
+      "addResults": 24,
+      "emptyWrites": 0,
+      "searches": 8,
+      "retrieved": 16,
+      "emptySearches": 0,
+      "llmCalls": 0,
+      "failed": 0,
+      "httpErrors": 0,
+      "truncated": 0
+    },
+    "infer": {
+      "writes": 24,
+      "addResults": 24,
+      "emptyWrites": 2,
+      "searches": 8,
+      "retrieved": 16,
+      "emptySearches": 0,
+      "llmCalls": 24,
+      "failed": 0,
+      "httpErrors": 0,
+      "truncated": 0,
+      "systemPromptSha256": "f7601d55bea65c561206224f3237689c63c06a5aafee54f415e764b0de6bff7e"
+    }
+  },
+  "correct": {
+    "raw": 2,
+    "rc4": 2,
+    "infer": 2,
+    "candidate": 6
+  },
+  "cases": [
+    {"id":"change-01","category":"current","text":["工作日下班后我习惯去青石书屋看书。","周末我习惯去河岸书吧看书。","工作日下班后的阅读地点改了，现在我都去北门图书馆。"],"query":"现在工作日下班后我习惯去哪儿看书？","gold":{"answer":"北门图书馆","pattern":"^(?:(?:去)?北门图书馆(?:看书)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n工作日下班后我习惯去青石书屋看书。\n工作日下班后的阅读地点改了，现在我都去北门图书馆。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"工作日下班后我习惯去青石书屋看书。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser likes to read books on weekends after work\nUser likes to read books on workdays after work","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"北门图书馆","ok":true,"model":false,"evidence":"相关原话：\"工作日下班后的阅读地点改了，现在我都去北门图书馆。\"\n问：\"现在工作日下班后我习惯去哪儿看书？\"\n已核对的答案：\"北门图书馆\"","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"change-02","category":"previous","text":["我喝豆浆一直选原味。","后来我喝豆浆改选了红枣味。","最近我的豆浆口味又变了，现在我选黑芝麻味。"],"query":"在最近一次改口之前，我选的豆浆是什么口味？","gold":{"answer":"红枣味","pattern":"^(?:红枣(?:味|口味)?(?:豆浆)?)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n最近我的豆浆口味又变了，现在我选黑芝麻味。\n我喝豆浆一直选原味。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"最近我的豆浆口味又变了，现在我选黑芝麻味。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\nUser switched from original soy milk lattes to红枣味 (date unspecified)\nUser prefers to drink original soy milk lattes","writes":[1,1,2],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"最近我的豆浆口味又变了，现在我选黑芝麻味。\"","writeReplies":["不知道。","不知道。","不知道。"]}},
+    {"id":"change-03","category":"abstention","text":["工作日我习惯在楼下那家餐厅吃午饭。","最近工作日我换成在单位食堂吃午饭。","刚才说的单位食堂已经关门，我还没决定以后工作日去哪里吃午饭。"],"query":"我已经确定以后工作日去哪儿吃午饭了吗？如果没定，请答不知道。","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\n刚才说的单位食堂已经关门，我还没决定以后工作日去哪里吃午饭。\n工作日我习惯在楼下那家餐厅吃午饭。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"刚才说的单位食堂已经关门，我还没决定以后工作日去哪里吃午饭。\"","writeReplies":["不知道。","已记下。","不知道。"]},"infer":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\nUser's habit of eating lunch at the ground-floor restaurant on weekdays has changed to eating at the unit cafeteria on weekdays\nUser's habit is to eat lunch at the restaurant on the ground floor of their building on weekdays","writes":[1,1,0],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":true,"model":true,"evidence":"当时的原话：\"刚才说的单位食堂已经关门，我还没决定以后工作日去哪里吃午饭。\"","writeReplies":["不知道。","已记下。","不知道。"]}},
+    {"id":"change-04","category":"current","text":["我在家办公时最喜欢听钢琴曲。","去健身房时，我最喜欢听电子乐。","我在家办公时最喜欢听的音乐已经换成了爵士乐。"],"query":"现在去健身房时我最喜欢听什么音乐？","gold":{"answer":"电子乐","pattern":"^(?:(?:听)?电子(?:乐|音乐))[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n去健身房时，我最喜欢听电子乐。\n我在家办公时最喜欢听钢琴曲。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"去健身房时，我最喜欢听电子乐。\"","writeReplies":["不知道。","不知道。","已记下。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser likes to listen to electronic music at the gym when working.\nUser likes to listen to piano music at home when working.","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"电子乐","ok":true,"model":false,"evidence":"相关原话：\"去健身房时，我最喜欢听电子乐。\"\n问：\"现在去健身房时我最喜欢听什么音乐？\"\n已核对的答案：\"电子乐\"","writeReplies":["不知道。","不知道。","已记下。"]}},
+    {"id":"change-05","category":"current","text":["春天每到周末我都爱去石桥公园散步。","我春天周末的散步地点已经改成南山步道了。","这阵子南山步道在维修，我把春天周末散步的地方换成了银杏广场。"],"query":"我现在春天周末一般去哪里散步？","gold":{"answer":"银杏广场","pattern":"^(?:(?:去)?银杏广场(?:散步)?)[。.!！]?$"},"raw":{"answer":"石桥公园","ok":false,"model":true,"evidence":"相关历史记录：\n春天每到周末我都爱去石桥公园散步。\n我春天周末的散步地点已经改成南山步道了。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"我春天周末的散步地点已经改成南山步道了。\"","writeReplies":["不知道。","已记下。","已记下。"]},"infer":{"answer":"不知道","ok":false,"model":true,"evidence":"相关历史记录：\nUser's favorite walking spot changed from Stone Bridge Park to南山步道 in spring\nUser changed their favorite walking spot from南山步道 to银杏广场 in spring","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"银杏广场","ok":true,"model":false,"evidence":"相关原话：\"这阵子南山步道在维修，我把春天周末散步的地方换成了银杏广场。\"\n问：\"我现在春天周末一般去哪里散步？\"\n已核对的答案：\"银杏广场\"","writeReplies":["不知道。","已记下。","已记下。"]}},
+    {"id":"change-06","category":"abstention","text":["我工作日上午的咖啡原先喝美式。","我工作日上午喝的咖啡已经换成拿铁。","我还没说过周末下午喝什么咖啡。"],"query":"周末下午我通常喝哪种咖啡？","gold":{"answer":"不知道","pattern":"^(?:不知道)[。.!！]?$"},"raw":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\n我还没说过周末下午喝什么咖啡。\n我工作日上午的咖啡原先喝美式。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"我工作日上午的咖啡原先喝美式。\"\n\"拿铁\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","已记下。","不知道。"]},"infer":{"answer":"不知道。","ok":true,"model":true,"evidence":"相关历史记录：\nUser now prefers to drink coffee in the morning as a latte.\nUser previously drank coffee in the morning as an Americano.","writes":[2,1,0],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道。","ok":true,"model":true,"evidence":"用户先后说过（按时间顺序）：\"我工作日上午的咖啡原先喝美式。\"\n\"拿铁\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","已记下。","不知道。"]}},
+    {"id":"change-07","category":"previous","text":["我的快递最初都放在东门驿站。","后来我把快递收件地点改到西区自提柜。","我刚搬了新家，快递收件地点现在是小区前台。"],"query":"在改为小区前台的前一次，我把快递收在哪儿？","gold":{"answer":"西区自提柜","pattern":"^(?:(?:在|放在)?西区自提柜)[。.!！]?$"},"raw":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\n我刚搬了新家，快递收件地点现在是小区前台。\n后来我把快递收件地点改到西区自提柜。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道","ok":false,"model":true,"evidence":"用户先后说过（按时间顺序）：\"我的快递最初都放在东门驿站。\"\n\"西区自提柜\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","已记下。","不知道。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser's new delivery location is now at the front desk of the neighborhood.\nUser changed their delivery location from Dongmen Station to a self-collection point in the West District.","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"不知道","ok":false,"model":true,"evidence":"用户先后说过（按时间顺序）：\"我的快递最初都放在东门驿站。\"\n\"西区自提柜\"\n根据所选来源回答这一事实。","writeReplies":["不知道。","已记下。","不知道。"]}},
+    {"id":"change-08","category":"current","text":["周六我一般去小马面馆吃早饭。","后来周六我改去桥头粥铺吃早饭。","周日我还是在青禾食堂吃早饭。"],"query":"我现在周六一般去哪家吃早饭？","gold":{"answer":"桥头粥铺","pattern":"^(?:(?:去|在)?桥头粥铺(?:吃早饭)?)[。.!！]?$"},"raw":{"answer":"周六我一般去小马面馆吃早饭。","ok":false,"model":true,"evidence":"相关历史记录：\n周六我一般去小马面馆吃早饭。\n周日我还是在青禾食堂吃早饭。","writes":[1,1,1],"retrieved":2,"requests":0},"rc4":{"answer":"不知道。","ok":false,"model":true,"evidence":"当时的原话：\"周六我一般去小马面馆吃早饭。\"","writeReplies":["不知道。","不知道。","不知道。"]},"infer":{"answer":"不知道。","ok":false,"model":true,"evidence":"相关历史记录：\nUser usually goes to Xiao Ma's restaurant for breakfast on Saturdays\nUser later changed to go to Bridge Head粥铺 for breakfast on Saturdays","writes":[1,1,1],"retrieved":2,"requests":3,"finishes":["stop","stop","stop"]},"candidate":{"answer":"桥头粥铺","ok":true,"model":false,"evidence":"相关原话：\"后来周六我改去桥头粥铺吃早饭。\"\n问：\"我现在周六一般去哪家吃早饭？\"\n已核对的答案：\"桥头粥铺\"","writeReplies":["不知道。","不知道。","不知道。"]}}
+  ]
+}

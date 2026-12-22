@@ -24,7 +24,7 @@ MemReal-Bench 用真实互动中提炼的模式合成单聊和群聊。DQA 按 5
 
 以下核对以仓库提交 `f391381` 为准。启用私聊原文留存和后台整理后，[写入钩子](../src/harness/admission.ts)在符合条件的记录积累到 10 条时触发整理，窗口最多 20 条。[存储层](../src/memory/engine.ts)持久化事实主题的原文位置和来源编号。[状态整理](../src/memory/consolidation.ts)可从可见原话重建事实、偏好和目标，并在使用前复核出处。
 
-[中文主动召回](../src/retrieval/selection.ts)可调用[宿主模型](../src/retrieval/online-selector.ts)选择候选编号和用途。[证据组装](../src/retrieval/active-recall.ts)的 `mind_evidence` 分支最多返回两条原话。[宿主](../src/harness/recall-context.ts)将普通中文记忆上下文限制在 240 个字符。插件借用了状态回查机制，未复现论文的全量状态和专门训练的 Mind。
+在该基线中，[中文主动召回](../src/retrieval/selection.ts)可调用[宿主模型](../src/retrieval/online-selector.ts)选择候选编号和用途。[证据组装](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/blob/f3913815964e1b8b64e9de15755cf764242c8dfb/src/retrieval/active-recall.ts)的 `mind_evidence` 分支最多返回两条原话。[宿主](../src/harness/recall-context.ts)将普通中文记忆上下文限制在 240 个字符。插件借用了状态回查机制，未复现论文的全量状态和专门训练的 Mind。
 
 ## 从基线失误到可回查的改口
 
@@ -35,5 +35,11 @@ MemReal-Bench 用真实互动中提炼的模式合成单聊和群聊。DQA 按 5
 针对能识别的中文去处和偏好问法，[查证器](../src/retrieval/linked-recall.ts)区分最早、上一个不同的值和当前值。重复确认当前值不会覆盖上一次变更。答案必须能在可引用的原话中逐字找到，交付前按当前身份、受众、可见时间和原记录复核。遇到多个同名去处、撤回或不确定的改口，系统放弃这次直接推断。静默偏好依然不能当作可引用原话。
 
 [证据与预算测试](../test/active-recall.test.mjs) · [追问与复核测试](../test/composed-evidence.test.mjs) · [真实 DSH 最终回答](../bench/v12/README.md)
+
+## 何时应该继续沿用旧记忆
+
+“周三我习惯去春禾厅吃午饭。后来周三我改去青瓦馆吃午饭。周四我还是在园区食堂吃午饭。”第三句更新了周四的习惯。问周三时，证据仍然来自前两句中的相关记录。问周三早饭，三句都没有依据。
+
+`1.1.0-rc.5` 用[同一个中文解析器](../src/language/routines.ts)识别问句和陈述中的日常场景、活动和偏好。早餐和早饭可以归为同一活动，最喜欢的地点与平时常去的地点分别记录。这样的约束有助于避免串用其他场景的信息，也会错过暂时无法识别的表达。可以在[回放题](../bench/v12/rc5/old-changes.json)与[新题](../bench/v12/rc5/changes.json)里逐项比较。
 
 插件还没有用论文原版的 310 个 SMR 场景验证主动使用记忆的能力。能回答直接追问，并不能证明系统能在合适的时机主动兑现约定。
