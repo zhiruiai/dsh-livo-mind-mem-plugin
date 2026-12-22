@@ -10,12 +10,6 @@
       <stop stop-color="#fff" stop-opacity=".92"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="lettering" x2="1" y2=".05">
-      <stop stop-color="#4116eb"/>
-      <stop offset=".42" stop-color="#0755f5"/>
-      <stop offset=".72" stop-color="#0086d4"/>
-      <stop offset="1" stop-color="#009a7c"/>
-    </linearGradient>
     <linearGradient id="paper" x1=".15" y1=".9" x2=".85" y2=".1">
       <stop stop-color="#164bf5"/>
       <stop offset=".45" stop-color="#008bf5"/>
@@ -55,17 +49,16 @@
     M18 33 38 45V68L28 55 18 56Z"/>
 
   <g transform="translate(62 65) scale(1.21)">
-    <mask id="wordmark" mask-type="alpha" fill="#fff">
-      <use href="#m"/>
+    <use href="#m" fill="#255DF5"/>
+    <g fill="#8245ED">
       <circle cx="76" cy="4" r="6.3"/>
       <path d="M70.5 16H81.5V60H70.5Z"/>
-      <path d="M90 60V16H100.5V22Q105 15 114 15Q130 15 130 33V60H119V34Q119 24.5 111 24.5Q101 24.5 101 36V60Z"/>
-      <path fill-rule="evenodd" d="M169 0H180V60H169.5V54Q165 61 156 61C144 61 136 52 136 38S144 15 156 15Q165 15 169 21ZM169.5 38C169.5 29 165 24 158 24S147 29 147 38 151 52 158 52 169.5 47 169.5 38Z"/>
-      <use href="#m" x="189"/>
-      <path fill-rule="evenodd" d="M300 41H268Q269 52.5 280 52.5Q287 52.5 289.5 47L299.5 49C296 57 290 61 279.5 61 266 61 257 52.5 257 38S266 15 279 15Q301 15 300 41ZM268 33.5H289Q288 23.5 279 23.5T268 33.5Z"/>
-      <path d="M307 60V16H317.5V22Q322 15 330 15Q340 15 343 23Q348 15 358 15Q373 15 373 32V60H362V33Q362 24.5 354.5 24.5Q345.5 24.5 345.5 35V60H334.5V33Q334.5 24.5 327 24.5Q318 24.5 318 35V60Z"/>
-    </mask>
-    <rect x="-1" y="-3" width="375" height="65" fill="url(#lettering)" mask="url(#wordmark)"/>
+    </g>
+    <path d="M90 60V16H100.5V22Q105 15 114 15Q130 15 130 33V60H119V34Q119 24.5 111 24.5Q101 24.5 101 36V60Z" fill="#D72E93"/>
+    <path fill-rule="evenodd" d="M169 0H180V60H169.5V54Q165 61 156 61C144 61 136 52 136 38S144 15 156 15Q165 15 169 21ZM169.5 38C169.5 29 165 24 158 24S147 29 147 38 151 52 158 52 169.5 47 169.5 38Z" fill="#EF454C"/>
+    <use href="#m" x="189" fill="#E46900"/>
+    <path fill-rule="evenodd" d="M300 41H268Q269 52.5 280 52.5Q287 52.5 289.5 47L299.5 49C296 57 290 61 279.5 61 266 61 257 52.5 257 38S266 15 279 15Q301 15 300 41ZM268 33.5H289Q288 23.5 279 23.5T268 33.5Z" fill="#00986C"/>
+    <path d="M307 60V16H317.5V22Q322 15 330 15Q340 15 343 23Q348 15 358 15Q373 15 373 32V60H362V33Q362 24.5 354.5 24.5Q345.5 24.5 345.5 35V60H334.5V33Q334.5 24.5 327 24.5Q318 24.5 318 35V60Z" fill="#0086CC"/>
   </g>
   <text x="62" y="180" fill="#173775" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" letter-spacing="1.6">LOCAL MEMORY FOR DEEPSEEK HARNESS</text>
 </svg>
