@@ -21,7 +21,8 @@ export function asksOnlyResult(system: string, q: string) {
 // Do not turn a guess, quotation, conditional calculation or range
 // into an unconditional statement.
 const caveat =
-  /[“”「」"'?<>{}？~～]|猜|可能|大概|左右|还是|应该|预计|估计|试算|举例|若|假[如设]|如果|也许|或者?|未知|不能|无法|不足|不确定|没[有给说明]|不清楚|缺少|至少还|未计|另外|另有|但|存疑|待定|尚未|大约|不一定|例外|核实|争议|存疑|待确认|不含|未含|约为|有误|估算|不确定|不包括|无法|示例/u;
+  /[“”「」"'?<>{}？~～≤≥≈]|猜|可能|大概|左右|还是|应该|预计|估计|试算|举例|若|假[如设]|如果|也许|或|未知|不能|无法|不足|不确定|不知道|没[有给说明]|不清楚|缺少|未计|另外|另有|但|存疑|待定|尚未|大约|不一定|例外|核实|争议|疑问|待确认|不含|未含|约为|有误|估算|不包括|示[例意]/u;
+const bounds = /至少|至多|最多|最少|不低于|超过|不少于|[多少高低]于|上限|下限|以上|以下|余数|取整/u;
 const value =
   /^((?:次日|翌日)?(?:[01]?\d|2[0-3])[:：][0-5]\d|(?:0|[1-9]\d{0,7})(?:\.\d{1,4})?)\s*([\p{Script=Han}]{0,7})$/u;
 const units =
@@ -30,11 +31,14 @@ const units =
 // Only flat sums/differences or products/ratios are supported. Never
 // run code from a reply, round a close result or repair a wrong answer.
 function consistent(before: string, n: string) {
+  // Do not discard the high digits of a grouped number, or a competing
+  // answer preceding a later example.
+  if (/\d\s*[,，\s]\s*\d|(?:答案|结果)[：:]\s*\d+[^=＝]*[。\n]/u.test(before)) return false;
   const lhs = before
     .split(/[\n，,。；;：]/u)
     .at(-1)!
     .replace(/\s+/gu, '')
-    .replace(/^[\p{Script=Han}]+/u, '');
+    .replace(/^(?:合计|总计|共计?|剩余|剩下|还剩|总共|(?:所以|因此)\p{Script=Han}{1,6}是)/u, '');
   const clock = /^([01]?\d|2[0-3]):([0-5]\d)([+−-])(\d{1,3})分钟$/u.exec(lhs);
   if (clock) {
     const minutes =
@@ -81,6 +85,7 @@ function parse(q: string, s: string) {
 export function finalResult(q: string, text: string) {
   if (
     caveat.test(text) ||
+    bounds.test(text) ||
     !/[+\-×÷*/−]/u.test(text) ||
     (text.match(/(?:答案|结果)[：:]/gu)?.length ?? 0) > 1
   )

@@ -195,3 +195,15 @@ test('cross-reading does not manufacture a name or number for unsupported questi
   assert.match(read('我一共买了几盒蜡笔？', lines), /不要猜/u);
   assert.doesNotMatch(read('蜡笔颜色有几种，分别是什么？', lines), /数值和单位/u);
 });
+
+test('when arithmetic is not verified the reader is asked to distinguish the result from intermediate numbers', () => {
+  const times = ['我收拾木料从下午到傍晚。', '院子里中间停电有三十分钟。'];
+  const prompt = read('扣除停电时间，这次收拾木料一共用了多久？', times);
+  assert.match(prompt, /起止|起点/u);
+  assert.doesNotMatch(prompt, / = /u);
+  assert.match(
+    read('今天装货从几点开始的？', ['装货是在下午五点完工的。', '我花了一段时间才装完。']),
+    /倒推/u,
+  );
+  assert.match(read('书架上一共还剩多少册？', ['我给书架补了几套书。', '有些被拿走了。']), /增减/u);
+});

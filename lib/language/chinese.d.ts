@@ -23,4 +23,4 @@ export declare function personalFieldSentence(source: string, key: string, value
 export declare function chineseVersion(text: string): 'first' | 'previous' | 'current';
 export declare function offScene(text: string): boolean;
 export declare function effectiveMidnight(spec: string, at: number, timeZone?: string): number | null;
-export declare function reasoningTask(q: string): "time" | "quantity" | "identity" | undefined;
+export declare function reasoningTask(q: string): "time" | "duration" | "quantity" | "identity" | undefined;

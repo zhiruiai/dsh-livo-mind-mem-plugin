@@ -66,11 +66,17 @@ Web sessions are isolated by default. For memory across chats on your own device
 
 Both used the same local BGE model. The comparison reused verified Mem0 rankings with `infer: false`. The public questions were visible during development. The overall Hit@1 gap was **14.38 percentage points** with a 95% paired bootstrap interval of 10.67 to 17.26 points across people. The Hit@2 interval includes zero.
 
-### End-to-end answers
+### Can two memories answer one question?
 
-**Can the assistant connect two memories?** In real DSH sessions, the same local Qwen3-4B answered 24 previously unseen Chinese questions. We scored only the first final answer. RC8 scored **7/24**, Mem0 raw **8/24** and Mem0 with extraction **7/24**. On the 18 answerable questions they scored **2, 3 and 1** respectively.
+A gardener named Qian Bo grows loofahs. In a later session, you mention lending a ladder to the neighbor growing loofahs. Asked who borrowed it, MindMem answered **Qian Bo** in a real DSH session.
 
-RC9 targets missed supporting records, overnight calculations and answer-only requests. [Inspect both rounds, individual answers and scoring rules](bench/v14/README.md).
+| First answers in Chinese · local Qwen3-4B | MindMem | Mem0 raw | Mem0 extraction |
+| --- | ---: | ---: | ---: |
+| First unseen set · RC8 | 7/24 | 8/24 | 7/24 |
+| Independent set · RC9 | **13/24** | 10/24 | 7/24 |
+| Answerable subset · RC9 | **7/18** | 4/18 | 2/18 |
+
+**How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. RC10 can check for a missing premise in time and quantity questions. [Inspect both rounds and failures](bench/v14/README.md) · [Distractor test allowing explanations](bench/v15/README.md)
 
 [Previous answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 
@@ -90,7 +96,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 > [!WARNING]
 > By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
 
-**Source preview · `1.1.0-rc.9`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v14/README.md)
+**Source preview · `1.1.0-rc.10`** follows changes in Chinese across sessions. If you switched weekend venues from North to South and then West, asking where you went before the last change can recover South from the original messages. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v14/README.md)
 
 The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
 

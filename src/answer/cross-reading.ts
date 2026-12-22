@@ -22,13 +22,36 @@ function clock(s: string) {
   return slotClock((periods[0] ?? '') + matches[0]);
 }
 
+function interval(first: number, second: number, next: boolean, excluded: number) {
+  const gross = second - first + (next ? 1440 : 0);
+  if (gross <= excluded || gross > 1440) return;
+  const pause = excluded ? ' − ' + excluded + '分钟' : '';
+  return (
+    (next ? '次日' : '') +
+    wallTime(second) +
+    ' − ' +
+    wallTime(first) +
+    pause +
+    ' = ' +
+    (gross - excluded) +
+    '分钟'
+  );
+}
+
 function timeCheck(q: string, quotes: string[]) {
+  const [a, b] = quotes;
+  const omit = /(?:扣掉|扣除|去掉|除去|不算)(暂停|休息)(?:的?时间)?[，,]/u.exec(q)?.[1];
+  const pair = omit && a.match(point);
+  const split = pair && pair.length === 2;
+  const uncertain =
+    /计划|本来|打算|预计|中断|另|需要|预定|又要|原定|至少|至多|大致/u.test(a + b) ||
+    /你|他|她|别人|同事|朋友/u.test(q);
   if (
     !/几点|何时|什么时候|多久|多少分钟|几分钟|多长时间/u.test(q) ||
-    quotes.some((s) => ambiguous.test(s.replace(continuity, '')))
+    ambiguous.test((split ? a.replace(/到(?=\d{1,2}[:：])/u, '至') : a).replace(continuity, '')) ||
+    ambiguous.test((split ? b.replace(omit, '') : b).replace(continuity, ''))
   )
     return;
-  const [a, b] = quotes;
   const days = (a + b + q).match(/(?:周|星期|礼拜)[一二三四五六日天]|\d+月\d+日/gu) ?? [];
   if (new Set(days).size > 1) return;
   const topic = q.replace(
@@ -40,6 +63,39 @@ function timeCheck(q: string, quotes: string[]) {
   const title = topic.trim().match(/^\p{Script=Han}{2,}/u)?.[0];
   if (title && a.startsWith(title) && !b.includes(title)) return;
   const same = terms.some((word) => a.includes(word) && b.includes(word));
+  if (split) {
+    // Both clocks belong to one activity. Only a separate, explicitly internal pause counts.
+    const rest =
+      /^我?(\p{Script=Han}{2,12})?(?:中间|中途|这?期间)我?(?:因为?\p{Script=Han}{2,8})?(暂停|休息)了?#[。.]?$/u.exec(
+        b.replace(span, '#'),
+      );
+    const minutes = lengthOf(b.match(span)?.[0] ?? '');
+    const cut = a.indexOf(pair[0]) + pair[0].length;
+    const from = clock(a.slice(0, cut)),
+      to = clock(a.slice(cut));
+    const marked = a
+      .replace(point, '@')
+      .replace(/(?:早上|上午|中午|下午|晚上|凌晨|傍晚)(?=@)/gu, '');
+    if (
+      uncertain ||
+      !minutes ||
+      !rest ||
+      rest[2] !== omit ||
+      !/^(?:[昨今]天)?我/u.test(a) ||
+      new Set((a + b + q).match(/[昨今明]天/gu)).size > 1 ||
+      a.match(span) ||
+      !/多久|多少分钟|几分钟|多长时间/u.test(q) ||
+      !terms.some((w) => a.includes(w)) ||
+      (rest[1] && !(a.includes(rest[1]) && q.includes(rest[1]))) ||
+      !/(?:从@(?:到|至)(?:次日|翌日|第二天)?@|开始[^，。]*[，,]我?(?:到|在|于)?(?:次日|翌日|第二天)?@(?:才)?(?:结束|完成|收工|完了)了?[。.]?$)/u.test(
+        marked,
+      ) ||
+      from === undefined ||
+      to === undefined
+    )
+      return;
+    return interval(from, to, /次日|翌日|第二天/u.test(a.slice(cut)), minutes);
+  }
   const first = clock(a),
     second = clock(b);
   if (first !== undefined && second !== undefined) {
@@ -75,19 +131,7 @@ function timeCheck(q: string, quotes: string[]) {
     }
     const next =
       /次日|第二天|翌日/u.test(b) || (/昨[天晚夜日]/u.test(a) && /今[天早晨日]/u.test(b));
-    const gross = second - first + (next ? 1440 : 0);
-    const elapsed = gross - excluded;
-    if (elapsed <= 0 || gross > 1440) return;
-    return (
-      (next ? '次日' : '') +
-      wallTime(second) +
-      ' − ' +
-      wallTime(first) +
-      (excluded ? ' − ' + excluded + '分钟' : '') +
-      ' = ' +
-      elapsed +
-      '分钟'
-    );
+    return interval(first, second, next, excluded);
   }
   const start = first ?? second;
   if (start === undefined || !/几点|何时|什么时候/u.test(q)) return;
@@ -143,9 +187,25 @@ function timeCheck(q: string, quotes: string[]) {
     !(origin && margin)
   )
     return;
-  const earlier = /提前|提早/u.test(prefix) || travel;
+  const reverse = /开始/u.test(q) && /结束|完成|收工|做完/u.test(timed);
+  if (reverse) {
+    const activity = terms.at(-1);
+    if (
+      uncertain ||
+      !activity ||
+      !timed.includes(activity) ||
+      !offset.includes(activity) ||
+      end !== undefined ||
+      !/^(?:[昨今]天)?(?:上午|下午|晚上)?我/u.test(timed) ||
+      !/^(?:我|这次|本次|这段)/u.test(offset) ||
+      !/(?:总时长|持续|耗时|历时|用了|花了|用时)(?:是|了|为)?$/u.test(prefix) ||
+      /提前|推迟|延[迟长]|休息|间断|中途/u.test(a + b)
+    )
+      return;
+  }
+  const earlier = reverse || /提前|提早/u.test(prefix) || travel;
   const later = /延[后迟长]|推迟|顺延/u.test(prefix);
-  if (!travel && (earlier || later)) {
+  if (!travel && !reverse && (earlier || later)) {
     const finish = /结束|完成|散场|关闭/u;
     if (finish.test(q) !== finish.test(timed) || (/延长/u.test(prefix) && !finish.test(timed)))
       return;
@@ -227,12 +287,16 @@ export function crossReading(q: string, quotes: string[]) {
   const kind = reasoningTask(q);
   if (!kind || quotes.length !== 2) return;
   if (kind === 'identity')
-    return '联系两条原话，从称呼、物品或分工追溯到姓名，核对是谁对谁做了什么。缺少唯一对应关系时不要猜。简答给出所问的人名。';
+    return '先从动作找出当事人的特征，再用同一称呼、编号、物品或分工从另一条原话找到姓名。核对谁对谁做了什么。缺少唯一对应关系时不要猜。';
   const check = timeCheck(q, quotes) ?? product(q, quotes);
+  const step =
+    kind === 'duration'
+      ? '核对起止时刻是否跨日，按问题决定是否扣除中断时间。'
+      : kind === 'time'
+        ? '求开始时刻可从结束时刻倒推，求结束时刻要算完连续的各阶段。'
+        : '先统一单位，区分总量与单份，再按先后结算增减。';
   return (
-    (check ? '若两条指同一事项，可核算：' + check + '。' : '') +
-    '联系两条原话核对单位和条件。缺少必要条件时不要猜。简答给出' +
-    (kind === 'time' ? '时刻（HH:mm）' : '数值和单位') +
-    '。'
+    (check ? '若两条指同一事项，可核算：' + check + '。' : step) +
+    '核对两条原话是否指同一件事。回答所问的最终结果，避免把中间值当答案。缺少必要条件时不要猜。'
   );
 }
