@@ -28,18 +28,26 @@ const oldQueries = new Set(previous.map((r) => normal(r.query)));
 const oldQuotes = new Set(previous.flatMap((r) => r.text).map(normal));
 console.log('Previous unique queries and source statements', oldQueries.size, oldQuotes.size);
 
-export function auditNovelty(cases, count = lock.questions, writes = 2) {
-  assert.equal(cases.length, count);
-  assert(cases.every((r) => r.text.length === writes));
-  const queries = cases.map((r) => normal(r.query));
-  const quotes = cases.flatMap((r) => r.text).map(normal);
+export function auditShared(questions, history) {
+  const queries = questions.map(normal);
+  const quotes = history.map(normal);
   assert.equal(queries.length, new Set(queries).size);
   assert.equal(quotes.length, new Set(quotes).size);
-  assert.equal(quotes.length, writes * cases.length);
   const old = new Set([...oldQueries, ...oldQuotes]);
   const shared = [...queries, ...quotes].filter((value) => old.has(value));
   console.log('Whole-line matches with old suites', shared.length);
   assert.deepEqual(shared, []);
+  for (const q of queries) oldQueries.add(q);
+  for (const s of quotes) oldQuotes.add(s);
+}
+
+export function auditNovelty(cases, count = lock.questions, writes = 2) {
+  assert.equal(cases.length, count);
+  assert(cases.every((r) => r.text.length === writes));
+  auditShared(
+    cases.map((r) => r.query),
+    cases.flatMap((r) => r.text),
+  );
   // A second transparent signal for similar wording, not a resampling rule.
   function grams(row) {
     const tokens = new Set();
@@ -58,6 +66,7 @@ export function auditNovelty(cases, count = lock.questions, writes = 2) {
     ),
   );
   console.log('Max character trigram Jaccard with earlier tasks', Math.max(...overlap).toFixed(3));
+  previous.push(...cases);
 }
 
 const summary = load('perltqa/summary'),
@@ -120,11 +129,6 @@ function auditRound(data, pinned) {
       'strict hits among these',
       both.filter((r) => r.candidate.ok).length,
     );
-  }
-  previous.push(...cases);
-  for (const r of cases) {
-    oldQueries.add(normal(r.query));
-    for (const s of r.text) oldQuotes.add(normal(s));
   }
 }
 auditRound(first, lock);

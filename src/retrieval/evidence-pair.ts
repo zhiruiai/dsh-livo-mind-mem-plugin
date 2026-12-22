@@ -125,10 +125,15 @@ export function conflictsWithEvent(question: string, source: string) {
   )
     return true;
   const [a, b] = [question, source].map((s) => describe(s).days);
+  return differentDays(a, b);
+}
+
+function differentDays(a: Set<string>, b: Set<string>) {
   if (a.size !== 1 || b.size !== 1) return false;
   const [left] = a,
     [right] = b;
   if (left.endsWith('周末') && right.replace(/周[六日]$/u, '周末') === left) return false;
+  if (right.endsWith('周末') && left.replace(/周[六日]$/u, '周末') === right) return false;
   // Do not equate a relative day with an absolute date without a reference clock.
   return (
     left !== right &&
@@ -155,6 +160,22 @@ function supports(kind: ReturnType<typeof reasoningTask>, a: string, b: string) 
     );
   return (
     (clock.test(a) && (clock.test(b) || duration.test(b))) || (clock.test(b) && duration.test(a))
+  );
+}
+
+// Only the hour changed for an explicitly dated occurrence. If the date
+// follows the verb, it may instead be the new date of this very event.
+function otherDayClockChange(q: Topic, text: string) {
+  const parts = text.split(/改[成为到]|调整[为到]/u);
+  if (!q.days.size || parts.length !== 2 || /[，；,;。.!！?？].+|[\r\n]/u.test(text)) return false;
+  const [event, time] = parts;
+  return (
+    clock.test(time) &&
+    /^(?:上午|下午|晚上|早上|中午)?[零一二两三四五六七八九十\d:：点时分半]{2,10}(?:才?出发|才?发车|才?开船|才?开始)?[。.]?$/u.test(
+      time,
+    ) &&
+    !revision.test(event) &&
+    differentDays(q.days, describe(event).days)
   );
 }
 
@@ -262,7 +283,7 @@ export function selectSources(
   const joint = extended && q.days.size === 2 && /都|也|同时|共同|既|两天/u.test(question);
   if (!q.words.length || (q.days.size > 1 && !joint)) return;
   const archive = extended && sources.length > 12;
-  const changes = sources.filter(amendment);
+  const changes = sources.filter((s) => amendment(s) && !otherDayClockChange(q, s));
   const pool = shortlist(q, sources, kind, archive, changes);
   if (!pool) return;
   if (pool === 'veto') return [];

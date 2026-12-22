@@ -4,7 +4,25 @@ import { MemoryEngine } from '../lib/memory/engine.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { responseContext } from '../lib/harness/recall-context.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
-import { sameBatch } from '../lib/retrieval/evidence-pair.js';
+import { sameBatch, selectSources } from '../lib/retrieval/evidence-pair.js';
+
+test('a clock change scoped to another day does not move this departure', () => {
+  const q = '周一西站快线第三班几点出发？';
+  const rows = ['周一西站快线首班九点十五出发。', '周一西站快线每隔二十分钟发一班。'];
+  for (const extended of [false, true]) {
+    const choose = (notice) => selectSources(q, [...rows, notice], extended);
+    assert.deepEqual(choose('周四西站快线首班改到上午九点半才出发。'), [0, 1]);
+    for (const notice of [
+      '周一西站快线首班改到上午九点半出发。',
+      '西站快线首班改到周四上午九点半出发。',
+      '周一西站快线首班调整到周四上午九点半出发。',
+      '周日西站快线首班调整到次日上午九点半出发。',
+      '西站快线原定的首班改到九点半。',
+      '周四西站快线首班改到上午九点半，周一首班取消。',
+    ])
+      assert(!choose(notice)?.length, notice);
+  }
+});
 
 test('short team labels have priority over the preceding verb', () => {
   const q = '甲组带的蜡笔一共几支？';

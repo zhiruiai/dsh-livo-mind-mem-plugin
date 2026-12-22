@@ -73,7 +73,7 @@ for (const order of [history, history.toReversed(), sort('a'), sort('b')]) {
   }
   console.log('224 writes, 42 questions', { both, only, foreign, failures: failures.join(',') });
   if (!process.argv[2]) {
-    assert(both >= 38 && only >= 33, 'archive lost supporting statements');
+    assert(both >= 39 && only >= 34, 'archive lost supporting statements');
     assert.equal(foreign, 0, 'unrelated complete statement in prompt');
   }
 }
