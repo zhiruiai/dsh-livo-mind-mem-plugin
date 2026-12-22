@@ -1,11 +1,16 @@
 {
   "version": "1.1.0-rc.12",
-  "source": "a8eecb0fa91bb54aceea706a20764b4c03d017f3",
+  "source": "86f0b239fc8458fd432b4a72d9cd763b13b900dd",
+  "supersededBeforeEvaluation": {
+    "source": "a8eecb0fa91bb54aceea706a20764b4c03d017f3",
+    "artifact": "505fabcbafac6b83858c33154e2a5970571aac9644e8c10d5f917056463f6afd",
+    "reason": "Offline RC10 replay exposed a regression for lists with more than one title. This build never ran the new suite."
+  },
   "questions": 16,
   "answerable": 12,
   "recordsEach": 4,
   "sha256": {
-    "artifact": "505fabcbafac6b83858c33154e2a5970571aac9644e8c10d5f917056463f6afd",
+    "artifact": "9b1f2a5bf778e9783b7146b844b49a6af096630ccaabf3408aeb451d7aa0135b",
     "inputs": "7d5eb58c6b41cdaf717e3017ffa09645d85c848805169f0e6632100bab44d75a",
     "gold": "c2156e4457f0d029086ae745bd84775b867f392dd057893c1d5ecc8f754e817c",
     "protocol": "c206d8a9e2ffbc364dc1fc93064579f25be76c7baf1c839cbebf76bacb13fca8",
