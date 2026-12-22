@@ -1,0 +1,13 @@
+{
+  "version": "1.1.0-rc.13",
+  "questions": 16,
+  "answerable": 12,
+  "recordsEach": 4,
+  "sha256": {
+    "inputs": "c89105b401b981b1981ea679034be4d18914fe6db105d3d52d7ef1d3cf9027ee",
+    "gold": "99d8ce9a96c8a09f4ed1df12223b20e8f3f374eeafe3a97db0d7d5ca1326e628",
+    "protocol": "393be697971e4b45afef1cda75d893666aad11c2693558be0d83c04d8a57fd81",
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+  },
+  "role": "Independent trial on 16 new questions. Compare all first answers and 12 answerable items separately, with up to four sources per system. No pooling with earlier versions."
+}
