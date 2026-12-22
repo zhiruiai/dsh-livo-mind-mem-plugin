@@ -2,6 +2,7 @@
   "version": "1.1.0-rc.11",
   "source": "dcc531da7933628fa4267308e72241474a79561c",
   "sha256": {
+    "rawBaselines": "38454a02c1fb01c4f7588b1f740407ff140cbaf63760fe0ec0fc2d138c7be5a7",
     "artifact": "df12a03593da1fd9eeff96572fd4ba842fb27b09c3f207829bc1078d998c7dd5",
     "inputs": "4ccbdd1e036ad448d3cc9508a693fe57ff8a310de911e2e20abacf38cc2f954b",
     "gold": "65b332de7e24cd91b2be3d6d41037f8bfbf75bec6e8c8d9f848e70909d3b2bfa",
