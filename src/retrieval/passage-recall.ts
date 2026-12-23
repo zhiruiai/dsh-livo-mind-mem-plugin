@@ -3,9 +3,10 @@ import { isDialogueTurn } from '../memory/extraction.js';
 import type { Observation } from '../memory/types.js';
 import type { SemanticConfig, TurnRead } from './types.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
-import { contentWords } from '../language/chinese.js';
+import { contentWords, reasoningTask } from '../language/chinese.js';
 import { speechReference, utteranceSummary } from '../language/dialogue.js';
 import { declinesHistory, externalAction } from './turn-intent.js';
+import { otherOccurrence } from './evidence-pair.js';
 import { dialogueQuoteLimit, rankStates } from './semantic.js';
 import { rankEnglishSources } from './english-recall.js';
 import { rankChinesePassages } from './chinese-passage-rank.js';
@@ -87,15 +88,23 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
     )
   )
     return false;
+  // A person who accompanied the speaker is the subject of the question.
+  // A request for company, drafting or a reminder is still an action.
+  const task = reasoningTask(text);
+  const eventQuestion =
+    !/你|请陪|想个|帮我想|希望|能否|提醒|建议|可以|明天|下次|要不要|如何|该怎么/u.test(text) &&
+    ((task === 'identity' && /谁陪我|陪我.{1,20}的(?:人|那位|同学|同事|朋友)/u.test(text)) ||
+      (task === 'time' && /(?:按|照).{0,8}约定/u.test(text)));
+  const request = eventQuestion ? text.replace(/陪我|(?:按|照)[^，。？,]{0,8}约定/gu, '') : text;
   if (
     /你觉得|帮我(?:想一|写一|构思|设计)|陪我|替我(?:想|写)|(?:should i|can you help me write|write me)\b/iu.test(
-      text,
+      request,
     ) &&
     !/曾经|之前|以前|上次|那次|当时|过去|记得|\b(?:previous|earlier|last time)\b/iu.test(text)
   )
     return false;
   if (
-    /(?:按|照).{0,8}(?:约定|习惯)|提醒我|陪我|你会怎么|该怎么做|能否继续/u.test(text) &&
+    /(?:按|照).{0,8}(?:约定|习惯)|提醒我|陪我|你会怎么|该怎么做|能否继续/u.test(request) &&
     !/(?:原话|说过什么|当时.{0,12}说的|约定的内容)/u.test(text)
   )
     return false;
@@ -120,7 +129,7 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
       !/可以|能否|可否|能不能|该不该|应该|要不要|帮我|替我|授权|允许|许可|公开/u.test(text)
     );
   }
-  if (dialogueQuestion && /[?？]$/u.test(text)) return true;
+  if ((dialogueQuestion || task) && /[?？]$/u.test(text)) return true;
   if (dialogueQuestion && utteranceSummary(text)) return true;
   if (speechReference(text)) return true;
   if (
@@ -448,7 +457,10 @@ async function rankVisible(
   };
   const eligible = () => visible().filter((r) => usable(r, excludedKeys));
   const observations = visible(initial);
-  const rows = observations.filter((r) => usable(r, excludedKeys));
+  const scoped = reasoningTask(read.text);
+  const rows = observations.filter(
+    (r) => usable(r, excludedKeys) && (!scoped || !otherOccurrence(read.text, r.value)),
+  );
   if (!rows.length) return [];
   const related = relatedCalendarRows(
     rows.filter((r) => !r.dialogue),

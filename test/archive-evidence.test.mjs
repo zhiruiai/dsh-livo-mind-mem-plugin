@@ -125,6 +125,193 @@ test('a private archive reranks competing purchases using one bounded embedding 
   assert.equal(requests.length, 1);
 });
 
+const background = Array.from({ length: 16 }, (_, i) => '第' + i + '辆公交车今天出库了。');
+
+test('one distinctive clue connects the cast to an event with no shared query words', async (t) => {
+  const event = '码头剧社义演散场后，扮演水獭的演员把雨伞借给了我。';
+  const cast = '节目单上有两位主演，汤宁演水獭，周仁演猎人。';
+  const decoy = '码头剧社义演共收到百余本捐书。';
+  const question = '码头剧社义演结束后，是谁借给我雨伞的？';
+  const options = prefer(t, [event, cast, decoy], [0.87, 0.54, 0.73]);
+  const sources = [...background, event, cast, decoy];
+  for (const order of [sources, sources.toReversed()]) {
+    const { prompt } = await recall(order, question, options);
+    assert(prompt.includes(event) && prompt.includes(cast), prompt);
+  }
+  const withdrawal = await recall(
+    [...sources, '更正，原先说的水獭演员作废了。'],
+    question,
+    options,
+  );
+  assert(!withdrawal.prompt.includes(cast), withdrawal.prompt);
+});
+
+test('a role in a different production does not identify the performer', async (t) => {
+  const event = '海林村灯会收摊时，扮演水獭的演员把雨伞借给了我。';
+  const outside = '另一部剧的水獭由赵青演，一共三集。';
+  const { prompt } = await recall(
+    [...background, event, outside],
+    '海林村灯会结束后，是谁借给我雨伞的？',
+    prefer(t, [event, outside], [0.87, 0.54]),
+  );
+  assert(!prompt.includes(outside), prompt);
+});
+
+test('a current trip must not pick up the earlier rental duration through a fallback', async (t) => {
+  const past = '上次我在绿湾租车店租了三辆自行车，一共骑了五小时。';
+  const rate = '绿湾租车店的自行车按每辆每小时十元计费。';
+  const now = '我刚在绿湾租车店租了两辆自行车，骑了三小时。';
+  const rows = [past, rate, now];
+  const options = prefer(t, rows, [0.89, 0.88, 0.57]);
+  for (const when of ['刚', '这一次', '今天', '这趟']) {
+    const { prompt } = await recall(
+      [...background, ...rows],
+      '绿湾租车店我' + when + '租的自行车实付多少钱？',
+      options,
+    );
+    assert(!prompt.includes(past), prompt);
+  }
+});
+
+test('an indirectly linked statement cannot override a different date or scope', async (t) => {
+  const event = '周四音乐市集上，胸针上有鲸鱼图案的人把小提琴交给我了。';
+  const other = '周六的鲸鱼胸针发给了蒋平。';
+  const decoy = '音乐市集上有很多人卖旧书。';
+  const options = prefer(t, [event, other, decoy], [0.87, 0.83, 0.65]);
+  const { prompt } = await recall(
+    [...background, event, other, decoy],
+    '周四在音乐市集谁把小提琴交给我了？',
+    options,
+  );
+  assert(!prompt.includes(other), prompt);
+});
+
+test('a crowd of similar notes cannot evict a strong event and its one-hop match', () => {
+  const q = '飞鸟剧社义演闭幕，是谁送了我花束？';
+  const pair = ['飞鸟剧社义演闭幕时，今天扮演山猫的演员送了我花束。', '节目单上山猫由陆敏扮演。'];
+  const noise = ['剧社', '义演', '闭幕', '花束'].flatMap((w) =>
+    Array.from({ length: 6 }, (_, i) => '我在河堤广场跟第' + i + '位同伴谈到了' + w + '。'),
+  );
+  const sources = [...noise, ...pair];
+  for (const rows of [sources, sources.toReversed()]) {
+    const selected = selectSources(q, rows, true, 'rank')?.map((i) => rows[i]);
+    assert(selected?.length <= 12 && pair.every((s) => selected.includes(s)), selected?.join());
+  }
+});
+
+test('a percentage in a distinct course must not cancel an unrelated total', async (t) => {
+  const rows = [
+    '南馆水彩课学员总共来了二十八人。',
+    '来南馆水彩课的学员有四分之一是新学员。',
+    '周二上午木工课学员有一半带了手套。',
+    '周二下午皮具课学员全都到了。',
+  ];
+  const { prompt } = await recall(
+    [...background, ...rows],
+    '南馆水彩课的学员里有多少位新学员？',
+    prefer(t, rows, [0.76, 0.82, 0.47, 0.45]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+  assert(!prompt.includes(rows[2]) && !prompt.includes(rows[3]), prompt);
+});
+
+test('headcount alone cannot apply a correction to a different event', async (t) => {
+  const rows = [
+    '登山节我们三个人一共买了八瓶果汁。',
+    '果汁在登山节按每瓶六元出售。',
+    '读书会那天有几个人取消了报名。',
+  ];
+  const { prompt } = await recall(
+    [...background, ...rows],
+    '登山节我们三个人一共花了多少元买果汁？',
+    prefer(t, rows, [0.8, 0.75, 0.89]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+});
+
+test('a headcount and available sets can answer a shortage despite different units', async (t) => {
+  const rows = [
+    '星帆社的助教有六名，另外有十一名教员，全员都参加讲座。',
+    '这次星帆社的讲座要给全员每人配一套耳机，仓库还够拿出七套。',
+    '星帆社给每位家长准备了一套餐具。',
+  ];
+  const { prompt, calls } = await recall(
+    [...background, ...rows],
+    '星帆社这次讲座的耳机还差几套才能配齐？',
+    prefer(t, rows, [0.66, 0.86, 0.51]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+  assert.equal(calls, 0);
+});
+
+test('a previous outing can supply the duration for a time-based price', async (t) => {
+  const rows = [
+    '上回去谷仓营地，我们一家从上午十点借了两艘小船，到下午四点原样交还。',
+    '谷仓营地的小船每艘头两小时收费八十元，往后每小时加二十元。',
+    '谷仓营地的大船租金每小时六十元。',
+  ];
+  const q = '谷仓营地这两艘小船总共要付多少钱？';
+  const { prompt } = await recall([...background, ...rows], q, prefer(t, rows, [0.74, 0.93, 0.79]));
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+  const different = '今天去谷仓营地租了两艘小船，一小时后交还。';
+  const other = await recall([...background, ...rows, different], '今天' + q);
+  assert(!other.prompt.includes(rows[0]), other.prompt);
+});
+
+test('a cumulative total can include earlier shifts on that day', async (t) => {
+  const rows = [
+    '周二上午果园的桃树收成装了七筐。',
+    '周二下午果园的桃树又收了四筐。',
+    '周二傍晚果园梨树收了八筐。',
+  ];
+  const { prompt } = await recall(
+    [...rows, ...background],
+    '周二果园的桃子到傍晚总共收了几筐？',
+    prefer(t, rows, [0.85, 0.77, 0.79]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[1]), prompt);
+});
+
+test('a bounded total must respect both endpoints including dusk before night', async (t) => {
+  const rows = [
+    '周一上午学校搬进来四筐冬枣。',
+    '周一下午学校搬进来六筐冬枣。',
+    '周一傍晚学校送来两筐冬枣。',
+    '周一晚上十点，学校又搬进来九筐冬枣。',
+  ];
+  const options = prefer(t, rows, [0.83, 0.75, 0.81, 0.79]);
+  for (const [range, ids] of [
+    ['到傍晚', [0, 1, 2]],
+    ['从下午到傍晚', [1, 2]],
+    ['从上午到下午', [0, 1]],
+  ]) {
+    const { prompt } = await recall(
+      [...rows, ...background],
+      '周一学校' + range + '一共收到几筐冬枣？',
+      options,
+    );
+    rows.forEach((s, i) => assert.equal(prompt.includes(s), ids.includes(i), prompt));
+  }
+});
+
+test('a completed accompaniment is different from an invitation', async (t) => {
+  const event = '河口市集收摊时，代班收银的同学陪我步行回家。';
+  const list = '河口市集当天负责收银的同学叫杜萍，代班收银的是曾红。';
+  const options = prefer(t, [event, list], [0.83, 0.67]);
+  const rows = [event, list, ...background];
+  const { prompt } = await recall(rows, '河口市集收摊后陪我回家的同学，叫什么名字？', options);
+  assert(prompt.includes(event) && prompt.includes(list), prompt);
+  const invite = await recall(rows, '陪我想个名字，给河口市集的收银机器人叫什么好？', options);
+  assert(!invite.prompt.includes(list), invite.prompt);
+  for (const request of [
+    '帮我设计一个故事，河口市集收摊后陪我回家的人叫什么？',
+    '替我写篇童话，河口市集中谁陪我回家？',
+  ]) {
+    const fiction = await recall(rows, request, options);
+    assert(!fiction.prompt.includes(list), fiction.prompt);
+  }
+});
+
 function prefer(t, rows, scores) {
   t.mock.method(globalThis, 'fetch', async (_, { body }) => {
     const data = JSON.parse(body).input.map((s, index) => {
@@ -294,6 +481,22 @@ test('a semantic gap cannot remove movements from the same balance', async (t) =
       prompt,
     );
   }
+});
+
+test('a weak unrelated day cannot evict the stay and leave only two price lists', async (t) => {
+  const rows = [
+    '我家小狗泡芙周五送到新桥宠物馆寄养，下周一接走，期间一直住在那里。',
+    '新桥店给猫寄养按每晚四十元计费。',
+    '新桥店寄养小狗第一晚收费六十元，续住每晚三十元。',
+    '星期三我给泡芙剪了指甲。',
+  ];
+  const { prompt } = await recall(
+    [...background, ...rows],
+    '新桥宠物馆照看泡芙那次，寄养要多少元？',
+    prefer(t, rows, [0.73, 0.75, 0.8, 0.64]),
+  );
+  assert(prompt.includes(rows[0]) && prompt.includes(rows[2]), prompt);
+  assert(!prompt.includes(rows[3]), prompt);
 });
 
 test('a duration update on a different day leaves a timed appointment intact', () => {

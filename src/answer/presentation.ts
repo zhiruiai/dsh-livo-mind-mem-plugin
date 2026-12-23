@@ -14,7 +14,7 @@ import { chineseDay, personalRecord, timeField } from '../language/personal-reco
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import { calculateEvidence } from '../language/derived-answer.js';
-import { crossReading } from './cross-reading.js';
+import { crossReading, readerStep } from './cross-reading.js';
 
 const fieldNames = new Map([
   ['name', '称呼'],
@@ -249,7 +249,9 @@ function selectedLines(
     if (hint && [...(line + hint)].length < budget) return [line, hint];
   }
   if (ranked && !dialogue && reasoningTask(text)) {
-    const hint = '若只有范围或条件不足以确定所问的具体答案，就答不知道。默认用一两句作答。';
+    const hint =
+      readerStep(text) ??
+      '若只有范围或条件不足以确定所问的具体答案，就答不知道。默认用一两句作答。';
     if ([...(line + hint)].length < budget) return [line, hint];
   }
   const intent = data.tentativeIntent;

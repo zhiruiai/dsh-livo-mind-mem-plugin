@@ -16,19 +16,21 @@ const { responseContext } = await load('harness/recall-context');
 const { renderMemoryContext } = await load('answer/presentation');
 const rc15 = process.argv.includes('--rc15');
 const rc16 = process.argv.includes('--rc16');
-assert(!rc16 || (!rc15 && !process.argv.includes('--mixed')), 'RC16 is a separate 88-note archive');
+assert(!(rc16 && rc15), 'Choose one primary archive');
+const latest = rc16 ? 21 : rc15 ? 20 : 19;
 const trial = (version) =>
   JSON.parse(readFileSync(new URL('../v' + version + '/dsh/stress.json', import.meta.url)));
-const { history, cases } = trial(rc16 ? 21 : rc15 ? 20 : 19);
+const { history, cases } = trial(latest);
 if (process.argv.includes('--mixed')) {
-  if (rc15) {
-    const previous = trial(19);
+  for (let index = latest - 1; index >= 19; index--) {
+    const previous = trial(index);
     const start = history.length;
-    history.push(...previous.history.map((r) => ({ ...r, id: 'rc14-' + r.id })));
+    const prefix = 'rc' + (index - 5) + '-';
+    history.push(...previous.history.map((r) => ({ ...r, id: prefix + r.id })));
     for (const row of previous.cases)
       cases.push({
         ...row,
-        id: 'rc14-' + row.id,
+        id: prefix + row.id,
         gold: { ...row.gold, relevantPositions: row.gold.relevantPositions.map((p) => p + start) },
       });
   }
@@ -45,8 +47,9 @@ if (process.argv.includes('--mixed')) {
       });
     }
   }
-  assert.equal(new Set(history.map((r) => r.text)).size, rc15 ? 400 : 312);
+  assert.equal(new Set(history.map((r) => r.text)).size, 224 + 88 * (latest - 18));
   assert.equal(new Set(history.map((r) => r.id)).size, history.length);
+  assert.equal(new Set(cases.map((r) => r.id)).size, cases.length);
 }
 const scope = { role: 'helper', subject: 'owner', speaker: 'owner', audience: ['owner'] };
 const engine = new MemoryEngine(':memory:');

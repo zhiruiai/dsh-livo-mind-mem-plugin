@@ -1,6 +1,103 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { timeRelations } from '../lib/answer/time-relations.js';
+import { renderMemoryContext } from '../lib/answer/presentation.js';
+
+function prompt(question, ...notes) {
+  const evidence = notes.map((quote, i) => ({ id: String(i + 1), at: i + 1, quote }));
+  return renderMemoryContext({ tentative: true, selectedSources: true, evidence }, question);
+}
+
+test('an early arrival subtracts time from the scheduled arrival in either recording order', () => {
+  const schedule = '周三北线校车时刻表上写的是上午八点零五分到站。';
+  const update = '星期三北线校车比时刻表早到了十二分钟。';
+  for (const notes of [
+    [schedule, update],
+    [update, schedule],
+  ])
+    for (const question of ['周三北线校车实际几点到站？', '周三北线校车实际到站时间是几点？'])
+      assert.match(prompt(question, ...notes), /08:05 − 12分钟 = 07:53/u);
+});
+
+test('a witnessed delay adds minutes, retaining the day when crossing midnight', () => {
+  const question = '周日白河渡轮最终是几点几分抵达的？';
+  const schedule = '星期天白河渡轮原定23:48抵达。';
+  for (const shift of ['比原计划晚到一刻钟', '延误了十五分钟', '晚点15分钟']) {
+    const report = '周日白河渡轮' + shift + '。';
+    assert.match(prompt(question, report, schedule), /23:48 \+ 15分钟 = 次日00:03/u);
+  }
+});
+
+test('an indirect report guides the sign of a deviation without assuming a shared route', () => {
+  const question = '星期天上午来接我的接驳车，实际是几点几分到站的？';
+  const schedule = '周日到集市的接驳车，时刻表上写的是上午十点到站。';
+  const report = '司机说周日那辆车一路畅通，比原计划早到十分钟。';
+  const context = prompt(question, report, schedule);
+  assert.match(context, /早到.{0,6}减.{0,10}延误.{0,6}加/u);
+  assert.doesNotMatch(context, /可核算| = /u);
+});
+
+test('a delay belongs to one arrival and a single unambiguous scheduled clock', () => {
+  const q = '周四东线班车实际几点到站？';
+  const plan = '周四东线班车原定下午三点到站。';
+  const report = '周四东线班车比时刻表早到一刻钟。';
+  for (const other of [
+    report.replace('东线', '西线'),
+    report.replace('周四', '上周四'),
+    report.replace('早到', '可能早到'),
+    report.replace('。', '左右。'),
+    report.replace('。', '，又延误了二十分钟。'),
+  ])
+    assert.doesNotMatch(prompt(q, plan, other), / = /u);
+  for (const other of [
+    plan.replace('到站', '发车'),
+    plan.replace('下午三点', '三点'),
+    plan.replace('下午三点', '三点下午'),
+    plan.replace('三点', '三点或四点'),
+  ])
+    assert.doesNotMatch(prompt(q, other, report), / = /u);
+  assert.doesNotMatch(prompt(q.replace('实际', '原定'), plan, report), / = |早到就减/u);
+  for (const name of ['周四', '周四周五东线班车', '周四上午东线班车'])
+    assert.doesNotMatch(
+      prompt(...[q, plan, report].map((s) => s.replace('周四东线班车', name))),
+      / = /u,
+    );
+});
+
+test('a relative morning or evening constrains the arrival clock', () => {
+  for (const [name, valid, invalid] of [
+    ['昨晚快车', '19:20', '09:20'],
+    ['今早快车', '09:20', '19:20'],
+    ['明晚快车', '19:20', '09:20'],
+  ]) {
+    const check = (clock) =>
+      prompt(name + '实际几点到站？', name + '原定' + clock + '到站。', name + '晚到二十分钟。');
+    assert.match(check(valid), / \+ 20分钟 = /u);
+    assert.doesNotMatch(check(invalid), / = /u);
+  }
+});
+
+test('adjacent people use the final order from the requested viewpoint', () => {
+  const notes = [
+    '排练时从我们自己的右向左依次是罗欣、乔溪、许彦。',
+    '演出前我加入合唱队，站在罗欣和乔溪中间。其他人的位置顺序没变。',
+  ];
+  const q = '演出时紧挨着我左手边的人是谁？';
+  const left = prompt(q, ...notes);
+  const right = prompt(q.replace('左手边', '右侧'), ...notes);
+  assert.match(left, /视角.*从左到右.*前一位/u);
+  assert.match(right, /视角.*从左到右.*后一位/u);
+  assert.match(left, /不知道/u);
+  const inverse = prompt('演出时我紧挨着站在谁的左手边？', ...notes);
+  assert.match(inverse, /后一位/u);
+  assert.doesNotMatch(inverse, /前一位/u);
+  assert.match(prompt('我现在是谁的右邻？', ...notes), /前一位/u);
+  assert.match(prompt('谁是我的右邻？', ...notes), /后一位/u);
+  assert.doesNotMatch(prompt('罗欣的左邻又紧挨着谁？', ...notes), /前一位|后一位/u);
+  assert.doesNotMatch(prompt('排练那天站在左边的人是谁？', ...notes), /前一位|后一位/u);
+  assert.doesNotMatch(prompt('谁和我站得最近？', ...notes), /前一位|后一位/u);
+  assert.doesNotMatch(prompt('我家左右邻居是谁？', ...notes), /前一位|后一位/u);
+});
 
 function check(q, a, b, expected) {
   for (const quotes of [

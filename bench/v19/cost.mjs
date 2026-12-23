@@ -1,6 +1,6 @@
-// Replay public RC13 then RC12 writes, or RC15 alone. One private SQLite
+// Replay public RC13 then RC12 writes or one shared archive. One private SQLite
 // archive, fresh session per note, no network or host answer generation.
-// node bench/v19/cost.mjs [directory containing lib] [--field] [--rc15]
+// node bench/v19/cost.mjs [directory containing lib] [--field] [--rc15|--rc16]
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -8,14 +8,18 @@ import { setImmediate } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const checkout = process.argv.slice(2).find((s) => !s.startsWith('--'));
-const rc15 = process.argv.includes('--rc15');
+const archive = process.argv.includes('--rc16')
+  ? 'v21'
+  : process.argv.includes('--rc15')
+    ? 'v20'
+    : null;
 const root = checkout ?? '.';
 const { apply } = await import(pathToFileURL(resolve(root, 'lib/harness/plugin.js')));
 const inputs = (name) => {
   const path = new URL('../' + name + '/dsh/stress.json', import.meta.url);
   const trial = JSON.parse(readFileSync(path));
-  const rows = rc15 ? trial.history.map((r) => r.text) : trial.cases.flatMap((r) => r.text);
-  assert.equal(rows.length, rc15 ? 88 : 64);
+  const rows = archive ? trial.history.map((r) => r.text) : trial.cases.flatMap((r) => r.text);
+  assert.equal(rows.length, archive ? 88 : 64);
   return rows;
 };
 const hooks = new Map(),
@@ -82,13 +86,14 @@ async function write(text, i) {
 try {
   if (process.argv.includes('--field')) await write('memory set fixture=blue', -1);
   let writes = 0;
-  for (const name of rc15 ? ['v20'] : ['v18', 'v17']) {
+  for (const name of archive ? [archive] : ['v18', 'v17']) {
     for (const text of inputs(name)) await write(text, ++writes);
     assert(!counts.unknown);
     console.log(JSON.stringify({ writes, ...counts }));
   }
   if (!checkout && !process.argv.includes('--field')) {
-    const [calls, batches, items] = rc15 ? [31, 66, 709] : [24, 57, 1034];
+    const [calls, batches, items] =
+      archive === 'v21' ? [27, 66, 985] : archive ? [30, 64, 679] : [21, 50, 865];
     assert(counts.selector + counts.behavior + counts.topics <= calls);
     assert(counts.embeddings <= batches && counts.embeddingInputs <= items);
   }

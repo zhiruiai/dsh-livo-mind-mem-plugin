@@ -50,15 +50,45 @@ function describe(text: string) {
   const words = [...terms(normalized.replace(eventDay, ' '))].filter((w) => !common.test(w));
   const shift = /上午|早上|早晨|早班|[昨今明前后]早/u.test(text)
     ? 'am'
-    : /晚上|晚班|傍晚|[昨今明前后]晚/u.test(text)
+    : /晚上|晚班|[昨今明前后]晚/u.test(text)
       ? 'evening'
-      : /下午/u.test(text)
-        ? 'pm'
-        : /中午|正午/u.test(text)
-          ? 'noon'
-          : undefined;
+      : /傍晚/u.test(text)
+        ? 'dusk'
+        : /下午/u.test(text)
+          ? 'pm'
+          : /中午|正午/u.test(text)
+            ? 'noon'
+            : undefined;
   const titles = text.match(/《[^《》]+》/gu);
   return { text, words, days, shift, titles };
+}
+
+export function sharedClues(anchor: string, question: string) {
+  return describe(anchor).words.filter(
+    (word) =>
+      word.length >= 2 &&
+      !/[只过是在就和那这都又也说还给有让为把被跟到]/u.test(word) &&
+      !question.includes(word),
+  );
+}
+
+// A role or an object mentioned in exactly one other account is a useful
+// second hop. Avoid generalizing a common clue to many unrelated accounts.
+export function distinctLinks(words: string[], sources: string[]) {
+  const matches = new Set<string>();
+  for (const word of words) {
+    let match;
+    for (const s of sources) {
+      if (!s.includes(word)) continue;
+      if (match) {
+        match = undefined;
+        break;
+      }
+      match = s;
+    }
+    if (match) matches.add(match);
+  }
+  return matches;
 }
 
 function overlap(words: string[], text: string) {
@@ -180,9 +210,20 @@ export function sameBatch(question: string, source: string, other: string) {
 
 const schedule = /时刻表|时间表|计划|打算|预计|预定|预告|原定|应该|估计|按安排/u;
 
+export function otherOccurrence(question: string, source: string) {
+  return (
+    (/上次|上回/u.test(source) &&
+      !/上次|上回/u.test(question) &&
+      (/刚|这(?:一)?[次回趟批]|本[次周月]|现在|目前|今天|今日/u.test(question) ||
+        normalizeWeekdays(question).match(eventDay) !== null)) ||
+    (/另一[部出]|另外一场|别的剧/u.test(source) && !/另一|另外|别的/u.test(question))
+  );
+}
+
 // The single-quote fallback has no second source to correct a conflicting day.
 export function conflictsWithEvent(question: string, source: string) {
   const kind = reasoningTask(question);
+  if (kind && otherOccurrence(question, source)) return true;
   if (!kind || /改期|提前|推迟|延后|延误|跨日|次日|翌日|改[成为到]|更正/u.test(question + source))
     return false;
   if (
@@ -271,7 +312,8 @@ function affects(q: Topic, text: string) {
   // corrections and withdrawals never receive this exception.
   return (
     revision.test(text.replace(/改成|改为|取消/gu, '')) ||
-    overlap(q.words, text.replace(/出发前|工作人员/gu, '')) > 0
+    overlap(q.words, text.replace(/出发前|工作人员|[几零一二两三四五六七八九十百千\d]个人/gu, '')) >
+      0
   );
 }
 
@@ -283,6 +325,7 @@ function shortlist(
   kind: ReturnType<typeof reasoningTask>,
   archive: boolean,
   changes: string[],
+  ranking: boolean,
 ) {
   const changed = changes.filter((s) => overlap(q.words, s));
   if (changed.length && !archive) return;
@@ -304,7 +347,7 @@ function shortlist(
   const strong = new Set(archive ? hits.filter((s) => overlap(q.words, s) >= 2) : []);
   if (strong.size > 12) return;
   const seeds =
-    strong.size < 2
+    strong.size < (ranking && hits.length > 12 ? 1 : 2)
       ? hits
       : hits.filter((s) => {
           if (strong.has(s)) return true;
@@ -318,7 +361,22 @@ function shortlist(
   // An indirect source must link to one account. Combining a common word
   // from each of two unrelated accounts creates a spurious connection.
   const links = seeds.map((s) => describe(s).words.filter((w) => !archive || !q.words.includes(w)));
+  const best =
+    ranking && kind === 'identity' ? Math.max(...seeds.map((s) => overlap(q.words, s))) : 0;
+  const unique = new Set(
+    best < 2
+      ? []
+      : seeds
+          .filter((s) => overlap(q.words, s) === best)
+          .flatMap((s) => [
+            ...distinctLinks(
+              sharedClues(s, q.text),
+              sources.filter((row) => row !== s),
+            ),
+          ]),
+  );
   const linked = (s: string) => {
+    if (unique.has(s)) return true;
     if (archive && strong.size >= 2 && kind === 'quantity') return false;
     return links.some((words) => {
       let needed = archive ? 2 : 1;
@@ -363,11 +421,11 @@ export function selectSources(
   if (!q.words.length || (q.days.size > 1 && !joint)) return;
   const archive = extended && sources.length > 12;
   const changes = sources.filter((s) => amendment(s) && !otherDayClockChange(q, s));
-  const pool = shortlist(q, sources, kind, archive, changes);
+  const ranking = archive && mode === 'rank';
+  const pool = shortlist(q, sources, kind, archive, changes, ranking);
   if (!pool) return;
   if (pool === 'veto') return [];
   const { seeds, linked } = pool;
-  const ranking = archive && mode === 'rank';
   // Both days of an intersection or both endpoints of a wait are required.
   if (ranking && (joint || vehicle)) return;
   const seen = new Set<string>();
@@ -390,12 +448,24 @@ export function selectSources(
         text.length > 200 ||
         !safeSource(text) ||
         quotedDialogueSource(text) ||
-        /[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|提醒我|假设|例如|如果|上次|上回|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
+        /[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|提醒我|假设|例如|如果|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
           text,
         )
       )
         return;
       const row = describe(text);
+      if (otherOccurrence(question, text)) return;
+      if (
+        /上次|上回/u.test(text) &&
+        !(
+          ranking &&
+          kind === 'quantity' &&
+          !q.days.size &&
+          /钱|费用|多少元|花了多少/u.test(question) &&
+          overlap(q.words, text) >= 2
+        )
+      )
+        return;
       if (row.days.size > 1 && !(ranking && kind === 'quantity' && intervalRecord(q, row))) return;
       if (!compatible(q, row)) return;
       if (/另一个|另一[场组队期]|隔壁/u.test(text)) return;
@@ -406,7 +476,16 @@ export function selectSources(
       )
         return;
       if (elapsed && schedule.test(text)) return;
-      if (shortage && !text.includes(shortage)) return;
+      if (
+        shortage &&
+        !text.includes(shortage) &&
+        !(
+          ranking &&
+          /人|名|位/u.test(text) &&
+          seeds.some((s) => s.includes(shortage) && /每[人位]|人手|一人/u.test(s))
+        )
+      )
+        return;
       if ((kind === 'identity' || vehicle) && q.shift && row.shift && q.shift !== row.shift) return;
       if (
         (kind === 'time' || kind === 'duration') &&
@@ -417,21 +496,47 @@ export function selectSources(
       return { ...row, id, hits: overlap(q.words, text) };
     })
     .filter((r) => !!r);
-  if (ranking && rows.length > 12 && seeds.length >= 2) {
+  if (ranking && rows.length > 12) {
     // The semantic pass also considers weak literal matches. If those fill
     // the pool, retain the original anchors and explicit links as a group.
     // Never choose the first twelve by insertion order.
-    rows = rows.filter(
+    const anchors = rows.filter(
       (r) =>
-        seeds.includes(r.text) ||
-        linked(r.text) ||
-        (kind === 'identity' && seeds.some((s) => namesActor(s, r.text))),
+        seeds.includes(r.text) || (kind === 'identity' && seeds.some((s) => namesActor(s, r.text))),
     );
+    const connected = rows.filter((r) => anchors.includes(r) || linked(r.text));
+    rows = connected.length > 12 ? anchors : connected;
   }
   if (rows.length > 12 || rows.length < 2) return;
   if (kind === 'quantity') {
+    // A weak match such as "students" in other courses cannot decide
+    // whether two well-identified records describe different sittings.
+    if (archive && !q.shift && rows.some((r) => fraction.test(r.text))) {
+      const specific = rows.filter((r) => r.hits >= 2);
+      if (specific.length >= 2 && specific.some((r) => r.hits >= 3))
+        rows = rows.filter((r) => !r.shift || r.hits >= 2);
+    }
     const ratio = rows.some((r) => fraction.test(r.text));
-    if (q.shift) rows = rows.filter((r) => !r.shift || r.shift === q.shift);
+    if (q.shift) {
+      // "By evening" includes earlier contributions. "In the evening"
+      // does not. A fraction still requires its own sitting's denominator.
+      const period =
+        !ratio && /总共|一共|合计|累计|总计/u.test(question)
+          ? /(?:从?(早上|上午|中午|下午|傍晚))?(?:到|截至|至)(?:了)?(上午|中午|下午|傍晚|晚上)/u.exec(
+              question,
+            )
+          : null;
+      const shifts = ['am', 'noon', 'pm', 'dusk', 'evening'];
+      const start = period?.[1] ? shifts.indexOf(describe(period[1]).shift!) : 0;
+      const end = period ? shifts.indexOf(describe(period[2]).shift!) : -1;
+      rows = rows.filter(
+        ({ shift }) =>
+          !shift ||
+          (period
+            ? start <= shifts.indexOf(shift) && shifts.indexOf(shift) <= end
+            : shift === q.shift),
+      );
+    }
     // A percentage needs a denominator from the same sitting. Do not
     // fall back to a mixed pair of snippets when that link is missing.
     if (ratio && (rows.length < 2 || new Set(rows.map((r) => r.shift).filter(Boolean)).size > 1))

@@ -31,6 +31,45 @@ function check(q, a, b, expected) {
   }
 }
 
+test('metered rentals charge the base once per item, then only excess hours', () => {
+  const question = '我租的自行车一共要付多少钱？';
+  const usage = '我租了三辆自行车，每辆租了七小时。';
+  const price = '每辆自行车前两小时收费二十元，超出部分每小时五元。';
+  check(question, usage, price, '3 × (20 + 5 × 5) = 135元');
+  for (const count of [1, 2, 5, 9])
+    for (const hours of [1, 2, 3, 12]) {
+      check(
+        question,
+        '我租了' + count + '辆自行车，每辆租了' + hours + '小时。',
+        price,
+        '= ' + count * (20 + 5 * Math.max(0, hours - 2)) + '元',
+      );
+    }
+  for (const invalid of ['前两小时每小时收费', '前两小时最高收费', '前两小时约收费'])
+    check(question, usage, price.replace('前两小时收费', invalid));
+  for (const invalid of [
+    usage.replace('每辆', '一共'),
+    usage.replace('三辆', '两三辆'),
+    usage.replace('每辆', '每艘'),
+    usage.replace('七小时', '七个半小时'),
+    usage.replace('我', '邻居'),
+  ])
+    check(question, invalid, price);
+  check(question, usage, price.replace('自行车', '电动车'));
+  check(question, usage, price.replace('。', '，上限三十元。'));
+  check(question.replace('一共', '每辆'), usage, price);
+});
+
+test('time-based pricing and shortfalls retain their unit even with more records', () => {
+  const tariff = [
+    '我在车站寄存两个包，十点寄存到下午五点。',
+    '柜台每件首三小时十元，超出部分每小时三元。',
+  ];
+  assert.match(context('两个包一共花了多少钱？', tariff), /每件的使用时长/u);
+  const stock = ['野营队里有八名志愿者和两位教练。', '每人一副护目镜，仓库有四副。'];
+  assert.match(context('配齐护目镜还缺多少副？', stock), /需求量.*库存/u);
+});
+
 test('one repeated promotion can be inverted for a paid count including a partial group', () => {
   const q = '我在纸品店付钱买了多少本画册，不算赠品？';
   const rule = '纸品店画册每买三本送两本。';

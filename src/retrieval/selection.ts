@@ -99,13 +99,21 @@ function dialogueDecision(evidence: Observation[]): RecallDecision {
   };
 }
 
+// A recorded outcome or a pair of times can close a diary entry. A
+// bare 了 can instead announce that something is about to happen.
+const measured =
+  /(?:(?<![为不得])了|(?<!超)过|是|一共|重|售价|单价|实付|用时|耗时)[零一二两三四五六七八九十百千万\d]+(?:分钟|小时|(?:千|毫|公)?[元斤克升米]|[张件个只回条次页份袋盒支箱本卷枚瓶双批桶首])\p{Script=Han}{0,4}(?=[，,。.])/u;
+const interval =
+  /[零一二两三四五六七八九十\d]点.{1,24}[零一二两三四五六七八九十\d]点[\p{Script=Han}\d]{0,9}[。.]$/u;
+
 // A first-person narrative can also announce an active situation. Require a
 // past event and a measured detail before omitting a selector request.
-function completedEvent(text: string) {
+function completedEvent(text: string, recorded: boolean) {
   return (
-    /昨[天早晚]|前天|那[天次晚]|当时|上(?:个?周|月)|已经|[买付领收借用租拿选挑带分花交坐去试做包走到还下给对完过看待装减写]了|核对过|用掉|收到|拿到|收工时|上岸时/u.test(
-      text,
-    ) &&
+    (recorded ||
+      /昨[天早晚]|前天|那[天次晚趟回]|当时|上(?:个?周|月)|已经|[买付领收借用租拿选挑带分花交坐去试做包走到还下给对完过看待装减写]了|核对过|用掉|收到|拿到|收工时|上岸时/u.test(
+        text,
+      )) &&
     /[一二三四五六七八九十两\d]/u.test(text) &&
     !/现在|目前|正在|眼下|轮到|刚|准备|打算|还[有得要]|就要|我[得想要快能该]|需要|应该|怎么|谁|能不能|安排|开始|希望|计划|下[次周]|明天|之后|以后/u.test(
       text,
@@ -116,17 +124,30 @@ function completedEvent(text: string) {
 // A question can omit its question mark. Only take the inexpensive path
 // for a complete observation, never an instruction, correction or follow-up.
 function standaloneEntry(text: string) {
+  // A leading visit can date a complete receipt. Later references to
+  // 上次 still need context, as do additional sentences and instructions.
+  if (!/^[^。.!！;；]{8,}[。.]$/u.test(text)) return false;
+  const previous = /^上[次回](?:我(?:们)?)?[在从到去来]/u.test(text);
+  // An undated shift such as “我从九点到十一点值班” is still a live
+  // situation. In that case require distinct clauses for the two events.
+  const last = text.slice(1 + Math.max(text.lastIndexOf('，'), text.lastIndexOf(',')));
+  const recorded =
+    measured.test(last) || (interval.test(text) && (previous || !interval.test(last)));
+  const visit = previous && recorded;
+  const receipt =
+    recorded ||
+    (measured.test(text) &&
+      /[零一二两三四五六七八九十百千万\d](?:分钟|[元克斤米升个只])[。.]$/u.test(last));
   return (
-    /^.{8,}[。.]$/u.test(text) &&
     /[有是在了周年月日时分点一二三四五六七八九十两\d]/u.test(text) &&
     !/[你您请哪啥几吗呢吧问]|继续|接着|接下来|补充|上[次回]|之前|刚才|照旧|按原|沿用|回到|老规矩|提过|说过|还是|再[说讲聊看]|一遍|能[否发把]|好不好|行不行/u.test(
-      text,
+      visit ? text.slice(2) : text,
     ) &&
     !/约定|提醒|建议|帮忙|更正|改[为到成]|错了|取消|作废|收回|撤[销回]|不[是对再用算]|不清楚|不知道|别再/u.test(
       text,
     ) &&
     !/同款|同样|一样|相同|算上|[一合并再].{0,5}算|照着|接上|一起[看比]|也来/u.test(text) &&
-    (!isSceneReport(text) || completedEvent(text)) &&
+    ((!visit && !isSceneReport(text)) || completedEvent(text, receipt)) &&
     !quotedDialogueSource(text) &&
     safeSource(text)
   );

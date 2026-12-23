@@ -52,6 +52,11 @@ function sameDay([a, b, q]: string[][]) {
   );
 }
 
+function relativePeriod(text: string) {
+  if (/[昨今明]晚/u.test(text)) return '晚上';
+  if (/[昨今明]早/u.test(text)) return '早上';
+}
+
 // Match the full event label and endpoint before shifting a scheduled start.
 // A reason for the change can mention a delay before the actual notice.
 function shiftedStart(q: string, quotes: string[]) {
@@ -60,11 +65,7 @@ function shiftedStart(q: string, quotes: string[]) {
   const durations = notice.match(span);
   if (durations?.length !== 1 || notice.match(point) || base.match(span)) return;
   if (ambiguous.test(base) || ambiguous.test(notice.replace(/晚点(?=[^，,。]+[，,])/u, ''))) return;
-  const dayPeriod = /[昨今明]晚/u.test(base)
-    ? '晚上'
-    : /[昨今明]早/u.test(base)
-      ? '早上'
-      : undefined;
+  const dayPeriod = relativePeriod(base);
   const start = clock(base, dayPeriod);
   if (start === undefined || lines.some((s) => (s.match(period) ?? []).length > 1)) return;
   if (!fitsPeriod(notice.match(period)?.[0], Math.floor(start / 60))) return;
@@ -98,8 +99,41 @@ function shiftedStart(q: string, quotes: string[]) {
   return clockShift(start, [lengthOf(durations[0]) ?? 0], /提[前早]/u.test(notice), targetPeriod);
 }
 
+const arrival =
+  /,?(?:实际|最终|最后)(?:[是在]?(?:几点(?:几分)?|何时|什么时候)(?:到站|到达|抵达)的?|(?:到站|到达|抵达)(?:时间|时刻)?是?(?:几点(?:几分)?|何时|什么时候))[。?？]?$/u;
+
+function shiftedArrival(q: string, quotes: string[]) {
+  const [base, change] = quotes[0].match(span) ? quotes.toReversed() : quotes;
+  const [request, plan, report] = [q, base, change].map((s) =>
+    normalizeWeekdays(s).replace(/[。?]$/u, ''),
+  );
+  const name = request.replace(arrival, '');
+  if (
+    !/^[\p{Script=Han}A-Z\d]{2,24}$/u.test(name.replace(eventDay, '').replace(period, '')) ||
+    !plan.startsWith(name) ||
+    !report.startsWith(name)
+  )
+    return;
+  const original = /^,?(?:原定|时刻表(?:上)?(?:写的是|写着)?)(.{2,14})(?:到站|抵达|到达)$/u.exec(
+    plan.slice(name.length),
+  );
+  const shift = /^,?(?:比(?:时刻表|原计划))?(早到|晚到|延误|晚点)了?(.{2,14})$/u.exec(
+    report.slice(name.length),
+  );
+  if (!original || !shift || ambiguous.test(plan + report.replace('晚点', ''))) return;
+  const start = slotClock(original[1]);
+  const labels = name.match(period) ?? [];
+  const relative = relativePeriod(name);
+  if (labels.length > 1 || (relative && labels.length)) return;
+  const label = labels[0] ?? relative;
+  if (start !== undefined && fitsPeriod(label, Math.floor(start / 60)))
+    return clockShift(start, [lengthOf(shift[2]) ?? 0], shift[1] === '早到', label);
+}
+
 function timeCheck(q: string, quotes: string[]) {
   const days = [...quotes, q].map((s) => normalizeWeekdays(s).match(eventDay) ?? []);
+  if (arrival.test(q) && quotes.some((s) => /早到|晚到|延误|晚点/u.test(s)))
+    return sameDay(days) ? shiftedArrival(q, quotes) : undefined;
   if (opening.test(q) && quotes.some((s) => movement.test(s))) {
     if (!sameDay(days) || quotes.join(',').split(movement).length !== 2) return;
     if (
@@ -345,11 +379,28 @@ function clockShift(start: number, parts: number[], earlier: boolean, periodName
   );
 }
 
+export function readerStep(q: string): string | undefined {
+  if (arrival.test(q) && reasoningTask(q) === 'time')
+    return '先核对班次和站点。以计划到达时刻为准，早到就减，晚到或延误就加。条件不足就答不知道。';
+  if (!/紧挨|紧靠|紧邻|挨着|[左右]邻/u.test(q) || reasoningTask(q) !== 'identity') return;
+  const side = q.match(/[左右](?:手)?(?:边|侧|邻)/gu);
+  if (side?.length !== 1 || /左右|右左|左邻右舍|[左右]邻.{0,3}(?:紧挨|紧靠|紧邻|挨着)/u.test(q))
+    return;
+  // "Whose left neighbour am I?" asks for the person on my right.
+  const inverse = /(?:谁|哪位)的?$/u.test(q.slice(0, q.indexOf(side[0])));
+  const step = side[0].startsWith('左') !== inverse ? '向左取前一位' : '向右取后一位';
+  return '按所问时刻和视角从左到右排好队列，找到目标，' + step + '。方向或顺序不明就答不知道。';
+}
+
 export function crossReading(q: string, quotes: string[]) {
   const kind = reasoningTask(q);
   if (!kind || quotes.length !== 2) return;
+  const direction = readerStep(q);
   if (kind === 'identity')
-    return '按同一人物的称呼或分工核对姓名。不能唯一确定就答不知道，不要猜。默认用一两句作答。';
+    return (
+      direction ??
+      '按同一人物的称呼或分工核对姓名。不能唯一确定就答不知道，不要猜。默认用一两句作答。'
+    );
   const temporal = kind === 'duration' || kind === 'time';
   if (kind === 'time' && quotes.some((s) => /比.{1,12}[快慢]/u.test(s))) {
     return '先确认记录中时间所用的钟和问题所问的钟。快的钟读数更大，换回慢钟要减掉差值。只采用两条原话中明确对应的时差，条件不足时不要猜。';
@@ -357,6 +408,7 @@ export function crossReading(q: string, quotes: string[]) {
   const check = temporal
     ? (timeRelations(q, quotes) ?? timeCheck(q, quotes))
     : quantityBridge(q, quotes);
+  if (!check && direction) return direction;
   const step =
     kind === 'duration'
       ? '核对起止时刻是否跨日，按问题决定是否扣除中断时间。'
@@ -365,6 +417,6 @@ export function crossReading(q: string, quotes: string[]) {
         : quantityStep(q, quotes);
   return (
     (check ? '若两条指同一事项，可核算：' + check + '。' : step) +
-    '只合并同一事件。条件不足或只有范围时不要猜精确值，答不知道。默认用一两句作答，避免把中间值当答案。'
+    '只合并同一事件。条件不足或仅有范围时不要猜，答不知道。默认一两句，避免把中间值当答案。'
   );
 }
