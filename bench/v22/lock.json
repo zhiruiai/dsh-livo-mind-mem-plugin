@@ -1,0 +1,20 @@
+{
+  "version": "1.1.0-rc.17",
+  "questions": 32,
+  "answerable": 26,
+  "records": 88,
+  "categories": {
+    "quantity": 12,
+    "time": 8,
+    "people": 6,
+    "abstention": 6
+  },
+  "sha256": {
+    "history": "f43489505b645faba9dde645a921731e3e77cf741dc282a894e2fcac6747cb32",
+    "inputs": "a40cd45387dd03805b1b17792ff2a15a41b81beef255ff01454eda419026b7dd",
+    "gold": "d70b5a315c442633df367461e051dc51b5903ac2067aef702bf309d9d6d4b593",
+    "protocol": "ee7eb00aad26602f29a375cb7dff74e9dc243daa184dbc5a4d31350288b8e0ad",
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+  },
+  "role": "Independent RC17 shared-history trial. Score all first answers with the fixed scorer and two separate masked reviews. Report category, answerable, incomplete and sensitivity results separately. No retesting or pooling. Compare writes on the same history with RC16 after locking both reviews."
+}
