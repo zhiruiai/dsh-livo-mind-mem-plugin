@@ -10,6 +10,8 @@
     "abstention": 6
   },
   "sha256": {
+    "controlArtifact": "ae4d08a3bf3151c3cf08c4f4b575109ae3d46703884a571d70231a073c6e7be4",
+    "controlProtocol": "f02a1f2eab65e7a9df2322d80fa65eab0bbfc8bcbbb06b30f64fbdd2846f8c92",
     "history": "f43489505b645faba9dde645a921731e3e77cf741dc282a894e2fcac6747cb32",
     "inputs": "a40cd45387dd03805b1b17792ff2a15a41b81beef255ff01454eda419026b7dd",
     "gold": "d70b5a315c442633df367461e051dc51b5903ac2067aef702bf309d9d6d4b593",
