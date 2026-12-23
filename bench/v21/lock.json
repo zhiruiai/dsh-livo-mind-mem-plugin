@@ -11,6 +11,8 @@
     "abstention": 6
   },
   "sha256": {
+    "controlWrites": "1c21d4b96d8ab62ddb16862dc860737b1388fc66a3ab5745f7e85df47e329292",
+    "publicTranscript": "fee42a9dd7113204ec188a605f5472bb2752edc60a1a9b37940f76b3ad5d6386",
     "snapshot": "386a9d0f8aa9daad8f856df0e547b21704e77a5469faafafc26107a2f3eaaef1",
     "restore": "67eab3c73659cc09ec0cca59fa3f05ebb77dd4899e7a57da26b579ca79c4aca0",
     "resume": "5de2bc5aa09c03d58fb91a13f0b23477dbe96c4a76ad87ba7f20c687aa1bb3bd",

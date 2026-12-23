@@ -1,0 +1,27 @@
+{
+  "phase": "restore-before-ask",
+  "errorCode": 112,
+  "reason": "The source volume ran out of disk space while copying the next DSH snapshot. No 13th question was started. The partial destination is kept aside. Reader and embedding services restarted with the same parameters, so the prompt cache is cold at the boundary.",
+  "writes": 88,
+  "questions": 12,
+  "next": "long-13",
+  "remaining": 20,
+  "priorReaderCalls": 138,
+  "checkpoint": {
+    "entries": 675,
+    "bytes": 3878187,
+    "sha256": "386a9d0f8aa9daad8f856df0e547b21704e77a5469faafafc26107a2f3eaaef1"
+  },
+  "previousEndAt": 1797984746950,
+  "firstBatchAt": 1797983312014,
+  "resumeAt": 1797984964764,
+  "previousLog": "23a2f26fdb4d69e4958668869beb30c7fe577d510cd7f20320f737f68144ce49",
+  "previousStarts": "9ea04e9c98811a1f210584966b07496864ea34bd878404c6643e60432f6cc6bf",
+  "priorRequests": "a234c857d5702cd84d0e5b845b4c963b838e78281eba0cc35d96cd94416a2057",
+  "recovery": "67eab3c73659cc09ec0cca59fa3f05ebb77dd4899e7a57da26b579ca79c4aca0",
+  "helpers": {
+    "resume-snapshot.mjs": "03cb031950419b4e2515c0057a4802fd8ea230d0ccf34673a92821e567bd322a",
+    "resume-host.mjs": "925060994084d0b12b166d3de9db5a4562dbed6f9dc7729001d8ab58d62b494e",
+    "resume-stage.mjs": "4d4042daffc15507b1b1c7233597ae21fd9179d81519565acef3420d2acdf73e"
+  }
+}

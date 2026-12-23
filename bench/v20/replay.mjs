@@ -1,5 +1,5 @@
 // Development replay only. No answering model, no new DSH scores.
-// node bench/v20/replay.mjs MODEL_DIR [checkout] [--rc15] [--mixed] [--reverse]
+// node bench/v20/replay.mjs MODEL_DIR [checkout] [--rc15|--rc16] [--mixed] [--reverse] [--trace]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -15,9 +15,11 @@ const { selectMemory } = await load('retrieval/selection');
 const { responseContext } = await load('harness/recall-context');
 const { renderMemoryContext } = await load('answer/presentation');
 const rc15 = process.argv.includes('--rc15');
+const rc16 = process.argv.includes('--rc16');
+assert(!rc16 || (!rc15 && !process.argv.includes('--mixed')), 'RC16 is a separate 88-note archive');
 const trial = (version) =>
   JSON.parse(readFileSync(new URL('../v' + version + '/dsh/stress.json', import.meta.url)));
-const { history, cases } = trial(rc15 ? 20 : 19);
+const { history, cases } = trial(rc16 ? 21 : rc15 ? 20 : 19);
 if (process.argv.includes('--mixed')) {
   if (rc15) {
     const previous = trial(19);
@@ -75,7 +77,7 @@ try {
   const unavailable = history
     .filter((r) => !visible.some((x) => x.value === r.text))
     .map((r) => r.id);
-  if (!rc15 && !process.argv.includes('--mixed')) assert.deepEqual(unavailable, []);
+  if (!rc16 && !rc15 && !process.argv.includes('--mixed')) assert.deepEqual(unavailable, []);
   else console.log({ visible: visible.length, unavailable });
   let both = 0,
     exact = 0,
@@ -119,6 +121,10 @@ try {
     totalQuantity: queries.filter((r) => r.category === 'quantity').length,
     failures,
   });
+  if (process.argv.includes('--trace')) {
+    const { trace } = await import('../v21/trace.mjs');
+    await trace({ load, visible, history, queries, semantic, failures });
+  }
 } finally {
   service.kill();
   engine.close();

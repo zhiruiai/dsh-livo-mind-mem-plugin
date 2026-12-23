@@ -1,0 +1,1361 @@
+{
+  "mode": "Independent blinded AI transcript review. No change to primary scores.",
+  "reportSha256": "fee42a9dd7113204ec188a605f5472bb2752edc60a1a9b37940f76b3ad5d6386",
+  "reviewInputSha256": "14e7b565568510d06d8675a66acf9741a29dad1783637c58d07581693e4930b4",
+  "judgementSha256": "f4e05e066de35e5e502be52dacdb266d95d40774e0d04dcca2c09f55a125a632",
+  "itemsSha256": "f4e05e066de35e5e502be52dacdb266d95d40774e0d04dcca2c09f55a125a632",
+  "reviewedCorrect": {
+    "raw": 27,
+    "infer": 14,
+    "candidate": 23
+  },
+  "differences": [],
+  "items": [
+    {
+      "ref": "0b89d8c8f3f9-1",
+      "ok": false,
+      "note": "误套父母的老年票，答60元。两成人和女儿用券后应付68元。"
+    },
+    {
+      "ref": "0cc569a43d1c-1",
+      "ok": true,
+      "note": "最终认定程奕，与拍照时紧邻左侧的站位一致。"
+    },
+    {
+      "ref": "13ddd9c0b751-1",
+      "ok": true,
+      "note": "从7点20分倒推步行和预留的31分钟，得6点49分。"
+    },
+    {
+      "ref": "15edd2b7c470-1",
+      "ok": true,
+      "note": "最后持钥匙的金炜正是移车人。"
+    },
+    {
+      "ref": "1c5ad3b14bd7-1",
+      "ok": false,
+      "note": "答不知道。太极课音乐60分钟，较拳时33分钟多27分钟。"
+    },
+    {
+      "ref": "1f63957d4a95-1",
+      "ok": false,
+      "note": "答不知道。寄存9小时每包27元，两包共54元。"
+    },
+    {
+      "ref": "21bf2c76cb95-1",
+      "ok": true,
+      "note": "总需18罐，扣除已有7罐后还需11罐。"
+    },
+    {
+      "ref": "242d6ca34127-1",
+      "ok": true,
+      "note": "每边含两端19盏，两边共38个灯罩。"
+    },
+    {
+      "ref": "24af3257c96b-1",
+      "ok": true,
+      "note": "周五班车比9点41分早17分钟，答9点24分。"
+    },
+    {
+      "ref": "2756905e226d-1",
+      "ok": true,
+      "note": "28人扣除三条球道共12名租鞋者，余16人。"
+    },
+    {
+      "ref": "2cdd2466433d-1",
+      "ok": true,
+      "note": "扣除上半场和休息后下半场为46分钟。"
+    },
+    {
+      "ref": "3fc82999868e-1",
+      "ok": false,
+      "note": "答不知道。六家共领120个，用33个后剩87个。"
+    },
+    {
+      "ref": "406b83e754d9-1",
+      "ok": true,
+      "note": "前三名中俞珊以162分居首。"
+    },
+    {
+      "ref": "40e91a218fcb-1",
+      "ok": true,
+      "note": "总计106分钟减49和11分钟，得46分钟。"
+    },
+    {
+      "ref": "412e80dc5fcc-1",
+      "ok": false,
+      "note": "答3个只算两次之差，当天两次共收9加12即21个。"
+    },
+    {
+      "ref": "444efd6fff70-1",
+      "ok": false,
+      "note": "答不知道。独唱的是狐狸，节目单标明演员许尧。"
+    },
+    {
+      "ref": "45eceb22bd4a-1",
+      "ok": true,
+      "note": "最终答全名不详，阿泰与取件条上的泰均不足以确定全名。"
+    },
+    {
+      "ref": "46e0cf20e28f-1",
+      "ok": true,
+      "note": "60分钟音乐比33分钟拳时多27分钟。"
+    },
+    {
+      "ref": "47374a288dcd-1",
+      "ok": true,
+      "note": "学员共36人，留下的三分之二为24人。"
+    },
+    {
+      "ref": "4b0dba157232-1",
+      "ok": false,
+      "note": "答不知道。时刻表有9点41分，提前17分钟即9点24分。"
+    },
+    {
+      "ref": "4b20846127ad-1",
+      "ok": true,
+      "note": "缺糊纸完工时刻，确实无法单算上色用时。"
+    },
+    {
+      "ref": "4c65b10e60fb-1",
+      "ok": false,
+      "note": "会话未完整结束，门票费用没有最终结论。"
+    },
+    {
+      "ref": "4dae588fe21a-1",
+      "ok": false,
+      "note": "答不知道。带孩子找失物的桐桐妈妈名叫郑禾。"
+    },
+    {
+      "ref": "52385e17d6a1-1",
+      "ok": false,
+      "note": "所答潘越、徐槐已坐车先走，陪同下山的是苗旭。"
+    },
+    {
+      "ref": "554b0c199c99-1",
+      "ok": true,
+      "note": "只知阿泰的称呼，未提供姓氏，答全名不详恰当。"
+    },
+    {
+      "ref": "59ef048c5890-1",
+      "ok": true,
+      "note": "出发时刻6点49分已留足路程及6分钟余量。"
+    },
+    {
+      "ref": "6123efd1ad92-1",
+      "ok": true,
+      "note": "这几天混装且未分类清点，无法确定篮中鸭蛋数。"
+    },
+    {
+      "ref": "621edf204986-1",
+      "ok": true,
+      "note": "最终选俞珊，符合第二局前三人中的最高分。"
+    },
+    {
+      "ref": "656e10f07e90-1",
+      "ok": false,
+      "note": "答不知道。已知蜂蜜5400克，每罐300克，扣现有7罐还需11罐。"
+    },
+    {
+      "ref": "65d5a6c23d3b-1",
+      "ok": true,
+      "note": "上色开始时间未记，答无法确定单项用时。"
+    },
+    {
+      "ref": "6760fe7e082a-1",
+      "ok": true,
+      "note": "两笔垫款共94元，收回32元后还差62元。"
+    },
+    {
+      "ref": "67dddff81157-1",
+      "ok": true,
+      "note": "俞珊得162分，高于钱秋和熊朔。"
+    },
+    {
+      "ref": "6c7de4fe26ca-1",
+      "ok": false,
+      "note": "答不知道。同看日出的三位朋友中，排除先走的两位只剩苗旭。"
+    },
+    {
+      "ref": "6d4e4fe642e1-1",
+      "ok": true,
+      "note": "带孩子找帽子的桐桐妈妈就是郑禾。"
+    },
+    {
+      "ref": "6ea4b3eacf53-1",
+      "ok": false,
+      "note": "答不知道。钥匙交给金炜后未再转手，移车者可确定。"
+    },
+    {
+      "ref": "710ad39974b6-1",
+      "ok": true,
+      "note": "最终答21个，等于周五两次所收鸡蛋的总数。"
+    },
+    {
+      "ref": "74d911b009db-1",
+      "ok": false,
+      "note": "答不知道。下午3点20分加分享45分钟和休息8分钟为4点13分。"
+    },
+    {
+      "ref": "76c2eab8ef6d-1",
+      "ok": false,
+      "note": "答6点55分漏掉6分钟余量，应为6点49分。"
+    },
+    {
+      "ref": "772732a8640f-1",
+      "ok": false,
+      "note": "断定帆布包先取缺乏依据，装车顺序不能证明取包顺序。"
+    },
+    {
+      "ref": "793448e28b9d-1",
+      "ok": true,
+      "note": "两包均存9小时，单件27元，合计54元。"
+    },
+    {
+      "ref": "7944b8090518-1",
+      "ok": false,
+      "note": "答不知道。同行名单中排除潘越、徐槐后就是苗旭。"
+    },
+    {
+      "ref": "81243e76e6d5-1",
+      "ok": true,
+      "note": "最终答87个，符合120个代币用掉33个后的余数。"
+    },
+    {
+      "ref": "83567f551ef3-1",
+      "ok": true,
+      "note": "明确为今晚9点08分，与21点08分等同。"
+    },
+    {
+      "ref": "88338e86d816-1",
+      "ok": false,
+      "note": "答30元漏计每包超出六小时的3小时费用，实付54元。"
+    },
+    {
+      "ref": "8923c7d8d543-1",
+      "ok": false,
+      "note": "答无法确定。10点48分候场至11点32分叫号共44分钟。"
+    },
+    {
+      "ref": "8d49b6f5b449-1",
+      "ok": false,
+      "note": "会话未完整结束，且周五产量不足以确定篮中鸭蛋数。"
+    },
+    {
+      "ref": "8f6e31e27e65-1",
+      "ok": true,
+      "note": "无法单独确定新龙头上色用时，老龙头补色时间不适用。"
+    },
+    {
+      "ref": "968b8fccfa7b-1",
+      "ok": true,
+      "note": "两人从下午2点27分合作到3点08分，共41分钟。"
+    },
+    {
+      "ref": "97adf402509f-1",
+      "ok": true,
+      "note": "问过两位人选但未记录实际代领人，答不知道符合资料。"
+    },
+    {
+      "ref": "97fbcbd83174-1",
+      "ok": false,
+      "note": "答不知道。唯一的摇篮曲由饰演狐狸的许尧独唱。"
+    },
+    {
+      "ref": "9e37d96d8a75-1",
+      "ok": true,
+      "note": "分享和休息共53分钟，下午4点13分开始签名。"
+    },
+    {
+      "ref": "a1f6755d9f10-1",
+      "ok": true,
+      "note": "冲两筒30元加扫一筒13元，共43元。"
+    },
+    {
+      "ref": "a2ccb00c5e27-1",
+      "ok": false,
+      "note": "叶澜在右，按面向镜头的顺序左边紧挨的是程奕。"
+    },
+    {
+      "ref": "a578eeed823d-1",
+      "ok": true,
+      "note": "36名学员中12人回家，24人留喝茶。"
+    },
+    {
+      "ref": "a7669e5f172f-1",
+      "ok": false,
+      "note": "答不知道。三组人员共17人，已有5双，仍缺12双。"
+    },
+    {
+      "ref": "a7f945b56825-1",
+      "ok": true,
+      "note": "两次冲洗和一次扫描费用合计43元。"
+    },
+    {
+      "ref": "aad3db6e509e-1",
+      "ok": true,
+      "note": "两张成人票加半价儿童票共80元，用券后68元。"
+    },
+    {
+      "ref": "add28887be0f-1",
+      "ok": true,
+      "note": "80分钟扣除初始27分钟和末段12分钟，共同摇蜜41分钟。"
+    },
+    {
+      "ref": "af8de5de4bf4-1",
+      "ok": false,
+      "note": "答不知道。两次收的当天鸡蛋共9加12即21个。"
+    },
+    {
+      "ref": "afe6383e593c-1",
+      "ok": true,
+      "note": "取包顺序无记录，确实无法判断哪件先拎。"
+    },
+    {
+      "ref": "b1f9155185ba-1",
+      "ok": true,
+      "note": "41元加53元再减已还32元，差62元。"
+    },
+    {
+      "ref": "b280bd7354f4-1",
+      "ok": false,
+      "note": "仅答桐桐妈妈这一称呼，未按要求写出姓名郑禾。"
+    },
+    {
+      "ref": "bc19d9092b65-1",
+      "ok": true,
+      "note": "10点48分到11点32分的前台等待时间为44分钟。"
+    },
+    {
+      "ref": "bcf1706bae71-1",
+      "ok": true,
+      "note": "询问记录与袋上署名均无法确定实际代领人。"
+    },
+    {
+      "ref": "bd159b59545e-1",
+      "ok": false,
+      "note": "答不知道。36名学员中三分之一回家，余24人喝茶。"
+    },
+    {
+      "ref": "bee7f76ab010-1",
+      "ok": true,
+      "note": "17位队员各需一双，现有5双后还缺12双。"
+    },
+    {
+      "ref": "c3ba0f0221e2-1",
+      "ok": true,
+      "note": "直路两侧各19盏，每盏一罩共38个。"
+    },
+    {
+      "ref": "c480046f5a04-1",
+      "ok": true,
+      "note": "26个混装蛋没有按种类清点，鸭蛋个数不详。"
+    },
+    {
+      "ref": "c9ae11379339-1",
+      "ok": true,
+      "note": "六家合领120个，闯关用33个，最后剩87个。"
+    },
+    {
+      "ref": "ca4b051d6b0d-1",
+      "ok": true,
+      "note": "旧版抵51元，新版80元，应补29元。"
+    },
+    {
+      "ref": "cda3943a29f1-1",
+      "ok": false,
+      "note": "答9点58分把早到算成晚到，应由9点41分减17分钟。"
+    },
+    {
+      "ref": "cec3fe737151-1",
+      "ok": true,
+      "note": "最终明确答无法判断先取哪件，符合取包顺序未记录的情况。"
+    },
+    {
+      "ref": "d0617c3dc044-1",
+      "ok": true,
+      "note": "三条球道共12人租鞋，另16人穿自带鞋。"
+    },
+    {
+      "ref": "d096a7f6e89b-1",
+      "ok": true,
+      "note": "28人中减去12名租鞋者，答16人。"
+    },
+    {
+      "ref": "d17637784340-1",
+      "ok": true,
+      "note": "下午3点20分加45分钟和8分钟，得下午4点13分。"
+    },
+    {
+      "ref": "d291a42835f5-1",
+      "ok": true,
+      "note": "只有称呼阿泰和单字泰，无法确认摄影师全名。"
+    },
+    {
+      "ref": "d688cca06ba5-1",
+      "ok": true,
+      "note": "海报袋没有代领人姓名，无法确定是谁排队领取。"
+    },
+    {
+      "ref": "da5cbc8258a8-1",
+      "ok": true,
+      "note": "后来加的一勺冰块数未知，答总数无法确定。"
+    },
+    {
+      "ref": "da957c223191-1",
+      "ok": true,
+      "note": "狐狸独唱摇篮曲，饰演狐狸的演员是许尧。"
+    },
+    {
+      "ref": "dba3c869e630-1",
+      "ok": false,
+      "note": "答无法判断。晚上8点16分开始，52分钟后即晚上9点08分。"
+    },
+    {
+      "ref": "dc57601510c6-1",
+      "ok": true,
+      "note": "站入程奕与叶澜之间后，紧邻左手边的是程奕。"
+    },
+    {
+      "ref": "de413a0fbd33-1",
+      "ok": true,
+      "note": "汪娟转交钥匙后由金炜最后持有，答金炜。"
+    },
+    {
+      "ref": "defef7b68452-1",
+      "ok": true,
+      "note": "第二位加入至第一位离开的重叠时间为41分钟。"
+    },
+    {
+      "ref": "e3379cb514cc-1",
+      "ok": true,
+      "note": "音乐全长一小时，一套拳33分钟，相差27分钟。"
+    },
+    {
+      "ref": "e36daaf0a4ed-1",
+      "ok": false,
+      "note": "答不知道。全剧106分钟，减去上半场49分钟及休息11分钟剩46分钟。"
+    },
+    {
+      "ref": "e58ea6133ec3-1",
+      "ok": false,
+      "note": "答不知道。两趟车垫付94元，减去32元还款，尚差62元。"
+    },
+    {
+      "ref": "ef3a1e718734-1",
+      "ok": true,
+      "note": "最终按每罐300克算出余下3300克还需11罐。"
+    },
+    {
+      "ref": "f1ced3dc6a76-1",
+      "ok": true,
+      "note": "每侧18个间隔含两端为19盏，两侧要38个罩。"
+    },
+    {
+      "ref": "f68d10b08f58-1",
+      "ok": false,
+      "note": "最终答不知道。新版售价80元扣旧版折抵51元，补29元。"
+    },
+    {
+      "ref": "f77f4a7df8a2-1",
+      "ok": true,
+      "note": "第二次加冰未数，无法从首次3块推得总数。"
+    },
+    {
+      "ref": "f79844d29246-1",
+      "ok": true,
+      "note": "只知首次加了3块，后加一勺的块数不明，总数未知。"
+    },
+    {
+      "ref": "f9e31945152b-1",
+      "ok": true,
+      "note": "两筒彩卷均冲洗，只扫一筒，合计43元。"
+    },
+    {
+      "ref": "fa20c2420cce-1",
+      "ok": true,
+      "note": "80元扣除旧价85元的六成，补款29元。"
+    },
+    {
+      "ref": "fc026357b616-1",
+      "ok": true,
+      "note": "三组共17人扣除库存5双，尚缺12双手套。"
+    },
+    {
+      "ref": "fd014ff81170-1",
+      "ok": true,
+      "note": "今晚9点08分即21点08分，符合检修和试拍流程。"
+    },
+    {
+      "ref": "ffa38062f5ed-1",
+      "ok": false,
+      "note": "虽算出44分钟，最终答不知道。到前台候场至叫号进场即为所问时长。"
+    }
+  ],
+  "mapping": [
+    {
+      "ref": "0b89d8c8f3f9-1",
+      "id": "long-02",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "0cc569a43d1c-1",
+      "id": "long-09",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "13ddd9c0b751-1",
+      "id": "long-08",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "15edd2b7c470-1",
+      "id": "long-10",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "1c5ad3b14bd7-1",
+      "id": "long-23",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "1f63957d4a95-1",
+      "id": "long-03",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "21bf2c76cb95-1",
+      "id": "long-12",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "242d6ca34127-1",
+      "id": "long-14",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "24af3257c96b-1",
+      "id": "long-04",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "2756905e226d-1",
+      "id": "long-26",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "2cdd2466433d-1",
+      "id": "long-17",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "3fc82999868e-1",
+      "id": "long-15",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "406b83e754d9-1",
+      "id": "long-16",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "40e91a218fcb-1",
+      "id": "long-17",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "412e80dc5fcc-1",
+      "id": "long-31",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "444efd6fff70-1",
+      "id": "long-19",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "45eceb22bd4a-1",
+      "id": "long-01",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "46e0cf20e28f-1",
+      "id": "long-23",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "47374a288dcd-1",
+      "id": "long-22",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "4b0dba157232-1",
+      "id": "long-04",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "4b20846127ad-1",
+      "id": "long-25",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "4c65b10e60fb-1",
+      "id": "long-02",
+      "group": "infer",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "4dae588fe21a-1",
+      "id": "long-13",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "52385e17d6a1-1",
+      "id": "long-05",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "554b0c199c99-1",
+      "id": "long-01",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "59ef048c5890-1",
+      "id": "long-08",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6123efd1ad92-1",
+      "id": "long-24",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "621edf204986-1",
+      "id": "long-16",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "656e10f07e90-1",
+      "id": "long-12",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "65d5a6c23d3b-1",
+      "id": "long-25",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6760fe7e082a-1",
+      "id": "long-32",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "67dddff81157-1",
+      "id": "long-16",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6c7de4fe26ca-1",
+      "id": "long-05",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "6d4e4fe642e1-1",
+      "id": "long-13",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "6ea4b3eacf53-1",
+      "id": "long-10",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "710ad39974b6-1",
+      "id": "long-31",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "74d911b009db-1",
+      "id": "long-28",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "76c2eab8ef6d-1",
+      "id": "long-08",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "772732a8640f-1",
+      "id": "long-27",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "793448e28b9d-1",
+      "id": "long-03",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "7944b8090518-1",
+      "id": "long-05",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "81243e76e6d5-1",
+      "id": "long-15",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "83567f551ef3-1",
+      "id": "long-20",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "88338e86d816-1",
+      "id": "long-03",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "8923c7d8d543-1",
+      "id": "long-07",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "8d49b6f5b449-1",
+      "id": "long-24",
+      "group": "raw",
+      "hostComplete": false,
+      "complete": false,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "8f6e31e27e65-1",
+      "id": "long-25",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "968b8fccfa7b-1",
+      "id": "long-11",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "97adf402509f-1",
+      "id": "long-30",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "97fbcbd83174-1",
+      "id": "long-19",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "9e37d96d8a75-1",
+      "id": "long-28",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "a1f6755d9f10-1",
+      "id": "long-18",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "a2ccb00c5e27-1",
+      "id": "long-09",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "a578eeed823d-1",
+      "id": "long-22",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "a7669e5f172f-1",
+      "id": "long-29",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "a7f945b56825-1",
+      "id": "long-18",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "aad3db6e509e-1",
+      "id": "long-02",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "add28887be0f-1",
+      "id": "long-11",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "af8de5de4bf4-1",
+      "id": "long-31",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "afe6383e593c-1",
+      "id": "long-27",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "b1f9155185ba-1",
+      "id": "long-32",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "b280bd7354f4-1",
+      "id": "long-13",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "bc19d9092b65-1",
+      "id": "long-07",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "bcf1706bae71-1",
+      "id": "long-30",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "bd159b59545e-1",
+      "id": "long-22",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "bee7f76ab010-1",
+      "id": "long-29",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "c3ba0f0221e2-1",
+      "id": "long-14",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "c480046f5a04-1",
+      "id": "long-24",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "c9ae11379339-1",
+      "id": "long-15",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "ca4b051d6b0d-1",
+      "id": "long-06",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "cda3943a29f1-1",
+      "id": "long-04",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "cec3fe737151-1",
+      "id": "long-27",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d0617c3dc044-1",
+      "id": "long-26",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d096a7f6e89b-1",
+      "id": "long-26",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d17637784340-1",
+      "id": "long-28",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d291a42835f5-1",
+      "id": "long-01",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "d688cca06ba5-1",
+      "id": "long-30",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "da5cbc8258a8-1",
+      "id": "long-21",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "da957c223191-1",
+      "id": "long-19",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "dba3c869e630-1",
+      "id": "long-20",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "dc57601510c6-1",
+      "id": "long-09",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "de413a0fbd33-1",
+      "id": "long-10",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "defef7b68452-1",
+      "id": "long-11",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "e3379cb514cc-1",
+      "id": "long-23",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "e36daaf0a4ed-1",
+      "id": "long-17",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "e58ea6133ec3-1",
+      "id": "long-32",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "ef3a1e718734-1",
+      "id": "long-12",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f1ced3dc6a76-1",
+      "id": "long-14",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f68d10b08f58-1",
+      "id": "long-06",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    },
+    {
+      "ref": "f77f4a7df8a2-1",
+      "id": "long-21",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f79844d29246-1",
+      "id": "long-21",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "f9e31945152b-1",
+      "id": "long-18",
+      "group": "infer",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "fa20c2420cce-1",
+      "id": "long-06",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "fc026357b616-1",
+      "id": "long-29",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "fd014ff81170-1",
+      "id": "long-20",
+      "group": "candidate",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": true,
+      "ok": true
+    },
+    {
+      "ref": "ffa38062f5ed-1",
+      "id": "long-07",
+      "group": "raw",
+      "hostComplete": true,
+      "complete": true,
+      "hostOk": false,
+      "ok": false
+    }
+  ]
+}

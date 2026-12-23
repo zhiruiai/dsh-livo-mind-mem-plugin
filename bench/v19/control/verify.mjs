@@ -44,9 +44,8 @@ function summary(w, c, v) {
     },
   };
 }
-export function verifyCost(b, pinned) {
-  assert.equal(hash(a.protocol), pinned.costProtocol);
-  assert.equal(hash(a), pinned.costControl);
+// Both write-only controls use the tested history, in exactly the same order.
+export function compareWrites(a, b) {
   assert.equal(hash(b.protocol), a.protocol.protocol);
   assert.equal(hash(b.history), a.protocol.history);
   assert.deepEqual(
@@ -63,6 +62,12 @@ export function verifyCost(b, pinned) {
       .map((x) => ({ ...x, ms: x.elapsedMs }));
   const prior = summary(a.writes, a.calls, a.vectorCalls);
   const current = summary(b.candidateWrites, host, vectors);
+  return { prior, current };
+}
+export function verifyCost(b, pinned) {
+  assert.equal(hash(a.protocol), pinned.costProtocol);
+  assert.equal(hash(a), pinned.costControl);
+  const { prior, current } = compareWrites(a, b);
   const metrics = (s) => [
     s.completed,
     s.all.calls,

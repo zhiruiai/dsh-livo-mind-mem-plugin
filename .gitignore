@@ -108,7 +108,11 @@ __pycache__/
 !/bench/v21/
 /bench/v21/*
 !/bench/v21/README.md
-!/bench/v21/replay.mjs
+!/bench/v21/trace.mjs
+!/bench/v21/resume.json
+!/bench/v21/control/
+/bench/v21/control/*
+!/bench/v21/control/writes.json
 !/bench/v21/verify.mjs
 !/bench/v21/lock.json
 !/bench/v21/dsh/
