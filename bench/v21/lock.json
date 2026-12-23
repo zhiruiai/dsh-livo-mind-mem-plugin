@@ -11,6 +11,10 @@
     "abstention": 6
   },
   "sha256": {
+    "snapshot": "386a9d0f8aa9daad8f856df0e547b21704e77a5469faafafc26107a2f3eaaef1",
+    "restore": "67eab3c73659cc09ec0cca59fa3f05ebb77dd4899e7a57da26b579ca79c4aca0",
+    "resume": "5de2bc5aa09c03d58fb91a13f0b23477dbe96c4a76ad87ba7f20c687aa1bb3bd",
+    "hostPrefix": "23a2f26fdb4d69e4958668869beb30c7fe577d510cd7f20320f737f68144ce49",
     "rawBaselines": "ba4c2187c04d0e8b8ae2c5fb6111b77cfc85c69677c2453c94badf5d1dfd5533",
     "inferRetrieval": "33999091200effe3a0a35df40c6a59c512cbb0e65ca841ae1006adae2e4b8f98",
     "controlProtocol": "98c3f4f4b04e41846ef73d0aff505eba3fcebab36b44b3c5c0b8abb18bdd15b7",
