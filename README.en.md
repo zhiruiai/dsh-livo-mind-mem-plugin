@@ -66,24 +66,27 @@ Web sessions are isolated by default. For memory across chats on your own device
 
 Both used the same local BGE model. The comparison reused verified Mem0 rankings with `infer: false`. The public questions were visible during development. The overall Hit@1 gap was **14.38 percentage points** with a 95% paired bootstrap interval of 10.67 to 17.26 points across people. The Hit@2 interval includes zero.
 
-### Can the reader find two facts in an archive of 88 entries?
+### Can the reader find both facts in an archive of 88 entries?
 
-**Second trial · RC15 and Mem0 verbatim each scored 22/32.** In a fresh archive of 88 entries, RC15 led 19 to 16 on answerable items and 9 to 7 on quantities. It correctly abstained on 3 of 6 questions, compared with 6 of 6 for verbatim. Both independent AI reviewers scored the three arms 24, 25 and 5 on meaning. [Second trial with transcripts and truncations](bench/v20/README.md)
+**How much did it cost to store two large bags?** One chat recorded the drop-off at 7:30 am and pickup at 4:30 pm. Another gave the price per bag, ¥15 for the first six hours and ¥4 for each extra hour. The total was **2 × (15 + 3 × 4) = ¥54**. RC16 found the price list and a small-bag rate, missed the times and answered “I don't know.” Mem0 verbatim got it right.
 
-#### First trial · RC14
-
-Three notebooks cost ¥16 each. In a separate session the buyer said they spent 600 points, worth ¥1 per 50 points. RC14 retrieved the discount and a story about pens. It reported the **¥12** discount as the amount paid. Mem0 verbatim got **¥36** right.
-
-| First answers in DSH · 32 new Chinese questions | MindMem RC14 | Mem0 verbatim | Mem0 extraction |
+| First answers in DSH · 32 fresh questions per trial | MindMem | Mem0 verbatim | Mem0 extraction |
 | --- | ---: | ---: | ---: |
-| Overall | 22/32 | **27/32** | 17/32 |
-| Answerable | 18/26 | **24/26** | 11/26 |
-| Quantity subset | 8/12 | **11/12** | 5/12 |
-| Correct abstentions | 4/6 | 3/6 | **6/6** |
+| [Trial 1 · RC14](bench/v19/README.md) | 22/32 | **27/32** | 17/32 |
+| [Trial 2 · RC15](bench/v20/README.md) | **22/32** | **22/32** | 5/32 |
+| [Trial 3 · RC16](bench/v21/README.md) | 23/32 | **27/32** | 14/32 |
+| Trial 3 · quantities | 8/12 | **12/12** | 4/12 |
+| Time | **7/8** | **7/8** | 1/8 |
+| People | 2/6 | **4/6** | 3/6 |
+| Correct abstentions | **6/6** | 4/6 | **6/6** |
 
-**Lower write overhead, with a gap in retrieval.** For the same 88 DSH writes, auxiliary calls fell from 92 in RC13 to 41 in RC14. Total language model calls including host replies fell from 180 to 129. RC14 answered all 18 answerable questions with both supporting records in context and missed the other eight. Excluding questions directly affected by extraction errors left 21 cases with 13, 16 and 14 correct answers respectively. These are local, project-authored tests.
+Each trial used a fresh synthetic archive of 88 statements and 32 Chinese questions. We locked the questions, plugin archive and first responses in stages. All three arms used the same local Qwen3 4B reader in DeepSeek Harness. Mem0 OSS 3.3.1 returned four items per query and used Qwen2.5 1.5B for extraction. These are project-authored trials, scored separately.
 
-[Answers and failure analysis](bench/v19/README.md) · [Model usage](bench/v19/dsh/README.md) · [Write cost verification](bench/v19/control/verify.mjs)
+**RC16 correctly abstained on all six underspecified questions and trailed Mem0 verbatim by four on quantities.** In the third trial both supporting quotes reached the reader on 19 of 26 answerable questions. It answered 17 of those correctly and missed all seven others. Two independent AI reviewers agreed with the program on all 96 anonymized first answers in this trial.
+
+**Write cost on the same 88 statements.** Output fell from 8,692 tokens in RC15 to 5,558 in RC16 while language model calls rose from 121 to 123. Three host replies hit the length limit in RC15 and none did in RC16. These figures don't establish a billing reduction.
+
+[Read the answers](bench/v21/dsh/stress.json) · [Review failures and model usage](bench/v21/README.md) · [Verify offline](bench/v21/verify.mjs)
 
 ### Can two memories answer one question?
 
