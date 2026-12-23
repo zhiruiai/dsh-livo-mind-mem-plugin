@@ -25,7 +25,10 @@
     "inputs": "8942562a4e7f2fc9807e648ef0a3f14c59c75ab0ad53d1c85ea1143c694fb41d",
     "gold": "b42456494e4bac37dd1b3fff33e5b7c9147a940497290cd37d99af87607dd75c",
     "protocol": "9ff99f614df3685d6bf796482305679992827ec2483ae64038085c29474b8828",
-    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86"
+    "scorer": "14395d300b0308290f3e63a4010f36f7b7b6b0fd95818e95204ca0e494e0ba86",
+    "firstReview": "ab38d935e915444ab9eb3d1315a53a7d342b4f3339ea9d659e72c4ca5a943db1",
+    "secondReview": "492274c43466cb02e5ee962dba475f37d56102403aba95fd19ca14fdebf05b27",
+    "blind": "14e7b565568510d06d8675a66acf9741a29dad1783637c58d07581693e4930b4"
   },
   "role": "Final independent trial in this series. Same categories and model settings as RC15. Score all first answers including incomplete ones, report answerable and per-category results, plus sensitivity to interrupted writes. Do not pool or select the best of three."
 }
