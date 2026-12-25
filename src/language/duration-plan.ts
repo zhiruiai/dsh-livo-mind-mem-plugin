@@ -235,7 +235,7 @@ export interface Recurrence {
   days: number;
 }
 
-function calendarAnswer(date: string, days: number, anchors: string[], source?: 0 | 1) {
+export function calendarAnswer(date: string, days: number, anchors: string[], source?: 0 | 1) {
   const parsed = calendarDay.exec(date);
   if (!parsed || Math.abs(days) > 366) return;
   const [, y, m, d] = parsed;
@@ -533,25 +533,52 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
 type TimedNote = { value: string; at: number };
 const statement = (r: TimedNote) => r.value.trim().replace(/[。.]$/u, '');
 
-// An unnamed duration revision must immediately follow this class on the
-// same day. A later note across a topic change must name the dated class.
-function classRevision<T extends TimedNote>(subject: string, named: T[], rows: T[]) {
-  const last = named.at(-1)!;
-  const change =
-    '(?:(?:后来|实际(?:上)?|最终|最后|其实)[，,]?)?(?:只上了|仅上了|的?时长改[成为])(.{2,14})';
-  const explicit = exact(subject + change).exec(statement(last));
-  if (explicit) return { row: last, minutes: lengthOf(explicit[1]) };
-  const next = rows.filter((r) => r !== last && r.at >= last.at).sort((a, b) => a.at - b.at);
-  const row = next[0];
-  if (
-    !row ||
-    row.at === last.at ||
-    row.at === next[1]?.at ||
-    new Date(row.at).toDateString() !== new Date(last.at).toDateString()
-  )
-    return;
-  const implicit = exact('(?:[这那]节课)?' + change).exec(statement(row));
-  if (implicit) return { row, minutes: lengthOf(implicit[1]) };
+// A self-contained change of class time cannot revise a separate
+// headcount or shop calendar. An unscoped withdrawal still can.
+export function isClassTimeChange(text: string) {
+  const timing =
+    /^(?:再?更正(?:一下)?|最终确认)?[，,]?(?:[这那]节课|(?:周[一二三四五六日])?[\p{Script=Han}]{2,9}课)(?:比原(?:计划|定时间)(?:提前|延后|推迟)|(?:的?时长改[为成]|[只仅]上)了?)(.{2,14}?)(?:开课|开始)?[。. ]?$/u.exec(
+      text.trim(),
+    );
+  return !!timing && !!lengthOf(timing[1]);
+}
+
+// A later assertion can conflict with the first reported duration. Only a
+// clear correction or explicit change of plan replaces a prior correction.
+function courseHistory<T extends TimedNote>(subject: string, named: T[], rows: T[]) {
+  const change = exact(
+    '(再?更正(?:一下)?|最终确认)?[，,]?' +
+      '(?:(' +
+      subject +
+      ')|[这那]节课)?' +
+      '(?:(?:后来|实际(?:上)?|最终|最后|其实)[，,]?)?' +
+      '(只上了|仅上了|的?时长改[成为]了?)(.{2,14})',
+  );
+  const evidence = named.filter((r) => !change.test(statement(r)));
+  if (evidence.length < 2 || evidence.length > 3) return;
+  const last = evidence.at(-1)!;
+  const tail = rows.filter((r) => r !== last && r.at >= last.at).sort((a, b) => a.at - b.at);
+  const revisions: T[] = [];
+  let minutes: number | undefined;
+  let prior = last;
+  for (const [i, row] of tail.entries()) {
+    const match = change.exec(statement(row));
+    if (!match) continue;
+    const [, correction, target, verb, value] = match;
+    if (
+      !target &&
+      ((tail[i - 1] ?? last) !== prior ||
+        new Date(prior.at).toDateString() !== new Date(row.at).toDateString())
+    )
+      return;
+    if (row.at === prior.at || row.at === tail[i + 1]?.at || row.at === tail[i - 1]?.at) return;
+    if (revisions.length && !correction && !verb.includes('改')) return;
+    minutes = lengthOf(value);
+    if (!minutes) return;
+    revisions.push(row);
+    prior = row;
+  }
+  return { evidence, revisions, minutes };
 }
 
 // Keep the original duration in the proof even when a correction supersedes it.
@@ -565,16 +592,19 @@ export function revisedEnd<T extends TimedNote>(query: string, rows: T[]) {
   if (!label || invalidLabel(label[2])) return;
   const [, slot, event] = label;
   const named = rows.filter((r) => r.value.includes(event)).sort((a, b) => a.at - b.at);
-  if (named.length < 2 || named.length > 4 || named.some((r) => r.value.length > 100)) return;
+  if (named.length < 2 || named.some((r) => r.value.length > 100)) return;
   const period = slot === '晚' ? '晚上' : slot;
   const qualifier = period === '晚上' ? '(?:晚上?)?' : period ? `(?:${period})?` : '';
   const subject = `${owner}?${q[1]}${qualifier}(?:的|[这那][节场])?${event}`;
-  const revision = event.endsWith('课') ? classRevision(subject, named, rows) : undefined;
-  const evidence = named.filter((r) => r !== revision?.row);
+  const history = event.endsWith('课')
+    ? courseHistory(subject, named, rows)
+    : { evidence: named, revisions: [], minutes: undefined };
+  if (!history || history.evidence.length > 3) return;
+  const { evidence, revisions, minutes } = history;
   const lines = evidence.map(statement);
   const find = matchRow(lines);
   const change = find(subject + '比原(?:定时间|计划)(提前|推迟|延后)了?(.{2,14})' + starts);
-  if (!change && !revision) return;
+  if (!change && !revisions.length) return;
   const original = find(subject + (change ? '原(?:定|计划)' : '') + '在?(.{2,12})' + starts);
   const span = find(
     subject + '(?:从开始到结束(?:一共|总共)?|持续了?|的?时长[是为]?|全程)(.{2,14})',
@@ -594,8 +624,8 @@ export function revisedEnd<T extends TimedNote>(query: string, rows: T[]) {
   const delta = change?.[1] === '提前' ? -offset : offset;
   const start = base + delta;
   if (start < 0 || !fitsPeriod(period, Math.floor(start / 60))) return;
-  if (revision) evidence.push(revision.row);
-  const plan = shift(start, revision ? revision.minutes : duration, false, [event], q[3]);
+  evidence.push(...revisions);
+  const plan = shift(start, minutes ?? duration, false, [event], q[3]);
   if (plan) return { ...plan, base, delta, evidence };
 }
 

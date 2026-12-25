@@ -12,6 +12,16 @@ export interface Recurrence {
     day: number;
     days: number;
 }
+export declare function calendarAnswer(date: string, days: number, anchors: string[], source?: 0 | 1): {
+    answer: string;
+    anchors: string[];
+    calculation: string;
+} | {
+    recurrence: Recurrence;
+    answer: string;
+    anchors: string[];
+    calculation: string;
+} | undefined;
 export declare function asksCalendarPlan(q: string, evidence?: readonly string[]): boolean;
 export declare function durationPlan(query: string, lines: readonly [string, string]): {
     op: "durationSum";
@@ -46,6 +56,7 @@ type TimedNote = {
     value: string;
     at: number;
 };
+export declare function isClassTimeChange(text: string): boolean;
 export declare function revisedEnd<T extends TimedNote>(query: string, rows: T[]): {
     base: number;
     delta: number;

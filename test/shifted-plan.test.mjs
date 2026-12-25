@@ -63,6 +63,49 @@ test('a clear duration correction replaces only the length of the same class', (
   assert.equal(calculateEvidence(q, stale), undefined);
 });
 
+test('only a clear later revision can supersede the last stated class duration', () => {
+  const base = [
+    '周四陶艺课原定14:05开课。',
+    '周四陶艺课比原计划推迟一刻钟开课。',
+    '周四陶艺课持续两小时。',
+    '后来只上了45分钟。',
+  ];
+  const q = '周四陶艺课几点下课？';
+  const again = '再更正一下，这节课只上了35分钟。';
+  const final = '最终确认，这节课的时长改为50分钟。';
+  const after = (...entries) => calculateEvidence(q, rows(...base, ...entries).reverse());
+  assert.equal(after(again)?.answer, '14:55');
+  const revised = after(again, final);
+  assert.equal(revised?.answer, '15:10');
+  assert.deepEqual(
+    revised.evidence.map((e) => e.value),
+    [...base, again, final],
+  );
+  assert.equal(after(again, '我去喝水了。', '周四陶艺课的时长改为40分钟。')?.answer, '15:00');
+  assert.equal(after(again, '我去喝水了。', final), undefined);
+  assert.equal(after(again, final, '这节课不上了。'), undefined);
+  assert.equal(after(again, '实际上只上了半小时。'), undefined);
+  assert.equal(after('再更正一下，这节课只上了0分钟。', final), undefined);
+  assert.equal(after(again, '最终确认，这节课的时长改为11小时。'), undefined);
+  assert.equal(after(again, '再更正一下，可能只上了45分钟。'), undefined);
+  for (const revoke of [
+    '刚才那条不算。',
+    '前面那条别算。',
+    '这节课没上。',
+    '后来没上课。',
+    '恢复原时长。',
+  ]) {
+    assert.equal(after(again, final, revoke), undefined, revoke);
+    assert.equal(after(again, revoke, '周四陶艺课的时长改为40分钟。'), undefined, revoke);
+  }
+  const tied = rows(...base, again, final);
+  tied[5].at = tied[4].at;
+  assert.equal(calculateEvidence(q, tied), undefined);
+  const nextDay = rows(...base, again);
+  nextDay[4].at += 86400000;
+  assert.equal(calculateEvidence(q, nextDay), undefined);
+});
+
 test('an unnamed correction invalidates the previous end time, even without the event name', () => {
   const course = [
     '周二绘画课原定09:10开课。',

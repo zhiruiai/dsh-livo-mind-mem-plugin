@@ -20,6 +20,8 @@ import { usageBalance } from './usage-balance.js';
 import { eventCalculation } from './event-calculation.js';
 import { quantityAnswer } from './quantities.js';
 import { measurement } from './measurement.js';
+import { asksBusinessDay, businessDay } from './business-day.js';
+import { asksGroupShare, groupShare } from './group-share.js';
 
 type Source = { at: number; value: string };
 
@@ -36,6 +38,9 @@ function revisesSchedule(value: string) {
   const s = value.trim();
   return (
     blocked(s.replace(/[「」『』]/gu, '')) ||
+    /(?:刚才|上面|前面|上次|这条|那条).{0,8}(?:别算|不算|无效|不作数)|(?:按|照|恢复)原(?:来)?的?时长|没上课|[节堂]课没上/u.test(
+      s,
+    ) ||
     /不对|更正|记错|说错|有误|调整|改[到成期为回了]|撤|延[后期迟]|推迟|提前(?![^，。]{1,8}到(?:场|教室|站|校))|停[了课办]|不再|错了|变了|延长|缩短/u.test(
       s,
     ) ||
@@ -64,6 +69,8 @@ export function requiresPlan(text: string, evidence: readonly string[] = []) {
       asksElapsed(q) ||
       asksDurationSum(q) ||
       asksCalendarPlan(q, evidence) ||
+      asksBusinessDay(q, evidence) ||
+      asksGroupShare(q, evidence) ||
       asksOverlap(q) ||
       asksEventPurchase(q) ||
       asksQuantityPlan(q) ||
@@ -243,6 +250,8 @@ function planned<T extends Source>(text: string, rows: T[]) {
 // only if the exact displayed sources independently reproduce the same answer.
 export function calculateEvidence<T extends Source>(text: string, rows: T[]) {
   return (
+    businessDay(text, rows) ??
+    groupShare(text, rows) ??
     planned(text, rows) ??
     eventCalculation(text, rows) ??
     usageBalance(text, rows) ??

@@ -439,7 +439,7 @@ export class MemoryEngine {
     // Verify the entire retained window, including hidden revisions. One
     // extra row beyond the bound invalidates the calculation.
     const proofLimit =
-      since !== undefined && (evidence?.length === 3 || evidence?.length === 4)
+      since !== undefined && (evidence?.length ?? 0) >= 3
         ? Math.max(64, this.#observationLimit)
         : 64;
     const sources = this.#db

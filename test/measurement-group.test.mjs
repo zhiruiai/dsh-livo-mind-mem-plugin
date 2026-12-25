@@ -4,6 +4,7 @@ import { responseContext } from '../lib/harness/recall-context.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
 import { measurementGroup } from '../lib/retrieval/evidence-pair.js';
 import { MemoryEngine } from '../lib/memory/engine.js';
+import { selectMemory } from '../lib/retrieval/selection.js';
 import { linkedRecall, verifyLinkedAnswer } from '../lib/retrieval/linked-recall.js';
 
 test('a shared measure keeps all operands, but never another week, person or shift', () => {
@@ -77,10 +78,79 @@ test('a long history rechecks the full schedule before and after correction', ()
       verifyLinkedAnswer(engine, { ...read, audience: ['owner', 'guest'] }, revised, 'q'),
       null,
     );
-    add('这节课不上了。');
+    add('再更正一下，这节课只上了40分钟。');
+    const latest = evidence();
+    assert.equal(latest?.length, 5);
     assert.equal(verifyLinkedAnswer(engine, read, revised, 'q'), null);
+    assert.equal(verifyLinkedAnswer(engine, read, latest, 'q'), '10:20');
+    assert.equal(
+      verifyLinkedAnswer(
+        engine,
+        read,
+        latest.filter((_, i) => i !== 3),
+        'q',
+      ),
+      null,
+    );
+    const live = responseContext(
+      { reason: 'linked_recall', action: 'explicit', tentative: true, evidence: latest },
+      null,
+    );
+    live.verifiedLink = { question: read.text, answer: '10:20' };
+    const updated = renderMemoryContext(live, read.text);
+    assert(latest.every((r) => updated.includes(r.text)));
+    assert.match(updated, /09:10 \+ 30分钟 \+ 40分钟 = 10:20/u);
+    assert(!updated.includes('10:10'));
+    add('这节课不上了。');
+    assert.equal(verifyLinkedAnswer(engine, read, latest, 'q'), null);
     assert.equal(linkedRecall(engine, read)?.answer, undefined);
   } finally {
     engine.close();
   }
+});
+
+test('shop dates and headcounts survive an unrelated class change but not an unscoped withdrawal', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const scope = { role: 'assistant', subject: 'owner', speaker: 'owner', audience: ['owner'] };
+  let at = 0;
+  const add = (text) =>
+    engine.write({ ...scope, text, at: ++at, id: 'm' + at, captureEpisodes: 'conversation' });
+  for (const text of [
+    '松桥工坊于2026年1月30日开工。',
+    '这次夏令营的志愿者一共分成了三组。',
+    '松桥工坊每周六和周日休息。',
+    '这次夏令营的志愿者每组有六人。',
+    '松桥工坊开工当天算第一个开工日。',
+    '这次夏令营的志愿者占总人数的30%。',
+    '周四陶艺课比原计划推迟一刻钟开课。',
+    '再更正一下，这节课只上了35分钟。',
+  ])
+    add(text);
+  for (let i = 0; i < 70; i++) add('第' + i + '批货已经上架。');
+  const examples = [
+    ['松桥工坊的第三个开工日是几月几日？', '2月3日'],
+    ['这次夏令营一共有多少人？', '60人'],
+  ];
+  async function check(withdrawn) {
+    for (const [text, answer] of examples) {
+      const read = { ...scope, at, text };
+      const { result } = await selectMemory({
+        engine,
+        read,
+        mind: true,
+        reasoner: false,
+        privateArchive: true,
+        evidenceSelector: false,
+      });
+      assert.equal(result.evidence.length, withdrawn ? 0 : 3, text);
+      assert.equal(
+        verifyLinkedAnswer(engine, read, result.evidence, 'q'),
+        withdrawn ? null : answer,
+      );
+    }
+  }
+  await check(false);
+  add('刚才那条不算。');
+  await check(true);
 });

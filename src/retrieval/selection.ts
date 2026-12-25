@@ -46,6 +46,7 @@ import {
 import { quotedDialogueSource, safeSource } from '../memory/extraction.js';
 import { conditionalRecord } from '../language/conditional-record.js';
 import { conditionalLookup, matchingProcedure } from './conditional-recall.js';
+import { asksGroupShare } from '../language/group-share.js';
 import { requiresPlan } from '../language/derived-answer.js';
 import { asksEndTime, asksStartTime } from '../language/duration-plan.js';
 import { linkedQuestion, linkedRecall } from './linked-recall.js';
@@ -357,7 +358,16 @@ export async function selectMemory({
       }
       // A failed multi-record calculation must not fall through to a
       // single receipt, window or old question in semantic recall.
-      if (needPlan) return early(skipped);
+      if (
+        needPlan ||
+        (originals &&
+          /人数|多少人|几人/u.test(text) &&
+          asksGroupShare(
+            text,
+            originals.map((r) => r.value),
+          ))
+      )
+        return early(skipped);
       if (
         lookup &&
         ((local.action === 'skip' && local.reason === 'no_usable_evidence') ||
