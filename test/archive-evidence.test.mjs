@@ -593,6 +593,24 @@ test('a private archive reranks competing purchases using one bounded embedding 
 
 const background = Array.from({ length: 16 }, (_, i) => '第' + i + '辆公交车今天出库了。');
 
+test('riding together counts for the speaker and the named pair', async () => {
+  const rides = [
+    '周二上午我和她一起骑行了2公里。',
+    '周二上午她和我一起又骑行了3公里。',
+    '周二上午我和她一起再骑行了10公里。',
+  ];
+  for (const q of ['我和她周二上午一起骑行一共几公里？', '我周二上午骑行一共几公里？']) {
+    const { prompt } = await recall([...background, ...rides], q, {
+      semantic: { model: 'fixed', url: 'http://127.0.0.1:1/v1/embeddings' },
+      evidenceSelector: false,
+    });
+    assert(
+      rides.every((s) => prompt.includes(s)),
+      prompt,
+    );
+  }
+});
+
 test('personal distance cannot absorb another rider or a past year in a long archive', async () => {
   const q = '我周二上午骑行一共几公里？';
   const rows = [...background, '我周二上午骑行了2公里。', '我周二上午又骑行了3公里。'];
@@ -600,11 +618,17 @@ test('personal distance cannot absorb another rider or a past year in a long arc
     semantic: { model: 'fixed', url: 'http://127.0.0.1:1/v1/embeddings' },
     evidenceSelector: false,
   };
-  for (const who of ['另一个人', '她', '隔壁车队', '去年我']) {
+  for (const who of ['另一个人', '她', '隔壁车队', '去年我', '我的朋友', '我跟朋友说她']) {
     const extra = who + '周二上午骑行了10公里。';
     const { prompt } = await recall([...rows, extra], q, opts);
     assert(!prompt.includes(extra), prompt);
   }
+  const partner = '她周二上午骑行了10公里。';
+  const both = await recall([...rows, partner], '我和她周二上午骑行一共几公里？', opts);
+  assert(
+    [rows.at(-2), rows.at(-1), partner].every((s) => both.prompt.includes(s)),
+    both.prompt,
+  );
   const own = '我周二上午又骑行了10公里。';
   const { prompt } = await recall([...rows, own], q, opts);
   assert(

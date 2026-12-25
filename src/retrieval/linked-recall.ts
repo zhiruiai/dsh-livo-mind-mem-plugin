@@ -150,7 +150,7 @@ export function linkedRecall(
   const archive = engine.completeLookupSources(
     read,
     link.anchors ? { anchors: link.anchors, includeSince: link.includeSince } : undefined,
-    /多少|几|何时/u.test(text) ? link.evidence : undefined,
+    'calculation' in link || /多少|几|何时/u.test(text) ? link.evidence : undefined,
   );
   if (
     !archive ||

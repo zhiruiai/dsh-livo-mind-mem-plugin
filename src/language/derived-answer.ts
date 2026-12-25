@@ -6,7 +6,7 @@ import {
   asksDurationSum,
   asksOverlap,
   durationPlan,
-  shiftedEnd,
+  revisedEnd,
 } from './duration-plan.js';
 import {
   asksElapsed,
@@ -42,7 +42,7 @@ function revisesSchedule(value: string) {
     /(?:不|没)(?:上课?|开课|举行|办|开演|排练)了|(?:按|照|恢复)原(?:计划|定|来)|(?:原定|原计划|时间).{0,6}(?:不变|照旧)/u.test(
       s,
     ) ||
-    /^(?:是|在)?\d{1,2}[:：]\d{2}|(?:开课|下课|散场)时间|(?:只|仅)(?:上|开|排练|持续)了?.{0,6}(?:分钟|小时|刻钟)/u.test(
+    /^(?:是|在)?\d{1,2}[:：]\d{2}|(?:开课|下课|散场)时间|时长改|(?:只|仅)上了|(?:只|仅)(?:上|开|排练|持续)了?.{0,6}(?:分钟|小时|刻钟)/u.test(
       s,
     ) ||
     /(?:[这那][场节堂]|刚才|上面|实际|现在|^后来|^最后|^最终)[^《。]{0,12}(?:点|分|开始|结束|下课|小时|[:：]\d)/u.test(
@@ -111,30 +111,32 @@ function nextMonth(q: string, [a, b]: readonly [string, string]) {
   return { op: 'month' as const, left, right, unit: '月', anchors: [device, part] };
 }
 
-// A proof can span unrelated non-numeric conversation. Use two ordered
-// premises, or three for a shifted start. Competing facts, implicit corrections,
+// A proof can span unrelated conversation. Competing facts, unresolved changes,
 // ambiguous timing or clipped history invalidate the proof before delivery.
 function planned<T extends Source>(text: string, rows: T[]) {
   const q = text.trim().replace(/[？?]$/u, '');
   if (!/多少|几|何时|什么时候|多久|多长的?时间/u.test(q) || blocked(q)) return;
   const history = rows.filter((r) => r.value.trim().replace(/[？?]$/u, '') !== q);
-  const adjusted = shiftedEnd(q, history);
-  const candidates =
+  const adjusted = revisedEnd(q, history);
+  const evidence =
     adjusted?.evidence ??
-    history.filter((r) => numberMarker.test(r.value.normalize('NFKC'))).sort((a, b) => a.at - b.at);
-  if (candidates.length < 2) return;
-  const evidence = candidates.slice(-2);
-  const [a, b] = evidence;
-  if (!Number.isSafeInteger(a.at) || !Number.isSafeInteger(b.at) || a.at >= b.at) return;
+    history
+      .filter((r) => numberMarker.test(r.value.normalize('NFKC')))
+      .sort((a, b) => a.at - b.at)
+      .slice(-2);
+  if (evidence.length < 2) return;
   const clean = (s: string) => s.trim().replace(/[。.]$/u, '');
+  if (
+    evidence.some(
+      (r, i) =>
+        !Number.isSafeInteger(r.at) ||
+        (i > 0 && r.at <= evidence[i - 1].at) ||
+        blocked(clean(r.value)),
+    )
+  )
+    return;
+  const [a, b] = evidence;
   const lines: [string, string] = [clean(a.value), clean(b.value)];
-  if (lines.some(blocked)) return;
-  if (adjusted) {
-    const earlier = adjusted.evidence[0];
-    if (!Number.isSafeInteger(earlier.at) || earlier.at >= a.at || blocked(clean(earlier.value)))
-      return;
-    evidence.unshift(earlier);
-  }
   const plan =
     adjusted ??
     budgetPlan(q, lines) ??
@@ -211,7 +213,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
   }
   if (op === 'endTime' || op === 'startTime') {
     const answer = clock(op === 'endTime' ? left + right : left - right);
-    const start = adjusted
+    const start = adjusted?.delta
       ? clock(adjusted.base) +
         (adjusted.delta < 0 ? ' − ' : ' + ') +
         Math.abs(adjusted.delta) +

@@ -42,10 +42,11 @@ export declare function durationPlan(query: string, lines: readonly [string, str
     unit: string;
     anchors: string[];
 } | undefined;
-export declare function shiftedEnd<T extends {
+type TimedNote = {
     value: string;
     at: number;
-}>(query: string, rows: T[]): {
+};
+export declare function revisedEnd<T extends TimedNote>(query: string, rows: T[]): {
     base: number;
     delta: number;
     evidence: T[];
@@ -55,3 +56,4 @@ export declare function shiftedEnd<T extends {
     unit: "";
     anchors: string[];
 } | undefined;
+export {};
