@@ -26,6 +26,7 @@ import { isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import {
   completePassages,
+  followSubject,
   factualQuestion,
   passageCollection,
   rankPassages,
@@ -213,7 +214,7 @@ export async function selectMemory({
     excludedKeys,
     live,
     revision,
-    expand: privateArchive && mine && !recent.length && !excludedKeys.size,
+    expand: privateArchive && mine && ownerOnly && !recent.length && !excludedKeys.size,
   });
   const passage = async (ranking: ReturnType<typeof rankPassages>) => {
     const passages = await ranking;
@@ -240,6 +241,16 @@ export async function selectMemory({
     !excludedKeys.size &&
     semantic?.observationSearch !== false;
   const search = readable && !externalAction(text);
+  const canLink =
+    search &&
+    privateArchive &&
+    mine &&
+    ownerOnly &&
+    !recent.length &&
+    !semantic?.rerank &&
+    semantic?.evidenceMinScore == null;
+  const observationsAtRead = () =>
+    engine.listObservations(live ? { ...read, at: Date.now() } : read);
   const conflict = () => early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
   if (chinese && !suppressHistory && needsCurrentTopic(text)) {
     const topic = currentTopic(read.text, engine.listObservations(read));
@@ -526,6 +537,21 @@ export async function selectMemory({
       externalAction(grounded.value ?? '')
     )
       return early({ ...skipped, action: 'clarify', reason: 'confirm_external_action' });
+    // A direct field can name the subject without answering a second clause.
+    if (
+      grounded.grounding === 'direct' &&
+      grounded.action === 'explicit' &&
+      grounded.reason === 'supported_memory' &&
+      grounded.items?.length === 1 &&
+      grounded.evidence.length === 1 &&
+      grounded.evidence[0].kind === 'fact' &&
+      canLink &&
+      !reasoner &&
+      grounded.key
+    ) {
+      const chain = followSubject(text, grounded.key, grounded.evidence[0], observationsAtRead);
+      if (chain && revision === engine.revision()) return early(dialogueDecision(chain));
+    }
     if (
       grounded.reason === 'confirm_external_action' ||
       grounded.reason === 'current_instruction' ||
@@ -868,29 +894,33 @@ export async function selectMemory({
     } else if (observation) result = observation;
   }
   if (
-    result.reason === 'tentative_historical_evidence' &&
+    canLink &&
     result.evidence.length === 1 &&
-    search &&
-    privateArchive &&
-    mine &&
-    ownerOnly &&
-    !recent.length &&
     !passageAttempted &&
     !reasoningTask(text) &&
     factLookup &&
     text.length <= 120 &&
     !/逐字|原话|原文|引用/u.test(text) &&
-    semantic?.evidenceMinScore == null &&
-    !semantic?.rerank &&
     revision === engine.revision()
   ) {
-    const visible = engine.listObservations(live ? { ...read, at: Date.now() } : read);
     const [proof] = result.evidence;
-    const anchor = visible.find((r) => r.id === proof.id && r.value === proof.text);
-    if (anchor) {
-      const extra = completePassages(text, [anchor.value], visible);
-      if (extra.length && revision === engine.revision())
-        return early(dialogueDecision([anchor, ...extra]));
+    if (
+      result.reason === 'recent_episode' &&
+      useMind &&
+      !reasoner &&
+      result.kind === 'episode' &&
+      result.action === 'explicit'
+    ) {
+      const chain = followSubject(text, null, proof, observationsAtRead);
+      if (chain && revision === engine.revision()) return early(dialogueDecision(chain));
+    } else if (result.reason === 'tentative_historical_evidence') {
+      const visible = observationsAtRead();
+      const anchor = visible.find((r) => r.id === proof.id && r.value === proof.text);
+      if (anchor) {
+        const extra = completePassages(text, [anchor.value], visible);
+        if (extra.length && revision === engine.revision())
+          return early(dialogueDecision([anchor, ...extra]));
+      }
     }
   }
   if (

@@ -283,6 +283,120 @@ test('a private passage can complete a link beyond the dense shortlist without a
   }
 });
 
+test('a direct field may locate a subject without answering a separate predicate', async () => {
+  const rows = [
+    '我的第一辆单车是在月桥买的。',
+    '月桥那家店的老板叫陆宁。',
+    '陆宁以前在春晖中学教书。',
+  ];
+  const q = '我的第一辆单车，卖车的老板以前在哪里教书？';
+  for (const order of [rows, rows.toReversed()]) {
+    const { prompt, result, calls } = await recall(order, q);
+    assert.equal(result.reason, 'passage_recall');
+    assert.equal(result.tentative, true);
+    assert.equal(calls, 0);
+    assert.deepEqual(
+      prompt.split('\n').map((s) => JSON.parse(s)),
+      rows,
+    );
+  }
+  for (const extra of [
+    '月桥那家店的老板是李程。',
+    '陆宁的任教记录已撤回。',
+    '陆宁也在春台中学教书。',
+    '在春晖中学教书那条我记错了。',
+    '春晖中学那条记录已撤回。',
+  ]) {
+    assert(!(await recall([...rows, extra], q)).prompt.includes('春晖'));
+  }
+  const aliases = [rows[0], '月桥那家店的老板叫陆宁，外号小路。', '绰号小路的' + rows[2]];
+  assert((await recall(aliases, q)).prompt.includes('春晖'));
+  for (const extra of ['陆宁的任教记录已撤回。', '陆宁以前在华东中学教书。'])
+    assert(!(await recall([...aliases, extra], q)).prompt.includes('春晖'));
+  for (const options of [
+    { privateArchive: false },
+    { recent: ['最近聊的是另一家店。'] },
+    { excludedKeys: new Set(['other']) },
+    { semantic: { observationSearch: false } },
+    { semantic: { evidenceMinScore: 0.95 } },
+    { semantic: { rerank: { model: 'local' } } },
+  ])
+    assert(!(await recall(rows, q, options)).prompt.includes('春晖'));
+  for (const question of [
+    '我的第一辆单车是在哪买的？',
+    '我的第一辆单车，店里卖的是哪种车型？',
+    '我的第一辆单车，卖车的老板以前在哪里看病？',
+    '我的第一辆单车，卖车的老板以前在哪儿学车？',
+    '我的第一辆单车，别使用历史记录，卖车的老板以前在哪里教书？',
+  ]) {
+    assert(!(await recall(rows, question)).prompt.includes('春晖'));
+  }
+});
+
+test('a single-character verb must match what happened to the numbered item', async () => {
+  const rows = [
+    '我的第一辆单车是在松月街买的。',
+    '松月街那家店配给我583号头盔。',
+    '583号头盔是从千寻车行租的。',
+  ];
+  const q = '我的第一辆单车，那顶头盔是从哪里租的？';
+  assert((await recall(rows, q)).prompt.includes('千寻车行'));
+  assert(!(await recall(rows, q.replace('租', '买'))).prompt.includes('千寻车行'));
+});
+
+test('an unranked episode requires a distinct event and a new answer clue', async () => {
+  const rows = [
+    '我在春季汇演读了姑姑写的那首诗。',
+    '姑姑写的那首诗叫《夜行》。',
+    '《夜行》收录在《长风集》里。',
+  ];
+  const query = '我在春季汇演读的诗收录在哪本书里？';
+  const { prompt, calls } = await recall(rows, query, { evidenceSelector: false });
+  assert(prompt.includes('长风集'));
+  assert.equal(calls, 0);
+  assert(!(await recall(rows, '我在春季汇演读的诗谁翻译的？')).prompt.includes('长风集'));
+  assert(!(await recall([...rows, '《长风集》那条有误。'], query)).prompt.includes('长风集'));
+  assert(!(await recall(rows, query, { privateArchive: false })).prompt.includes('长风集'));
+});
+
+test('a different title from the dense runner-up cannot displace a uniquely linked work', async (t) => {
+  const q = '我在九月画展上推荐的那本画册是哪个人设计的？';
+  const subject = '我在九月画展上推荐了姑妈寄来的那本画册。';
+  const bridge = '姑妈寄来的那本画册叫《孤岛光年》。';
+  const answer = '《孤岛光年》是金留设计的。';
+  const rival = '我在七月画展上推荐了《木星》。';
+  const other = '《木星》是陈明设计的。';
+  const noise = Array.from({ length: 14 }, (_, i) => '编号' + i + '的画架在北边。');
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    calls++;
+    return Response.json({
+      data: JSON.parse(body).input.map((s, index) => ({
+        index,
+        embedding: s === q || s === subject ? [1, 0] : s === rival ? [1, 0.22] : [0, 1],
+      })),
+    });
+  });
+  const semantic = { url: 'http://127.0.0.1:8000/v1/embeddings', model: 'fixed' };
+  const rows = [subject, bridge, answer, rival, other, ...noise];
+  const { prompt } = await recall(rows, q, { semantic });
+  assert.deepEqual(
+    prompt.split('\n').map((s) => JSON.parse(s)),
+    [subject, bridge, answer],
+  );
+  assert.equal(calls, 1);
+  for (const options of [
+    { privateArchive: false },
+    { semantic: { ...semantic, evidenceMinScore: 0.9 } },
+  ])
+    assert(!(await recall(rows, q, { semantic, ...options })).prompt.includes(answer));
+  assert(
+    !(await recall([...rows, '姑妈寄来的画册标题已撤回。'], q, { semantic })).prompt.includes(
+      answer,
+    ),
+  );
+});
+
 test('a private archive reranks competing purchases using one bounded embedding batch', async (t) => {
   const q = '我在西街商场买记事本实际付了多少元？';
   const product = '我在西街商场买了两本记事本，每本二十元，没买别的东西。';

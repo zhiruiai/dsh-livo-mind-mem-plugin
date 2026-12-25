@@ -34,5 +34,9 @@ export declare function rankPassages(request: PassageRequest): Promise<{
     kind: string;
 }[]>;
 export declare function completePassages(text: string, anchors: string[], visible: Observation[], dense?: string[]): Observation[];
+export declare function followSubject(text: string, field: string | null, source: {
+    id?: string;
+    text: string;
+}, load: () => Observation[]): Observation[] | undefined;
 export declare function passageCollection(request: PassageRequest): (() => ReturnType<typeof rankPassages>) | undefined;
 export {};

@@ -6,7 +6,16 @@ import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.
 import { contentWords, reasoningTask } from '../language/chinese.js';
 import { speechReference, utteranceSummary } from '../language/dialogue.js';
 import { declinesHistory, externalAction } from './turn-intent.js';
-import { linkedSources, otherOccurrence, sameEvent, selectSources } from './evidence-pair.js';
+import {
+  coherentGroup,
+  connectedChain,
+  linkedSources,
+  otherOccurrence,
+  readingPath,
+  sameEvent,
+  selectSources,
+  sharedClues,
+} from './evidence-pair.js';
 import { fitsWholeSources } from '../answer/presentation.js';
 import { dialogueQuoteLimit, rankStates } from './semantic.js';
 import { rankEnglishSources } from './english-recall.js';
@@ -446,6 +455,106 @@ export function completePassages(
   return extra.length === linked.length ? extra : [];
 }
 
+function uniquePhrase(text: string, first: string, values: string[]) {
+  const phrases = [...text.matchAll(/(?=(\p{Script=Han}{4}))/gu)].map((m) => m[1]);
+  return phrases.some(
+    (w) => first.includes(w) && !values.some((s) => s !== first && s.includes(w)),
+  );
+}
+
+// A field must be named in a separate clause. A short archive without
+// a ranked passage needs a unique event phrase instead.
+export function followSubject(
+  text: string,
+  field: string | null,
+  source: { id?: string; text: string },
+  load: () => Observation[],
+) {
+  if (text.length > 120 || reasoningTask(text) || /逐字|原话|原文|引用|[；;。]/u.test(text)) return;
+  const clauses = text.split(/[，,]/u);
+  if (field !== null) {
+    if (
+      clauses.length !== 2 ||
+      !/^\p{Script=Han}{3,16}$/u.test(field) ||
+      !clauses[0].includes(field)
+    )
+      return;
+  } else if (clauses.length !== 1) return;
+  const target = clauses.at(-1)!;
+  // In a relative clause, “帮我…的那个人” describes an actor.
+  const question = text.replace(/^帮我(?=.{1,20}的那(?:个|位)人[，,])/u, '');
+  if (
+    !/哪|什么|谁/u.test(target) ||
+    !factualQuestion(question, true) ||
+    !factualQuestion(target, true)
+  )
+    return;
+  const visible = load();
+  const values = visible.map((r) => r.value);
+  if (field === null && (visible.length >= 12 || !uniquePhrase(text, source.text, values))) return;
+  const first = visible.find((r) => r.id === source.id && r.value === source.text && !r.dialogue);
+  if (!first) return;
+  const next = completePassages(text, [first.value], visible);
+  if (next.length !== 2) return;
+  const [middle, end] = next;
+  const predicate = target.replace(
+    /以前|曾经|之前|当时|那时|后来|过去|如今|现在|最近|一直|已经|什么|哪[个位家儿里种天年]|谁/gu,
+    ' ',
+  );
+  const terms = [...sharedClues(predicate, ''), ...contentWords(predicate)];
+  // In 哪里租的 the verb may be a single character, so keep its particle.
+  const verb = /哪[里儿]([^\s是有在做]的)[?？]?$/u.exec(target);
+  if (verb) terms.push(verb[1]);
+  if (
+    !terms.some(
+      (w) =>
+        !common.has(w) &&
+        !/^[的了上一个]+$/u.test(w) &&
+        end.value.includes(w) &&
+        !first.value.includes(w) &&
+        !middle.value.includes(w),
+    )
+  )
+    return;
+  const chain = [first, middle, end];
+  if (
+    connectedChain(
+      text,
+      chain.map((r) => r.value),
+      values,
+    )
+  )
+    return chain;
+}
+
+// A dense runner-up may lead to a wholly different subject. Follow the
+// first source alone only when its distinctive wording leads to one chain
+// and there is no competing two-hop path. Keep the rival if compatible.
+function focusedPassages(text: string, selected: string[], visible: Observation[]) {
+  if (readingPath(text, selected) || !coherentGroup(text, selected)) return;
+  const [first, rival] = selected;
+  const values = visible.map((r) => r.value);
+  if (!uniquePhrase(text, first, values)) return;
+  const next = completePassages(text, [first], visible);
+  if (next.length !== 2 || next.some((r) => r.value === rival)) return;
+  const chain = [first, ...next.map((r) => r.value)];
+  if (!connectedChain(text, chain, values)) return;
+  const title = chain[1].match(/《[^《》]{2,24}》/u)?.[0];
+  if (readingPath(text, chain)?.order[0] !== 0 && !(title && chain[2].includes(title))) return;
+  if (completePassages(text, [rival], visible).length === 2) return;
+  const keepRival = sameEvent([...chain, rival]);
+  if (keepRival) {
+    if (!fitsWholeSources([...chain, rival])) return;
+  } else if (
+    !title ||
+    !/《[^《》]+》/u.test(rival) ||
+    rival.includes(title) ||
+    !sameEvent([...chain, rival.replace(/《[^《》]+》/gu, '')])
+  )
+    return;
+  return { next, keepRival };
+}
+
 // Keep the initial passage read private to this module. A caller can defer
 // ranking to check for a direct answer, but cannot supply its own documents.
 export function passageCollection(
@@ -709,7 +818,15 @@ async function rankVisible(
       }))
       .filter((c) => c.extra.length && (groups.length === 1 || c.extra.length === 2));
     if (candidates.length !== 1) return result;
-    const [{ group, extra }] = candidates;
+    let [{ group, extra }] = candidates;
+    if (!scoped && group.length === 2) {
+      const selected = [...group.map((r) => r.text), ...extra.map((r) => r.value)];
+      const focus = focusedPassages(read.text, selected, visible);
+      if (focus) {
+        if (!focus.keepRival) group = group.slice(0, 1);
+        extra = focus.next;
+      }
+    }
     result.splice(0, result.length, ...group);
     for (const { id, key, at, value } of extra)
       result.push({

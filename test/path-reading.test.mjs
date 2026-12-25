@@ -1,7 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { linkedSources, readingPath, sameEvent } from '../lib/retrieval/evidence-pair.js';
+import {
+  connectedChain,
+  linkedSources,
+  readingPath,
+  sameEvent,
+} from '../lib/retrieval/evidence-pair.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
+
+test('each hop needs an unambiguous full identifier, including outside the shortlist', () => {
+  const q = '我订的乐谱放在哪儿？';
+  const rows = ['我订的乐谱订单号是 A382。', 'A382 对应 B561。', 'B561 存在北门。'];
+  assert(connectedChain(q, rows, [...rows, 'C561 存在西门。']));
+  for (const conflict of ['A382 对应 D733。', 'B561 存在西门。'])
+    assert(!connectedChain(q, rows, [...rows, conflict]));
+  const unrelated = [rows[0], rows[1], 'C561 存在西门。'];
+  assert(!connectedChain(q, unrelated, unrelated));
+  const tickets = [rows[0], 'A382 对应 287号号码牌。', '287号号码牌存在北门。'];
+  assert(connectedChain('乐谱的号码牌放在哪儿？', tickets, [...tickets, '395号号码牌存在西门。']));
+});
+
+test('a description of accompanying a team or its leader is not a conflicting team name', () => {
+  assert(sameEvent(['明天我跟队走山路。', '明天报名跟队去郊游。', '登山队的领队是小舟。']));
+  assert(!sameEvent(['下周我跟队游览。', '朝阳队七点出发。', '青石队六点出发。']));
+});
 
 test('a prior occurrence can answer an explicit retrospective question only', () => {
   const a = '我的陶壶贴着云朵标签。';

@@ -98,6 +98,35 @@ export function distinctLinks(words: string[], sources: string[]) {
   return matches;
 }
 
+const corrected = (s: string) => amendment(s) || /撤回|失效|换成|改由|有误/u.test(s);
+
+// Check the whole archive. A unique alias cannot override a conflicting
+// name, and a correction can identify the answer without naming the bridge.
+export function connectedChain(question: string, rows: string[], visible: string[]) {
+  if (rows.length !== 3 || !coherentGroup(question, rows)) return false;
+  const identifiers = (s: string) => [
+    ...codes(s),
+    ...(s.replace(code, ' ').match(/\d{3,}/gu) ?? []),
+  ];
+  const hasId = (s: string, id: string) => s.includes(id) && identifiers(s).includes(id);
+  const corrections = visible.filter(corrected);
+  return rows.every((row, i) => {
+    // Keep an identifier's suffix out of adjacent word pairs (e.g. 号 + 号码).
+    const words = sharedClues(row.replace(code, ' ').replace(/\d+号/gu, ' '), '');
+    words.push(...(row.match(/《[^《》]{2,24}》/gu) ?? []));
+    const ids = identifiers(row);
+    if (corrections.some((s) => overlap(words, s) || ids.some((id) => hasId(s, id)))) return false;
+    if (i === 2) return true;
+    const next = rows[i + 1];
+    const links = words.filter((w) => !question.includes(w) && next.includes(w));
+    const keys = ids.filter((id) => !question.includes(id) && hasId(next, id));
+    return (
+      (links.length > 0 || keys.length > 0) &&
+      visible.filter((s) => overlap(links, s) || keys.some((id) => hasId(s, id))).length === 2
+    );
+  });
+}
+
 function overlap(words: string[], text: string) {
   let hits = 0;
   for (const w of words) if (text.includes(w)) hits++;
@@ -109,7 +138,7 @@ export function coherentGroup(question: string, lines: string[]) {
     lines.length >= 3 &&
     lines.length <= 4 &&
     sameEvent([question, ...lines]) &&
-    lines.every((s) => statement(s) && !amendment(s) && !/撤回|失效|换成|改由|有误/u.test(s))
+    lines.every((s) => statement(s) && !corrected(s))
   );
 }
 
@@ -478,6 +507,7 @@ const labels = ['组', '队', '社', '班'].map(
   (end) =>
     new RegExp(
       '([\\p{Script=Han}]{2})(?<!的)' +
+        (end === '队' ? '(?<![跟领带排离])' : '') +
         (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜])' : '') +
         end +
         '(?!员|长|友|织|会|合|次|车|级)',
