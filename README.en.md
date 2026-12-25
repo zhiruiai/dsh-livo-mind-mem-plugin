@@ -3,17 +3,37 @@
 </h1>
 
 <p align="center">
-  <strong>Start a new chat. Pick up where you left off.</strong><br>
-  Give DeepSeek Harness a memory for project decisions, personal preferences and the conversations behind them.
+  <strong>Start a new chat in DeepSeek Harness. Pick up where you left off.</strong><br>
+  Cross-session recall · Local SQLite storage · Optional post-quantum key protection (Windows x64 preview)
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Install</strong></a> · <a href="#benchmarks">Benchmarks</a> · <a href="docs/guide.md">Guide (ZH)</a> · <a href="README.md">中文</a>
+  <a href="#quick-start"><strong>Install</strong></a> · <a href="#post-quantum-encryption">Post-quantum encryption</a> · <a href="#benchmarks">Compare with Mem0</a> · <a href="docs/guide.md">Guide (ZH)</a> · <a href="README.md">中文</a>
 </p>
 
-**[MindMem v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0)** is a local memory plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It works with your existing DSH model, speaks English and Chinese, and stores memory locally in SQLite. No separate vector database required. **[MITNC-1.0 · NO CLAUDE](#license)**
+**MindMem** helps [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) connect details across conversations. It works with your existing model in English and Chinese, with no separate vector database required. [Stable release v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) · [MITNC-1.0 · NO CLAUDE](#license)
 
-**1,090 more first-place hits in Chinese.** Across [8,593 PerLTQA questions](#benchmarks), MindMem ranked the right source first **5,420** times, compared with **4,330** for Mem0 OSS in raw mode.
+**MindMem outperformed Mem0 OSS in raw mode on two Chinese evaluations.**
+
+| Evaluation | MindMem | Mem0 OSS 3.3.1 | Difference |
+| --- | ---: | ---: | ---: |
+| [PerLTQA retrieval](#benchmarks) · 8,593 questions, RC8 | **64.77%** | 50.39% | **1,236** more first-place hits |
+| [Cross-session answers in DSH](docs/dsh-zh-48.md) · 48 previously seen questions, RC17 | **22/48** | 15/48 | **7** more correct answers |
+
+Both comparisons use previously recorded Mem0 results on the same questions. Retrieval measures the first source returned. The DSH test scores the final answer. [Mem0 led on a separate round of fresh questions.](bench/v21/README.md)
+
+## Post-quantum encryption
+
+**Keep memories on your device and take an encrypted backup with you.** In the Windows x64 preview, `pq` uses a hybrid of [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) and X25519 to protect database and backup keys. For a single device, `local` also encrypts the database.
+
+- **Everyday use.** Both modes encrypt SQLite pages with AES-256-CBC and authenticate each page with HMAC. In `pq` mode, MindMem unwraps the key when it opens a connection. Reads and writes reuse that connection without extra model calls.
+- **Recovery on another PC.** Your Windows account unlocks the local database. With `pq`, store the recovery private key offline, separate from the backup. Restore with the latest checkpoint and a trusted receipt.
+- **Measured overhead.** In a single-process DSH test of a Windows x64 offline build, p95 database open time was **34.35 ms** in `pq` mode, **2.31 ms** above `local`. This measures only database opening. [See the setup, concurrency and I/O results (ZH).](docs/encryption-results.md)
+
+> [!IMPORTANT]
+> **Encryption is off by default and is unavailable in v1.0.0.** Existing plaintext databases require explicit migration. The original file remains on disk. Encryption covers data at rest in the database and encrypted backups. Manage DSH chat logs and messages sent to models separately.
+
+[Create an encrypted database](docs/privacy-encryption.md#新建与启用) · [Migrate or switch modes](docs/privacy-encryption.md#切换模式与更换密钥) · [Back up and restore](docs/privacy-encryption.md#独立备份与恢复) (ZH)
 
 ## Three chats and a box of tea
 
@@ -55,7 +75,9 @@ Web sessions are isolated by default. For memory across chats on your own device
 
 ## Benchmarks
 
-**Event recall stands out.** Across 4,501 Chinese event questions in [PerLTQA](https://aclanthology.org/2024.sighan-1.18/), MindMem ranked the reference first 3,327 times, **935 more** than Mem0 with raw writes. Multi-speaker dialogue remains a weakness.
+### Chinese source retrieval
+
+Across 8,593 Chinese questions in [PerLTQA](https://aclanthology.org/2024.sighan-1.18/), MindMem ranked the reference first **5,566** times, compared with **4,330** for Mem0 in raw mode. Event questions accounted for 935 of the additional hits. Mem0 still led on Hit@2 for multi-speaker dialogue.
 
 | Chinese retrieval | MindMem 1.1 RC8 automatic writes | Mem0 OSS 3.3.1 raw writes |
 | --- | ---: | ---: |
@@ -65,6 +87,14 @@ Web sessions are isolated by default. For memory across chats on your own device
 | Hit@2 · 2,838 dialogue questions | 58.25% | **61.66%** |
 
 Both used the same local BGE model. The comparison reused verified Mem0 rankings with `infer: false`. The public questions were visible during development. The overall Hit@1 gap was **14.38 percentage points** with a 95% paired bootstrap interval of 10.67 to 17.26 points across people. The Hit@2 interval includes zero.
+
+[RC8 methodology (ZH)](bench/v14/README.md) · [Retrieval data](bench/v14/perltqa/summary.json)
+
+### Cross-session answers in DSH
+
+“Which dish of mine does the person who took my graduation photo like best?” Three memories connect the photographer to a college roommate, the roommate to a name, and the name to a favorite dish. DSH answered **sweet and sour ribs**.
+
+On 48 previously seen Chinese questions, the RC17 development build answered **45.8%** correctly, compared with **31.3%** for Mem0 OSS in raw mode. MindMem scored **15/24 vs. 11/24** on linking records and **7/24 vs. 4/24** on quantities and time. Both used one call to the same local Qwen2.5-1.5B reader per question. This small regression set cannot establish a general advantage on unseen questions. [Per-question scores and comparison conditions (ZH)](docs/dsh-zh-48.md)
 
 ### Can the reader find both facts in an archive of 88 entries?
 
@@ -128,7 +158,7 @@ This independent TypeScript implementation adapts selected ideas from the [MindM
 
 [MindMem v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) passed 562 automated tests and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
 
-- **Local storage**　Protect the plaintext database at `mind-mem/memory.sqlite` under the active profile and any backups. Assign separate identities to different Web or RPC users.
+- **Local storage**　The default `off` mode stores `mind-mem/memory.sqlite` and standard backups in plaintext. Restrict file access and assign separate identities to different Web or RPC users. The Windows x64 preview offers [local encryption and post-quantum key protection](#post-quantum-encryption).
 - **Model access**　Remote models and embedding services may receive queries and selected excerpts. For fully local processing, use a local answering model and either local embeddings or no vector search.
 
 > [!WARNING]

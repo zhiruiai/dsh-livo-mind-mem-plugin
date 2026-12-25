@@ -4,16 +4,36 @@
 
 <p align="center">
   <strong>给 DeepSeek Harness 装上长期记忆。</strong><br>
-  开个新会话，接着上次聊。
+  跨会话找回原话 · SQLite 本地存储 · 可选后量子密钥保护（Windows x64 预览）
 </p>
 
 <p align="center">
-  <a href="#快速上手"><strong>立即安装</strong></a> · <a href="#公开测评">对比 Mem0</a> · <a href="docs/guide.md">使用指南</a> · <a href="README.en.md">English</a>
+  <a href="#快速上手"><strong>立即安装</strong></a> · <a href="#后量子加密">后量子加密</a> · <a href="#公开测评">对比 Mem0</a> · <a href="docs/guide.md">使用指南</a> · <a href="README.en.md">English</a>
 </p>
 
-**[MindMem v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0)** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的本地记忆插件。中英文对话沿用你选好的模型，记忆存进本机 SQLite，无需另搭向量数据库。**[MITNC-1.0 · NO CLAUDE](#许可证)**
+**MindMem** 让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 从多次聊天中找回线索，接着上次的讨论。中英文对话沿用你选好的模型，无需另搭向量数据库。[正式版 v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) · [MITNC-1.0 · NO CLAUDE](#许可证)
 
-**中文检索，首条多命中 1,090 题。** 在 [PerLTQA 的 8,593 道中文题](#公开测评)里，MindMem 有 **5,420** 道把正确原文排在第一位，Mem0 OSS 原文模式为 **4,330** 道。
+**MindMem 在两项中文测试中超过 Mem0 OSS 原文模式。**
+
+| 测试 | MindMem | Mem0 OSS 3.3.1 | 领先幅度 |
+| --- | ---: | ---: | ---: |
+| [PerLTQA 中文检索](#公开测评) · 8,593 题，RC8 | **64.77%** | 50.39% | 首条多命中 **1,236** 题 |
+| [真实 DSH 跨会话问答](docs/dsh-zh-48.md) · 48 道已见题，RC17 | **22/48** | 15/48 | 最终回答多答对 **7** 题 |
+
+两项测试都使用 Mem0 的同题历史成绩。检索看第一条原文是否正确，问答看用户最终收到的答案。[其他新题中，Mem0 也有领先的轮次](bench/v21/README.md)。
+
+## 后量子加密
+
+**记忆留在本机，备份可以加密带走。** 在 Windows x64 预览版中，选择 `pq` 后，MindMem 用 [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) 与 X25519 混合保护数据库和备份的密钥。只在一台电脑上使用时，也可选择 `local` 本机加密。
+
+- **日常读写**　两种加密模式都用 AES-256-CBC 加密 SQLite 数据页，逐页用 HMAC 校验完整性。`pq` 模式在打开连接时解封数据库密钥。后续读写复用连接，不增加模型调用。
+- **换机恢复**　日常由当前 Windows 用户解锁。用 `pq` 备份后，将恢复私钥离线保存，与备份分开保管。换机时配合最新检查点和可信回执恢复。
+- **实测开销**　在 Windows x64 离线包的 DSH 单进程测试中，`pq` 开库 P95 为 **34.35 毫秒**，比 `local` 多 **2.31 毫秒**。这里只计开库阶段。[查看测试环境、并发与读写数据](docs/encryption-results.md)
+
+> [!IMPORTANT]
+> **加密默认关闭，正式版 v1.0.0 尚未包含此功能。** 已有明文库需要显式迁移，原文件仍会保留。加密保护磁盘上的记忆库与加密备份，DSH 聊天日志和发送给模型的内容需单独管理。
+
+[新建加密库](docs/privacy-encryption.md#新建与启用) · [迁移或切换模式](docs/privacy-encryption.md#切换模式与更换密钥) · [备份与恢复](docs/privacy-encryption.md#独立备份与恢复)
 
 ## 一盒茶，三次会话
 
@@ -55,7 +75,9 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 
 ## 公开测评
 
-**哪类记忆最容易找回原文？** 在 [PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 的 4,501 道中文事件题中，MindMem 有 3,327 次把标注原文排在第一，比 Mem0 原文模式多 **935 次**。多人对话仍有差距。
+### 中文原文检索
+
+在 [PerLTQA](https://aclanthology.org/2024.sighan-1.18/) 的 8,593 道中文题里，MindMem 有 **5,566** 次把标注原文排在第一位，Mem0 原文模式为 **4,330** 次。其中，事件题贡献了 935 次额外命中。多人对话的前两条命中率仍有差距。
 
 | 中文原文检索 | MindMem 1.1 RC8 自动写入 | Mem0 OSS 3.3.1 原文写入 |
 | --- | ---: | ---: |
@@ -65,6 +87,14 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 | 多人对话前两条命中 · 2,838 题 | 58.25% | **61.66%** |
 
 使用同款本地 BGE，Mem0 沿用经校验的 `infer: false` 历史排名。开发时看过公开题。全量首条命中率领先 **14.38 个百分点**，按人物配对计算的 95% 区间为 10.67 至 17.26。前两条差异的区间包含零。
+
+[查看 RC8 测评方法](bench/v14/README.md) · [原始统计](bench/v14/perltqa/summary.json)
+
+### 真实 DSH 跨会话问答
+
+「帮我拍本科毕业照的那个人，最爱吃我做的哪道菜？」回答这道题要把拍照的人、大一上铺的姓名和她的口味连起来。MindMem 找回三条原话，DSH 答出 **糖醋排骨**。
+
+在 48 道已见中文题上，RC17 开发构建的最终回答正确率为 **45.8%**，Mem0 OSS 原文模式为 **31.3%**。跨记录关联为 **15/24 对 11/24**，数量与时间推理为 **7/24 对 4/24**。两组使用同一本地 Qwen2.5-1.5B，每题调用回答模型一次。样本较小，不能推断新题也有同样优势。[逐题判分与对照条件](docs/dsh-zh-48.md)
 
 ### 88 条原话放在一起，还能找对两条吗？
 
@@ -128,8 +158,7 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 
 [v1.0.0 正式版](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) 通过 562 项自动化测试，并在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 验证了 CLI 与 Web。部署前请在目标磁盘[演练备份与恢复](OPERATIONS.md)。
 
-- **本地存储**　当前配置下的 `mind-mem/memory.sqlite` 和备份含明文。请限制访问权限，多人 Web 或 RPC 环境请分配独立身份。
-- **可选加密 · Windows x64 源码预览**　可选择本机加密或混合后量子密钥保护，支持加密快照与离线恢复。已有数据库须显式迁移。正式版 v1.0.0 暂不支持。[配置与迁移](docs/privacy-encryption.md) · [真实 DSH 读写实测](docs/encryption-results.md)
+- **本地存储**　默认模式 `off` 下，`mind-mem/memory.sqlite` 和普通备份含明文。请限制访问权限，多人 Web 或 RPC 环境请分配独立身份。Windows x64 预览版支持[本机加密与后量子密钥保护](#后量子加密)。
 - **模型可见范围**　远程模型或向量服务可能收到问题与选中的原话。全程在本机处理需要使用本地回答模型，并关闭向量检索或使用[本地向量服务](docs/guide.md#启用中文语义检索和原话回查)。
 
 > [!WARNING]
