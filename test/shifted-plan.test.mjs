@@ -24,6 +24,26 @@ test('a single shift and duration require all three sources', () => {
   assert.equal(calculateEvidence('周二绘画课几点下课？', course.reverse())?.answer, '10:40');
 });
 
+test('an unnamed correction invalidates the previous end time, even without the event name', () => {
+  const course = [
+    '周二绘画课原定09:10开课。',
+    '周二绘画课比原计划推迟半小时开课。',
+    '周二绘画课持续一小时。',
+  ];
+  const end = (note) => calculateEvidence('周二绘画课几点下课？', rows(...course, note));
+  assert.equal(end('明天我要买三瓶水。')?.answer, '10:40');
+  for (const note of [
+    '后来只上了半小时。',
+    '那节课其实11:30才下课。',
+    '这节课不上了。',
+    '老师说这节课只上45分钟。',
+    '原定的时间不变。',
+    '按原计划上课。',
+    '下课时间是十一点。',
+  ])
+    assert.equal(end(note), undefined, note);
+});
+
 test('ambiguous, withdrawn, unrelated and overnight shifts are unsafe', () => {
   for (const lines of [
     [span, base, earlier, earlier.replace('20', '30')],

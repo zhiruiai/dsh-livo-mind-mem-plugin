@@ -11,6 +11,9 @@ test('a shared measure keeps all operands, but never another week, person or shi
   for (const extra of [
     '周二下午骑行了10公里。',
     '朋友周二上午骑行了10公里。',
+    '她周二上午骑行了10公里。',
+    '另一个人周二上午骑行了10公里。',
+    '去年我周二上午骑行了10公里。',
     '周二上午骑行计划取消了。',
     rows[0],
   ])

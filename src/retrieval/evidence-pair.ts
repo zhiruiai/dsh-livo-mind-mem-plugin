@@ -35,6 +35,8 @@ const quantified = (s: string) => measure.test(s) || fraction.test(s) || multipl
 const change =
   /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|损耗|挑出|剔除|淘汰|破损|不合格|送[出走给]|发[出放]|分[给掉发]|剩|卖|花掉|支出/u;
 const rate = /每|单价/u;
+const anotherEvent = /另一个|另一[场组队期]|隔壁/u;
+const otherPerson = /(?<![其吉])他|她|朋友|同事|别人|其他人/u;
 const past = /[去前]年|上个?月|上一?(?:学期|[期届场轮季])|上周(?![一二三四五六日天末])/u;
 
 // Codes are atomic. A shared numeric suffix (or the word 号柜 alone)
@@ -176,7 +178,7 @@ export function measurementGroup(question: string, values: string[], pool?: numb
     day = q.match(eventDay);
   const amount =
     /[零〇一二两三四五六七八九十百千万半\d](?:分钟|小时|毫升|公里|千克|厘米|[天周年月日号分秒点元块次杯米升克件套个箱袋张瓶斤人支份本趟步倍%％]|:\d)/u;
-  const unit = /(?:还差|还剩|还要|需要)?(?:几|多少)(步|米|克|元|毫升|分钟|小时)[？?]?$/u.exec(
+  const unit = /(?:还差|还剩|还要|需要)?(?:几|多少)(步|公里|米|克|元|毫升|分钟|小时)[？?]?$/u.exec(
     q,
   )?.[1];
   const groups = new Map<string, number[]>();
@@ -217,8 +219,14 @@ export function measurementGroup(question: string, values: string[], pool?: numb
       overnight &&
       lines.some((s) => s.includes('昨晚') && s.includes('今早')) &&
       lines.every((s) => s.includes('今早') || s.includes('昨晚'));
-    // Leave intact ranked groups to the existing rate and chain solvers.
+    // A dated sum of readings in one unit must keep all its operands.
+    // Leave other intact ranked groups to the rate and chain solvers.
+    const sum =
+      unit &&
+      /一共|总共|合计|累计/u.test(q) &&
+      lines.every((s) => timed(s) && s.includes(unit) && !rate.test(s));
     if (
+      !sum &&
       pool &&
       ids.every((i) => pool.includes(i)) &&
       (ids.length === pool.length || (!wanted && !day && !span))
@@ -233,7 +241,14 @@ export function measurementGroup(question: string, values: string[], pool?: numb
       })
     )
       continue;
-    if (q.includes('我') && lines.some((s) => /他[在是于]|她[在是于]|朋友|同事|别人/u.test(s)))
+    if (
+      lines.some(
+        (s) =>
+          anotherEvent.test(s) ||
+          (past.test(s) && !past.test(q)) ||
+          (q.includes('我') && otherPerson.test(s)),
+      )
+    )
       continue;
     if (keys.length < 2 && !night && !lines.every(timed)) continue;
     if (
@@ -748,7 +763,19 @@ export function sameBatch(question: string, source: string, other: string) {
 
 const schedule = /时刻表|时间表|计划|打算|预计|预定|预告|原定|应该|估计|按安排/u;
 
+function differentTraveller(question: string, source: string) {
+  return (
+    question.includes('我') &&
+    !/我们|一起|咱|两人|大家|我[跟和与]|[跟和与]我|比/u.test(question) &&
+    /(?:多少|几)(?:公里|千米|米|步)/u.test(question) &&
+    (anotherEvent.test(source) ||
+      otherPerson.test(source) ||
+      (past.test(source) && !past.test(question)))
+  );
+}
+
 export function otherOccurrence(question: string, source: string) {
+  if (differentTraveller(question, source)) return true;
   return (
     (/上次|上回/u.test(source) &&
       !/上次|上回/u.test(question) &&
@@ -1072,7 +1099,7 @@ export function selectSources(
         return;
       if (row.days.size > 1 && !(ranking && kind === 'quantity' && intervalRecord(q, row))) return;
       if (!compatible(q, row)) return;
-      if (/另一个|另一[场组队期]|隔壁/u.test(text)) return;
+      if (anotherEvent.test(text) || differentTraveller(question, text)) return;
       if (
         kind === 'quantity' &&
         /这[回次单笔].{0,20}(?:平摊|均摊|分摊)/u.test(question) &&

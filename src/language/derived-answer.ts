@@ -30,6 +30,27 @@ const numberMarker = /[零一二两俩三四五六七八九十百千半\d]/u;
 const unsettled =
   /更正|调整|记错|说错|错了|有误|改|换|不对|取消|另加|延期|提前|推迟|延后|退|减|补|折扣|消费|又花|作废|别算|不算|例外|加倍|重来|变了|少了|多了|撤|停用|不再|没了|重新/u;
 
+// A cancellation, return to the original plan or new duration can be
+// stated without repeating the event. Never certify a superseded result.
+function revisesSchedule(value: string) {
+  const s = value.trim();
+  return (
+    blocked(s.replace(/[「」『』]/gu, '')) ||
+    /不对|更正|记错|说错|有误|调整|改[到成期为回了]|撤|延[后期迟]|推迟|提前(?![^，。]{1,8}到(?:场|教室|站|校))|停[了课办]|不再|错了|变了|延长|缩短/u.test(
+      s,
+    ) ||
+    /(?:不|没)(?:上课?|开课|举行|办|开演|排练)了|(?:按|照|恢复)原(?:计划|定|来)|(?:原定|原计划|时间).{0,6}(?:不变|照旧)/u.test(
+      s,
+    ) ||
+    /^(?:是|在)?\d{1,2}[:：]\d{2}|(?:开课|下课|散场)时间|(?:只|仅)(?:上|开|排练|持续)了?.{0,6}(?:分钟|小时|刻钟)/u.test(
+      s,
+    ) ||
+    /(?:[这那][场节堂]|刚才|上面|实际|现在|^后来|^最后|^最终)[^《。]{0,12}(?:点|分|开始|结束|下课|小时|[:：]\d)/u.test(
+      s,
+    )
+  );
+}
+
 const replacementRequest =
   /^(?:按计划[，,])?我下次(?:应该|该|要)?在?几月(?:换|更换)([\p{Script=Han}]{3,14})$/u;
 
@@ -135,13 +156,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
     if (at < includeSince) continue;
     if (adjusted) {
       // A later, unnamed correction must still veto the entire schedule.
-      if (
-        blocked(value.replace(/[「」『』]/gu, '')) ||
-        /不对|更正|记错|说错|有误|调整|改[到成期为]|撤|延[后期迟]|推迟|提前(?![^，。]{1,8}到(?:场|教室|站|校))|停[了课]|不再|错了|变了|延长|缩短|改了|^(?:是|在)?\d{1,2}[:：]\d{2}|(?:这场|那场|刚才|上面|实际|现在|^最后|^最终)[^《。]{0,12}(?:点|分|开始|结束|下课|小时|[:：]\d)/u.test(
-          value,
-        )
-      )
-        return;
+      if (revisesSchedule(value)) return;
       continue;
     }
     // A change need not repeat the clock, amount or activity. Only the

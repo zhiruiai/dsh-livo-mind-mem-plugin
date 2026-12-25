@@ -593,6 +593,26 @@ test('a private archive reranks competing purchases using one bounded embedding 
 
 const background = Array.from({ length: 16 }, (_, i) => '第' + i + '辆公交车今天出库了。');
 
+test('personal distance cannot absorb another rider or a past year in a long archive', async () => {
+  const q = '我周二上午骑行一共几公里？';
+  const rows = [...background, '我周二上午骑行了2公里。', '我周二上午又骑行了3公里。'];
+  const opts = {
+    semantic: { model: 'fixed', url: 'http://127.0.0.1:1/v1/embeddings' },
+    evidenceSelector: false,
+  };
+  for (const who of ['另一个人', '她', '隔壁车队', '去年我']) {
+    const extra = who + '周二上午骑行了10公里。';
+    const { prompt } = await recall([...rows, extra], q, opts);
+    assert(!prompt.includes(extra), prompt);
+  }
+  const own = '我周二上午又骑行了10公里。';
+  const { prompt } = await recall([...rows, own], q, opts);
+  assert(
+    [rows.at(-2), rows.at(-1), own].every((s) => prompt.includes(s)),
+    prompt,
+  );
+});
+
 test('a private quantity passage can recover an admitted batch count without an extra model call', async (t) => {
   const rows = [
     '书展摊位的帆布包每箱只能装十个。',
