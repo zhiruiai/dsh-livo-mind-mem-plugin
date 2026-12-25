@@ -6,35 +6,35 @@ import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { findDsh } from './dsh-cli.mjs';
 
-const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
-assert(archive, 'Usage: node scripts/web-smoke.mjs <plugin.tgz>');
 const run = promisify(execFile);
-const cli = await findDsh();
-const root = await mkdtemp(join(tmpdir(), 'mindmem-web-'));
-const cwd = join(root, 'workspace');
-const env = {
-  ...process.env,
-  DSH_HOME: join(root, 'home'),
-  DEEPSEEK_API_KEY: 'local-fixture-only',
-  DEEPSEEK_BASE_URL: 'http://127.0.0.1:1',
-};
-const invoke = (...args) =>
-  run(process.execPath, [cli, ...args], { cwd, env, windowsHide: true, timeout: 90_000 });
 
-let host, closed;
-try {
-  await mkdir(cwd);
-  const { stdout: version } = await invoke('--version');
-  await invoke('plugin', '--profile', 'web', 'add', 'file:' + resolve(archive));
-  const config = await invoke('web', '--dump-config');
-  assert.match(config.stdout, /id: dsh-mind-mem-plugin/);
-  host = spawn(process.execPath, [cli, 'web', '--host', '127.0.0.1', '--port', '0', '--no-open'], {
+export async function withWeb({ cli, cwd, env, patch }, test) {
+  const args = [cli, 'web'];
+  if (patch) args.push('--patch', patch);
+  args.push('--host', '127.0.0.1', '--port', '0', '--no-open');
+  const host = spawn(process.execPath, args, {
     cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
   });
-  closed = new Promise((done) => host.once('close', done));
+  const closed = new Promise((done) => host.once('close', done));
+  try {
+    return await test(await connect(host, cwd));
+  } finally {
+    if (host.exitCode === null && host.pid) {
+      if (process.platform === 'win32') {
+        await run('taskkill', ['/PID', String(host.pid), '/T', '/F'], { windowsHide: true });
+      } else {
+        host.kill('SIGTERM');
+      }
+    }
+    await closed;
+  }
+}
+
+async function connect(host, cwd) {
   let output = '';
   const collect = (chunk) => { output = (output + chunk.toString()).slice(-16_384); };
   host.stdout.on('data', collect);
@@ -76,6 +76,10 @@ try {
     assert.equal(value.result.kind, 'success');
     return value.result.text;
   };
+  return { rpc, create, command };
+}
+
+async function smoke({ rpc, create, command }) {
   const first = await create();
   assert((await rpc('commands/list', { agentId: first })).some((entry) => entry.name === 'mindmem'));
   assert.match(await command(first, 'set ticket = violet'), /Saved/);
@@ -85,15 +89,29 @@ try {
   assert.match(await command(second, 'get ticket'), /No memory/);
   assert.match(await command(first, 'forget ticket'), /Erased 1/);
   assert.match(await command(first, 'get ticket'), /No memory/);
-  console.log('PASS DSH ' + version.trim() + ': Web UI, native commands, session isolation and erasure');
-} finally {
-  if (host && host.exitCode === null && host.pid) {
-    if (process.platform === 'win32') {
-      await run('taskkill', ['/PID', String(host.pid), '/T', '/F'], { windowsHide: true });
-    } else {
-      host.kill('SIGTERM');
-    }
+}
+
+if (import.meta.main ?? (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))) {
+  const archive = process.argv[2] ?? process.env.DSH_SMOKE_PACKAGE;
+  assert(archive, 'Usage: node scripts/web-smoke.mjs <plugin.tgz>');
+  const cli = await findDsh();
+  const root = await mkdtemp(join(tmpdir(), 'mindmem-web-'));
+  const cwd = join(root, 'workspace');
+  const env = {
+    ...process.env, DSH_HOME: join(root, 'home'),
+    DEEPSEEK_API_KEY: 'local-fixture-only', DEEPSEEK_BASE_URL: 'http://127.0.0.1:1',
+  };
+  const invoke = (...args) =>
+    run(process.execPath, [cli, ...args], { cwd, env, windowsHide: true, timeout: 90_000 });
+  try {
+    await mkdir(cwd);
+    const { stdout: version } = await invoke('--version');
+    await invoke('plugin', '--profile', 'web', 'add', 'file:' + resolve(archive));
+    const config = await invoke('web', '--dump-config');
+    assert.match(config.stdout, /id: dsh-mind-mem-plugin/);
+    await withWeb({ cli, cwd, env }, smoke);
+    console.log('PASS DSH ' + version.trim() + ': Web UI, native commands, session isolation and erasure');
+  } finally {
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
-  if (closed) await closed;
-  await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

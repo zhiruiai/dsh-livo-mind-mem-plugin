@@ -22,6 +22,8 @@ interface ConsolidationOptions {
     hints?: TopicHint[];
     signal?: AbortSignal;
     maxEvents?: number;
+    /** Query-time access to still-current states. The proposal window stays bounded. */
+    includeOlderStates?: boolean;
 }
 export declare function preferenceHistory(read: MemoryRead & {
     text: string;
@@ -31,7 +33,7 @@ export declare function preferenceHistory(read: MemoryRead & {
 } | undefined;
 /** Side-effect-free offline update of a single authorized scope. Optional
  * propose({events,signal}) returns literal-topic suggestions, never writes. */
-export declare function consolidateEpisodes({ engine, read, propose, hints, signal, maxEvents, }: ConsolidationOptions): Promise<{
+export declare function consolidateEpisodes({ engine, read, propose, hints, signal, maxEvents, includeOlderStates, }: ConsolidationOptions): Promise<{
     revision: string;
     states: ConsolidatedState[];
 }>;

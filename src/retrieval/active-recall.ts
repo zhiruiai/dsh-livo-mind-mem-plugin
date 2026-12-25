@@ -1,4 +1,5 @@
 import type { MemoryEngine } from '../memory/engine.js';
+import type { EvidenceSelector } from './config.js';
 import type { Evidence, MemoryState, Observation } from '../memory/types.js';
 import type { ModelRoute, RankedKey, RecallDecision, SemanticConfig, TurnRead } from './types.js';
 import { contentWords, offScene, reasoningTask } from '../language/chinese.js';
@@ -9,19 +10,23 @@ import {
 } from '../memory/consolidation.js';
 import { selectOnlineEvidence } from './online-selector.js';
 import {
+  coherentGroup,
   conflictsWithEvent,
   namesActor,
+  readingPath,
   sameEvent,
   selectSources,
   sharedClues,
   distinctLinks,
+  linkedSources,
 } from './evidence-pair.js';
-import { readerStep } from '../answer/cross-reading.js';
+import { groupCheck } from '../answer/cross-reading.js';
+import { quantityBridge } from '../answer/quantity-bridge.js';
 import { rankStates } from './semantic.js';
 import { fitsWholeSources } from '../answer/presentation.js';
-import { quantityStep } from '../answer/quantity-bridge.js';
 
 interface ActiveRecallOptions extends ModelRoute {
+  evidenceSelector?: EvidenceSelector;
   engine: MemoryEngine;
   read: TurnRead;
   recent?: string[];
@@ -152,6 +157,7 @@ function neighbours(text: string, rows: Observation[], ranked: RankedKey[], loca
   const best = ranked[0];
   const anchor = values.get(best.key)!;
   const bridges = sharedClues(anchor, text);
+  const missing = reasoningTask(text) === 'time' ? sharedClues(text, anchor) : [];
   const identity = reasoningTask(text) === 'identity';
   const related = identity
     ? distinctLinks(
@@ -160,6 +166,19 @@ function neighbours(text: string, rows: Observation[], ranked: RankedKey[], loca
       )
     : undefined;
   if (best.score < 0.5) return;
+  // A total and its adjustments can use different verbs. Reward a repeated
+  // subject in the question and at least three admitted records. A day or a
+  // unit alone must not bring unrelated quantities into the same account.
+  const subject =
+    !identity && rows.length > 4
+      ? [...text.matchAll(/(?=(\p{Script=Han}{3}))/gu)]
+          .map((m) => m[1])
+          .filter(
+            (s) =>
+              !/[的了我你他她这那个天周昨今几多少每]|分钟|小时|千克|公斤|厘米|毫升/u.test(s) &&
+              rows.filter((r) => r.value.includes(s)).length >= 3,
+          )
+      : [];
   // An explicit alias can give a roster a place even when it shares
   // no event terms. An indirect clue can only promote a nearby match.
   const ordered = ranked
@@ -171,7 +190,12 @@ function neighbours(text: string, rows: Observation[], ranked: RankedKey[], loca
       const floor = alias ? 0.35 : unique ? 0.5 : Math.max(0.5, best.score - 0.25);
       if (raw < floor) return [];
       const links = bridges.filter((w) => value.includes(w)).length;
-      const bonus = Math.min(2, links) * 0.05 + (unique ? 0.1 : 0);
+      // A route or lead time may only share its destination with the
+      // departure record. Prefer a linked row that covers a missing term.
+      const complement = links && missing.some((w) => value.includes(w));
+      const bonus =
+        Math.min(2, links) * 0.05 +
+        (unique || complement || subject.some((s) => value.includes(s)) ? 0.1 : 0);
       return [{ key, raw, score: alias ? best.score : raw + bonus }];
     })
     .sort((a, b) => b.score - a.score);
@@ -234,19 +258,12 @@ function prepareReading(
     // selector fallbacks from silently narrowing this known set.
     const quotes = rows.map((r) => r.value);
     if (!fitsWholeSources(quotes)) return veto;
-    const hint =
-      rows.length > 2
-        ? (readerStep(read.text) ??
-          (kind === 'quantity'
-            ? quantityStep(read.text, quotes)
-            : kind === 'identity'
-              ? '先确认动作和分工，再核对姓名。'
-              : '') + '只用同一事件，无法确定就答不知道。默认用一两句。')
-        : '';
     const topics = contentWords(read.text);
     const direct =
       (extended && observations.length > 12) ||
       ids.length > 2 ||
+      // Keep a locally checkable pair intact instead of mixing in profile fields.
+      (extended && kind === 'quantity' && !!quantityBridge(read.text, quotes)) ||
       observations.some(
         (r, i) => !ids.includes(i) && topics.some((word) => r.value.includes(word)),
       );
@@ -259,13 +276,12 @@ function prepareReading(
         tentative: true,
         key: rows[0].key,
         value: null,
-        ...(hint && { intent: hint }),
         evidence: rows.map(({ id, at, value }) => ({ id, at, text: value, sourceForm: 'whole' })),
       };
     };
     return { direct, resolve };
   };
-  const ids = selectSources(read.text, values, extended);
+  const ids = selectSources(read.text, values, extended, 'local', groupCheck);
   if (ids && !ids.length) return { local: veto };
   const local = ids && choice(ids);
   if (!extended || !semantic?.model || observations.length <= 12 || local === veto)
@@ -273,6 +289,14 @@ function prepareReading(
   // Keep a complete local inventory history together. Ranking a subset
   // could silently discard one of several movements of the same stock.
   const group = ids && ids.length > 2;
+  if (
+    group &&
+    groupCheck(
+      read.text,
+      ids.map((i) => values[i]),
+    )
+  )
+    return { local };
   if (group && kind === 'quantity' && !/多少钱|多少元|价格|花了多少/u.test(read.text))
     return { local };
   const candidates = selectSources(read.text, values, true, 'rank');
@@ -288,16 +312,126 @@ function prepareReading(
     const ranked = await rankStates({ states, text: read.text, config: semantic, signal });
     signal?.throwIfAborted();
     if (!current()) return veto;
-    const keys =
-      ranked && neighbours(read.text, states, ranked, ids?.map((i) => observations[i].key) ?? []);
+    const original = ids?.map((i) => observations[i].key) ?? [];
+    const keys = ranked && neighbours(read.text, states, ranked, original);
     if (!keys) return local;
+    // Retain competing assignments before trying to complete their links.
+    if (group && kind === 'identity' && [...keys].every((k) => original.includes(k))) {
+      if (!ids.every((i) => candidates.includes(i))) return local;
+      for (const key of original) keys.add(key);
+    }
+    if (ranked && !semantic.rerank && semantic.evidenceMinScore == null) {
+      // A cohesive local pair describes the event and an unnamed actor.
+      // A single eligible roster can complete it even if it scored below a
+      // generic description of the event. Never choose between two rosters.
+      if (
+        kind === 'identity' &&
+        ids?.length === 2 &&
+        ids.every((i) => candidates.includes(i)) &&
+        keys.size <= 2 &&
+        [...keys].every((k) => original.includes(k))
+      ) {
+        const pair = ids.map((i) => values[i]);
+        const next = candidates.filter((i) => {
+          if (ids.includes(i)) return false;
+          const path = readingPath(read.text, [...pair, values[i]]);
+          return (
+            path?.order[2] === 2 &&
+            path.joined &&
+            !values.some((s, j) => j !== i && !ids.includes(j) && s.includes(path.pivots[1]))
+          );
+        });
+        if (next.length === 1) return choice([...ids, next[0]]);
+      }
+      const byKey = new Map(states.map((s) => [s.key, s.value]));
+      // For a full roster, let the last semantic neighbour compete with
+      // the missing link between the other three. Never split a local group.
+      const last = keys.size === 4 && kind === 'identity' && !group ? [...keys].at(-1) : undefined;
+      const anchors = [...keys].filter((k) => k !== last).map((k) => byKey.get(k)!);
+      const dense = ranked
+        .slice(0, 4)
+        .filter((r) => r.score >= 0.5)
+        .map((r) => byKey.get(r.key)!);
+      if (anchors.length < 4) {
+        const links = linkedSources(read.text, anchors, values, dense, new Set(byKey.values()));
+        if (last && links.length && !original.includes(last)) keys.delete(last);
+        for (const row of states) if (keys.size < 4 && links.includes(row.value)) keys.add(row.key);
+      }
+    }
     const kept = candidates.filter((i) => keys.has(observations[i].key));
-    // A smaller subset of the same competing assignments cannot prove
-    // which person performed the action. Keep the alternatives together.
-    if (group && kind === 'identity' && kept.every((i) => ids.includes(i))) return local;
     return sameEvent(kept.map((i) => values[i])) ? choice(kept) : local;
   };
   return { local, rank };
+}
+
+// Reconsider a competing attribution without uploading the rest of the archive.
+// Keep calculations intact: removing one adjustment may invent a balance.
+export async function reviewReading(
+  draft: RecallDecision,
+  { engine, read, revision, live, ...route }: ReadingOptions & ModelRoute,
+): Promise<RecallDecision | null> {
+  const rows = draft.evidence;
+  const task = reasoningTask(read.text);
+  if (
+    (task && task !== 'identity') ||
+    rows.some((e) => e.excerpt && e.excerpt !== e.text) ||
+    !coherentGroup(
+      read.text,
+      rows.map((e) => e.text),
+    )
+  )
+    return draft;
+  const snapshot = () =>
+    new Map(
+      engine.listObservations(live ? { ...read, at: Date.now() } : read).map((r) => [r.id, r]),
+    );
+  const initial = snapshot();
+  const current = () => {
+    if (revision !== engine.revision()) return false;
+    const visible = live ? snapshot() : initial;
+    return rows.every((e) => {
+      const r = visible.get(e.id);
+      return r && !r.dialogue && r.at === e.at && r.value === e.text;
+    });
+  };
+  if (!current()) return null;
+  const choice = await selectOnlineEvidence({
+    ...route,
+    text: read.text,
+    maxSelected: 4,
+    singlePass: true,
+    isCurrent: current,
+    candidates: rows.map((e, i) => ({
+      key: String(i),
+      kind: 'observation',
+      mode: 'explicit',
+      value: e.text,
+      evidence: [e],
+    })),
+  });
+  if (!current()) return null;
+  if (!choice) return draft;
+  if (choice.use === 'clarify')
+    return { action: 'clarify', reason: 'selector_uncertain', evidence: [] };
+  if (choice.use === 'skip') return { action: 'skip', reason: 'mind_abstained', evidence: [] };
+  if (choice.sourceIds.length < 2 || choice.sourceIds.length >= rows.length) return draft;
+  const evidence = choice.keys.map((k) => rows[Number(k)]);
+  // A rival sharing an intermediate name or object can change the answer.
+  // A model's preference for one of them does not resolve that ambiguity.
+  if (
+    rows.some(
+      (row) =>
+        !evidence.includes(row) &&
+        sharedClues(row.text, read.text).some((w) => evidence.some((e) => e.text.includes(w))),
+    )
+  )
+    return draft;
+  if (
+    evidence.length === 2 &&
+    !sharedClues(evidence[0].text, read.text).some((w) => evidence[1].text.includes(w))
+  )
+    return draft;
+  return { ...draft, key: initial.get(evidence[0].id)!.key, evidence };
 }
 
 /** Ask the turn model to choose among scoped states and episodes. A null
@@ -321,8 +455,15 @@ export async function activeRecall({
   allowFact = true,
   scene = false,
   fallback,
+  evidenceSelector = true,
 }: ActiveRecallOptions): Promise<RecallDecision | null> {
+  if (evidenceSelector === false) return fallback?.() ?? null;
   if (!llm || !provider || !model) return null;
+  const adaptive =
+    evidenceSelector === 'adaptive' &&
+    read.speaker === read.subject &&
+    read.audience?.length === 1 &&
+    read.audience[0] === read.subject;
   const now = () => (live ? { ...read, at: Date.now() } : read);
   const current = () => revision === engine.revision();
   const observations: Observation[] = engine
@@ -339,7 +480,13 @@ export async function activeRecall({
   if (!current()) return null;
   const snapshot: { states: ConsolidatedState[] } =
     observations.length && !excludedKeys.size
-      ? await consolidateEpisodes({ engine, read, signal, hints: engine.topicHints(read) })
+      ? await consolidateEpisodes({
+          engine,
+          read,
+          signal,
+          hints: engine.topicHints(read),
+          includeOlderStates: adaptive,
+        })
       : { states: [] };
   if (!current()) return null;
   const derived = snapshot.states.flatMap((state) => {
@@ -400,7 +547,8 @@ export async function activeRecall({
     recent,
     candidates,
     isCurrent: stillEligible,
-    maxSelected: 2,
+    maxSelected: adaptive && allowFact && !scene ? 4 : 2,
+    singlePass: adaptive,
     timeoutMs,
     allowFact,
     behaviorOnly: scene && candidates.some((row) => row.mode === 'adapt'),
@@ -463,9 +611,12 @@ export async function activeRecall({
         if (sourceIds.has(e.id) && !evidence.has(e.id)) evidence.set(e.id, e);
     }
   }
-  // The two-option limit applies to selections. A single state may need
-  // more than two original utterances to establish its current meaning.
+  // The option limit applies to selections. One state can have several sources.
   if (!evidence.size) return null;
+  if (adaptive && proposal.keys.length > 2) {
+    const lines = [...evidence.values()].map((e) => e.text);
+    if (!fitsWholeSources(lines) || !sameEvent([read.text, ...lines])) return skip;
+  }
   return {
     action: 'explicit',
     reason: 'mind_evidence',

@@ -530,12 +530,16 @@ export function effectiveMidnight(spec: string, at: number, timeZone?: string): 
 // A bridge is a request to inspect possible connections, never permission
 // to add an unselected source or to treat an inference as a recorded fact.
 export function reasoningTask(q: string) {
-  if (/逐字|原话|翻译|转述|比较|为什么|分别|几号|星期几|周几|哪天|几月|几年|解释|凭据/u.test(q))
+  if (
+    /逐字|原话|翻译|转述|比较|为什么|分别|几号|(?:星期|周|礼拜)几(?!几点)|哪天|几月|几年|解释|凭据/u.test(
+      q,
+    )
+  )
     return;
   if (/几点|何时|什么时候/u.test(q)) return 'time';
   if (/多久|多长时间|时间有多长|(?:多少|几)(?:分钟|小时|个小时)/u.test(q)) return 'duration';
   if (
-    /多少|几[次天周杯瓶页箱张个分钟时人位名岁斤克份颗盒本盘件支袋块幅枚辆组只包趟轮双套筐桶排捆卷层桌节元米条]/u.test(
+    /多少|几[次天周杯瓶页箱张个分钟时人位名岁斤克份颗盒本盘件支袋块幅枚辆组只包趟轮双套筐桶排捆卷层桌节元米条根盏盆枝罐册]/u.test(
       q,
     )
   )

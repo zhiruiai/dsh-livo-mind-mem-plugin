@@ -670,6 +670,8 @@ export function installAnswerCheck(
         );
       };
       if (reading.calculation) {
+        if (reading.result)
+          return checkStream(next(), entry.check, eligible, async () => reading.result);
         const brief = () => eligible() && asksOnlyResult(systemText(), reading.question);
         if (brief()) return checkStream(next(), entry.check, brief, undefined, reading.question);
       } else if (eligible())
@@ -748,7 +750,9 @@ export function installAnswerCheck(
     )
       return;
     const after = engine.revision();
-    if (entry.stillVisible() && engine.revision() === after) entry.revision = after;
+    if (!entry.stillVisible() || engine.revision() !== after) return false;
+    entry.revision = after;
+    return true;
   };
   return track;
 }

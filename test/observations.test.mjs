@@ -82,6 +82,30 @@ test('compound statements and contextual questions are quotable; credentials and
     '旧密码已经作废；今后统一在大厅取件。','转发如下：我到剧场时门口已落锁。','请把内容发给同事。']) assert.equal(isConversationSource(s),false,s);
 });
 
+test('reported help is quoted only in an opted-in private archive',t=>{
+  const e=store(t);
+  const reports=['上回帮我找回行李箱的是车站工号308的工作人员。','房东这次替我们承担了200元搬家费。',
+    '帮我修音箱的小孟只吃豆沙月饼。','昨天替我修好单车的是李师傅。','同事帮我垫付了80元材料费。'];
+  for (const [i,text] of reports.entries()) {
+    assert.deepEqual(e.extractFacts(read(i,text)),[],text);
+    write(e,'default-'+i,i,text,{captureEpisodes:undefined});
+    write(e,'group-'+i,i,text,{audience:['P','Q']});
+    write(e,'private-'+i,i,text);
+  }
+  const rows=e.listObservations(read(10));
+  assert.deepEqual(rows.map(r=>r.value),reports.toReversed());
+  assert(rows.every(r=>r.id.startsWith('private-') && !r.linkedKeys.length));
+  assert.deepEqual(e.listObservations(read(10,'',{audience:['P','Q']})),[]);
+  assert.deepEqual(e.listStates(read(10)),[]);
+  assert.deepEqual(e.listStates(read(10,'',{audience:['P','Q']})),[]);
+  for(const text of ['帮我找回行李箱。','请替我们承担200元搬家费。','帮我修音箱的小孟只吃什么？',
+    '房东可能替我们承担了200元搬家费。','如果房东替我们承担了200元搬家费。','房东替我们承担了200元搬家费，再帮我转账。',
+    '帮我修音箱的是你。','帮我修音箱的小孟只吃豆沙月饼，帮我订一盒。','上回帮我找回行李箱的是车站工号13800138000的工作人员。',
+    '上回帮我找回密码的是小白。','帮我修音箱的小孟只吃豆沙月饼别记。']) {
+    assert.equal(isConversationSource(text),false,text);
+  }
+});
+
 test('private dated journals retain exact paragraphs and continue to exclude sensitive numbers and imported dialog',t=>{
   const e=store(t);
   const good=['我的装帧记录是 2024-02-29 拜访了造纸坊。',

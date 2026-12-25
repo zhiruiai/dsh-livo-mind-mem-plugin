@@ -129,6 +129,7 @@ Web 默认按会话隔离。想在自己的设备上跨会话接着聊，请先�
 [v1.0.0 正式版](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) 通过 562 项自动化测试，并在 DSH `0.2.2-rc.1` 和 `0.2.2-rc.5` 验证了 CLI 与 Web。部署前请在目标磁盘[演练备份与恢复](OPERATIONS.md)。
 
 - **本地存储**　当前配置下的 `mind-mem/memory.sqlite` 和备份含明文。请限制访问权限，多人 Web 或 RPC 环境请分配独立身份。
+- **可选加密 · Windows x64 源码预览**　可选择本机加密或混合后量子密钥保护，支持加密快照与离线恢复。已有数据库须显式迁移。正式版 v1.0.0 暂不支持。[配置与迁移](docs/privacy-encryption.md) · [真实 DSH 读写实测](docs/encryption-results.md)
 - **模型可见范围**　远程模型或向量服务可能收到问题与选中的原话。全程在本机处理需要使用本地回答模型，并关闭向量检索或使用[本地向量服务](docs/guide.md#启用中文语义检索和原话回查)。
 
 > [!WARNING]

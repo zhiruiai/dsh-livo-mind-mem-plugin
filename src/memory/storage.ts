@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import {
   chmod,
   copyFile,
@@ -16,30 +17,24 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { envelopeFor, suffix } from './database.js';
+import { createKeys, createRecovery, recoveryRecipient, unlockKeys } from './keys.js';
+import { cipherDatabase, openProtected, protectedMode } from './protected.js';
+import {
+  clearVectorIndex,
+  initializeSchema,
+  requireSchema,
+  tables,
+  type Connection,
+} from './schema.js';
 
 const snapshotFormat = 'dsh-mind-mem/erasures/v1';
-const tables = [
-  'mem_store_identity',
-  'mem_receipts',
-  'mem_states',
-  'mem_boundary_sources',
-  'mem_observations',
-  'mem_topic_links',
-  'mem_topic_batches',
-  'mem_erasures',
-];
 
-function inspect(db: DatabaseSync, fullCheck: boolean) {
-  db.exec('PRAGMA trusted_schema=OFF; BEGIN');
+function inspect(db: Connection, fullCheck: boolean) {
+  const owner = !db.isTransaction;
+  if (owner) db.exec('PRAGMA trusted_schema=OFF; BEGIN');
   try {
-    const found = new Set(
-      db
-        .prepare("SELECT name FROM sqlite_schema WHERE type='table'")
-        .all()
-        .map((r) => r.name),
-    );
-    if (!tables.every((name) => found.has(name)))
-      throw Error('Expected a mind-mem database initialized by version 0.7 or later');
+    requireSchema(db);
     if (
       fullCheck &&
       (db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check !== 'ok' ||
@@ -59,7 +54,7 @@ function inspect(db: DatabaseSync, fullCheck: boolean) {
       hash.update(JSON.stringify([r.role, r.subject, r.key_hash, r.cutoff]) + '\n');
     return { format: snapshotFormat, storeId, erasuresSha256: hash.digest('hex') };
   } finally {
-    db.exec('ROLLBACK');
+    if (owner) db.exec('ROLLBACK');
   }
 }
 
@@ -79,7 +74,7 @@ async function fileHash(path: string) {
 }
 
 async function requireUnused(path: string) {
-  for (const suffix of ['', '-wal', '-shm', '-journal']) {
+  for (const suffix of ['', '-wal', '-shm', '-journal', '.sealed']) {
     try {
       await lstat(path + suffix);
     } catch (error) {
@@ -112,7 +107,18 @@ async function publish<T>(
       await file.close();
     }
     await requireUnused(path);
-    await link(staged, path);
+    const paired = !!envelopeFor(staged);
+    if (paired) await link(staged + suffix, path + suffix);
+    try {
+      await link(staged, path);
+    } catch (error) {
+      if (paired) {
+        const a = await lstat(staged + suffix, { bigint: true });
+        const b = await lstat(path + suffix, { bigint: true });
+        if (a.ino && a.ino === b.ino && a.dev === b.dev) await rm(path + suffix);
+      }
+      throw error;
+    }
     if (process.platform !== 'win32') {
       const parent = await open(dirname(path), 'r');
       try {
@@ -127,71 +133,294 @@ async function publish<T>(
   }
 }
 
-export async function storageCommand([action, ...args]: readonly string[]) {
-  if (action === 'check' && args.length === 1)
-    return { integrity: 'ok', ...checkFile(args[0], true) };
-  if (action === 'checkpoint' && args.length === 2) {
-    const stamp = checkFile(args[0], false);
-    return publish(args[1], async (staged) => {
-      await writeFile(staged, JSON.stringify(stamp) + '\n');
-      return stamp;
-    });
+// Stream a consistent snapshot between independent connections. The destination
+// is keyed before its first page. Never use an unkeyed intermediate for encrypted data.
+function transfer(db: Connection, storeId: string, source?: Connection) {
+  initializeSchema(db);
+  db.exec('BEGIN IMMEDIATE; DELETE FROM mem_store_identity');
+  if (!source) db.prepare('INSERT INTO mem_store_identity VALUES(1,?)').run(storeId);
+  else {
+    requireSchema(source, true);
+    for (const table of tables) {
+      const columns = (conn: Connection) =>
+        conn
+          .prepare('PRAGMA table_info(' + table + ')')
+          .all()
+          .map((r) => r.name);
+      const names = columns(db);
+      if (JSON.stringify(names) !== JSON.stringify(columns(source)))
+        throw Error('Incompatible memory schema');
+      const put = db.prepare(
+        'INSERT INTO ' + table + ' VALUES(' + names.map(() => '?').join(',') + ')',
+      );
+      for (const row of source.prepare('SELECT * FROM ' + table + ' ORDER BY rowid').iterate())
+        put.run(...Object.values(row));
+    }
   }
-  if (action === 'backup' && args.length === 2) {
-    return publish(args[1], async (staged) => {
-      const source = new DatabaseSync(args[0], { readOnly: true });
-      try {
-        await backup(source, staged);
-      } finally {
-        source.close();
+  db.exec('COMMIT');
+}
+
+function verifyCopy(db: Connection, source?: Connection) {
+  const info = inspect(db, true);
+  if (source) {
+    const digest = (conn: Connection) => {
+      const hash = createHash('sha256');
+      for (const table of tables) {
+        hash.update(table);
+        for (const row of conn.prepare('SELECT * FROM ' + table + ' ORDER BY rowid').iterate())
+          hash.update(JSON.stringify(Object.values(row)) + '\n');
       }
-      // Distribute one closed SQLite file even when the source uses WAL.
-      const copy = new DatabaseSync(staged);
-      try {
-        copy.exec('PRAGMA journal_mode=DELETE');
-      } finally {
-        copy.close();
-      }
-      return { ...checkFile(staged, true), sha256: await fileHash(staged) };
-    });
+      return hash.digest('hex');
+    };
+    if (digest(db) !== digest(source)) throw Error('Memory copy mismatch');
   }
-  if (action === 'restore' && args.length === 4) {
-    const [snapshot, checkpoint, sha256, destination] = args;
-    if (!/^[a-f0-9]{64}$/iu.test(sha256))
-      throw Error('Provide the SHA-256 from the backup receipt');
-    const stamp = JSON.parse(await readFile(checkpoint, 'utf8'));
-    if (
-      stamp?.format !== snapshotFormat ||
-      !/^[a-f0-9]{32}$/u.test(stamp.storeId) ||
-      !/^[a-f0-9]{64}$/u.test(stamp.erasuresSha256)
-    )
-      throw Error('Invalid erasure checkpoint');
-    return publish(destination, async (staged) => {
-      await copyFile(snapshot, staged);
-      if ((await fileHash(staged)) !== sha256.toLowerCase())
-        throw Error('Snapshot SHA-256 mismatch');
+  return info;
+}
+
+async function provision(
+  staged: string,
+  mode: 'local' | 'pq',
+  identityPath?: string,
+  source?: Connection,
+) {
+  if ((mode === 'pq') !== !!identityPath)
+    throw Error('Provide an offline identity file only for pq');
+  const identity = identityPath ? (await readFile(identityPath, 'utf8')).trim() : undefined;
+  const recipient = identity ? await recoveryRecipient(identity) : undefined;
+  const storeId = source ? inspect(source, true).storeId : randomBytes(16).toString('hex');
+  const { key, envelope } = await createKeys(mode, storeId, recipient);
+  try {
+    const db = cipherDatabase(staged, key);
+    try {
+      transfer(db, storeId, source);
+      // Switch only while we own the unpublished live file. Backups stay standalone.
+      if (db.prepare('PRAGMA journal_mode=WAL').get()?.journal_mode !== 'wal')
+        throw Error('Encrypted database requires local WAL support');
+    } finally {
+      db.close();
+    }
+    await writeFile(staged + suffix, envelope, { flag: 'wx', mode: 0o600, flush: true });
+    if (identity) {
+      const recovery = await unlockKeys(envelope, mode, 'live', identity);
+      try {
+        if (!recovery.key.equals(key)) throw Error('Recovery verification failed');
+      } finally {
+        recovery.key.fill(0);
+      }
+    }
+  } finally {
+    key.fill(0);
+  }
+  const { db } = await openProtected(staged, mode, true);
+  try {
+    return { mode, ...verifyCopy(db, source) };
+  } finally {
+    db.close();
+  }
+}
+
+type ProtectedStore = Awaited<ReturnType<typeof openProtected>>;
+
+async function snapshot(staged: string, source: ProtectedStore) {
+  const { mode, storeId, recoveryRecipient } = source;
+  const { key, envelope } = await createKeys(mode, storeId, recoveryRecipient, 'backup');
+  const file = staged + '.data';
+  try {
+    const handle = await open(file, 'wx', 0o600);
+    await handle.close();
+    const db = cipherDatabase(file, key);
+    try {
+      transfer(db, storeId, source.db);
+    } finally {
+      db.close();
+    }
+    const copy = cipherDatabase(file, key, true);
+    try {
+      verifyCopy(copy, source.db);
+    } finally {
+      copy.close();
+    }
+  } finally {
+    key.fill(0);
+  }
+  // One bounded JSON header followed by a standalone encrypted SQLite file.
+  await writeFile(staged, envelope + '\n');
+  await pipeline(createReadStream(file), createWriteStream(staged, { flags: 'a' }));
+}
+
+async function restore(
+  snapshot: string,
+  checkpoint: string,
+  sha256: string,
+  destination: string,
+  identityPath?: string,
+) {
+  if (!/^[a-f0-9]{64}$/iu.test(sha256)) throw Error('Provide the SHA-256 from the backup receipt');
+  const stamp = await readFile(checkpoint, 'utf8');
+  const parsed = JSON.parse(stamp);
+  return publish(destination, async (staged) => {
+    const packed = parsed?.mode === undefined ? staged : staged + '.pack';
+    await copyFile(snapshot, packed);
+    if ((await fileHash(packed)) !== sha256.toLowerCase()) throw Error('Snapshot SHA-256 mismatch');
+    const receipt = { restored: true, sha256: sha256.toLowerCase() };
+    if (packed === staged) {
+      if (
+        identityPath ||
+        parsed?.format !== snapshotFormat ||
+        !/^[a-f0-9]{32}$/u.test(parsed.storeId) ||
+        !/^[a-f0-9]{64}$/u.test(parsed.erasuresSha256)
+      )
+        throw Error('Invalid erasure checkpoint');
       const info = checkFile(staged, true);
-      if (info.storeId !== stamp.storeId || info.erasuresSha256 !== stamp.erasuresSha256) {
+      if (info.storeId !== parsed.storeId || info.erasuresSha256 !== parsed.erasuresSha256)
         throw Error(
           'Snapshot and erasure checkpoint disagree; use a backup from the same store after its latest erasure',
         );
+      return { ...receipt, ...info };
+    }
+    const mode = protectedMode(parsed.mode);
+    const identity = identityPath ? (await readFile(identityPath, 'utf8')).trim() : undefined;
+    const head = Buffer.alloc(16385),
+      fd = await open(packed, 'r');
+    try {
+      await fd.read(head);
+    } finally {
+      await fd.close();
+    }
+    const end = head.indexOf(10);
+    if (end < 1) throw Error('Invalid backup envelope');
+    const latest = await unlockKeys(stamp, mode, 'checkpoint', identity);
+    const digest = latest.key.toString('hex');
+    latest.key.fill(0);
+    const { key, storeId } = await unlockKeys(
+      head.toString('utf8', 0, end),
+      mode,
+      'backup',
+      identity,
+    );
+    const data = staged + '.data';
+    try {
+      await pipeline(
+        createReadStream(packed, { start: end + 1 }),
+        createWriteStream(data, { flags: 'wx', mode: 0o600 }),
+      );
+      const db = cipherDatabase(data, key, true);
+      try {
+        const info = inspect(db, true);
+        if (
+          info.storeId !== storeId ||
+          storeId !== latest.storeId ||
+          info.erasuresSha256 !== digest
+        )
+          throw Error('Snapshot and erasure checkpoint disagree');
+        return { ...receipt, ...(await provision(staged, mode, identityPath, db)) };
+      } finally {
+        db.close();
       }
-      return { restored: true, sha256: sha256.toLowerCase(), ...info };
-    });
+    } finally {
+      key.fill(0);
+    }
+  });
+}
+
+export async function storageCommand([action, ...args]: readonly string[]) {
+  if (action === 'keygen' && args.length === 1) {
+    const { identity, recipient } = await createRecovery();
+    await writeFile(args[0], identity + '\n', { flag: 'wx', mode: 0o600, flush: true });
+    return { recipientSha256: createHash('sha256').update(recipient).digest('hex') };
   }
-  throw Error(
-    'Usage: mindmem-storage check DB | backup DB NEW_SNAPSHOT | checkpoint DB NEW_CHECKPOINT | restore SNAPSHOT CHECKPOINT SHA256 NEW_DB',
-  );
+  const [path, target] = args;
+  if (action === 'init' && (args.length === 2 || args.length === 3))
+    return publish(path, (staged) => provision(staged, protectedMode(target), args[2]));
+  if (action === 'restore' && (args.length === 4 || args.length === 5))
+    return restore(path, target, args[2], args[3], args[4]);
+  if (
+    !path ||
+    !(
+      (action === 'check' && args.length === 1) ||
+      (action === 'migrate' && (args.length === 3 || args.length === 4)) ||
+      (['backup', 'decrypt', 'checkpoint'].includes(action) && args.length === 2)
+    )
+  )
+    throw Error(
+      'Usage: mindmem-storage keygen NEW_KEY | init NEW_DB local|pq [KEY] | migrate DB NEW_DB local|pq [KEY] | decrypt DB NEW_DB | check DB | backup DB NEW_SNAPSHOT | checkpoint DB NEW_CHECKPOINT | restore SNAPSHOT CHECKPOINT SHA256 NEW_DB [KEY]',
+    );
+  const envelope = envelopeFor(path);
+  const readOnly = action !== 'migrate' && action !== 'decrypt';
+  if (!readOnly && !(await lstat(path)).isFile()) throw Error('Expected a regular database file');
+  const secured = envelope
+    ? await openProtected(path, JSON.parse(envelope).mode, readOnly)
+    : undefined;
+  const db = secured?.db ?? new DatabaseSync(path, { readOnly });
+  try {
+    db.exec('PRAGMA trusted_schema=OFF; ' + (readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE'));
+    const info = inspect(db, action !== 'checkpoint');
+    if (action === 'check')
+      return { integrity: 'ok', ...(secured && { mode: secured.mode }), ...info };
+    return await publish(target, async (staged) => {
+      if (action === 'migrate') return provision(staged, protectedMode(args[2]), args[3], db);
+      if (action === 'checkpoint') {
+        let content = JSON.stringify(info) + '\n';
+        if (secured) {
+          const stamp = await createKeys(
+            secured.mode,
+            info.storeId,
+            secured.recoveryRecipient,
+            'checkpoint',
+            info.erasuresSha256,
+          );
+          stamp.key.fill(0);
+          content = stamp.envelope;
+        }
+        await writeFile(staged, content);
+        return info;
+      }
+      if (action === 'decrypt') {
+        if (!secured) throw Error('No encrypted store');
+        const copy = new DatabaseSync(staged);
+        try {
+          transfer(copy, info.storeId, db);
+          return verifyCopy(copy, db);
+        } finally {
+          copy.close();
+        }
+      }
+      if (secured) await snapshot(staged, secured);
+      else {
+        await backup(db as DatabaseSync, staged);
+        const copy = new DatabaseSync(staged);
+        try {
+          copy.exec('PRAGMA journal_mode=DELETE; PRAGMA secure_delete=ON');
+          clearVectorIndex(copy);
+        } finally {
+          copy.close();
+        }
+        checkFile(staged, true);
+      }
+      return { ...info, sha256: await fileHash(staged) };
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function storageCli() {
+  try {
+    console.log(JSON.stringify(await storageCommand(process.argv.slice(2))));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    console.error(
+      message.startsWith('Usage:') || /^[A-Za-z ;0-9-]{3,160}$/.test(message)
+        ? message
+        : 'Storage failed; verify inputs, permissions, key and protection mode',
+    );
+    process.exitCode = 1;
+  }
 }
 
 if (
   process.argv[1] &&
+  process.argv[1] !== '-' &&
   (await realpath(process.argv[1])) === (await realpath(fileURLToPath(import.meta.url)))
-) {
-  try {
-    console.log(JSON.stringify(await storageCommand(process.argv.slice(2))));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  }
-}
+)
+  await storageCli();

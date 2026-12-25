@@ -10,6 +10,7 @@ import {
   missingRecordedSpeaker,
 } from '../answer/answerability.js';
 import { isChineseTurn } from '../answer/presentation.js';
+import { exactCalculation } from '../answer/cross-reading.js';
 import type { AnswerContext } from '../answer/types.js';
 import { recordedWeekdayAnswer, weekdayTripQuestion } from '../answer/weekday-schedule.js';
 import { dialogueFollowup, recordedDialogueAnswer } from '../answer/recorded-dialogue.js';
@@ -51,21 +52,32 @@ export { responseContext } from './recall-context.js';
 export const name = 'dsh-mind-mem-plugin';
 export const inject = ['agents', 'sessions'];
 
-export function apply(ctx: Context, config: Config = {}): void {
+export function apply(ctx: Context, config: Config = {}): void | Promise<void> {
   const profile = ctx.get('profileContext');
   const base =
     profile?.dir ?? join(process.env.DSH_HOME?.trim() || join(homedir(), '.dsh'), 'storages');
   const path = config.dbPath ?? join(base, 'mind-mem', 'memory.sqlite');
   if (path !== ':memory:') mkdirSync(dirname(resolve(path)), { recursive: true, mode: 0o700 });
-  const engine = new MemoryEngine(path, config);
+  if (config.encryption !== undefined && config.encryption?.mode !== 'off')
+    return measure('open', () => MemoryEngine.open(path, config)).then((engine) =>
+      install(ctx, config, engine),
+    );
+  install(
+    ctx,
+    config,
+    measure('open', () => new MemoryEngine(path, config)),
+  );
+}
+
+function install(ctx: Context, config: Config, engine: MemoryEngine) {
+  const profile = ctx.get('profileContext');
   const background = new AbortController();
   ctx.effect(() => () => {
     background.abort();
     engine.close();
   });
-  const track = installAnswerCheck(ctx, engine);
-  const confirmWrite = installWriteAcknowledgment(ctx, engine);
-  const admission = createAdmissionQueue(ctx, engine, background.signal, track, confirmWrite);
+  if (config.semantic?.persistObservations === false) engine.clearObservationVectors();
+  let clearRecent: (() => void) | undefined;
 
   ctx.inject(['commands'], (commandCtx) =>
     commandCtx.commands.register({
@@ -111,7 +123,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         }
         if (operation.kind === 'forget') {
           const report = measure('forget', () => engine.forget({ ...input, key: operation.key }));
-          admission.clearRecent();
+          clearRecent?.();
           const text = forgetReceipt(report);
           return text
             ? { kind: 'success', text }
@@ -127,6 +139,11 @@ export function apply(ctx: Context, config: Config = {}): void {
       },
     }),
   );
+  if (config.commandsOnly === true) return;
+  const track = installAnswerCheck(ctx, engine);
+  const confirmWrite = installWriteAcknowledgment(ctx, engine);
+  const admission = createAdmissionQueue(ctx, engine, background.signal, track, confirmWrite);
+  clearRecent = admission.clearRecent;
   ctx.on(
     'agent/pre-step',
     async ({ agent, signal, modelSelection }, next) => {
@@ -290,6 +307,7 @@ export function apply(ctx: Context, config: Config = {}): void {
               signal,
               reasoner: config.reasoner !== false,
               mind: config.mind ?? config.reasoner !== false,
+              evidenceSelector: config.evidenceSelector,
               privateArchive: privateArchive && singleText,
               semantic: config.semantic,
               excludedKeys: suppressedKeys,
@@ -418,7 +436,6 @@ export function apply(ctx: Context, config: Config = {}): void {
         // Plain questions need not qualify as statements for the write path.
         // Only complete, visible observations may be re-read after abstention.
         if (
-          config.extractiveRecall === true &&
           !command &&
           privateArchive &&
           singleText &&
@@ -436,21 +453,40 @@ export function apply(ctx: Context, config: Config = {}): void {
           )
         ) {
           const selected = result.evidence.map((e) => ({ id: e.id, value: e.text, at: e.at }));
-          allowExtract = true;
-          stillVisible = () => {
-            const current = identity(profile, config, session, message);
-            if (
-              background.signal.aborted ||
-              !isPrivateSession(profile, config, message) ||
-              current?.subject !== scope.subject ||
-              current.role !== scope.role
-            )
-              return false;
-            const rows = engine.listObservations({ ...read, at: Date.now() });
-            return selected.every((e) =>
-              rows.some((r) => r.id === e.id && r.at === e.at && r.value === e.value),
+          const proof =
+            result.reason === 'mind_evidence' &&
+            exactCalculation(
+              text,
+              selected.toSorted((a, b) => a.at - b.at).map((e) => e.value),
             );
-          };
+          if (proof) context.verifiedCalculation = proof.equation;
+          allowExtract = !!proof || config.extractiveRecall === true;
+          if (allowExtract)
+            stillVisible = () => {
+              const current = identity(profile, config, session, message);
+              if (
+                background.signal.aborted ||
+                !isPrivateSession(profile, config, message) ||
+                current?.subject !== scope.subject ||
+                current.role !== scope.role
+              )
+                return false;
+              const now = { ...read, at: Date.now() };
+              // Recheck earlier mentions of the same item and every later
+              // statement, including corrections that omit its name.
+              const rows = proof
+                ? engine
+                    .completeLookupSources(now, {
+                      anchors: [proof.anchor],
+                      includeSince: Math.min(...selected.map((e) => e.at)),
+                    })
+                    ?.filter((r) => r.id !== message.id)
+                : engine.listObservations(now);
+              if (!rows || (proof && rows.length !== selected.length)) return false;
+              return selected.every((e) =>
+                rows.some((r) => r.id === e.id && r.at === e.at && r.value === e.value),
+              );
+            };
         }
         const freshQuestion =
           !command &&

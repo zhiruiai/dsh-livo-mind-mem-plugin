@@ -1,9 +1,13 @@
 import { reasoningTask } from '../language/chinese.js';
-import { quantityBridge, quantityStep } from './quantity-bridge.js';
+import { quantityBridge, quantityStep, rateChain, recordedIssue } from './quantity-bridge.js';
 import { timeRelations } from './time-relations.js';
 import { fitsPeriod, lengthOf, slotClock } from '../language/duration-plan.js';
 import { eventDay, normalizeWeekdays } from '../language/event-day.js';
+import { exact, matchRow, numeral, positiveInteger } from '../language/exact-number.js';
 import { wallTime } from '../language/elapsed-time.js';
+import { coherentGroup, sharedClues } from '../retrieval/evidence-pair.js';
+import { freeSpace } from './balance-check.js';
+import { clockOffsets, countOffsets } from './offset-chain.js';
 
 const point =
   /(?<![\d:：])(?:\d{1,2}[:：]\d{2}|[零一二两三四五六七八九十\d]{1,3}[点时](?:半|[一三]刻|[零一二三四五六七八九十\d]{1,3}分?)?)(?![\d:：秒钟])/gu;
@@ -362,17 +366,33 @@ function timeCheck(q: string, quotes: string[]) {
   return clockShift(start, parts, Boolean(earlier));
 }
 
-function clockShift(start: number, parts: number[], earlier: boolean, periodName?: string) {
-  const minutes = parts.reduce((x, y) => x + y, 0);
+function clockShift(
+  start: number,
+  parts: number[],
+  earlier: boolean,
+  periodName?: string,
+  weekday?: string,
+  repeat = 1,
+) {
+  const minutes = repeat * parts.reduce((x, y) => x + y, 0);
   if (parts.includes(0) || minutes >= 1440) return;
   const target = start + (earlier ? -minutes : minutes);
   if (!fitsPeriod(periodName, Math.floor(((target + 1440) % 1440) / 60))) return;
-  const day = target < 0 ? '前一天' : target >= 1440 ? '次日' : '';
+  const week = '一二三四五六日';
+  const day = weekday
+    ? '周' + week[(week.indexOf(weekday) + Math.floor(target / 1440) + 7) % 7]
+    : target < 0
+      ? '前一天'
+      : target >= 1440
+        ? '次日'
+        : '';
   const sign = earlier ? ' − ' : ' + ';
+  const factor = repeat === 1 ? '' : repeat + ' × ';
   return (
+    (weekday ? '周' + weekday : '') +
     wallTime(start) +
     sign +
-    parts.map((n) => n + '分钟').join(sign) +
+    parts.map((n) => factor + n + '分钟').join(sign) +
     ' = ' +
     day +
     wallTime((target + 1440) % 1440)
@@ -390,6 +410,540 @@ export function readerStep(q: string): string | undefined {
   const inverse = /(?:谁|哪位)的?$/u.test(q.slice(0, q.indexOf(side[0])));
   const step = side[0].startsWith('左') !== inverse ? '向左取前一位' : '向右取后一位';
   return '按所问时刻和视角从左到右排好队列，找到目标，' + step + '。方向或顺序不明就答不知道。';
+}
+
+// “开演前” names the clock to count back from. Bind the full venue and
+// origin, and require the same action at that clock and in the arrival rule.
+const beforeStart = /(开始|开[演场课赛考映]|发车|起飞|集合)前/u;
+const tripRequest =
+  /^我?去(\p{Script=Han}{2,12}?)[，,]?我?(?:最晚|最迟)几点(?:几分)?从(\p{Script=Han}{1,8})(?:出发|动身|出门)[?？]?$/u;
+function matchesTrip(q: string, start: string, lead: string, trip: string) {
+  const request = tripRequest.exec(q);
+  const action = beforeStart.exec(lead)?.[1];
+  if (!request || !action) return false;
+  const [, venue, origin] = request;
+  const requirement = '(?:(?:要求|规定)我?(?:必须|需要|要)?|我?(?:必须|需要|要))';
+  const matches = (line: string, body: string) =>
+    new RegExp('^' + body + '[。.]?$', 'u').test(line);
+  return (
+    matches(start, `${venue}(?:在|于)?(?:${period.source})?${point.source}${action}`) &&
+    matches(
+      lead,
+      `${venue}${requirement}在?${action}前${span.source}(?:到场|入场|签到|报到|检票)`,
+    ) &&
+    matches(
+      trip,
+      `我?从${origin}到${venue}[，,]?(?:单程)?(?:路上|车程|坐车|步行|开车|骑车|打车)?(?:需要|要|用时)?${span.source}`,
+    )
+  );
+}
+
+// A departure, arrival and event start are different endpoints. Subtract
+// exactly one journey and one required lead, never two alternative routes.
+function departure(q: string, lines: string[]) {
+  if (!/出发|出门|动身/u.test(q) || !/最迟|最晚|该|得|要/u.test(q)) return;
+  if (lines.some((s) => ambiguous.test(s) || /推迟|延误|往返|返程|至少|最多|次日/u.test(s))) return;
+  const start = lines.filter((s) => s.match(point));
+  const lead = lines.filter((s) => /提前|提早/u.test(s) || beforeStart.test(s));
+  const trip = lines.filter((s) => /路上|路程|车程|步行|从.+到|走到|开车|骑车|坐车/u.test(s));
+  if (start.length !== 1 || lead.length !== 1 || trip.length !== 1 || lead[0] === trip[0]) return;
+  if (beforeStart.test(lead[0]) && !matchesTrip(q, start[0], lead[0], trip[0])) return;
+  if (
+    !/开始|开[演场课会赛考船车映]|发车|起飞|集合|报到|出发|截止/u.test(start[0]) ||
+    /散场|结束|到达|抵达|返程|已含|已算|包括|包含/u.test(start[0] + trip[0])
+  )
+    return;
+  if (!/入场|到|抵达|签到|报到|检票/u.test(lead[0]) || /提前.{1,7}(?:出发|出门)/u.test(lead[0]))
+    return;
+  const end = clock(start[0]);
+  const minutes = (s: string) => lengthOf(s.match(span)?.[0] ?? '');
+  const early = minutes(lead[0]),
+    travel = minutes(trip[0]);
+  if (end === undefined || !early || !travel || end < early + travel) return;
+  if (
+    lines.join('。').match(span)?.length !== 2 ||
+    new Set([...start, ...lead, ...trip]).size !== lines.length
+  )
+    return;
+  return clockShift(end, [early, travel], true);
+}
+
+const time = '((?:' + period.source + ')?' + point.source + ')';
+const duration = '(' + span.source + ')';
+const stamp = exact(
+  '([\\p{Script=Han}A-Z]{1,8}?)(?:显示|记录|记下|读数)(?:的(?:时间|时刻|拍摄时间)?)?(?:是|为)?' +
+    time,
+);
+
+const routeRequest =
+  /^((?:上|本|下)?周([一二三四五六日]))(?:出发)?去(\p{Script=Han}{2,10}?),?(?:按计划)?我?(\p{Script=Han}{2,9}?)时?是?(?:周几)?几点(?:几分)?$/u;
+
+// Bind the departure, destination and final action in that order. The
+// order in which the three facts were recorded need not be the itinerary.
+function itinerary(ask: string, rows: string[]) {
+  const trip = routeRequest.exec(ask);
+  if (!trip) return;
+  const [, day, weekday, event, action] = trip;
+  const find = matchRow(rows);
+  const start = find(day + '我?(?:计划|打算)?' + time + '从(\\p{Script=Han}{1,8})出发去' + event);
+  if (!start) return;
+  const leg = find(
+    `(?:这次|${day})${event}从${start[2]}(?:走|骑|开车|乘车|步行)?到` +
+      '(\\p{Script=Han}{1,8}?)(?:单程)?(?:要|需要|用时)' +
+      duration,
+  );
+  if (!leg) return;
+  const stay = find(
+    `${day}去${event},?我?(?:打算|计划)?到${leg[1]}后` +
+      `(?:停留|待满|休息|游览|等待)${duration}(?:就|再|才)${action}`,
+  );
+  const from = clock(start[1]);
+  if (stay && from != null)
+    return clockShift(
+      from,
+      [lengthOf(leg[2]) ?? 0, lengthOf(stay[1]) ?? 0],
+      false,
+      undefined,
+      weekday,
+    );
+}
+
+// A turn starts after n−1 start-to-start intervals. Finishing a batch
+// takes n full durations only when each item immediately replaces the last.
+function repeatedTime(request: string, rows: string[]) {
+  const session = exact(
+    `按?((?:上|本|下)?周[一二三四五六日]|[昨今明]天)(${period.source})(.+)`,
+  ).exec(request);
+  if (!session) return;
+  const [, day, label, ask] = session;
+  const lookup = matchRow(rows);
+  const find = (body: string) => lookup(day + label + body);
+  const turn =
+    /^的?(\p{Script=Han}{2,12}?)(?:的?安排)?,?几点(?:几分)?轮到我(?:开始)?(\p{Script=Han}{0,6})$/u.exec(
+      ask,
+    );
+  if (turn) {
+    const [, event, action] = turn;
+    if (!event.endsWith(action)) return;
+    // A fourth statement may be a separate session's start. Keep the
+    // statement visible and require its clock to confirm that distinction.
+    if (rows.length === 4) {
+      const other = lookup(`${day}(${period.source})的?${event}从?${time}开始`);
+      const at = other && clock(other[2], other[1]);
+      if (at == null || fitsPeriod(label, Math.floor(at / 60))) return;
+    }
+    const rank = find(`的?${event},?我(?:排在?|是|抽到)第${numeral}[个位名]`);
+    const first = find(`第[一1][位个名](?:同学|选手|考生|学员)?的?${event}从?${time}开始`);
+    const gap = find(
+      `的?${event}(?:连着排|连续安排)?,?每隔${duration}就?轮到下一[位个名]` +
+        '(?:,换人的?时间也?算在里面)?',
+    );
+    if (!rank || !first || !gap) return;
+    const n = positiveInteger(rank[1]),
+      start = clock(first[1], label),
+      step = lengthOf(gap[1]);
+    if (n < 2 || start == null || !step) return;
+    const end = start + (n - 1) * step;
+    if (fitsPeriod(label, Math.floor(end / 60)))
+      return `${wallTime(start)} + (${n} − 1) × ${step}分钟 = ${wallTime(end)}`;
+    return;
+  }
+  const batch =
+    /^我?开始给?(\p{Script=Han}{2,12}?)(\p{Script=Han})(\p{Script=Han}?),最后一([件台个块张盘盒份批组])\2[好完]时?是?(?:周几)?几点(?:几分)?$/u.exec(
+      ask,
+    );
+  if (!batch || !day.includes('周')) return;
+  const [, item, verb, suffix, unit] = batch;
+  // A second rate may describe the same noun under a different, explicit
+  // qualifier. Never discard a competing rate for this item or an alias.
+  if (rows.length === 4) {
+    const other = lookup(
+      `(\\p{Script=Han}{2,6})的(\\p{Script=Han}{2,6})每${unit}要${verb}${duration}`,
+    );
+    if (
+      !other ||
+      !item.endsWith(other[2]) ||
+      item === other[2] ||
+      /[我你他她这那其同该别前后]|备用|原来|之前|刚才/u.test(other[1]) ||
+      [...other[1]].some((c) => item.includes(c))
+    )
+      return;
+  }
+  const first = find(`我?从?${time}开始给?第[一1]${unit}${item}${verb}${suffix}`);
+  const each = find(`(?:这批)?${item}每${unit}都?要${verb}${duration}才([好满完干熟透])`);
+  if (!first || !each) return;
+  const serial = `(?:依次|逐${unit}|用单(?:槽|台|孔|格|通道)${verb}${suffix}[器机])`;
+  const count = find(
+    `要${verb}的${item}(?:一共|总共)${numeral}${unit},我?${serial}` +
+      `${verb}${each[2]}一${unit}(?:立刻|马上|立即)换下一${unit}`,
+  );
+  const n = count && positiveInteger(count[1]),
+    start = clock(first[1], label);
+  if (n && n > 1 && start != null)
+    return clockShift(start, [lengthOf(each[1]) ?? 0], false, undefined, day.at(-1), n);
+}
+
+// Bind both phases by name. A second duration counts only when its start
+// is explicitly attached to the end of the first (or vice versa).
+function linkedTime(ask: string, rows: string[]) {
+  const find = matchRow(rows);
+  const pair =
+    /^((?:上|本|下)?周([一二三四五六日]))(深夜|夜里|晚上)?(?:那次|这次)?(\p{Script=Han}{2,10}?)[和与](\p{Script=Han}{2,8}?)(?:全部|都)?(?:跑完|做完|完成|结束)时?,?是?(?:周几)?几点(?:几分)?$/u.exec(
+      ask,
+    );
+  if (pair && rows.length === 3) {
+    const [, day, weekday, label, first, second] = pair;
+    if (first.includes(second) || second.includes(first)) return;
+    const begin = find('我?在?' + day + time + '(?:启动|开始)了?(?:这回|这次|那次)?' + first);
+    const stage = find(
+      day +
+        '(?:夜里|深夜|晚上)?(?:这次|那次)?(\\p{Script=Han}{2,10}?)(?:用时|用了|耗时)' +
+        duration,
+    );
+    const next = find(
+      `(?:这回|这次|那次)?${first}一(?:结束|完成)就(?:自动)?开始${second},?${second}(?:用时|用了|耗时)${duration}`,
+    );
+    if (!begin || !stage || !next || !first.endsWith(stage[1]) || second.includes(stage[1])) return;
+    if (first !== stage[1] && !/[这那]次/u.test(stage[0])) return;
+    const evening = label || /夜里|深夜|晚上/u.test(stage[0]);
+    const start = clock(begin[1], evening ? '晚上' : undefined);
+    const parts = [lengthOf(stage[2]) ?? 0, lengthOf(next[1]) ?? 0];
+    if (start != null) return clockShift(start, parts, false, undefined, weekday);
+  }
+  const prep = exact(
+    '((?:上|本|下)?周[一二三四五六日]|[昨今明]天)(' +
+      period.source +
+      ')?(?:那|这)?[节场次]?(\\p{Script=Han}{2,10}?),?我?(?:最迟|最晚)得?几点(?:几分)?开始准备才能(?:按计划)?进(\\p{Script=Han}{2,6})',
+  ).exec(ask);
+  if (!prep) return;
+  const [, day, label = '', event, venue] = prep;
+  const start = find(
+    day + label + '的?' + event + '(?:排在|定在|从)?' + time + '(开课|开场|开始|开演)',
+  );
+  if (!start) return;
+  const lead = find(
+    '我?(?:想|要|需要)?在?' + event + start[2] + '前' + duration + '进(?:线上)?' + venue,
+  );
+  if (!lead) return;
+  const ready = find(
+    `上?${event}前我?(?:要|得|需要)留${duration}(?:做)?准备,准备好就(?:直接|立刻)?进${venue}`,
+  );
+  // Only a clearly subsequent activity can be ignored.
+  if (
+    rows.length === 4 &&
+    !find(event + '结束后我?(?:一般)?花' + duration + '\\p{Script=Han}{2,10}')
+  )
+    return;
+  const end = clock(start[1], label || undefined);
+  if (ready && end != null)
+    return clockShift(end, [lengthOf(lead[1]) ?? 0, lengthOf(ready[1]) ?? 0], true);
+}
+
+function activeMinutes(ask: string, rows: string[]) {
+  const net = exact(
+    '([昨今明]天|周[一二三四五六日])(' +
+      period.source +
+      ')我?(?:在(\\p{Script=Han}{2,8})上)?给(\\p{Script=Han}{2,10}?)([打贴涂装写刷盖])(\\p{Script=Han}{1,5}),?(?:扣掉|扣除|不算)休息(?:时间)?(?:实际)?(?:干|做|用|花|工作)了?(?:多少|几)分钟',
+  ).exec(ask);
+  if (!net) return;
+  const [, day, label, tool, item, verb, part] = net;
+  const find = matchRow(rows);
+  const session = day + label,
+    task = '给' + item + verb + part;
+  const from = find(session + '我?从?' + time + '开始' + task);
+  const to = find(
+    '我?' + session + time + '给最后一[张本份件个幅台]' + item + verb + '完了?' + part,
+  );
+  const pause = find(session + task + '时,我?(?:中途|期间)只停过?[一1]次,休息了?' + duration);
+  if (!from || !to || !pause) return;
+  const start = clock(from[1], label),
+    end = clock(to[1], label),
+    rest = lengthOf(pause[1]);
+  if (start == null || end == null || !rest) return;
+  if (rows.length === 4) {
+    const other =
+      tool && find('我?' + day + time + '开始往' + tool + '里(?:导入?|拷贝|上传)' + item);
+    const at = other ? clock(other[1], label) : undefined;
+    if (at == null || at >= start) return;
+  }
+  return interval(start, end, false, rest);
+}
+
+// A net duration needs either two endpoints and one uninterrupted pause,
+// or a stated total and two separately identified deductions. Match the
+// activity in every record, independent of how the records were sorted.
+function netMinutes(q: string, rows: string[]) {
+  if (
+    !/(?:扣除|扣掉|除去|不算).+?(?:多少|几)分钟$/u.test(q) ||
+    /平均|每|还剩|比|大约|最多|至少|预计|分别/u.test(q) ||
+    rows.some((s) =>
+      /预计|计划|原定|每|分别|重复|合并|已扣|另扣|约[零一二两三四五六七八九十\d]/u.test(s),
+    )
+  )
+    return;
+  const topic = sharedClues(q, '').find(
+    (w) =>
+      !/时间|中间|期间|用了|计费|当月|这个|个月|开[始场]|实际|上午|下午|晚上/u.test(w) &&
+      rows.every((s) => s.includes(w)),
+  );
+  if (!topic) return;
+  const times = rows.map((s) => s.match(span) ?? []);
+  if (times.every((t) => t.length === 1) && /[两二2]次/u.test(q) && /券|抵扣|减免/u.test(q)) {
+    const total = rows.findIndex((s) => /一共|总共|合计|总计|总时长/u.test(s));
+    const cuts = rows.filter((_, i) => i !== total);
+    const month = q.match(/(?:这个?|本|上个?)月/u)?.[0];
+    if (
+      total < 0 ||
+      !month ||
+      !rows.every((s) => s.includes(month)) ||
+      /抵|减免|扣|已计费/u.test(rows[total]) ||
+      !cuts.every(
+        (s) =>
+          /(?:抵[扣掉]?|减免|扣除)了?/u.test(s) &&
+          !/总共|合计|共计|一共|累计|退|未用|最多|可抵|能抵/u.test(s),
+      ) ||
+      cuts.filter((s) => /另一次|第二次/u.test(s)).length !== 1 ||
+      cuts.filter((s) => /有一次|第一次/u.test(s)).length !== 1
+    )
+      return;
+    const [whole, ...deductions] = [times[total], ...times.filter((_, i) => i !== total)].map(
+      (t) => lengthOf(t[0]) ?? 0,
+    );
+    const net = whole - deductions[0] - deductions[1];
+    if (net >= 0 && !deductions.includes(0))
+      return whole + ' − ' + deductions.sort((a, b) => b - a).join(' − ') + ' = ' + net + '分钟';
+    return;
+  }
+  const start = rows.find((s) => /开始/u.test(s)),
+    stop = rows.find((s) => /一直.{0,12}到|结束|完毕/u.test(s));
+  const pause = rows.findIndex((s) => /只(?:停|歇|休息)了?[一1]次/u.test(s));
+  if (
+    !start ||
+    !stop ||
+    pause < 0 ||
+    new Set([start, stop, rows[pause]]).size !== 3 ||
+    !times.every((t, i) => t.length === (i === pause ? 1 : 0)) ||
+    !sharedClues(q.split(/扣除|扣掉|除去|不算/u)[1].split(/[，,的]/u)[0], '').some(
+      (w) => w !== topic && rows[pause].includes(w),
+    )
+  )
+    return;
+  const day = q.match(eventDay)?.[0],
+    label = q.match(period)?.[0];
+  if (
+    !day ||
+    !label ||
+    !rows.every((s) => s.includes(day)) ||
+    !start.includes(label) ||
+    !stop.includes(label)
+  )
+    return;
+  const a = clock(start, label),
+    b = clock(stop, label),
+    rest = lengthOf(times[pause][0]);
+  if (a != null && b != null && rest && a < b) return interval(a, b, false, rest);
+}
+
+function sessionTime(q: string, quotes: string[]) {
+  if (quotes.some((s) => ambiguous.test(s.replace(/千米/gu, '公里')))) return;
+  const all = [q, ...quotes].map((s) => normalizeWeekdays(s).replace(/[。?]$/u, ''));
+  if (/开始准备|[和与].{2,12}(?:跑完|做完|完成|结束)/u.test(q)) {
+    const linked = linkedTime(all[0], all.slice(1));
+    if (linked) return linked;
+  }
+  if (/给.+(?:扣掉|扣除|不算)休息/u.test(q)) {
+    const net = activeMinutes(all[0], all.slice(1));
+    if (net) return net;
+  }
+  if (/轮到我|最后一/u.test(q)) {
+    const repeated = repeatedTime(all[0], all.slice(1));
+    if (repeated) return repeated;
+  }
+  if (quotes.length !== 3) return;
+  const netResult = netMinutes(all[0], all.slice(1));
+  if (netResult) return netResult;
+  const journey = itinerary(all[0], all.slice(1));
+  if (journey) return journey;
+  const pace = /^(?:扣除|扣掉|不算)休息,?/u;
+  const netPace = pace.test(all[0]) && all[0].includes('平均每');
+  if (netPace) all[0] = all[0].replace(pace, '');
+  const day = all[0].match(eventDay)?.[0];
+  if (!day || !all.every((s) => s.startsWith(day) && s.match(eventDay)?.length === 1)) return;
+  const [ask, ...rows] = all.map((s) => s.slice(day.length));
+  const find = matchRow(rows);
+  if (netPace) {
+    const request =
+      /^(\p{Script=Han}{2,8}?)我?平均每(千米|公里|圈|趟)(?:走|跑|用|花|骑)了?(?:多少|几)分钟$/u.exec(
+        ask,
+      );
+    if (!request) return;
+    const [, activity, unit] = request;
+    const elapsed = find(
+      activity +
+        '(?:从出发到(?:走完|跑完|骑完)全程)?,?连休息在内(?:一共|总共)?(?:用|花)了' +
+        duration,
+    );
+    const distance = find('我?' + activity + '全程(?:走|跑|骑)了' + numeral + unit);
+    const pause = find(
+      activity + '我?(?:中途|期间|中间)只?(?:歇|休息)了?' + numeral + '次,每次' + duration,
+    );
+    if (!elapsed || !distance || !pause) return;
+    const minutes = lengthOf(elapsed[1]),
+      breaks = positiveInteger(pause[1]),
+      each = lengthOf(pause[2]),
+      count = positiveInteger(distance[1]);
+    if (!minutes || !breaks || !each || !count) return;
+    const active = minutes - breaks * each;
+    if (active > 0 && !(active % count))
+      return `(${minutes} − ${breaks} × ${each}) ÷ ${count} = ${active / count}分钟/${unit}`;
+    return;
+  }
+  // A named remainder requires a closed interval and a statement that all
+  // of the other time was spent on the requested component.
+  const remainder = find(
+    '([这那]?[场次节段]?\\p{Script=Han}{2,10}?)(?:开头|中间|期间)(?:放|用|花|播)了' +
+      duration +
+      '\\p{Script=Han}{1,6},(?:其余|剩余)时间(?:全|都)是(\\p{Script=Han}{2,8})',
+  );
+  if (remainder) {
+    const [, topic, part, target] = remainder;
+    const name = topic.replace(/^[这那][场次节段]/u, '');
+    const request = exact(
+      `我?(?:在${name}(?:院|厅|馆|场)?(?:看|听|参加)的|(?:${topic}|${name})的?)${target}有?(?:多少|几)分钟`,
+    );
+    if (!request.test(ask) || /另|其他|不同|[不没未]|除去/u.test(ask + topic)) return;
+    const from = find(
+      '(?:我(?:看|听|参加)的)?' + topic + '从' + time + '开始(\\p{Script=Han}{0,6})',
+    );
+    if (!from) return;
+    const to = find(topic + '到' + time + from[2] + '结束');
+    const start = clock(from[1]),
+      end = to && clock(to[1]),
+      excluded = lengthOf(part);
+    if (start != null && end != null && excluded) return interval(start, end, false, excluded);
+    return;
+  }
+  const net =
+    /^我?(\p{Script=Han}{2,12}?),?(?:扣掉|扣除|不算)休息(?:时间)?后?(?:一共|总共|共|实际)?(\p{Script=Han}{1,6}?)了?(?:多少|几)分钟$/u.exec(
+      ask,
+    );
+  if (net && net[1].startsWith(net[2])) {
+    const topic = net[1];
+    const from = find(`我?${time}开始${topic}`);
+    const to = find(`我?${time}结束了?${topic}`);
+    const pause = find(
+      `${topic}(?:期间|中间)我?只?(?:歇|休息)了?${numeral}次,每次(${span.source})`,
+    );
+    if (!from || !to || !pause) return;
+    const start = clock(from[1]),
+      end = clock(to[1]);
+    const excluded = positiveInteger(pause[1]) * (lengthOf(pause[2]) ?? 0);
+    if (excluded && start != null && end != null) return interval(start, end, false, excluded);
+  }
+  const course =
+    /^((?:凌晨|早上|上午|中午|下午|傍晚|晚上)?的?)(\p{Script=Han}{2,12}?)(?:全部|都)?(?:上完|下课|结束)是?几点(?:几分)?$/u.exec(
+      ask,
+    );
+  if (!course) return;
+  const [, prefix, topic] = course;
+  const title = prefix + topic;
+  const from = find(`${title}从?${time}(?:开始|开课)`);
+  const slots = find(`${title}(?:分|共|一共)有?${numeral}节,每节(${span.source})`);
+  if (!from || !slots) return;
+  const count = positiveInteger(slots[1]);
+  if (count < 2) return;
+  // For three or more sessions a single reported break does not imply
+  // that every gap has that duration.
+  const pair = count === 2 ? `(?:[两二2]节${topic}之间|${topic}每两节之间)` : `${topic}每两节之间`;
+  const gap = find(`${pair}休息(${span.source})`);
+  const start = clock(from[1], prefix.match(period)?.[0]);
+  if (!gap || start == null) return;
+  return clockShift(
+    start,
+    [count * (lengthOf(slots[2]) ?? 0), (count - 1) * (lengthOf(gap[1]) ?? 0)],
+    false,
+  );
+}
+
+// Count sheets per complete copy. Odd pages need explicit separate starts;
+// covers are extra sheets only when they were excluded from the page count.
+function printRun(q: string, lines: string[]) {
+  if (lines.some((s) => ambiguous.test(s))) return;
+  const [ask, ...rows] = [q, ...lines].map((s) => s.normalize('NFKC').replace(/[。?]$/u, ''));
+  const request =
+    /^(?:照我设好的打印方式,)?把?(?:这次|本次)?(\p{Script=Han}{2,8})的(\p{Script=Han}{2,6}?)(?:打齐|全部印好)?,?(连封面在内)?(?:总共|一共)?要?用?(?:多少|几)张纸$/u.exec(
+      ask,
+    );
+  if (!request) return;
+  const [, event, item, cover] = request;
+  const find = matchRow(rows);
+  const topic = '(?:这次|本次)?' + event + '的?' + item;
+  let pages, copies;
+  if (cover) {
+    if (rows.length !== 3 || !find(topic + '每份除了正文,还要单独加[一1]张纸做封面')) return;
+    pages = find(topic + '正文每份' + numeral + '页,每面印[一1]页,双面打印,每份都?另起[一1]张纸');
+    copies = find('我?(?:这次|本次)?要给' + event + '班?印' + numeral + '份' + item);
+  } else {
+    if (rows.length === 4) {
+      const other = find(event + '的(\\p{Script=Han}{2,6})每份只?排了' + numeral + '页');
+      if (
+        !other ||
+        [...other[1]].some((c) => item.includes(c)) ||
+        /这|那|其|另|正文|封面/u.test(other[1])
+      )
+        return;
+    }
+    if (!find('(?:我给)?' + topic + '(?:设的是|采用)?双面打印,每张纸(?:刚好)?印[两二2]页')) return;
+    pages = find(topic + '(?:我?(?:最后)?排成了?)?每份' + numeral + '页');
+    copies = find(
+      `(?:参加)?(?:这次|本次)?${event}的?(?:有|一共)${numeral}个?人,每人都?要[一1]份纸质${item}`,
+    );
+  }
+  const n = pages && positiveInteger(pages[1]),
+    count = copies && positiveInteger(copies[1]);
+  if (!n || !count || (!cover && n % 2)) return;
+  const per = Math.ceil(n / 2) + (cover ? 1 : 0);
+  const layout = cover ? '双面另加封面' : '双面';
+  return `每份${n}页${layout}，${per} × ${count} = ${per * count}张`;
+}
+
+export function groupCheck(q: string, lines: string[]) {
+  const kind = reasoningTask(q);
+  if (!kind || kind === 'identity' || !coherentGroup(q, lines)) return;
+  if (lines.some((s) => s.includes('比'))) {
+    const offsets =
+      kind === 'time'
+        ? clockOffsets(q, lines, stamp)
+        : kind === 'quantity' && countOffsets(q, lines);
+    if (offsets) return offsets;
+  }
+  if (kind === 'quantity' && /[KMGT]i?B/u.test(q)) return freeSpace(q, lines);
+  if (kind === 'quantity' && /张纸/u.test(q)) {
+    const sheets = printRun(q, lines);
+    if (sheets) return sheets;
+  }
+  if (kind === 'duration') return sessionTime(q, lines);
+  if (kind === 'time') {
+    const result = sessionTime(q, lines);
+    if (result) return result;
+  }
+  const terms = sharedClues(q, '');
+  if (!lines.every((s) => terms.some((w) => s.includes(w)))) return;
+  if (kind === 'time' && lines.length === 3) return departure(q, lines);
+  if (kind === 'quantity') return rateChain(q, lines, terms);
+}
+
+// Recheck the full item or journey, including other uses of the same anchor.
+export function exactCalculation(q: string, lines: string[]) {
+  if (lines.length === 2) return recordedIssue(q, lines);
+  if (lines.length !== 3) return;
+  const venue = tripRequest.exec(q)?.[1];
+  const route = routeRequest.exec(normalizeWeekdays(q).replace(/\?$/u, ''))?.[3];
+  const anchor = route ?? (venue && lines.some((s) => beforeStart.test(s)) ? venue : undefined);
+  if (anchor) {
+    const equation = groupCheck(q, lines);
+    if (equation) return { anchor, equation };
+  }
 }
 
 export function crossReading(q: string, quotes: string[]) {
@@ -415,8 +969,13 @@ export function crossReading(q: string, quotes: string[]) {
       : kind === 'time'
         ? '求开始时刻可从结束时刻倒推，求结束时刻要算完连续的各阶段。'
         : quantityStep(q, quotes);
+  if (check)
+    return (
+      '若两条指同一事项，可核算：' +
+      check +
+      '。核对原话后直接回答结果，避免把中间值当答案。条件不符时不要套用。'
+    );
   return (
-    (check ? '若两条指同一事项，可核算：' + check + '。' : step) +
-    '只合并同一事件。条件不足或仅有范围时不要猜，答不知道。默认一两句，避免把中间值当答案。'
+    step + '只合并同一事件。条件不足或仅有范围时不要猜，答不知道。默认一两句，避免把中间值当答案。'
   );
 }

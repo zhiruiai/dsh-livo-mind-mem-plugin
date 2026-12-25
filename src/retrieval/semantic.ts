@@ -2,9 +2,11 @@ import type { MemoryEngine } from '../memory/engine.js';
 import type { RankedKey, SemanticConfig } from './types.js';
 import { createHash } from 'node:crypto';
 import { stateOrigin } from '../memory/engine.js';
+import { vectorViews } from '../memory/observation-vectors.js';
 import { personalRecord, recordIndex } from '../language/personal-record.js';
 
 interface EmbeddingInput {
+  id?: string;
   dialogue?: boolean;
   key: string;
   value: string;
@@ -186,6 +188,7 @@ export async function rankStates({
                     .filter(Boolean)
                     .join('\n');
       const doc = (value: string, excerpt = false) => ({
+        id: observations && !excerpt ? state.id : undefined,
         key: state.key,
         excerpt,
         content: value,
@@ -201,17 +204,25 @@ export async function rankStates({
       return [doc(content), doc(quote, true)];
     });
     const cache = cacheFor(origin.engine, origin.revision, docs);
+    const index =
+      observations && config.persistObservations === true
+        ? vectorViews.get(origin)?.(docs.filter((doc) => !cache.has(doc.fingerprint)))
+        : undefined;
     const missing = new Map<string, string>();
     for (const doc of docs)
-      if (!cache.has(doc.fingerprint)) missing.set(doc.fingerprint, doc.content);
+      if (!cache.has(doc.fingerprint) && !index?.hits.has(doc.fingerprint))
+        missing.set(doc.fingerprint, doc.content);
     const deadline = AbortSignal.timeout(bounded(config.timeoutMs, 6000, 30000));
     const active = signal ? AbortSignal.any([signal, deadline]) : deadline;
     const fresh = new Map<string, Float32Array>();
     const fetches: [string | null, string][] = [[null, text.slice(0, 2000)], ...missing];
     let query: Float32Array | undefined;
-    for (let start = 0; start < fetches.length; start += 64) {
+    for (let start = 0; start < fetches.length; ) {
       if (!current()) return null;
-      const chunk = fetches.slice(start, start + 64);
+      // Dynamic quantization can shift a query across the evidence floor
+      // when its batch neighbours disappear on a cache hit. Give the query
+      // the same batch shape on first use and after reopening the index.
+      const chunk = fetches.slice(start, index && start === 0 ? 1 : start + 64);
       const vectors = await embed(
         url,
         config.model,
@@ -220,15 +231,28 @@ export async function rankStates({
         active,
       );
       if (!vectors || !current()) return null;
+      start += chunk.length;
       for (const [i, [key]] of chunk.entries()) {
         if (key === null) query = vectors[i];
         else fresh.set(key, vectors[i]);
       }
+      // An encoder can change dimensions without changing its model name.
+      if (start === chunk.length && index?.hits.size && query)
+        for (const { fingerprint, content } of docs) {
+          const hit = index.hits.get(fingerprint);
+          if (hit && hit.length !== query.length) {
+            index.hits.delete(fingerprint);
+            fetches.push([fingerprint, content]);
+          }
+        }
     }
     if (!query) return null;
     const ranked = new Map<string, number>();
     for (const doc of docs) {
-      const vector = fresh.get(doc.fingerprint) ?? cache.get(doc.fingerprint);
+      const vector =
+        fresh.get(doc.fingerprint) ??
+        cache.get(doc.fingerprint) ??
+        index?.hits.get(doc.fingerprint);
       if (vector?.length !== query.length) {
         // A provider may redeploy another encoder under the same model name.
         cache.clear();
@@ -242,6 +266,8 @@ export async function rankStates({
       const prior = ranked.get(doc.key) ?? -Infinity;
       ranked.set(doc.key, Math.max(prior, doc.excerpt ? (prior + score) / 2 : score));
     }
+    index?.stage(fresh);
+    if (index) for (const [key, vector] of index.hits) cache.set(key, vector);
     for (const [key, vector] of fresh) cache.set(key, vector);
     while (cache.size > cacheLimit) cache.delete(cache.keys().next().value!);
     return [...ranked].map(([key, score]) => ({ key, score })).sort((a, b) => b.score - a.score);

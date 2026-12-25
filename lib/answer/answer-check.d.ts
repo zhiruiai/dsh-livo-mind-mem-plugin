@@ -30,6 +30,6 @@ export declare function installAnswerCheck(ctx: Context, engine: Pick<MemoryEngi
     }, human: Pick<UserMessage, "id" | "content">, injection: Pick<UserMessage, "id"> & Partial<Pick<UserMessage, "content">>, data: AnswerContext, stillVisible?: () => boolean, clearedScope?: (user: UserMessage) => boolean, allowExtract?: boolean): void;
     afterWrite(session: {
         id: string;
-    }, id: string, before: string, external: number): void;
+    }, id: string, before: string, external: number): boolean | undefined;
 };
 export {};

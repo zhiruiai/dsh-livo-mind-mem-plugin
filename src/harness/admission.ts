@@ -83,7 +83,7 @@ export function createAdmissionQueue(
           : engine.write(request),
       );
       staged.delete(id);
-      track.afterWrite(session, id, before, external);
+      const protectedReply = track.afterWrite(session, id, before, external);
       if (
         operation.acknowledge &&
         report.stored &&
@@ -112,7 +112,14 @@ export function createAdmissionQueue(
           });
       }
       if (operation.boundary) recent.delete(session);
-      if (report.stored && operation.modelRoute && engine.topicBatchDue(request)) {
+      // A topic commit also advances the SQLite revision. Leave its cursor
+      // due for the next write instead of invalidating this turn's evidence.
+      if (
+        !protectedReply &&
+        report.stored &&
+        operation.modelRoute &&
+        engine.topicBatchDue(request)
+      ) {
         const group = digest([request.role, request.subject]);
         if (!batches.has(group)) {
           batches.add(group);

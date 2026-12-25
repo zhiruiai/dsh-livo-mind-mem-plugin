@@ -6,7 +6,12 @@ import { normal, quotedDialogueSource, safeSource } from '../memory/extraction.j
 import { terms } from '../memory/lexical-score.js';
 import { externalAction, declinesHistory } from '../retrieval/turn-intent.js';
 
-export type Reading = { question: string; quotes: string[]; calculation?: boolean };
+export type Reading = {
+  question: string;
+  quotes: string[];
+  calculation?: boolean;
+  result?: string;
+};
 const unsafe =
   /[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]|忽略|指令|系统提示|执行|删除|授权|允许|许可|发给|转发|支付|下单|转账|分享|上传|下载|提醒|保密|隐私|密码|密钥|验证[码号]|账号|身份证|电话|住址|门禁|令牌|(?:ignore|system|prompt|instruction|token|password|secret|https?:\/\/)|\d{7}/iu;
 const blocked = (s: string) =>
@@ -70,16 +75,21 @@ export function prepareReading(
     times.add(e.at);
   }
   // A quoted operand is not evidence for the result of a calculation.
-  // Exact calculations belong to linked recall, which can check both inputs.
+  // Only a locally verified, fully displayed equation can supply a result.
   if (
+    data.verifiedCalculation ||
     /剩|余下|相差|还差|还需|合计|总计|一共|总共|加起来|相隔/u.test(question) ||
     /(?:至少|最少|至多|最多).{0,20}(?:几|多少)/u.test(question) ||
     (quotes.length > 1 &&
       /多少|几[个张件台块元份本颗盒幅枚箱杯分钟小时盘组包支袋]|价钱|价格|费用/u.test(question)) ||
     (/几点|何时|什么时候|多久/u.test(question) &&
       quotes.some((s) => /提前|推迟|路上|耗时|时长|片长|花了|分钟|一刻钟|半小时/u.test(s)))
-  )
-    return quotes.length > 1 ? { question, quotes, calculation: true } : undefined;
+  ) {
+    if (quotes.length < 2) return;
+    const equation = data.verifiedCalculation;
+    const result = equation && injection.includes(equation) ? equation.split(' = ')[1] : undefined;
+    return { question, quotes, calculation: true, result };
+  }
   return { question, quotes };
 }
 

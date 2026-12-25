@@ -65,6 +65,112 @@ function host(t, { bundles = ['@deepseek-ai/dsh-headless'], reasoner = false, ll
 const human = text => ({id:randomUUID(), role:'user', source:{kind:'user'}, content:[{type:'text',text}]});
 const session = (id, cwd = process.cwd()) => ({id,header:{id,cwd}});
 
+test('a private calculation can recover a bare abstention only with its intact, current premises', async t => {
+  const llm = {stream: () => []};
+  const run = host(t, {mind:true, llm, captureEpisodes:'conversation', extractiveRecall:false});
+  const say = text => run(session(randomUUID()), [human(text)]);
+  await say('云桥剧院晚上七点半开演。');
+  await say('云桥剧院要求在开演前二十分钟到场。');
+  await say('从家到云桥剧院要四十五分钟。');
+  const ask = async () => {
+    const current = session(randomUUID());
+    const {messages} = await run.step(current,[human('去云桥剧院，我最晚几点从家出发？')]);
+    const memory = messages.find(m=>m.source?.kind===name);
+    assert.match(memory.content[0].text,/19:30 − 20分钟 − 45分钟 = 18:25/u);
+    const answer = (text='不知道。', extra={}) => run.reply(current,messages,{provider:'test',model:'route',...extra},[
+      {type:'block-start',index:0,blockType:'text'},
+      {type:'text-delta',index:0,text},
+      {type:'block-end',index:0,block:{type:'text',text}},
+      {type:'finish',reason:{kind:'stop'}},
+    ]);
+    return {memory,answer};
+  };
+  assert.equal(await (await ask()).answer(), '18:25');
+  assert.equal(await (await ask()).answer('无法确认今天是否开演。'), '无法确认今天是否开演。');
+  assert.equal(await (await ask()).answer('不知道。',{system:'仅返回 JSON。'}), '不知道。');
+  const changed = await ask();
+  changed.memory.content[0].text = '缺少必要记录。';
+  assert.equal(await changed.answer(), '不知道。');
+  const pending = await ask();
+  await say('云桥剧院取消了本场演出。');
+  assert.equal(await pending.answer(), '不知道。');
+});
+
+test('a question crossing a topic batch boundary keeps the proof live until a real edit', async t => {
+  let batches=0;
+  const llm={async *stream(request){
+    if (request.system?.includes('离线整理')) batches++;
+    yield {type:'block-end',index:0,block:{type:'text',text:'{"topics":[]}'}};
+    yield {type:'finish',reason:{kind:'stop'}};
+  }};
+  const run=host(t,{mind:true,llm,captureEpisodes:'conversation',extractiveRecall:false});
+  const say=text=>run(session(randomUUID()),[human(text)]);
+  for(let i=1;i<=6;i++) await say('今天我写了第'+i+'页日记。');
+  await say('周日去徒步，我到山顶后休息45分钟就开始返程。');
+  await say('这次徒步从东门走到山顶要35分钟。');
+  await say('周日我23点10分从东门出发去徒步。');
+  const current=session(randomUUID());
+  const {messages}=await run.step(current,[human('周日去徒步，我开始返程时是星期几几点？')]);
+  await new Promise(resolve=>setImmediate(resolve));
+  const text='不知道。';
+  const answer=await run.reply(current,messages,{provider:'test',model:'route'},[
+    {type:'block-start',index:0,blockType:'text'},
+    {type:'text-delta',index:0,text},
+    {type:'block-end',index:0,block:{type:'text',text}},
+    {type:'finish',reason:{kind:'stop'}},
+  ]);
+  assert.equal(answer,'周一00:30');
+  assert.equal(batches,0);
+  await say('我现在把日记留给晚自习写。');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(batches,1);
+});
+
+test('a private itinerary can answer a bare miss only while every leg is current', async t => {
+  const run = host(t,{mind:true,llm:{stream:()=>[]},captureEpisodes:'conversation',extractiveRecall:false});
+  const say = text => run(session(randomUUID()),[human(text)]);
+  await say('周日去徒步，我到山顶后休息45分钟就开始返程。');
+  await say('这次徒步从东门走到山顶要35分钟。');
+  await say('周日我23点10分从东门出发去徒步。');
+  const ask = async () => {
+    const s=session(randomUUID());
+    const {messages}=await run.step(s,[human('周日去徒步，我开始返程时是星期几几点？')]);
+    const text='不知道。';
+    return () => run.reply(s,messages,{provider:'test',model:'route'},[
+      {type:'block-start',index:0,blockType:'text'},
+      {type:'text-delta',index:0,text},
+      {type:'block-end',index:0,block:{type:'text',text}},
+      {type:'finish',reason:{kind:'stop'}},
+    ]);
+  };
+  assert.equal(await (await ask())(),'周一00:30');
+  const pending=await ask();
+  await say('后面多停留了十分钟。');
+  assert.equal(await pending(),'不知道。');
+});
+
+test('a per-person issue recovers only the requested stock, with no intermediate changes', async t => {
+  const outputs = [];
+  for (const change of [null,'后来我又送出去了一些。','彩笔的数量我记错了。']) {
+    const run = host(t, {mind:true, llm:{stream:()=>[]}, captureEpisodes:'conversation'});
+    const say = text => run(session(randomUUID()), [human(text)]);
+    await say('我住在苏州。');
+    await say('我原来有48支彩笔。');
+    if (change) await say(change);
+    await say('我给五名学生每人发了三支彩笔。');
+    const current = session(randomUUID());
+    const {messages} = await run.step(current,[human('我的彩笔还剩多少支？')]);
+    const text='我不知道。';
+    outputs.push(await run.reply(current,messages,{provider:'test',model:'route'},[
+      {type:'block-start',index:0,blockType:'text'},
+      {type:'text-delta',index:0,text},
+      {type:'block-end',index:0,block:{type:'text',text}},
+      {type:'finish',reason:{kind:'stop'}},
+    ]));
+  }
+  assert.deepEqual(outputs, ['33支','我不知道。','我不知道。']);
+});
+
 test('an ordinary question can recheck an intact personal quote without being an eligible write', async t => {
   const reply = text => [
     {type:'block-start', index:0, blockType:'text'},

@@ -1,6 +1,11 @@
 import { premiseGuard } from '../language/boundaries.js';
 import { eventDay, normalizeWeekdays } from '../language/event-day.js';
-import { exact, numeral as n, positiveInteger as integer } from '../language/exact-number.js';
+import {
+  exact,
+  matchRow,
+  numeral as n,
+  positiveInteger as integer,
+} from '../language/exact-number.js';
 import { balanceCheck } from './balance-check.js';
 
 const blocked = premiseGuard(
@@ -92,6 +97,33 @@ function paidCount(q: string, order: string, rule: string) {
 }
 
 const people = '(?:人|[个名位](?:学员|学生|成员|人))';
+const supplies = exact(`我(?:原来|原先)(?:有|准备了|买了|领了)${n}${unit}${name}`);
+function issuedStock(q: string, stock: string, issue: string) {
+  const opening = supplies.exec(stock);
+  if (!opening) return;
+  const [, amount, u, item] = opening;
+  if (!label(item) || /[半几和与另]/u.test(item)) return;
+  const ask = `(?:现在)?还剩下?(?:多少|几)${u}`;
+  if (!exact(`(?:我的)?${item}${ask}`).test(q) && !exact(`我${ask}${item}`).test(q)) return;
+  const recipients = `我给${n}${people}`;
+  const record =
+    exact(`${recipients},?每人(?:发|分|给)了${n}${u}${item}`).exec(issue) ??
+    exact(`${recipients}(?:发|分)了${item},每人${n}${u}`).exec(issue);
+  if (!record) return;
+  const [total, count, each] = [amount, record[1], record[2]].map(integer);
+  if (!count || !each || total < count * each) return;
+  return { anchor: item, equation: `${total} − ${count} × ${each} = ${total - count * each}${u}` };
+}
+
+// A conditional hint may be read in either order. For a final result the
+// opening balance must precede the issue, without dropping date qualifiers.
+export function recordedIssue(q: string, lines: string[]) {
+  if (lines.length !== 2 || !q.includes('剩')) return;
+  const question = q.normalize('NFKC').replace(/\?$/u, '');
+  const [stock, issue] = lines.map((s) => s.normalize('NFKC').replace(/[。.]$/u, ''));
+  if (![question, stock, issue].some(blocked)) return issuedStock(question, stock, issue);
+}
+
 const classes = exact(`${name}${total}(?:来了|实到|有)${n}${people}`);
 const groups = exact(
   `${name}??${total}有?${n}个?${name}??小?组,每组(?:实到|来了|有)${n}${people}` +
@@ -185,8 +217,229 @@ function metered(q: string, usage: string, rate: string) {
   return `${count} × (${base} + ${over} × ${extra}) = ${count * (base + over * extra)}元`;
 }
 
+// Track units before multiplying. A case count and a per-bottle price
+// cannot interact until a third source supplies bottles per case.
+const dimension =
+  '(毫升|千克|公斤|厘米|[盏盒包袋箱瓶份杯盘个本张件支枝块片枚只颗粒条页卷根米克升元套组人桶双盆朵辆桌])';
+const scalar = '([零一二两三四五六七八九十百千\\d.]{1,8}?)';
+const amount = new RegExp(scalar + dimension, 'gu');
+const physical = scalar + '(千克|公斤|克|升|毫升)';
+const scales = new Map<string, [string, number]>([
+  ['米', ['厘米', 100]],
+  ['千克', ['克', 1000]],
+  ['公斤', ['克', 1000]],
+  ['升', ['毫升', 1000]],
+]);
+const unitScale = (u: string) => scales.get(u) ?? ([u, 1] as const);
+
+// Parse in whole base units. An over-precise value is not a rounded estimate.
+function scaled(token: string, u: string, expected: string) {
+  const [unit, scale] = unitScale(u);
+  if (unit !== expected) return 0;
+  const decimal = /^(0|[1-9]\d{0,3})\.(\d{1,3})$/u.exec(token);
+  if (!decimal) return integer(token) * scale;
+  const places = String(scale).length - 1;
+  if (decimal[2].length > places) return 0;
+  return Number(decimal[1] + decimal[2].padEnd(places, '0'));
+}
+const perUnit = new RegExp('每' + dimension, 'gu');
+const unitPrice = new RegExp(
+  '每' + dimension + '(?:售价|单价|价格|卖|是|为)?' + n + '元[。.]?$',
+  'u',
+);
+function operand(text: string) {
+  const row = normalizeWeekdays(text)
+    .replace(eventDay, '')
+    .replace(/一共/gu, '')
+    .replace(/个人/gu, '人');
+  if (
+    blocked(row) ||
+    /[不没未无负半折赠第或%％～~+\-]|另计|另有|以前|上回|上次|别处|另外|其他|大致|分之|往年|去年|上月|各自|多买|大于|小于|不足|起步|以上|以下|以内|超过|多[元钱]|[元克张]多/u.test(
+      row,
+    )
+  )
+    return;
+  const values = [...row.matchAll(amount)];
+  const rates = [...row.matchAll(perUnit)];
+  if (
+    values.length !== 1 ||
+    rates.length > 1 ||
+    /[零一二两三四五六七八九十百千万\d]/u.test(row.replace(amount, ''))
+  )
+    return;
+  const [, value, unit] = values[0];
+  const tail = row.slice(values[0].index + values[0][0].length).replace(/[。.]$/u, '');
+  if (
+    tail.startsWith('多') ||
+    (rates.length && rates[0].index > values[0].index) ||
+    (!rates.length && row.includes('每'))
+  )
+    return;
+  return { value, unit, per: rates[0]?.[1], text, tail };
+}
+
+// Drop only the final partial container, after subtracting the exact withdrawal.
+function fullContainers(q: string, quotes: string[]) {
+  const request = /^(.+?)[，,]?剩下的?最多能装满(?:几|多少)([瓶袋盒罐杯桶])[?？]?$/u.exec(q);
+  if (!request || quotes.length !== 3) return;
+  const [, subject, box] = request;
+  const rows = quotes.map((s) => s.normalize('NFKC').replace(/[。.]$/u, ''));
+  if (rows.some(blocked)) return;
+  const find = matchRow(rows);
+  const per = find(`(?:我的)?${name}${box}每${box}装满(?:正好)?(?:是|用|需)${physical}`);
+  if (!per) return;
+  const [, item, capacity, unit] = per;
+  const [u] = unitScale(unit);
+  const size = scaled(capacity, unit, u);
+  if (!size || !label(item) || !q.includes(item)) return;
+  const base = find(`(这次|本次)?我(?:一共|总共)?(买|摘|收|准备|带|做)了${physical}${item}`);
+  if (!base) return;
+  const source = (base[1] ?? '') + base[2] + '的' + item;
+  const total = scaled(base[3], base[4], u);
+  const used = find(`我(喝掉|用掉|送出|卖掉|取走)了${physical}${item}`);
+  const gift = find(`我把${source}分了${physical}送给${name}`);
+  const match = (change: string) => exact(`我?${source}${change}`).test(subject);
+  const out =
+    used && match(`${used[1]}(?:一部分)?后`)
+      ? scaled(used[2], used[3], u)
+      : gift && match(`(?:除去|扣掉)送给${gift[3]}的(?:那)?部分`)
+        ? scaled(gift[1], gift[2], u)
+        : 0;
+  if (!out || out > total) return;
+  const left = total - out;
+  return `${total} − ${out} = ${left}${u}，每${box}${size}${u}，可装满${Math.floor(left / size)}${box}，余${left % size}${u}`;
+}
+
+// A deposit is deductible only if the payment explicitly included it and
+// the refund has settled. Decline a share that would require rounding.
+function sharedCost(q: string, quotes: string[]) {
+  const request =
+    /^((?:这次|本次)\p{Script=Han}{2,10})[，,]?(?:退还押金|押金退回)后(?:我们)?(?:平摊|均摊)(?:下来)?每人(?:花了|实付|支付)?(?:多少元|多少钱)[?？]?$/u.exec(
+      q,
+    );
+  if (!request || quotes.length !== 3 || !label(request[1])) return;
+  const event = request[1];
+  const find = matchRow(quotes.map((s) => s.normalize('NFKC').replace(/[。.]$/u, '')));
+  const paid = find(event + '我们(?:连同|算上|含)押金' + total + '(?:付|支付|交)了' + n + '元');
+  const refund = find(event + '的押金(?:是|为)' + n + '元,已(?:经)?全额(?:退回|退还)');
+  const split = find(event + '的费用由(?:包括我在内的|我们)' + n + '个?人(?:平摊|均摊)');
+  if (!paid || !refund || !split) return;
+  const cost = integer(paid[1]),
+    back = integer(refund[1]),
+    people = integer(split[1]);
+  const cents = (cost - back) * 100;
+  if (!back || cents < 0 || people < 2 || cents % people) return;
+  return '(' + cost + ' − ' + back + ') ÷ ' + people + ' = ' + cents / people / 100 + '元';
+}
+
+export function rateChain(q: string, quotes: string[], terms: string[]) {
+  if (q.includes('押金')) return sharedCost(q, quotes);
+  if (q.includes('最多能装满')) return fullContainers(q, quotes);
+  const ask = new RegExp('(?:多少|几)' + dimension + '|多少钱', 'u').exec(q);
+  if (!ask || /每|分别|折|至少|最多|比较|假如|如果|上次|平均|不含|不算|除去|去掉/u.test(q)) return;
+  const target = ask[1] ?? '元';
+  // A separate purchase in another unit can stay in view. Never discard
+  // an extra adjustment, a competing rate or a fourth movement of stock.
+  if (quotes.length === 4) {
+    const separate = quotes.filter(
+      (s) =>
+        /另外|另订|另买/u.test(s) &&
+        !blocked(s) &&
+        !/每|费|元|钱|折|扣|减|补|剩|损|用掉|运|赠/u.test(s),
+    );
+    if (separate.length !== 1) return;
+    const units = [...separate[0].matchAll(amount)];
+    quotes = quotes.filter((s) => s !== separate[0]);
+    if (
+      units.length !== 1 ||
+      quotes.some((s) => s.includes(units[0][2])) ||
+      !terms.some((w) => !separate[0].includes(w) && quotes.every((s) => s.includes(w)))
+    )
+      return;
+  }
+  const rows = quotes.map(operand).filter((r) => !!r);
+  if (rows.length !== 3) return;
+  const starts = rows.filter((a) => !a.per && rows.some((b) => b.per === a.unit));
+  if (starts.length !== 1) return;
+  const [start] = starts;
+  if (
+    /售出|卖|送出|发出|用[掉去]|已用|消耗|剩|缺|损|扔|丢|作废|过期|淘汰|折算|拒收/u.test(start.text)
+  )
+    return;
+  const rates = rows.filter((r) => r.per === start.unit);
+  if (rates.length !== 1) return;
+  const [rate] = rates;
+  if (/另付|另收|加收|优惠|扣除|减免|立减|卖出|损|丢|剩|只差|用掉/u.test(rate.text)) return;
+  const last = rows.find((r) => r !== start && r !== rate)!;
+  if (target === '元') {
+    const price = last.per ? last.text : rate.text;
+    if (!unitPrice.test(price) || /费|押金|保证金|定金|抵扣|预付|租金|折扣|成本/u.test(price))
+      return;
+  }
+  const [unit, scale] = unitScale(target);
+  const count = integer(start.value);
+  const each = last.per ? integer(rate.value) : scaled(rate.value, rate.unit, unit);
+  const end = scaled(last.value, last.unit, unit);
+  if (!count || !each || !end || rate.unit === start.unit) return;
+  const value = count * each;
+  const product = `${count} × ${last.per ? each : each / scale}`;
+  if (last.per) {
+    if (
+      last.per !== rate.unit ||
+      !/一共|共计|合计|总共|总计/u.test(q) ||
+      /扣|减|退|剩|缺|另|用掉|卖出|损耗/u.test(q + quotes.join(''))
+    )
+      return;
+    return `${product} × ${end / scale} = ${(value * end) / scale}${target}`;
+  }
+  if (target === '元') {
+    if (
+      !/实付|一共|总共|总计|合计/u.test(q) ||
+      /含|减|另|优惠|折|运费|原价/u.test(rate.text + start.text)
+    )
+      return;
+    const add = /另付|加收|另收/u.test(last.text);
+    const subtract = /立减|优惠了|减免/u.test(last.text);
+    if (add === subtract || /含|已计入|承担|抵消|返还|下单后|下一单/u.test(last.text)) return;
+    const total = add ? value + end : value - end;
+    if (total >= 0) return `${product} ${add ? '+' : '−'} ${end} = ${total}元`;
+    return;
+  }
+  // A shared project may use different materials with the same dimension.
+  if (/^(?:厘米|毫升|克)$/u.test(unit)) {
+    const links = terms.filter((w) => w !== target && w !== unit && rate.text.includes(w));
+    if (!links.some((w) => start.text.includes(w)) || !links.some((w) => last.text.includes(w)))
+      return;
+    if (rate.tail && !(q.includes(rate.tail) && last.text.includes(rate.tail))) return;
+  }
+  if (/多[，。]|用过|用去|已用|之前|部分|若干/u.test(last.text)) return;
+  const stock = /现有|已有|原来有|原有|开工前|可用|库存|手头|只剩|还剩|已经备/u.test(last.text);
+  if (stock && /还缺|还差|还要补|还得补/u.test(q) && value >= end)
+    return `${product} − ${end / scale} = ${(value - end) / scale}${target}`;
+  if (stock && /还剩|剩下/u.test(q) && /用|需|消耗|取/u.test(rate.text) && end >= value)
+    return `${end / scale} − ${product} = ${(end - value) / scale}${target}`;
+  if (/用掉|卖出|送出|发出|消耗|破损/u.test(last.text) && /还剩|剩下/u.test(q) && value >= end)
+    return `${product} − ${end / scale} = ${(value - end) / scale}${target}`;
+}
+
 export function quantityStep(q: string, quotes: string[]) {
   const text = [q, ...quotes].join('\n');
+  if (/平摊|均摊|分摊/u.test(q) && /扣除|扣掉|减去/u.test(q))
+    return '先从总费用扣除别人承担的金额，只用剩下的费用除以实际分摊人数。';
+  if (/折/u.test(q) && /券|抵用|立减/u.test(q))
+    return '核对商品和优惠顺序。几折就乘以十分之几，区分折前抵扣与折后抵扣。';
+  if (/还.*(?:买|添|补).{0,4}(?:多少|几)/u.test(q) && /空位|空着|还能放|余量/u.test(text))
+    return '先从需求量减去已有空位，再除以同款每件的容量，有余数就向上取整。';
+  if (/剩|结余/u.test(q) && /比.{1,12}[多少]了?\d/u.test(text))
+    return '比另一批多或少的是差额。先求这一批的实际数量，再从原有量中扣除各批用量。';
+  if (/平摊|均摊|平分|均分/u.test(text) && /多少元|多少钱|费用/u.test(q))
+    return '只算所问的账单。先算每人份额＝总额÷分摊人数。若问还欠多少，再减去此人已付的部分。';
+  if (/到手|净收/u.test(q) && /成交价/u.test(text))
+    return '只用实际成交价，减去卖方负担的费用。挂牌价不参与计算。';
+  if (/最多/u.test(q) && /完整|整套|整份/u.test(q) && !/至少|平均/u.test(q))
+    return '统一单位，用可用余量除以每份用量，向下取整。';
+  if (/至少|最少/u.test(q) && /装|容纳/u.test(q) && !/每|平均/u.test(q) && /每|最多/u.test(text))
+    return '总量除以指定容器的容量，有余数时再加一个。';
   if (gift.test(text)) return '核对满赠条件，实收量与付费量分开算。';
   if (/(?:缺|差|还要补)(?:多少|几)/u.test(q) && /每[人位]|一人|人手/u.test(text))
     return '需求量按人数和每人用量算，再扣可用库存。';
@@ -224,5 +477,7 @@ export function quantityBridge(q: string, quotes: string[]): string | undefined 
     return paidCount(question, a, b) ?? paidCount(question, b, a);
   if (lines.some((s) => proportional.test(s)))
     return partition(question, a, b) ?? partition(question, b, a);
+  if (lines.some((s) => s.includes('每人')))
+    return (issuedStock(question, a, b) ?? issuedStock(question, b, a))?.equation;
   return product(question, a, b) ?? product(question, b, a);
 }

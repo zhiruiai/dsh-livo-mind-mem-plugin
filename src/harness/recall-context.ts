@@ -166,6 +166,9 @@ function resolveContext(
         id: e.id,
         at: e.at,
         quote: e.excerpt || e.text,
+        ...(result.reason === 'passage_recall' &&
+          e.excerpt &&
+          e.excerpt !== e.text && { sourceForm: 'excerpt' }),
         ...((result.reason === 'speaker_quote' ||
           (result.reason === 'mind_evidence' && e.sourceForm === 'whole')) &&
           !e.excerpt && { sourceForm: 'whole' }),

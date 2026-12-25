@@ -1,6 +1,7 @@
 import type { MemoryEngine } from '../memory/engine.js';
 import type { RankedKey, SemanticConfig } from './types.js';
 interface EmbeddingInput {
+    id?: string;
     dialogue?: boolean;
     key: string;
     value: string;

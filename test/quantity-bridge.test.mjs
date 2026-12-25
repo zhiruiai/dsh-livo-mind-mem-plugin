@@ -1,7 +1,52 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
-import { quantityBridge } from '../lib/answer/quantity-bridge.js';
+import { quantityBridge, quantityStep } from '../lib/answer/quantity-bridge.js';
+
+test('split only a settled net expense for the exact same event and group', () => {
+  const q = '这次野营，退还押金后我们平摊下来每人花了多少元？';
+  const paid = '这次野营我们连同押金一共付了381元。';
+  const returned = '这次野营的押金是120元，已全额退回。';
+  const split = '这次野营的费用由包括我在内的6个人平摊。';
+  for (const rows of [
+    [paid, returned, split],
+    [split, paid, returned],
+    [returned, split, paid],
+  ]) {
+    assert.match(context(q, rows), /\(381 − 120\) ÷ 6 = 43.5元/u);
+    assert.doesNotMatch(context(q, rows, 62), / = /u);
+  }
+  for (const bad of [
+    returned.replace('已全额', '将全额'),
+    returned.replace('全额', '部分'),
+    returned.replace('野营', '野营用品'),
+    returned.replace('这次', '上次'),
+    returned.replace('120', '420'),
+    returned.replace('120', '约120'),
+    returned.replace('退回', '退回，扣掉清洁费10元'),
+  ])
+    assert.doesNotMatch(context(q, [paid, split, bad]), / = /u, bad);
+  for (const bad of [
+    split.replace('包括', '不包括'),
+    split.replace('6', '7'),
+    split.replace('6', '0'),
+    split.replace('平摊', '按天分摊'),
+  ])
+    assert.doesNotMatch(context(q, [paid, returned, bad]), / = /u, bad);
+  assert.doesNotMatch(context(q, [paid.replace('连同', '不含'), returned, split]), / = /u);
+  assert.doesNotMatch(context(q, [paid, returned, split, '这次野营还花了20元。']), / = /u);
+  assert.doesNotMatch(
+    context(q.replace('退还押金后', '退还押金前'), [paid, returned, split]),
+    / = /u,
+  );
+});
+
+test('reader hints separate shared expenses, net receipts, and rounding up', () => {
+  assert.match(quantityStep('几人均摊，每个人多少钱？', ['有两个人。']), /总额÷分摊人数/u);
+  assert.match(quantityStep('卖车实际到手多少钱？', ['成交价是三百元。']), /卖方负担/u);
+  assert.match(quantityStep('装完至少要多少袋？', ['每袋最多装八颗。']), /余数/u);
+  assert.doesNotMatch(quantityStep('每袋至少装多少颗？', ['袋子最多有八个。']), /余数/u);
+});
 
 function context(q, lines, budget) {
   const evidence = lines.map((quote, i) => ({
@@ -262,6 +307,38 @@ test('a multiplier must consume one complete normalized numeral, never a range e
   check('我买的果汁一共有多少毫升？', '每瓶果汁是一升。', '我买了三瓶果汁。');
   check('我买的果汁一共有多少升？', '每瓶果汁是一百毫升。', '我买了三瓶果汁。');
   check('这次做饼干要准备多少克糖？', '我每盘饼干要用一百五十克面粉。', '要做四盘饼干。');
+});
+
+test('physical rates and stock use the requested unit only after exact subtraction', () => {
+  const q = '做完书袋，手里的红绳还剩多少米？';
+  const count = '我要做三个书袋。';
+  const per = '每个书袋需要0.29米红绳。';
+  const stock = '红绳原来有101厘米，只用来做书袋。';
+  assert.match(context(q, [count, stock, per]), /1\.01 − 3 × 0\.29 = 0\.14米/u);
+  assert.match(context(q.replace('米', '厘米'), [per, count, stock]), /101 − 3 × 29 = 14厘米/u);
+  for (const bad of ['0.299米', '0.29克', '0.29米多', '0.29到0.30米', '.29米', '0.00米'])
+    assert.doesNotMatch(context(q, [count, stock, per.replace('0.29米', bad)]), / = /u, bad);
+  for (const bad of [
+    per.replace('红绳', '蓝绳'),
+    per.replace('书袋', '布袋'),
+    per.replace('需要', '卖出'),
+  ])
+    assert.doesNotMatch(context(q, [count, stock, bad]), / = /u);
+  assert.doesNotMatch(context(q, [count, per, stock.replace('101', '80')]), / = /u);
+});
+
+test('whole capacity uses one dimension for the source, deduction, and divisor', () => {
+  const q = '我买的樱桃送出一部分后，剩下的最多能装满几盒？';
+  const stock = '我买了两公斤樱桃。';
+  const used = '我送出了0.999千克樱桃。';
+  const per = '我的樱桃盒每盒装满是0.143公斤。';
+  assert.match(context(q, [used, per, stock]), /2000 − 999 = 1001克.*7盒.*余0克/u);
+  for (const bad of ['0.999升', '0.9999公斤', '2.001千克', '00.1公斤', '0.9克'])
+    assert.doesNotMatch(context(q, [stock, per, used.replace('0.999千克', bad)]), / = /u);
+  for (const bad of ['0.143升', '0公斤', '一两公斤'])
+    assert.doesNotMatch(context(q, [stock, used, per.replace('0.143公斤', bad)]), / = /u);
+  assert.doesNotMatch(context(q.replace('送出', '用掉'), [stock, used, per]), / = /u);
+  assert.doesNotMatch(context(q, [stock, used.replace('樱桃', '杏子'), per]), / = /u);
 });
 
 test('a purchase must belong to this person and be complete, with no second quantity', () => {

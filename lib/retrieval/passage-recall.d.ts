@@ -1,6 +1,8 @@
 import type { MemoryEngine } from '../memory/engine.js';
+import type { Observation } from '../memory/types.js';
 import type { SemanticConfig, TurnRead } from './types.js';
 interface PassageRequest {
+    expand?: boolean;
     engine: MemoryEngine;
     read: TurnRead;
     semantic?: SemanticConfig;
@@ -10,7 +12,7 @@ interface PassageRequest {
     revision?: string;
 }
 export declare function factualQuestion(text: string, dialogueQuestion?: boolean): boolean;
-/** At most two private, source-attributed passages for factual questions.
+/** At most two ranked passages, plus up to two linked private originals.
  * The caller may show them only as tentative evidence. Empty means abstain.
  * 'text' is the original, 'quote' an exact contiguous extract. No source
  * identifiers or objects supplied by the caller can inject documents.
@@ -31,5 +33,6 @@ export declare function rankPassages(request: PassageRequest): Promise<{
     quote: string;
     kind: string;
 }[]>;
+export declare function completePassages(text: string, anchors: string[], visible: Observation[], dense?: string[]): Observation[];
 export declare function passageCollection(request: PassageRequest): (() => ReturnType<typeof rankPassages>) | undefined;
 export {};

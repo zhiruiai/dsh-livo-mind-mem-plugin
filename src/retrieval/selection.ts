@@ -8,6 +8,7 @@ import {
 import { chineseNomination, currentCorrection, sourceForRequest } from './chinese-nomination.js';
 import { currentTopic, needsCurrentTopic } from './current-topic.js';
 import type { MemoryEngine } from '../memory/engine.js';
+import type { EvidenceSelector } from './config.js';
 import type { MemoryFact, MemoryRead, MemoryState, Observation } from '../memory/types.js';
 import type {
   ModelRoute,
@@ -23,7 +24,12 @@ import { offScene, reasoningTask } from '../language/chinese.js';
 import { schedulePeriod } from '../language/chinese-factual-evidence.js';
 import { isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
-import { factualQuestion, passageCollection, rankPassages } from './passage-recall.js';
+import {
+  completePassages,
+  factualQuestion,
+  passageCollection,
+  rankPassages,
+} from './passage-recall.js';
 import { personalRecord } from '../language/personal-record.js';
 import { isSceneReport } from '../language/cue-agreement.js';
 import {
@@ -63,6 +69,7 @@ interface SelectionRequest extends ModelRoute {
   recent?: string[];
   reasoner?: boolean;
   mind?: boolean;
+  evidenceSelector?: EvidenceSelector;
   privateArchive?: boolean;
   semantic?: SemanticConfig;
   excludedKeys?: ReadonlySet<string>;
@@ -167,6 +174,7 @@ export async function selectMemory({
   recent = [],
   reasoner = true,
   mind = reasoner,
+  evidenceSelector,
   privateArchive = false,
   semantic,
   excludedKeys = new Set(),
@@ -197,7 +205,16 @@ export async function selectMemory({
   suppressHistory ||= declinesHistory(read.text);
   const revision = engine.revision();
   const chinese = isChineseTurn(read.text);
-  const passageRequest = () => ({ engine, read, semantic, signal, excludedKeys, live, revision });
+  const passageRequest = () => ({
+    engine,
+    read,
+    semantic,
+    signal,
+    excludedKeys,
+    live,
+    revision,
+    expand: privateArchive && mine && !recent.length && !excludedKeys.size,
+  });
   const passage = async (ranking: ReturnType<typeof rankPassages>) => {
     const passages = await ranking;
     if (revision !== engine.revision()) return early(skipped);
@@ -489,6 +506,19 @@ export async function selectMemory({
   );
   if (useMind) {
     const grounded = engine.recall(read);
+    // Resolve this first-person question only against the owner's scoped
+    // location field. Do not turn a verb in another person's story into a cue.
+    if (
+      mine &&
+      ownerOnly &&
+      grounded.reason === 'no_usable_evidence' &&
+      !excludedKeys.has('location') &&
+      /^我(?:现在|目前)?住在?哪(?:儿|里|个城市)[？?]?$/u.test(read.text.trim())
+    ) {
+      const home = engine.recall({ ...read, text: '我的所在地是哪里？' });
+      if (home.grounding === 'direct' && home.key === 'location' && home.action === 'explicit')
+        return early(home);
+    }
     if (
       grounded.action === 'adapt' &&
       grounded.grounding === 'direct' &&
@@ -590,6 +620,33 @@ export async function selectMemory({
     revision === engine.revision()
   ) {
     const anchoredState = states.some((s) => s.kind !== 'episode' && (s.lexicalScore ?? 0) >= 0.6);
+    const review = async (draft: RecallDecision) => {
+      if (
+        evidenceSelector !== 'adaptive' ||
+        !allowFact ||
+        !privateArchive ||
+        !mine ||
+        !ownerOnly ||
+        recent.length ||
+        draft.reason === 'dialogue_excerpt'
+      )
+        return early(draft);
+      const { reviewReading } = await import('./active-recall.js');
+      const result = await reviewReading(draft, {
+        engine,
+        read,
+        revision,
+        live,
+        llm,
+        provider,
+        model,
+        sessionId,
+        signal,
+        timeoutMs,
+      });
+      signal?.throwIfAborted();
+      return early(revision === engine.revision() ? (result ?? skipped) : skipped);
+    };
     // A long archive may return ranked passages before the online selector.
     // Try the same private evidence checks first, after explicit corrections.
     if (
@@ -609,7 +666,7 @@ export async function selectMemory({
         privateArchive,
       );
       if (revision !== engine.revision()) return early(skipped);
-      if (candidate?.direct) return early(candidate.resolve() ?? skipped);
+      if (candidate?.direct) return review(candidate.resolve() ?? skipped);
       fallback = candidate?.resolve;
     }
     const rank = !anchoredState && passageCollection(passageRequest());
@@ -623,7 +680,7 @@ export async function selectMemory({
         return early(local);
       passageAttempted = true;
       const match = await passage(rank());
-      if (match) return match;
+      if (match) return review(match.result);
     }
   }
   if (semantic && !suppressHistory && states.length) {
@@ -673,6 +730,7 @@ export async function selectMemory({
     const active = await activeRecall({
       engine,
       read,
+      evidenceSelector,
       llm,
       provider,
       model,
@@ -808,6 +866,32 @@ export async function selectMemory({
       result = engine.recall({ ...query, selection: { keys: [], use: 'skip' } });
       if (plan) plan = { ...plan, intent: '' };
     } else if (observation) result = observation;
+  }
+  if (
+    result.reason === 'tentative_historical_evidence' &&
+    result.evidence.length === 1 &&
+    search &&
+    privateArchive &&
+    mine &&
+    ownerOnly &&
+    !recent.length &&
+    !passageAttempted &&
+    !reasoningTask(text) &&
+    factLookup &&
+    text.length <= 120 &&
+    !/逐字|原话|原文|引用/u.test(text) &&
+    semantic?.evidenceMinScore == null &&
+    !semantic?.rerank &&
+    revision === engine.revision()
+  ) {
+    const visible = engine.listObservations(live ? { ...read, at: Date.now() } : read);
+    const [proof] = result.evidence;
+    const anchor = visible.find((r) => r.id === proof.id && r.value === proof.text);
+    if (anchor) {
+      const extra = completePassages(text, [anchor.value], visible);
+      if (extra.length && revision === engine.revision())
+        return early(dialogueDecision([anchor, ...extra]));
+    }
   }
   if (
     chinese &&

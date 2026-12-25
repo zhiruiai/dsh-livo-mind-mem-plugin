@@ -44,6 +44,8 @@ interface ConsolidationOptions {
   hints?: TopicHint[];
   signal?: AbortSignal;
   maxEvents?: number;
+  /** Query-time access to still-current states. The proposal window stays bounded. */
+  includeOlderStates?: boolean;
 }
 
 const MAX_WINDOW = 256;
@@ -398,6 +400,7 @@ export async function consolidateEpisodes({
   hints = [],
   signal,
   maxEvents = 96,
+  includeOlderStates = false,
 }: ConsolidationOptions) {
   signal?.throwIfAborted();
   if (!Number.isInteger(maxEvents) || maxEvents < 2 || maxEvents > MAX_WINDOW)
@@ -408,8 +411,8 @@ export async function consolidateEpisodes({
     activeIds = new Set(window.map((e) => e.id));
   // Older context can disambiguate a recent amendment. Restrict what is
   // nominated and sent to the model, while checking every still-visible rival.
-  let states = build(events, read).filter((s) =>
-    activeIds.has(s.sourceIds[s.sourceIds.length - 1]),
+  let states = build(events, read).filter(
+    (s) => includeOlderStates || activeIds.has(s.sourceIds[s.sourceIds.length - 1]),
   );
   const seen = new Set(states.map((s) => s.key));
   function verify(options: TopicHint[], limit: number) {

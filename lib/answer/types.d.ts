@@ -42,6 +42,7 @@ export interface AnswerContext {
         question: string;
         answer: string;
     };
+    verifiedCalculation?: string;
     verifiedDialogue?: {
         question: string;
         answer: string;

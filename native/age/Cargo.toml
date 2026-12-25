@@ -1,0 +1,20 @@
+[package]
+name = "mindmem-age"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+age = { version = "0.13", default-features = false }
+napi = "3"
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"
+
+[profile.release]
+strip = "symbols"
+opt-level = "s"

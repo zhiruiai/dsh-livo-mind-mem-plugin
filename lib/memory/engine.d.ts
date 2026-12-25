@@ -17,8 +17,10 @@ interface SceneCue {
 }
 export declare class MemoryEngine {
     #private;
+    static open(path: string, options?: EngineOptions): Promise<MemoryEngine>;
     constructor(path: string | Buffer | URL, options?: EngineOptions);
     close(): void;
+    clearObservationVectors(): void;
     externalRevision(): number;
     embeddingEpoch(): string;
     revision(): string;

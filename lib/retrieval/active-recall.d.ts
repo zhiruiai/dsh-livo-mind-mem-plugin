@@ -1,7 +1,9 @@
 import type { MemoryEngine } from '../memory/engine.js';
+import type { EvidenceSelector } from './config.js';
 import type { MemoryState } from '../memory/types.js';
 import type { ModelRoute, RankedKey, RecallDecision, SemanticConfig, TurnRead } from './types.js';
 interface ActiveRecallOptions extends ModelRoute {
+    evidenceSelector?: EvidenceSelector;
     engine: MemoryEngine;
     read: TurnRead;
     recent?: string[];
@@ -24,7 +26,8 @@ export declare function archiveReading(options: ReadingOptions, extended: boolea
     direct: boolean;
     resolve: () => RecallDecision | null;
 } | undefined>;
+export declare function reviewReading(draft: RecallDecision, { engine, read, revision, live, ...route }: ReadingOptions & ModelRoute): Promise<RecallDecision | null>;
 /** Ask the turn model to choose among scoped states and episodes. A null
  * result means that the ordinary store should answer this request instead. */
-export declare function activeRecall({ engine, read, llm, provider, model, sessionId, signal, recent, states, denseStates, semantic, excludedKeys, live, revision, timeoutMs, allowFact, scene, fallback, }: ActiveRecallOptions): Promise<RecallDecision | null>;
+export declare function activeRecall({ engine, read, llm, provider, model, sessionId, signal, recent, states, denseStates, semantic, excludedKeys, live, revision, timeoutMs, allowFact, scene, fallback, evidenceSelector, }: ActiveRecallOptions): Promise<RecallDecision | null>;
 export {};

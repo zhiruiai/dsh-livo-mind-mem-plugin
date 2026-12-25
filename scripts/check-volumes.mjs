@@ -9,6 +9,8 @@ let stage = 'arguments';
 let result;
 try {
   const [plugin, ...roots] = process.argv.slice(2);
+  const mode = roots.length === 4 ? roots.pop() : 'off';
+  assert(['off', 'local', 'pq'].includes(mode));
   assert(plugin && roots.length === 3 && roots.every(Boolean));
   stage = 'plugin';
   const dir = await realpath(plugin);
@@ -28,7 +30,11 @@ try {
   const checkpoint = join(work[1], 'erasure.json');
   const restored = join(work[2], 'restored.sqlite');
   stage = 'write';
-  const db = new MemoryEngine(source);
+  const keys = mode === 'pq' ? [join(work[2], 'offline.key')] : [];
+  const open = (path) => MemoryEngine.open(path, { encryption: { mode } });
+  if (keys.length) await storageCommand(['keygen', ...keys]);
+  if (mode !== 'off') await storageCommand(['init', source, mode, ...keys]);
+  const db = await open(source);
   const scope = { role: 'drill', subject: 'probe', speaker: 'probe', audience: ['probe'] };
   const entry = {
     ...scope,
@@ -48,7 +54,7 @@ try {
   stage = 'checkpoint';
   await storageCommand(['checkpoint', source, checkpoint]);
   stage = 'restore';
-  await storageCommand(['restore', snapshot, checkpoint, receipt.sha256, restored]);
+  await storageCommand(['restore', snapshot, checkpoint, receipt.sha256, restored, ...keys]);
   stage = 'integrity';
   const check = await storageCommand(['check', restored]);
   assert(
@@ -57,13 +63,13 @@ try {
       check.erasuresSha256 === receipt.erasuresSha256,
   );
   stage = 'lateWrite';
-  const copy = new MemoryEngine(restored);
+  const copy = await open(restored);
   try {
     assert.equal(copy.write({ ...entry, id: 'late' }).stored, 0);
   } finally {
     copy.close();
   }
-  result = { ok: true, version: pkg.version, restored: true, delayedWriteBlocked: true };
+  result = { ok: true, mode, version: pkg.version, restored: true, delayedWriteBlocked: true };
 } catch (e) {
   result = { ok: false, stage, code: e.code ?? 'FAILED' };
 } finally {

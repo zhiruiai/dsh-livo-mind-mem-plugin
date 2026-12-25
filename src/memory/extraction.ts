@@ -182,6 +182,36 @@ export function validDialogue(text: string, automatic = false) {
   return speakers.size >= 2 && (!automatic || (reply && conversational));
 }
 
+// A helper can be the subject of a completed action or identified by a
+// relative clause. Keep only the whole quote, never an episode or a command.
+function reportedHelp(text: string) {
+  if (text.length > 80 || !/[帮替]我/u.test(text)) return false;
+  const s = text.trim().replace(/[。.]$/u, '');
+  const rest = s.replace(/[帮替]我们?/u, '');
+  if (
+    speakerRequest(rest) ||
+    /[我你您请假如若要能吗呢吧谁哪么不没未别勿莫猜]|助手|系统|机器人|也许|似乎|好像|大概|听说|据说|计划|打算|是否|多少|为何/u.test(
+      rest,
+    ) ||
+    /[再删]|麻烦|提醒|联系|通知|保密|隐私|保存|保留|存档|发给|付款|下单|然后|查一下|翻译|修改|设置/u.test(
+      rest,
+    )
+  )
+    return false;
+  const helper =
+    /^(?:[小老阿]\p{Script=Han}{1,2}|\p{Script=Han}{1,2}师傅|房东|邻居|同事|朋友|(?:\p{Script=Han}{1,6})?(?:工号\d{1,6}的)?工作人员)$/u;
+  const paid =
+    /^(\p{Script=Han}{2,6}?)(?:这次|上次|昨天|已经)?[帮替]我们?(?:承担|垫付|分摊|报销)了\d{1,6}元\p{Script=Han}{1,6}费$/u.exec(
+      s,
+    );
+  if (paid) return helper.test(paid[1]);
+  const relative =
+    /^(?:上回|上次|那次|昨天|上周|之前)?[帮替]我们?(?:找回|修[好理复过]?|搬运|送回)\p{Script=Han}{1,10}的(?:是(.+)|(.+?)(?:只|最爱|最?喜欢)[吃喝]\p{Script=Han}{1,8})$/u.exec(
+      s,
+    );
+  return !!relative && helper.test(relative[1] ?? relative[2]);
+}
+
 // A private human-authored turn may contain several clauses, including
 // a question after an account of an event. Keep such text as a quote only.
 export function isConversationSource(text: unknown): boolean {
@@ -211,7 +241,7 @@ export function isConversationSource(text: unknown): boolean {
     if (speakerRequest(body)) return false;
     if (/\p{Script=Han}/u.test(body) && chineseSpeakerTurn(text)) return true;
   }
-  if (conditionalRecord(text) || isConversationStatement(text)) return true;
+  if (conditionalRecord(text) || isConversationStatement(text) || reportedHelp(text)) return true;
   // An assertion before a follow-up request can supply useful history. Never
   // treat the request itself as a declaration or authorize a side effect.
   const clauses = text

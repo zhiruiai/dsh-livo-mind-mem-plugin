@@ -1,0 +1,156 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+
+// Only the Windows package selects this binding. Loading failures must fail closed.
+declare const MINDMEM_WIN_UNLOCK: boolean;
+const requireNative = createRequire(import.meta.url);
+const nativeDevice = typeof MINDMEM_WIN_UNLOCK !== 'undefined' && MINDMEM_WIN_UNLOCK;
+const dpapi = (): typeof import('@primno/dpapi').Dpapi =>
+  nativeDevice
+    ? requireNative('@primno/dpapi/prebuilds/win32-x64/@primno+dpapi.node')
+    : requireNative('@primno/dpapi').Dpapi;
+
+type Mode = 'local' | 'pq';
+type Purpose = 'live' | 'backup' | 'checkpoint';
+const domain = Buffer.from('mindmem/key-envelope/v1');
+
+export async function recoveryRecipient(identity: string): Promise<string> {
+  try {
+    if (!identity.startsWith('AGE-SECRET-KEY-PQ-1')) throw Error();
+    return await (await import('age-encryption')).identityToRecipient(identity);
+  } catch {
+    throw Error('Invalid post-quantum recovery identity');
+  }
+}
+
+export async function createRecovery() {
+  const identity = await (await import('age-encryption')).generateIdentity();
+  return { identity, recipient: await recoveryRecipient(identity) };
+}
+
+function protect(bytes: Buffer, binding = domain) {
+  return Buffer.from(dpapi().protectData(bytes, binding, 'CurrentUser')).toString('base64');
+}
+
+function decode(s: string) {
+  if (typeof s !== 'string') throw Error();
+  const bytes = Buffer.from(s, 'base64');
+  if (!bytes.length || bytes.toString('base64') !== s) throw Error();
+  return bytes;
+}
+
+function unprotect(blob: string, binding = domain) {
+  return dpapi().unprotectData(decode(blob), binding, 'CurrentUser');
+}
+
+// The 32-byte field is a fresh database key, or the digest itself for a checkpoint.
+// Callers own the returned buffer and must clear it after keying the connection.
+export async function createKeys(
+  mode: Mode,
+  storeId: string,
+  recipient?: string,
+  purpose: Purpose = 'live',
+  digest?: string,
+) {
+  if (!/^[0-9a-f]{32}$/.test(storeId)) throw Error('Invalid store identity');
+  if (purpose === 'checkpoint' ? !digest || !/^[0-9a-f]{64}$/.test(digest) : digest !== undefined)
+    throw Error('Invalid checkpoint digest');
+  const key = digest ? Buffer.from(digest, 'hex') : randomBytes(32);
+  const meta = { format: domain.toString(), mode, purpose, storeId, id: randomUUID(), recipient };
+  const payload = Buffer.concat([key, Buffer.from(JSON.stringify(meta))]);
+  try {
+    let body: string, device: string | undefined;
+    if (mode === 'local' && recipient === undefined) {
+      body = protect(payload);
+    } else if (mode === 'pq' && recipient?.startsWith('age1pq1')) {
+      const { Encrypter } = await import('age-encryption');
+      const enc = new Encrypter();
+      const pair = purpose === 'live' ? await createRecovery() : undefined;
+      if (pair) enc.addRecipient(pair.recipient);
+      enc.addRecipient(recipient);
+      const sealed = Buffer.from(await enc.encrypt(payload));
+      body = sealed.toString('base64');
+      if (pair) {
+        // Bind the device identity to this exact ciphertext. Backups have no device slot.
+        const secret = Buffer.from(pair.identity);
+        try {
+          device = protect(secret, sealed);
+        } finally {
+          secret.fill(0);
+        }
+      }
+    } else throw Error();
+    return { key, envelope: JSON.stringify({ mode, body, device }) };
+  } catch {
+    key.fill(0);
+    throw Error('Cannot protect memory key; check encryption support and recovery recipient');
+  } finally {
+    payload.fill(0);
+  }
+}
+
+async function decrypt(sealed: Uint8Array, identity: string) {
+  const { Decrypter } = await import('age-encryption');
+  const dec = new Decrypter();
+  dec.addIdentity(identity);
+  return dec.decrypt(sealed);
+}
+
+export async function unlockKeys(
+  envelope: string,
+  mode: Mode,
+  purpose: Purpose = 'live',
+  recoveryIdentity?: string,
+) {
+  let payload: Uint8Array | undefined;
+  try {
+    if (envelope.length > 16384) throw Error();
+    const { mode: actual, body, device } = JSON.parse(envelope);
+    if (
+      mode !== actual ||
+      (purpose !== 'live' && device !== undefined) ||
+      envelope !== JSON.stringify({ mode, body, device })
+    )
+      throw Error();
+    if (mode === 'local' && device === undefined && recoveryIdentity === undefined) {
+      payload = unprotect(body);
+    } else if (mode === 'pq') {
+      const sealed = decode(body);
+      if (recoveryIdentity !== undefined) {
+        payload = await decrypt(sealed, recoveryIdentity);
+      } else {
+        if (purpose !== 'live') throw Error();
+        const secret = unprotect(device, sealed);
+        try {
+          payload = nativeDevice
+            ? requireNative('./device.node').open(secret, sealed)
+            : await decrypt(sealed, new TextDecoder().decode(secret));
+        } finally {
+          secret.fill(0);
+        }
+      }
+    } else throw Error();
+    if (!payload || payload.length <= 32) throw Error();
+    const meta = JSON.parse(new TextDecoder().decode(payload.subarray(32)));
+    if (
+      meta.format !== domain.toString() ||
+      meta.mode !== mode ||
+      meta.purpose !== purpose ||
+      typeof meta.storeId !== 'string' ||
+      !/^[0-9a-f]{32}$/.test(meta.storeId) ||
+      (mode === 'pq' && !meta.recipient?.startsWith('age1pq1')) ||
+      (recoveryIdentity !== undefined &&
+        meta.recipient !== (await recoveryRecipient(recoveryIdentity)))
+    )
+      throw Error();
+    return {
+      key: Buffer.from(payload.subarray(0, 32)),
+      storeId: meta.storeId as string,
+      recoveryRecipient: meta.recipient as string | undefined,
+    };
+  } catch {
+    throw Error('Cannot unlock memory key; check mode, device or recovery identity');
+  } finally {
+    payload?.fill(0);
+  }
+}

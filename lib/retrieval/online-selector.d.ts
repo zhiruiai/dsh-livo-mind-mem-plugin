@@ -26,6 +26,7 @@ interface OnlineRequest extends ModelRoute {
     maxSelected?: number;
     allowFact?: boolean;
     behaviorOnly?: boolean;
+    singlePass?: boolean;
 }
 /**
  * candidates and recent messages must already be visible to this role and
@@ -33,5 +34,5 @@ interface OnlineRequest extends ModelRoute {
  * cache, writes, generated evidence, unrestricted instructions or tool calls.
  * null denotes unavailable/invalid, whereas an intentional skip has use=skip.
  */
-export declare function selectOnlineEvidence({ llm, provider, model, sessionId, signal, text, recent, candidates, isCurrent, timeoutMs, maxSelected, allowFact, behaviorOnly, }?: OnlineRequest): Promise<Proposal | null>;
+export declare function selectOnlineEvidence({ llm, provider, model, sessionId, signal, text, recent, candidates, isCurrent, timeoutMs, maxSelected, allowFact, behaviorOnly, singlePass, }?: OnlineRequest): Promise<Proposal | null>;
 export {};

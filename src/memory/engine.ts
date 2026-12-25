@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import { DatabaseSync, type StatementSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
+import type { StatementSync } from 'node:sqlite';
+import { openPlain } from './database.js';
 import {
   chineseVersion,
   contextualReplacement,
@@ -51,7 +53,8 @@ import {
   reportsOrNegatesCue,
   viewLexicon,
 } from './lexical-score.js';
-import { initializeSchema } from './schema.js';
+import { clearVectorIndex, configure, initializeSchema, type Connection } from './schema.js';
+import { ObservationVectors, vectorViews } from './observation-vectors.js';
 import type { StateRow, StoredStateRow } from './rows.js';
 import type {
   EngineOptions,
@@ -257,8 +260,10 @@ function reusableView(rows: StoredStateRow[]) {
   return true;
 }
 
+const unlocked = Symbol('unlocked');
+
 export class MemoryEngine {
-  readonly #db: DatabaseSync;
+  readonly #db: Connection;
   // Reuse SQL plans, binding the scope and time again on every read.
   #headsQuery?: StatementSync;
   #observationsQuery?: StatementSync;
@@ -266,6 +271,7 @@ export class MemoryEngine {
   readonly #observationLimit: number;
   readonly #retainIndependentQuotes: boolean;
   #forgetGeneration = 0;
+  #vectors?: ObservationVectors;
   #current?: {
     role: string;
     subject: string;
@@ -278,7 +284,27 @@ export class MemoryEngine {
     rank?: { key: string; scores: number[] };
     archive?: { from: number; until: number; rows: Observation[] };
   };
-  constructor(path: string | Buffer | URL, options: EngineOptions = {}) {
+  static async open(path: string, options: EngineOptions = {}): Promise<MemoryEngine> {
+    if (options.encryption === undefined || options.encryption?.mode === 'off')
+      return new MemoryEngine(path, options);
+    // Avoid waiting for unrelated DSH startup I/O while resolving this local module.
+    const { openProtected } = createRequire(import.meta.url)(
+      './protected.js',
+    ) as typeof import('./protected.js');
+    const { db } = await openProtected(path, options.encryption?.mode);
+    try {
+      const ready = { ...options, [unlocked]: db };
+      return new MemoryEngine(path, ready);
+    } catch (error) {
+      db.close();
+      throw error;
+    }
+  }
+  constructor(path: string | Buffer | URL, options?: EngineOptions);
+  constructor(
+    path: string | Buffer | URL,
+    options: EngineOptions & { [unlocked]?: Connection } = {},
+  ) {
     this.#observationDays = options.observationDays ?? 365;
     this.#observationLimit = options.observationLimit ?? 512;
     this.#retainIndependentQuotes = options.retainIndependentQuotes === true;
@@ -289,7 +315,7 @@ export class MemoryEngine {
       if (!Number.isSafeInteger(n) || n < 1 || n > max)
         throw new RangeError(`${name} must be between 1 and ${max}`);
     }
-    this.#db = new DatabaseSync(path);
+    this.#db = options[unlocked] ?? openPlain(path, options.encryption);
     this.#db.function('mem_legacy_record_field', { deterministic: true }, (key, source) =>
       Number(legacyRecordField(key, source)),
     );
@@ -310,11 +336,21 @@ export class MemoryEngine {
       (quote, context, at, owner, receipt) =>
         Number(independentId(quote, context) && receipt === digest(['source', at, [owner], quote])),
     );
-    initializeSchema(this.#db);
+    if (options[unlocked]) configure(this.#db);
+    else initializeSchema(this.#db);
   }
   close() {
     this.#current = undefined;
-    this.#db.close();
+    try {
+      this.#vectors?.flush(this.#db, () => this.embeddingEpoch());
+    } finally {
+      this.#vectors = undefined;
+      this.#db.close();
+    }
+  }
+  clearObservationVectors() {
+    this.#vectors = undefined;
+    clearVectorIndex(this.#db);
   }
   externalRevision() {
     const revision = this.#db.prepare('PRAGMA data_version').get()!.data_version as number;
@@ -753,6 +789,7 @@ export class MemoryEngine {
     if (string(input.speaker, 'speaker') !== scope[1]) return { deleted: 0, duplicate: false };
     const key = input.key == null ? null : keyFor(string(input.key, 'key')).replace(/^past\//u, '');
     this.#forgetGeneration++;
+    this.#vectors = undefined;
     return this.#transaction(() => {
       const receipt =
         input.command === true ? digest(['command-erase', key]) : digest(['erase', key, at]);
@@ -891,10 +928,12 @@ export class MemoryEngine {
         .map((i) => view.groups[i]);
     }
     const direction = version === 'first' ? 'ASC' : 'DESC';
+    // A time range can span the entire profile. Retain key seeks for explicit lookups.
+    const index = narrow ? 'INDEXED BY mem_lookup' : '';
     const rows = this.#db
       .prepare(
         `WITH sources AS (
-      SELECT s.*, COALESCE(o.quote,s.quote) AS original FROM mem_states s
+      SELECT s.*, COALESCE(o.quote,s.quote) AS original FROM mem_states s ${index}
       LEFT JOIN mem_observations o ON s.kind<>'episode' AND o.role=s.role AND o.subject=s.subject AND o.id=s.id
       WHERE s.role=? AND s.subject=? AND s.recorded<=? AND s.effective<=? ${filter}
     ), v AS (
@@ -1391,6 +1430,12 @@ export class MemoryEngine {
       origins.set(state, origin);
       return [state];
     });
+    if (archive.length)
+      vectorViews.set(origin, (docs) => {
+        const epoch = this.embeddingEpoch();
+        if (this.#vectors?.epoch !== epoch) this.#vectors = new ObservationVectors(epoch);
+        return this.#vectors.read(this.#db, role, subject, docs);
+      });
     if (view && rows.length <= 512) {
       const next = this.#db
         .prepare(

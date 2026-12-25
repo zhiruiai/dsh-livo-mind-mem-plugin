@@ -1,3 +1,5 @@
+export type EvidenceSelector = boolean | 'adaptive';
+
 export interface RerankConfig {
   url?: string;
   model?: string;
@@ -12,6 +14,8 @@ export interface SemanticConfig extends RerankConfig {
   minMargin?: number;
   minScore?: number;
   observationSearch?: boolean;
+  /** Opt in to indexing full observation vectors in the same SQLite store. */
+  persistObservations?: boolean;
   passageCandidates?: number;
   recallOnRequest?: boolean;
   rerank?: RerankConfig;
