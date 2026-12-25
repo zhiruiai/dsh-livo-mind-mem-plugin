@@ -1,4 +1,4 @@
-import { exact, positiveInteger as integer } from './exact-number.js';
+import { exact, positiveInteger as integer, matchRow } from './exact-number.js';
 
 const day = '(?:星期|礼拜|周)[一二三四五六日天]';
 const sessionDay = '(?:(' + day + ')(?:[这那][节场]|的)?)?';
@@ -528,6 +528,41 @@ export function durationPlan(query: string, lines: readonly [string, string]) {
   // duration must agree with both the question and the known endpoint.
   if (!span || (span[1] && weekday(span[1]) !== weekday(date))) return;
   return shift(left, lengthOf(span[2]), !!inverse, [event], period);
+}
+
+// Each role needs a whole statement about the same dated session. The
+// duration can be recorded before or after the change to the original start.
+export function shiftedEnd<T extends { value: string; at: number }>(query: string, rows: T[]) {
+  const q = askEnd.exec(query);
+  if (!q?.[1] || unsafe.test(query)) return;
+  const label =
+    /^(凌晨|上午|早上|中午|下午|傍晚|晚上|晚)?(?:的|[这那][节场])?([\p{Script=Han}]{2,12})$/u.exec(
+      q[2],
+    );
+  if (!label || invalidLabel(label[2])) return;
+  const [, slot, event] = label;
+  const evidence = rows.filter((r) => r.value.includes(event)).sort((a, b) => a.at - b.at);
+  if (evidence.length !== 3 || evidence.some((r) => r.value.length > 100)) return;
+  const lines = evidence.map((r) => r.value.trim().replace(/[。.]$/u, ''));
+  const period = slot === '晚' ? '晚上' : slot;
+  const qualifier = period === '晚上' ? '(?:晚上?)?' : period ? `(?:${period})?` : '';
+  const subject = `${owner}?${q[1]}${qualifier}(?:的|[这那][节场])?${event}`;
+  const find = matchRow(lines);
+  const original = find(subject + '原(?:定|计划)在?(.{2,12})' + starts);
+  const change = find(subject + '比原(?:定时间|计划)(提前|推迟|延后)了?(.{2,14})' + starts);
+  const span = find(
+    subject + '(?:从开始到结束(?:一共|总共)?|持续了?|的?时长[是为]?|全程)(.{2,14})',
+  );
+  if (!original || !change || !span || lines.indexOf(original.input) >= lines.indexOf(change.input))
+    return;
+  const base = slotClock(original[1]);
+  const offset = lengthOf(change[2]);
+  if (base === undefined || !offset || !fitsPeriod(period, Math.floor(base / 60))) return;
+  const delta = change[1] === '提前' ? -offset : offset;
+  const start = base + delta;
+  if (start < 0 || !fitsPeriod(period, Math.floor(start / 60))) return;
+  const plan = shift(start, lengthOf(span[1]), false, [event], q[3]);
+  if (plan) return { ...plan, base, delta, evidence };
 }
 
 function shift(

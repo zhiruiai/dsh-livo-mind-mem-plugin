@@ -42,3 +42,16 @@ export declare function durationPlan(query: string, lines: readonly [string, str
     unit: string;
     anchors: string[];
 } | undefined;
+export declare function shiftedEnd<T extends {
+    value: string;
+    at: number;
+}>(query: string, rows: T[]): {
+    base: number;
+    delta: number;
+    evidence: T[];
+    op: "endTime" | "startTime";
+    left: number;
+    right: number;
+    unit: "";
+    anchors: string[];
+} | undefined;

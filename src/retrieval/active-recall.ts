@@ -11,6 +11,7 @@ import {
 import { selectOnlineEvidence } from './online-selector.js';
 import {
   anchoredEvent,
+  measurementGroup,
   coherentGroup,
   conflictsWithEvent,
   namesActor,
@@ -300,10 +301,23 @@ function prepareReading(
     )
   )
     return { local };
-  if (group && kind === 'quantity' && !/多少钱|多少元|价格|花了多少/u.test(read.text))
-    return { local };
   const candidates = selectSources(read.text, values, true, 'rank');
   if (candidates && !candidates.length) return { local: veto };
+  if (kind !== 'identity' && !semantic.rerank && semantic.evidenceMinScore == null) {
+    const joined = measurementGroup(read.text, values, candidates);
+    if (joined) {
+      const scope =
+        kind === 'quantity' && candidates && anchoredEvent(read.text, values, candidates);
+      return {
+        local: choice(
+          joined,
+          !!scope && scope.length === joined.length && scope.every((i) => joined.includes(i)),
+        ),
+      };
+    }
+  }
+  if (group && kind === 'quantity' && !/多少钱|多少元|价格|花了多少/u.test(read.text))
+    return { local };
   if (
     !candidates ||
     candidates.length < 2 ||

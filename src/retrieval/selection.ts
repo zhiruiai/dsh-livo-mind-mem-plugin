@@ -679,7 +679,7 @@ export async function selectMemory({
       allowFact &&
       !scene &&
       !recent.length &&
-      reasoningTask(read.text) &&
+      (reasoningTask(read.text) || (canLink && /几月几[日号]|百分之几|几步/u.test(text))) &&
       mine &&
       ownerOnly &&
       !states.some((s) => s.mode === 'adapt')

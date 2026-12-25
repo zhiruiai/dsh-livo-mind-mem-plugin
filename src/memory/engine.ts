@@ -435,10 +435,15 @@ export class MemoryEngine {
         AND mem_independent_id(s.quote,?,s.recorded,s.subject,
           (SELECT digest FROM mem_receipts r WHERE r.role=s.role AND r.subject=s.subject AND r.id=s.id)))`
       : '';
+    // A three-part schedule can span more than 64 intervening records.
+    // Verify the entire retained window, including hidden revisions. One
+    // extra row beyond the bound invalidates the calculation.
+    const proofLimit =
+      since !== undefined && evidence?.length === 3 ? Math.max(64, this.#observationLimit) : 64;
     const sources = this.#db
       .prepare(
         `SELECT id,quote FROM mem_states s WHERE role=? AND subject=?${filter}${exclude}
-          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=? AND keys_json<>?${filter} LIMIT 65`,
+          UNION ALL SELECT id,quote FROM mem_observations WHERE role=? AND subject=? AND keys_json<>?${filter} LIMIT ?`,
       )
       .all(
         role,
@@ -449,8 +454,9 @@ export class MemoryEngine {
         subject,
         dialogueBinding,
         ...values,
+        proofLimit + 1,
       );
-    if (sources.length > 64) return null;
+    if (sources.length > proofLimit) return null;
     const visible = this.listObservations(input).filter(
       (row) =>
         !terms.length ||
