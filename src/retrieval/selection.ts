@@ -22,7 +22,7 @@ import { planTurn } from './reasoner.js';
 import { extractFacts, isConversationStatement } from '../memory/engine.js';
 import { offScene, reasoningTask } from '../language/chinese.js';
 import { schedulePeriod } from '../language/chinese-factual-evidence.js';
-import { namedSeries } from './evidence-pair.js';
+import { attributeSeries, namedSeries } from './evidence-pair.js';
 import { fitsWholeSources, isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import {
@@ -313,6 +313,35 @@ export async function selectMemory({
       return early(skipped);
     const local = engine.recall(query);
     if (fixed) initial = local;
+    if (
+      canLink &&
+      factual &&
+      !reasoner &&
+      !lookup &&
+      !speechReference(text) &&
+      local.action !== 'adapt' &&
+      ['no_usable_evidence', 'ambiguous_topic', 'supported_memory'].includes(local.reason) &&
+      /[、和与及]/u.test(text)
+    ) {
+      const chain = attributeSeries(text, sources());
+      if (chain !== undefined) {
+        if (
+          !chain ||
+          !fitsWholeSources(chain.evidence.map((r) => r.value)) ||
+          !engine.completeLookupSources(query, chain) ||
+          revision !== engine.revision()
+        )
+          return early(skipped);
+        const decision = dialogueDecision(chain.evidence);
+        return early({
+          ...decision,
+          reason: 'mind_evidence',
+          evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
+          intent:
+            '按时间逐项核对。后一次只覆盖改过的项目，沿用的项目须从前文找出具体值。缺少依据就说明。',
+        });
+      }
+    }
     // Keep the complete named series as tentative evidence, never a
     // locally certified answer. Check even older hidden mentions of the name.
     const series = () => {
@@ -333,17 +362,20 @@ export async function selectMemory({
         return;
       const match = namedSeries(text, sources());
       if (!match) return;
-      const { key, evidence } = match;
+      const { anchors, evidence, includeSince } = match;
       if (
         !fitsWholeSources(evidence.map((r) => r.value)) ||
-        !engine.completeLookupSources(query, { anchors: [key] }) ||
+        !engine.completeLookupSources(query, { anchors, includeSince }) ||
         revision !== engine.revision()
       )
         return early(skipped);
       return early({
         ...dialogueDecision(evidence),
+        ...(evidence.length === 2 && {
+          intent: '按原话核对每周日期和停课日是否计入课次。只答最终日期，条件不足就说不知道。',
+        }),
         reason: 'mind_evidence',
-        rateChecked: /几[年月日号]|哪[年月日天]|日期/u.test(text),
+        rateChecked: /几[年月日号]|哪一?[年月日天]|日期/u.test(text),
       });
     };
     if (lookup || linkQuestion) {

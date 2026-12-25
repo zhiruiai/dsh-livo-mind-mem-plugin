@@ -172,6 +172,20 @@ function selectedLines(
     ? data.evidence
     : [...data.evidence].sort((a, b) => Number(a.at) - Number(b.at));
   const prefix = sources.length === 1 ? '用户曾说：' : ranked ? '相关原话：' : chronological;
+  // Keep an inheritance chain in order, including the initial assignment.
+  // Omit the optional guidance before dropping any of its premises.
+  if (
+    !ranked &&
+    data.tentativeIntent &&
+    sources.length >= 2 &&
+    sources.every((s) => s.sourceForm === 'whole')
+  ) {
+    const body = prefix + sources.map((s) => literal(s.quote)).join('\n');
+    if ([...body].length > budget) return [];
+    return [...(body + '\n' + data.tentativeIntent)].length <= budget
+      ? [body, data.tentativeIntent]
+      : [body];
+  }
   // A chain is atomic. Reserve room for every full quote before considering
   // an equation. Falling back to one highly ranked row can hide a correction.
   if (

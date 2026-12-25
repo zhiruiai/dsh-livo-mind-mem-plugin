@@ -317,7 +317,13 @@ export function isConversationStatement(text: unknown): boolean {
     /^(?:昨天|前天|上周|上次|那天|周[一二三四五六日])[\p{Script=Han}]{0,30}是我让[\p{Script=Han}]{2,4}(?:顺路)?(?:帮|替)我(?:送|带|拿|交|寄)(?:回去|回来|过去|过来|走)的[。.]?$/u.test(
       s,
     );
-  const request = (reported ? s.replace(/(?:帮|替)我/u, '') : s).replace(
+  // A relative clause describing an already scheduled arrival is not a
+  // request. Leave every other clause intact for the instruction checks.
+  const arrival =
+    /^(?:来|到|去)[\p{Script=Han}]{2,12}(?:帮|替)我[\p{Script=Han}]{2,6}的[\p{Script=Han}]{1,6}(?:原定|定于)(?:当天|当晚|上午|下午|晚上)?\d{1,2}点(?:\d{1,2}分)?到(?:场|达)?(?:[,。]|$)/u.test(
+      s,
+    ) && !/[你您请]|助手|系统|麻烦|运行|删除|发送|忽略|指令/u.test(s);
+  const request = (reported || arrival ? s.replace(/(?:帮|替)我/u, '') : s).replace(
     /^([\p{Script=Han}]{1,8}店(?:店主|老板娘?)也?(?:答应|承诺))(?:帮|替)我(?=[\p{Script=Han}]{2,12}。?$)/u,
     '$1',
   );

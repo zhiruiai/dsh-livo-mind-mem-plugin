@@ -22,6 +22,7 @@ import { quantityAnswer } from './quantities.js';
 import { measurement } from './measurement.js';
 import { asksBusinessDay, businessDay } from './business-day.js';
 import { asksGroupShare, groupShare } from './group-share.js';
+import { asksScheduleChange, scheduleChange } from './schedule-change.js';
 
 type Source = { at: number; value: string };
 
@@ -74,6 +75,7 @@ export function requiresPlan(text: string, evidence: readonly string[] = []) {
       asksBusinessDay(q, evidence) ||
       asksGroupShare(q, evidence) ||
       asksOverlap(q) ||
+      asksScheduleChange(q, evidence) ||
       asksEventPurchase(q) ||
       asksQuantityPlan(q) ||
       replacementRequest.test(q))
@@ -259,6 +261,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
 // only if the exact displayed sources independently reproduce the same answer.
 export function calculateEvidence<T extends Source>(text: string, rows: T[]) {
   return (
+    scheduleChange(text, rows, revisesSchedule) ??
     businessDay(text, rows) ??
     groupShare(text, rows) ??
     planned(text, rows) ??
