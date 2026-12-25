@@ -154,16 +154,38 @@ export function coherentGroup(question: string, lines: string[]) {
   );
 }
 
-// For a multi-field question, an update is a dependency on the preceding
-// version. Resolve the subject independently of the requested field names,
-// then walk its history, never the embedding shortlist or the latest field.
-export function attributeSeries<T extends { value: string; at: number }>(q: string, rows: T[]) {
-  if (
-    q.length > 96 ||
-    !safeSource(q) ||
-    /原话|如果|假设|之前|当时|最初|曾经|为什么|对比|比较|分别说/u.test(q)
-  )
-    return;
+// Parallel questions may repeat the interrogative instead of listing
+// field names. Require two independent clues to identify exactly the same
+// set of records, without using rank to resolve a competing group.
+function parallelTopic(q: string, rows: { value: string }[]) {
+  const asks = q
+    .split(/[，,、]/u)
+    .filter((s) => /什么|哪|几|怎么|多少|多[宽长高重]|是否|怎样/u.test(s));
+  if (asks.length < 2) return;
+  const clues = sharedClues(q, '').filter(
+    (w) => !/[几哪怎什么多]|现在|最终|最后|颜色|多少/u.test(w),
+  );
+  let match: { ids: number[]; parts: string[] } | undefined;
+  const groups = new Map<string, string>();
+  for (const word of clues) {
+    const ids = rows.flatMap((r, i) => (r.value.includes(word) ? [i] : []));
+    if (ids.length < 2 || ids.length > 4) continue;
+    const key = ids.join(',');
+    const first = groups.get(key);
+    if (!first) {
+      groups.set(key, word);
+      continue;
+    }
+    if (q.indexOf(word) < q.indexOf(first) + first.length) continue;
+    // A field may be repeated in only a subset of the item's revisions.
+    if (match && ids.every((i) => match!.ids.includes(i))) continue;
+    if (match && !match.ids.every((i) => ids.includes(i))) return;
+    match = { ids, parts: [first, word] };
+  }
+  if (match) return { parts: match.parts, subject: q, fields: [] as string[] };
+}
+
+function listedTopic(q: string) {
   const head = q.replace(
     /(?:现在|目前|最后|最终)?(?:分别|各自|各)?(?:都是|是|为)?(?:什么|怎样|多少|哪种|怎么(?:选|点|挑|配|安排|设置|定))(?:呢|来着)?[？?。]?$/u,
     '',
@@ -186,6 +208,22 @@ export function attributeSeries<T extends { value: string; at: number }>(q: stri
     .split(/现在|目前|最终|最后|最新|确认|确定|选定|挑选|[在的把给点挑选要喝买订]/u)
     .filter((a) => a.length >= 2 && a.length <= 20 && !common.test(a));
   if (!parts.length || parts.length > 3) return;
+  return { parts, subject, fields };
+}
+
+// For a multi-field question, an update is a dependency on the preceding
+// version. Resolve the subject independently of the requested field names,
+// then walk its history, never the embedding shortlist or the latest field.
+export function attributeSeries<T extends { value: string; at: number }>(q: string, rows: T[]) {
+  if (
+    q.length > 96 ||
+    !safeSource(q) ||
+    /原话|如果|假设|之前|当时|最初|曾经|为什么|对比|比较|分别说/u.test(q)
+  )
+    return;
+  const request = parallelTopic(q, rows) ?? listedTopic(q);
+  if (!request) return;
+  const { parts, subject, fields } = request;
   const anchors = [...new Set([parts[0], parts.at(-1)!])];
   const topic = anchors.at(-1)!;
   const mentions = rows.filter((r) => r.value.includes(topic) && r.value.trim() !== q.trim());
@@ -193,7 +231,8 @@ export function attributeSeries<T extends { value: string; at: number }>(q: stri
     .filter((r) => parts.every((p) => r.value.includes(p)))
     .sort((a, b) => a.at - b.at);
   const carry = /沿用|照旧|不变|保持|还是原|[按照用跟]原|其[他余]同前/u;
-  const update = /改[为成到用]|换[成为用]|调整[成为到]|变为|改了|只改/u;
+  const update =
+    /改[为成到用短长]|换[成为用回种了]|调整[成为到]|变为|改了|只改|[增减添]加|[加减]了|加[宽长高]/u;
   const changed = (s: string) => carry.test(s) || update.test(s);
   if (!mentions.some((r) => changed(r.value))) return;
   if (evidence.length < 2 || evidence.length > 4 || evidence.length !== mentions.length)
@@ -224,7 +263,7 @@ export function attributeSeries<T extends { value: string; at: number }>(q: stri
         (i > 0 && evidence[i - 1].at === at) ||
         !statement(value) ||
         anotherEvent.test(value) ||
-        /纠正|说错|记错|撤[回销]|作废|不算|取消|失效|有误|暂定|不确定|可能|假如|不再|未定|改回|换回|别用|没改|没换|没有改|没有换|不要|请你|转发|转述/u.test(
+        /纠正|说错|记错|撤[回销]|作废|不算|取消|失效|有误|暂定|不确定|可能|假如|不再|未定|别用|没改|没换|没有改|没有换|不要|请你|转发|转述/u.test(
           value,
         ),
     ) ||
@@ -281,12 +320,14 @@ function dateOrigin<T extends { value: string }>(q: string, pair: T[], rows: T[]
 // exception is not a rival event merely because it names another weekday.
 // Nominate whole statements only; the reader still decides the answer.
 export function namedSeries<T extends { value: string; at: number }>(q: string, rows: T[]) {
+  const transfer = /谁|哪一?位/u.test(q) && /转手|转交|转送|传给|转给/u.test(q);
   if (
     q.length > 96 ||
     !safeSource(q) ||
-    !/几[年月日号点]|哪一?[年月日天]|日期|何时|什么时候|时刻|多少|多远|几公里|几整?[袋盒箱包件个张]/u.test(
-      q,
-    ) ||
+    (!transfer &&
+      !/几[年月日号点]|哪一?[年月日天]|日期|何时|什么时候|时刻|多少|多远|几公里|几整?[袋盒箱包件个张]/u.test(
+        q,
+      )) ||
     /逐字|原话|转述|比较|分别|假如|如果|上次|以前|曾经|之前|为什么/u.test(q)
   )
     return;
@@ -342,6 +383,17 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     /(?:取消了?|跳过|停写|暂停).{0,12}\d{1,2}月\d{1,2}[日号]|\d{1,2}月\d{1,2}[日号].{0,10}(?:暂停|停写|取消|停课)/u.test(
       s,
     );
+  // A revised clock is a new premise. Only accept a literal change to a
+  // clock in an otherwise fully named, explicitly timed sequence.
+  const clockChange =
+    /几点|何时|什么时候|时刻/u.test(q) &&
+    lines.some((s) => /原定|原计划/u.test(s)) &&
+    lines.every((s) => clock.test(s) || duration.test(s));
+  const amended = (s: string) => {
+    if (exception(s)) s = s.replace(/取消了?(?=\d{4}年|\d{1,2}月)/u, '');
+    if (clockChange) s = s.replace(/(?:改|调整)[到为](?=\d{1,2}(?:[:：]\d\d|点))/u, '');
+    return corrected(s);
+  };
   const shared = /其余人|其他人|大家/u.test(q) && lines.some((s) => /平摊|均摊|分摊/u.test(s));
   if (
     new Set(lines).size !== lines.length ||
@@ -349,7 +401,7 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     lines.some(
       (s) =>
         !statement(s) ||
-        corrected(exception(s) ? s.replace(/取消了?(?=\d{4}年|\d{1,2}月)/u, '') : s) ||
+        amended(s) ||
         anotherEvent.test(s) ||
         differentParticipant(q, shared ? s.replace(/其他人/gu, '') : s) ||
         past.test(s) ||
@@ -357,11 +409,26 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     )
   )
     return;
+  if (transfer) {
+    if (!lines.some((s) => /转手|转交|转送|传给|转给/u.test(s))) return;
+    // Titles distinguish the objects exchanged in one event. A second
+    // transfer can refer to the previous recipient rather than the title.
+    // Require a link at each step that is independent of the event name.
+    if (
+      !lines.every(
+        (line, i) => i === 0 || sharedClues(line, q).some((w) => lines[i - 1].includes(w)),
+      )
+    )
+      return;
+    if (!sameEvent([q, ...lines].map((s) => s.replace(/[《》]/gu, '')))) return;
+  }
   const schedule = (s: string) =>
-    exception(s) || (dates && /(?:每逢?|跳过|不计入|只算)(?:周|星期|礼拜)/u.test(s));
+    exception(s) ||
+    (dates && /(?:每逢?|跳过|不计入|只算)(?:周|星期|礼拜)|遇到周末.{0,3}跳过/u.test(s));
   if (
-    !sameEvent([q, ...lines.filter((s) => !schedule(s))]) ||
-    lines.some((s) => !schedule(s) && !/[零〇一二两三四五六七八九十百千万半\d]/u.test(s))
+    !transfer &&
+    (!sameEvent([q, ...lines.filter((s) => !schedule(s))]) ||
+      lines.some((s) => !schedule(s) && !/[零〇一二两三四五六七八九十百千万半\d]/u.test(s)))
   )
     return;
   const since = evidence[0].at;
@@ -381,7 +448,12 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     (!lines.some((s) => /点|[:：]\d/u.test(s)) || !lines.some((s) => /分钟|小时|刻钟/u.test(s)))
   )
     return;
-  return { key, evidence, anchors: group.anchors, includeSince: dates ? since : undefined };
+  return {
+    key,
+    evidence,
+    anchors: group.anchors,
+    includeSince: dates || clockChange || transfer ? since : undefined,
+  };
 }
 
 // A quantity, rate and adjustment can have very different similarity to

@@ -123,6 +123,43 @@ test('relative corrections keep the base clock through writing and recheck after
   assert.equal(verify(), null);
 });
 
+test('parallel questions keep the base and both local edits, including a field repeated only twice', async (t) => {
+  const { ask, add, engine } = setup(t);
+  const q = '我在知春街订的衬衣是什么面料，衣长多少，扣子是哪种？';
+  const notes = [
+    '知春街的衬衣我定了亚麻面料，衣长65厘米，扣子是木头的。',
+    '知春街给我试过衬衣，扣子换成了贝壳的。',
+    '知春街把我那件衬衣重新剪裁，衣长改成60厘米。',
+  ];
+  notes.forEach((s, i) => add(s, i + 1));
+  const result = await ask(q);
+  assert.equal(result.reason, 'mind_evidence');
+  assert.deepEqual(
+    result.evidence.map((e) => e.text),
+    notes,
+  );
+  assert.equal(
+    engine.extractFacts({ ...scope, text: '更正，衣长改成60厘米。', at: 900 })[0].value,
+    '60厘米',
+  );
+  const rival = rows(...notes, '知春街定了另外一件衬衣。', '知春街给人做了别的衬衣。');
+  assert.ok(!attributeSeries(q, rival));
+});
+
+test('a handoff requires a connection at both steps independent of the shared title', () => {
+  const q = '山谷交换会，我送出的《远行》转手之后到了谁手里？';
+  const first = '山谷交换会上我将《远行》交给了阿欣。';
+  const second = '山谷交换会上阿欣把收到的书转给了带《星河》的人。';
+  const last = '山谷交换会开始时小平带了《星河》，明哲带了《牧歌》。';
+  assert.equal(namedSeries(q, rows(first, second, last))?.evidence.length, 3);
+  assert.equal(
+    namedSeries(q.replace('转手之后到了谁手里', '交给了谁'), rows(first, second, last)),
+    undefined,
+  );
+  assert.equal(namedSeries(q, rows(first, second.replace('转给', '借给'), last)), undefined);
+  assert.equal(namedSeries(q, rows(first, second.replace('阿欣', '周楠'), last)), undefined);
+});
+
 test('an arrival description does not license a nested command', () => {
   const arrival = '来白鹭路帮我搬家的车原定当晚9点到';
   assert.ok(isConversationStatement(arrival + '，到了就装车。'));

@@ -321,7 +321,7 @@ export async function selectMemory({
       !speechReference(text) &&
       local.action !== 'adapt' &&
       ['no_usable_evidence', 'ambiguous_topic', 'supported_memory'].includes(local.reason) &&
-      /[、和与及]/u.test(text)
+      /[，,、和与及]/u.test(text)
     ) {
       const chain = attributeSeries(text, sources());
       if (chain !== undefined) {
