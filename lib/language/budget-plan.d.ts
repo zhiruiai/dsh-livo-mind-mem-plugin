@@ -1,3 +1,4 @@
+export declare function budgetCategory(question: string): string | undefined;
 export declare const asksShare: (q: string) => boolean;
 export declare const asksCostSum: (q: string) => boolean;
 export declare function budgetPlan(question: string, [cap, total]: readonly [string, string]): {

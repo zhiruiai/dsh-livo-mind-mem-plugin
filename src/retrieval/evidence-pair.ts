@@ -154,6 +154,103 @@ export function coherentGroup(question: string, lines: string[]) {
   );
 }
 
+// A start, cadence and duration often share only a name. A weekly
+// exception is not a rival event merely because it names another weekday.
+// Nominate whole statements only; the reader still decides the answer.
+export function namedSeries<T extends { value: string; at: number }>(q: string, rows: T[]) {
+  if (
+    q.length > 96 ||
+    !safeSource(q) ||
+    !/几[年月日号点]|哪[年月日天]|日期|何时|什么时候|时刻|多少|多远|几公里|几整?[袋盒箱包件个张]/u.test(
+      q,
+    ) ||
+    /逐字|原话|转述|比较|分别|假如|如果|上次|以前|曾经|之前|为什么/u.test(q)
+  )
+    return;
+  const keys = new Set(
+    [...q.matchAll(/(?=(\p{Script=Han}{4}))/gu)]
+      .map((m) => m[1])
+      .filter(
+        (s) => !common.test(s) && !/[这那你它从到用在按把第总个几哪前后天年月日次点分]/u.test(s),
+      ),
+  );
+  let group;
+  for (const key of keys) {
+    const matches = rows.filter((r) => r.value.includes(key));
+    if (matches.length < 3) continue;
+    if (
+      matches.length > 4 ||
+      (group &&
+        (group.matches.length !== matches.length || group.matches.some((r, i) => r !== matches[i])))
+    )
+      return;
+    group = { key, matches };
+  }
+  const dates = /几[年月日号]|哪[年月日天]|日期/u.test(q);
+  // A short name in the question may expand to the same longer title
+  // in every record. The short form itself must be unambiguous.
+  if (!group && dates) {
+    for (const key of sharedClues(q, '')) {
+      if (key.length !== 2 || /[年月日周天时次哪几]|日期|当天|最后/u.test(key)) continue;
+      const matches = rows.filter((r) => r.value.includes(key));
+      if (matches.length !== 3) continue;
+      const full = matches[0].value.match(new RegExp(key + '[\\p{Script=Han}]{2}', 'u'))?.[0];
+      if (!full || common.test(full) || !matches.every((r) => r.value.includes(full))) continue;
+      if (group && group.matches.some((r, i) => r !== matches[i])) return;
+      group = { key, matches };
+    }
+  }
+  if (!group) return;
+  const { key, matches } = group;
+  const evidence = matches.sort((a, b) => a.at - b.at);
+  const lines = evidence.map((r) => r.value);
+  const exception = (s: string) =>
+    dates &&
+    /(?:取消了?|跳过|停写|暂停).{0,12}\d{1,2}月\d{1,2}[日号]|\d{1,2}月\d{1,2}[日号].{0,10}(?:暂停|停写|取消|停课)/u.test(
+      s,
+    );
+  const shared = /其余人|其他人|大家/u.test(q) && lines.some((s) => /平摊|均摊|分摊/u.test(s));
+  if (
+    new Set(lines).size !== lines.length ||
+    evidence.some((r, i) => !Number.isSafeInteger(r.at) || (i && evidence[i - 1].at === r.at)) ||
+    lines.some(
+      (s) =>
+        !statement(s) ||
+        corrected(exception(s) ? s.replace(/取消了?(?=\d{4}年|\d{1,2}月)/u, '') : s) ||
+        anotherEvent.test(s) ||
+        differentParticipant(q, shared ? s.replace(/其他人/gu, '') : s) ||
+        past.test(s) ||
+        /上次|上回|临时取消|未定|可能|或者|待定|无需|请你|不算了/u.test(s),
+    )
+  )
+    return;
+  const schedule = (s: string) =>
+    exception(s) || (dates && /(?:每逢?|跳过|不计入|只算)(?:周|星期|礼拜)/u.test(s));
+  if (
+    !sameEvent([q, ...lines.filter((s) => !schedule(s))]) ||
+    lines.some((s) => !schedule(s) && !/[零〇一二两三四五六七八九十百千万半\d]/u.test(s))
+  )
+    return;
+  const since = evidence[0].at;
+  if (
+    rows.some(
+      (r) =>
+        r.at >= since &&
+        !matches.includes(r) &&
+        /^(?:刚才|之前|上面|前面|原来|其实|最后|后来|再)?(?:[这那上]?[一1]?[条个次场]|说的|的记录)?(?:不算|作废|有误|无效|错了|取消|改为|改到|更正|撤回|记错|说错)/u.test(
+          r.value.trim(),
+        ),
+    )
+  )
+    return;
+  if (
+    /几点|何时|什么时候|时刻/u.test(q) &&
+    (!lines.some((s) => /点|[:：]\d/u.test(s)) || !lines.some((s) => /分钟|小时|刻钟/u.test(s)))
+  )
+    return;
+  return { key, evidence };
+}
+
 // A quantity, rate and adjustment can have very different similarity to
 // the question. Search for a subject shared by the whole set first. Never
 // consume just the top few records of a larger or disputed set.

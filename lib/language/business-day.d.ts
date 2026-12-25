@@ -1,3 +1,5 @@
+export declare const namedCountingRule: RegExp;
+export declare function weeklyCheck(lines: string[]): string | undefined;
 export declare function asksBusinessDay(text: string, evidence?: readonly string[]): boolean;
 export declare function businessDay<T extends {
     value: string;

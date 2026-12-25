@@ -1,6 +1,6 @@
 import { premiseGuard } from './boundaries.js';
 import { positiveInteger } from './exact-number.js';
-import { asksCostSum, asksShare, budgetPlan } from './budget-plan.js';
+import { asksCostSum, asksShare, budgetCategory, budgetPlan } from './budget-plan.js';
 import {
   asksCalendarPlan,
   asksDurationSum,
@@ -17,7 +17,7 @@ import {
 import { asksQuantityPlan, declaresCapacity, quantityPlan } from './quantity-plan.js';
 import { asksEventPurchase, scalingPlan } from './scaling-plan.js';
 import { usageBalance } from './usage-balance.js';
-import { eventCalculation } from './event-calculation.js';
+import { asksStock, eventCalculation } from './event-calculation.js';
 import { quantityAnswer } from './quantities.js';
 import { measurement } from './measurement.js';
 import { asksBusinessDay, businessDay } from './business-day.js';
@@ -65,6 +65,8 @@ export function requiresPlan(text: string, evidence: readonly string[] = []) {
   return (
     q.length <= 150 &&
     (asksShare(q) ||
+      !!budgetCategory(q) ||
+      asksStock(q) ||
       asksCostSum(q) ||
       asksElapsed(q) ||
       asksDurationSum(q) ||
@@ -125,10 +127,16 @@ function planned<T extends Source>(text: string, rows: T[]) {
   if (!/多少|几|何时|什么时候|多久|多长的?时间/u.test(q) || blocked(q)) return;
   const history = rows.filter((r) => r.value.trim().replace(/[？?]$/u, '') !== q);
   const adjusted = revisedEnd(q, history);
+  // A recurring cap and its running total both name the category. Only
+  // narrow nomination here. The full history below still checks withdrawals.
+  const category = budgetCategory(q);
   const evidence =
     adjusted?.evidence ??
     history
-      .filter((r) => numberMarker.test(r.value.normalize('NFKC')))
+      .filter(
+        (r) =>
+          (!category || r.value.includes(category)) && numberMarker.test(r.value.normalize('NFKC')),
+      )
       .sort((a, b) => a.at - b.at)
       .slice(-2);
   if (evidence.length < 2) return;
@@ -173,6 +181,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
     if (!('op' in plan) || (plan.op !== 'subtract' && plan.op !== 'multiply')) return;
     const { op, unit } = plan;
     if (at === a.at || at === b.at || unsettled.test(value) || blocked(value)) return;
+    if (category && /预算|上限|[元块]|花[了掉]|支出|用掉|消费|报销|退款/u.test(value)) return;
     if (op === 'subtract' && /损耗|损坏|丢|扔|送人|送给|借出|废弃|浪费|报废|坏了/u.test(value))
       return;
     // A short or empty package can be reported without repeating the item name.

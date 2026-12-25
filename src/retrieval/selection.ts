@@ -22,7 +22,8 @@ import { planTurn } from './reasoner.js';
 import { extractFacts, isConversationStatement } from '../memory/engine.js';
 import { offScene, reasoningTask } from '../language/chinese.js';
 import { schedulePeriod } from '../language/chinese-factual-evidence.js';
-import { isChineseTurn } from '../answer/presentation.js';
+import { namedSeries } from './evidence-pair.js';
+import { fitsWholeSources, isChineseTurn } from '../answer/presentation.js';
 import { parseBoundaries, sensitiveBoundaryInput } from '../language/boundaries.js';
 import {
   completePassages,
@@ -312,6 +313,39 @@ export async function selectMemory({
       return early(skipped);
     const local = engine.recall(query);
     if (fixed) initial = local;
+    // Keep the complete named series as tentative evidence, never a
+    // locally certified answer. Check even older hidden mentions of the name.
+    const series = () => {
+      if (
+        !canLink ||
+        reasoner ||
+        lookup ||
+        local.grounding === 'direct' ||
+        local.action === 'adapt' ||
+        (!['no_usable_evidence', 'ambiguous_topic', 'supported_memory'].includes(local.reason) &&
+          local.kind !== 'episode') ||
+        ['current_instruction', 'conflicting_evidence', 'confirm_external_action'].includes(
+          local.reason,
+        ) ||
+        sources().length <= 12 ||
+        speechReference(text)
+      )
+        return;
+      const match = namedSeries(text, sources());
+      if (!match) return;
+      const { key, evidence } = match;
+      if (
+        !fitsWholeSources(evidence.map((r) => r.value)) ||
+        !engine.completeLookupSources(query, { anchors: [key] }) ||
+        revision !== engine.revision()
+      )
+        return early(skipped);
+      return early({
+        ...dialogueDecision(evidence),
+        reason: 'mind_evidence',
+        rateChecked: /几[年月日号]|哪[年月日天]|日期/u.test(text),
+      });
+    };
     if (lookup || linkQuestion) {
       // One endpoint of an interval is not evidence for the other endpoint.
       const needPlan =
@@ -356,12 +390,18 @@ export async function selectMemory({
         )
           return early({ ...dialogueDecision(linked.evidence), reason: 'linked_recall' });
       }
+      // Free-form questions can describe a revised start and duration
+      // without matching a fixed calculation. Never fall back to one time.
+      if (needPlan && asksEndTime(text) && !requiresPlan(text)) {
+        const bundle = series();
+        if (bundle) return bundle;
+      }
       // A failed multi-record calculation must not fall through to a
       // single receipt, window or old question in semantic recall.
       if (
         needPlan ||
         (originals &&
-          /人数|多少人|几人/u.test(text) &&
+          /人数|(?:多少|几)个?人/u.test(text) &&
           asksGroupShare(
             text,
             originals.map((r) => r.value),
@@ -440,6 +480,8 @@ export async function selectMemory({
         if (schedule && revision === engine.revision())
           return early({ ...dialogueDecision([schedule]), reason: 'schedule_recall' });
       }
+      const bundle = series();
+      if (bundle) return bundle;
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn) return conflict();
       // In a collection, a name shared with the question identifies a topic,

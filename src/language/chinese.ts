@@ -233,8 +233,26 @@ export function extractChinese(
     const owner = tidy(ownedName[1]);
     return [item((body.includes('原先') ? 'past/' : '') + owner + '的名字', ownedName[2], owner)];
   }
-  const entity = body.match(/^我把(.{1,32}?)(?:放在|放到了|放到|收在|收进了|存放在)(.{1,50})$/u);
-  if (entity && !/[，,。；;]/u.test(body)) {
+  // A transfer names two places. Only its destination replaces the
+  // current location, under the same object key used for the original.
+  const moved =
+    !/[没未不想]|准备|打算|如果|可能|暂定|应该|请|计划|取消|撤回|听说|假如|别再|再把|原本|本来|需要/u.test(
+      body,
+    ) &&
+    /^(?:刚?(?:整理|收拾)完(?:东西)?[，,])?我(?:后来|刚才|又)?把([\p{Script=Han}\d]{2,22}?)从[\p{Script=Han}\d]{1,24}?(?:(?:取|拿)出(?:来)?[，,])?(?:挪到|移到|放进|放到|放在|收进)了([\p{Script=Han}\d]{2,30})$/u.exec(
+      body,
+    );
+  const entity =
+    moved ||
+    (!/[，,。；;]/u.test(body) &&
+      /^我把(.{1,32}?)(?:放在|放到|收在|收进|存放在|放进)了?(.{1,50})$/u.exec(body));
+  if (
+    entity &&
+    !/从|拿出|取出|没|不想|准备|打算|如果|假如|别再/u.test(entity[1]) &&
+    !/或者|还是|以后|的话|再把|然后|以便|之前|再放|再挪|了吗|不确定|没有|找不到|忘了|弄丢|撤回|取消/u.test(
+      entity[2],
+    )
+  ) {
     const attr = tidy(entity[1]) + '的位置';
     return [
       item(

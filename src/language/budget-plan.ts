@@ -16,6 +16,11 @@ const request = exact(
     ')(?:我的?)?([\\p{Script=Han}]{2,10}?)(?:的?预算)?(?:最多)?(?:还能花|还可以花|还剩下?|余额是?)(?:多少(?:钱|元|块钱?)|几元)',
 );
 
+export function budgetCategory(question: string) {
+  const category = request.exec(question)?.[2];
+  return category && !invalid.test(category) ? category : undefined;
+}
+
 // Require the same outing and fee on both receipts. A booking length is
 // not the group size, and an uneven split needs a rounding agreement.
 const shareRequest =

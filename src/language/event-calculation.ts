@@ -8,6 +8,7 @@ const invalid =
   /我|你|他|她|谁|哪|什么|几|的|们|同事|朋友|同学|室友|家人|别人|之前|以前|原来|最初|和|与|及|各|都|每|又|再|另|周|星期|礼拜|[昨今明后]天|[零一二两三四五六七八九十百千万]/u;
 const stockQuery =
   /^(?:现在|目前)?我的?([\p{Script=Han}]{1,8})里(?:现在|目前)?还?剩下?(?:多少|几)([个只支张本片枚颗粒块条件瓶罐袋包盒杯份根枝卷双套把台斤册朵])([\p{Script=Han}]{1,10})$/u;
+export const asksStock = (question: string) => stockQuery.test(question);
 const amount = '([一二两三四五六七八九十\\d]{1,4})';
 
 // Require a partitive and explicit confirmation that the rest stayed in
@@ -149,11 +150,12 @@ export function eventCalculation<T extends { value: string; at: number }>(text: 
     rank = rankQuery.exec(q),
     roster = rosterQuery.exec(q);
   if ((!count && !date && !rank && !roster) || blocked(text)) return;
-  // The latest pair must be contiguous. Older history can be ignored only
-  // if it contains none of the proof's anchors. Include all
-  // rows since the first premise in the live database completeness check.
+  // Both inventory statements name the container. For other relations
+  // the latest pair must still be contiguous.
   const history = rows.filter((r) => clean(r.value) !== q).sort((a, b) => a.at - b.at);
-  const evidence = history.slice(-2);
+  const evidence = count
+    ? history.filter((r) => r.value.includes(count[1] + '里'))
+    : history.slice(-2);
   if (
     evidence.length !== 2 ||
     evidence.some((r) => !Number.isSafeInteger(r.at) || blocked(r.value))
@@ -170,14 +172,22 @@ export function eventCalculation<T extends { value: string; at: number }>(text: 
   const { anchors } = result;
   const includeSince = evidence[0].at;
   if (
-    history
-      .slice(0, -2)
-      .some(
-        (r) =>
-          !Number.isSafeInteger(r.at) ||
-          r.at >= includeSince ||
-          anchors.some((key) => r.value.includes(key)),
-      )
+    history.some((r) => {
+      if (evidence.includes(r)) return false;
+      const { value, at } = r;
+      if (!Number.isSafeInteger(at) || anchors.some((k) => value.includes(k))) return true;
+      if (at < includeSince) return false;
+      return (
+        !count ||
+        at === includeSince ||
+        at === evidence[1].at ||
+        blocked(value) ||
+        value.includes(count[2]) ||
+        /其中|剩下|余下|又|少|多|还回|丢|取|拿|寄|送|吃|用掉|卖|补|放入|装入|取消|作废|更正|无效|失效|清空|有误|扔/u.test(
+          value,
+        )
+      );
+    })
   )
     return;
   return { ...result, evidence, includeSince };

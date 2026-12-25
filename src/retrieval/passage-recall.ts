@@ -156,6 +156,11 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
       !/可以|能否|可否|能不能|该不该|应该|要不要|帮我|替我|授权|允许|许可|公开/u.test(text)
     );
   }
+  if (
+    /(?:当天|当日)还是(?:次日|第二天)[^。！？]{0,10}[？?].{0,20}(?:时刻|几点|时间)/u.test(text) &&
+    !externalAction(text)
+  )
+    return true;
   if ((dialogueQuestion || task) && /[?？]$/u.test(text)) return true;
   if (dialogueQuestion && utteranceSummary(text)) return true;
   if (speechReference(text)) return true;
