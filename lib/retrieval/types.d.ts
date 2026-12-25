@@ -28,6 +28,7 @@ export type RecallDecision = Omit<Partial<MemoryDecision>, 'evidence'> & Pick<Me
         excerpt?: string;
     })[];
     intent?: string;
+    rateChecked?: boolean;
 };
 export interface TurnPlan {
     facts: PlannedFact[];

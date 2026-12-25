@@ -29,6 +29,7 @@ export interface AnswerContext {
   tentative?: boolean;
   tentativeIntent?: string;
   selectedSources?: boolean;
+  rateChecked?: boolean;
   sourceOrder?: string;
   attributed?: boolean;
   verifiedSchedule?: { question: string; answer: string; period?: boolean };

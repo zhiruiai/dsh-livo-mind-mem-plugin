@@ -3,6 +3,7 @@ import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
+import { projectedTime } from '../lib/answer/time-relations.js';
 import { factualQuestion } from '../lib/retrieval/passage-recall.js';
 import { responseContext } from '../lib/harness/recall-context.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
@@ -281,6 +282,166 @@ test('a private passage can complete a link beyond the dense shortlist without a
   ]) {
     assert(!(await recall(rows, query, { semantic, ...options })).prompt.includes(target));
   }
+});
+
+test('finished actions can introduce a factual question without overriding one-turn instructions', async () => {
+  const q = '这次把物资分配好以后，库房里还有多少件？';
+  assert.notEqual((await recall([], q)).result.reason, 'current_instruction');
+  for (const ask of [
+    '这次把文档改成蓝色。',
+    '这次给我写封邮件，问问还有多少件？',
+    '这次请告诉我库存还有多少件？',
+  ])
+    assert.equal((await recall([], ask)).result.reason, 'current_instruction');
+});
+
+test('two relatives with a similar appointment need separate evidence paths', async (t) => {
+  const q = '我这次陪我妈去配镜，得去几楼签到？';
+  const first = '我妈这次配镜约的是吕老师。';
+  const rival = '我爸配镜约的是绿竹门店的肖老师。';
+  const middle = '吕老师在新桐门店工作。';
+  const answer = '新桐门店的签到处在三楼。';
+  const rows = [
+    first,
+    rival,
+    middle,
+    answer,
+    '绿竹门店的签到处在六楼。',
+    '我妈收藏了两张邮票。',
+    ...Array.from({ length: 14 }, (_, i) => '编号' + i + '的餐具放在车上。'),
+  ];
+  t.mock.method(globalThis, 'fetch', async (_, { body }) =>
+    Response.json({
+      data: JSON.parse(body).input.map((s, index) => ({
+        index,
+        embedding: s === q || s === first ? [1, 0] : s === rival ? [1, 0.2] : [0, 1],
+      })),
+    }),
+  );
+  const options = { semantic: { url: 'http://127.0.0.1:8000/v1/embeddings', model: 'fixed' } };
+  const { prompt } = await recall(rows, q, options);
+  assert(prompt.includes(answer) && !prompt.includes('六楼'), prompt);
+  for (const conflict of [
+    '吕老师那条已经撤回。',
+    '新桐门店的签到处在七楼。',
+    '我妈配镜也约了周老师。',
+  ])
+    assert(!(await recall([...rows, conflict], q, options)).prompt.includes(answer));
+});
+
+test('a place or plant name can share a prefix with an unrelated memory', async () => {
+  const q = '我的第一辆单车，卖车的老板以前在哪里教书？';
+  const rows = [
+    '我的第一辆单车是在红杉小镇买的。',
+    '红杉小镇那家店的老板叫陆宁。',
+    '陆宁以前在春晖中学教书。',
+  ];
+  assert((await recall([...rows, '红杉公园里有一座风车。'], q)).prompt.includes('春晖'));
+  for (const other of [
+    '红杉小镇还有另一家单车店。',
+    '红杉小镇那家店已经换了老板。',
+    '陆宁也在星湖中学教书。',
+  ])
+    assert(!(await recall([...rows, other], q)).prompt.includes('春晖'), other);
+});
+
+test('Chinese classifier questions recognize a past outing and keep out requests for action', () => {
+  assert(factualQuestion('山间导览时听到几声铃响就该集合？'));
+  assert(factualQuestion('我那次陪我妈去复诊，去了几楼？'));
+  assert(!factualQuestion('明天你能陪我妈去几楼？'));
+  assert(!factualQuestion('能否陪我去楼上看看？'));
+  assert(!factualQuestion('别用历史记录，集合信号是几声铃响？'));
+});
+
+test('project a return trip only for the same route and one rate per direction', async () => {
+  const q = '从码头划船去月岛再原路返回，逆流比顺流多用几分钟？';
+  const rows = [
+    '从码头到月岛，单程距离为6公里。',
+    '我划船往返码头和月岛时，逆流时每小时划4公里。',
+    '我划船往返月岛时，顺流的平均速度是每小时6公里。',
+  ];
+  const equation = '(6 ÷ 4 − 6 ÷ 6) × 60 = 30分钟';
+  for (const lines of [rows, rows.toReversed()])
+    assert.equal(projectedTime(q, lines)?.equation, equation);
+  for (const bad of [
+    '从码头到月岛，单程是4公里。',
+    '从别处到月岛，单程是4公里。',
+    '之前往返月岛，逆流时每小时划3公里。',
+  ])
+    assert.equal(projectedTime(q, [...rows, bad]), undefined);
+  for (const replacement of [
+    '从车站到月岛，单程是6公里。',
+    '从码头到月岛，单程是6米。',
+    '从码头到月岛，单程大约6公里。',
+  ])
+    assert.equal(projectedTime(q, [replacement, ...rows.slice(1)]), undefined);
+  assert.equal(projectedTime(q.replace('原路返回', '绕路返回'), rows), undefined);
+  assert.equal(projectedTime(q, [rows[0], rows[1].replace('码头', '南港'), rows[2]]), undefined);
+  const route = '我从南站到长滩再原路返回，去程比返程多花多少分钟？';
+  const times = [
+    '我从南站到长滩，单程距离是12公里。',
+    '南站往返长滩，去程速度是每小时12公里。',
+    '南站往返长滩，返程速度是每小时24公里。',
+  ];
+  assert(projectedTime(route, times)?.equation.endsWith(' = 30分钟'));
+  assert.equal(
+    projectedTime(
+      route,
+      times.map((s) => s.replace('南站往返', '西站往返')),
+    ),
+    undefined,
+  );
+  assert.equal(projectedTime(route.replace('南站', '南站北门'), times), undefined);
+  assert.equal(
+    projectedTime(
+      q,
+      rows.map((s) => s.replace('每小时划4', '每小时划0')),
+    ),
+    undefined,
+  );
+});
+
+test('only an explicit uniform rate in percentage points supports an exact deadline', async () => {
+  const q = '这次给相机充电，按匀速计算，几点达到目标？';
+  const rows = [
+    '这次相机充电从15点10分开始，电量是20%。',
+    '这回相机充电的目标是80%。',
+    '我这次测了相机的充电速度，每5分钟增加6个百分点。',
+  ];
+  const expected = '15:10 + (80 − 20) ÷ 6 × 5分钟 = 16:00';
+  assert.equal(projectedTime(q, rows)?.equation, expected);
+  const evening = rows[0].replace('15点10分', '傍晚06:00');
+  assert(projectedTime(q, [evening, ...rows.slice(1)])?.equation.endsWith(' = 18:50'));
+  assert.equal(
+    projectedTime(q, [rows[0], rows[1], rows[2].replace('相机', '备用相机')]),
+    undefined,
+  );
+  for (const extra of ['这次相机充电暂停了10分钟。', '这次相机充电15:00开始。'])
+    assert.equal(projectedTime(q, [...rows, extra]), undefined);
+  for (const alter of [
+    '每5分钟增加6%',
+    '每5分钟增加0个百分点',
+    '每5分钟增加约6个百分点',
+    '中途每5分钟增加6个百分点',
+  ])
+    assert.equal(
+      projectedTime(q, [rows[0], rows[1], rows[2].replace('每5分钟增加6个百分点', alter)]),
+      undefined,
+    );
+  assert.equal(projectedTime(q, [...rows, '本次相机充电的目标是90%。']), undefined);
+  assert.equal(projectedTime(q.replace('匀速', '变速'), rows), undefined);
+  const noise = Array.from({ length: 14 }, (_, i) => '家里编号' + i + '的毯子收进了衣柜。');
+  const semantic = { url: 'http://127.0.0.1:19881/v1/embeddings', model: 'fixed' };
+  const good = await recall([...rows, ...noise], q, { semantic });
+  assert(good.prompt.includes(expected), good.prompt);
+  assert.equal(good.calls, 0);
+  const conflict = await recall([...rows, ...noise, '本次相机充电的目标是90%。'], q, { semantic });
+  assert(!conflict.prompt.includes(expected));
+  assert(
+    !(await recall([...rows, ...noise], q, { privateArchive: false, semantic })).prompt.includes(
+      expected,
+    ),
+  );
 });
 
 test('a direct field may locate a subject without answering a separate predicate', async () => {

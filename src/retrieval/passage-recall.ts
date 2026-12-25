@@ -117,7 +117,11 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
           !externalAction(text) &&
           !/转账|操作|支付|付款|发送|授权/u.test(text))) &&
         /(?:按|照).{0,8}约定/u.test(text)));
-  const request = eventQuestion ? text.replace(/陪我|(?:按|照)[^，。？,]{0,8}约定/gu, '') : text;
+  // In a first-person account “我陪我爸” describes the speaker, not a
+  // request for the assistant to accompany someone.
+  const request = eventQuestion
+    ? text.replace(/陪我|(?:按|照)[^，。？,]{0,8}约定/gu, '')
+    : text.replace(/^我(?:这次|这回|那次|那回)?陪我(?=[爸妈哥姐弟妹爷奶])/u, '我');
   if (
     /你觉得|帮我(?:想一|写一|构思|设计)|陪我|替我(?:想|写)|(?:should i|can you help me write|write me)\b/iu.test(
       request,
@@ -163,7 +167,7 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
   )
     return true;
   if (
-    /(?:何[年日处地人种者故]|哪(?:座|所|条|栋|辆|部|项|届|国)|几(?:月|日|倍|公里|米|种|届))[^。！？?]{0,120}[？?]/u.test(
+    /(?:何[年日处地人种者故]|哪(?:座|所|条|栋|辆|部|项|届|国)|几(?:月|日|倍|公里|米|种|届|声|楼|块|箱|袋|罐|瓶|张|本|只|份|趟|门|层|支|组))[^。！？?]{0,120}[？?]/u.test(
       text,
     )
   )
@@ -527,6 +531,49 @@ export function followSubject(
     return chain;
 }
 
+// A similar errand for another relative can outrank the one in the
+// question. Require a single named participant, two supported endpoints
+// and unambiguous links against the entire archive, including corrections.
+function familyChain(text: string, selected: string[], visible: Observation[]) {
+  const family =
+    /我[爸妈哥姐弟妹]|爸爸|妈妈|爷爷|奶奶|外公|外婆|姑姑|舅舅|叔叔|阿姨|姐姐|哥哥|妹妹|弟弟/gu;
+  const names = text.match(family);
+  if (names?.length !== 1 || /爸妈|父母|兄弟|姐妹|一起|分别|还是|比较|谁|各自/u.test(text)) return;
+  const [name] = names;
+  const other = (s: string) => s.match(family)?.some((n) => n !== name);
+  if (!selected.some(other)) return;
+  const clues = sharedClues(text, name);
+  const anchors = visible.filter(
+    (r) => r.value.includes(name) && clues.some((w) => r.value.includes(w)),
+  );
+  if (anchors.length !== 1 || other(anchors[0].value) || !selected.includes(anchors[0].value))
+    return;
+  const seed = anchors[0];
+  const extra = completePassages(
+    text,
+    [seed.value],
+    visible.filter((r) => !other(r.value)),
+  );
+  if (extra.length !== 2) return;
+  const chain = [seed, ...extra];
+  const quotes = chain.map((r) => r.value);
+  const path = readingPath(text, quotes);
+  const tail = /\p{Script=Han}{2}(?=[?？]$)/u.exec(text)?.[0];
+  const target =
+    tail && quotes[2].includes(tail) && !quotes.slice(0, 2).some((s) => s.includes(tail));
+  if (
+    path &&
+    (path.joined || target) &&
+    path.order[1] === 1 &&
+    connectedChain(
+      text,
+      quotes,
+      visible.map((r) => r.value),
+    )
+  )
+    return chain;
+}
+
 // A dense runner-up may lead to a wholly different subject. Follow the
 // first source alone only when its distinctive wording leads to one chain
 // and there is no competing two-hop path. Keep the rival if compatible.
@@ -821,10 +868,16 @@ async function rankVisible(
     let [{ group, extra }] = candidates;
     if (!scoped && group.length === 2) {
       const selected = [...group.map((r) => r.text), ...extra.map((r) => r.value)];
-      const focus = focusedPassages(read.text, selected, visible);
-      if (focus) {
-        if (!focus.keepRival) group = group.slice(0, 1);
-        extra = focus.next;
+      const family = familyChain(read.text, selected, visible);
+      if (family) {
+        group = [];
+        extra = family;
+      } else {
+        const focus = focusedPassages(read.text, selected, visible);
+        if (focus) {
+          if (!focus.keepRival) group = group.slice(0, 1);
+          extra = focus.next;
+        }
       }
     }
     result.splice(0, result.length, ...group);

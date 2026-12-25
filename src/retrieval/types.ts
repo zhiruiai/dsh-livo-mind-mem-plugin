@@ -36,6 +36,7 @@ export type RecallDecision = Omit<Partial<MemoryDecision>, 'evidence'> &
   Pick<MemoryDecision, 'action' | 'reason'> & {
     evidence: (Evidence & { excerpt?: string })[];
     intent?: string;
+    rateChecked?: boolean;
   };
 
 export interface TurnPlan {

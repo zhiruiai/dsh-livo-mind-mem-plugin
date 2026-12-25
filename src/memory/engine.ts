@@ -1532,11 +1532,19 @@ export class MemoryEngine {
     const boundary = this.boundaryDecision(input);
     if (boundary) return boundary;
     if (sensitiveBoundaryInput(text)) return decision('skip', 'no_usable_evidence');
+    // “这次把…做完以后，还有多少？” describes a completed event. A
+    // one-turn imperative or an explicit host instruction still wins.
+    const asksResult =
+      /^这(?:一)?次(?:把\p{Script=Han}{2,20}[好完了](?:以|之)?后|给\p{Script=Han}{2,12}(?=[，,]按[^，,。?？]{0,12}速))[，,][^？?。]{0,48}(?:多少|几点|多久|几[个只张件本])[^\s？?。]{0,16}[？?]$/u.test(
+        text,
+      ) && !/请|帮|替|发给|发送|转发|记住|删除|提醒|告诉|允许|授权|执行|[你您别不]/u.test(text);
     const instruction =
       input.instruction ??
-      text.match(
-        /^(?:this time[,: ]+|just this once[,: ]+|这(?:一)?次[，,:： ]*(?=(?:请|别|先|不要|只要|改用|用|写|帮|把|给)))(.+)$/iu,
-      )?.[1];
+      (!asksResult
+        ? text.match(
+            /^(?:this time[,: ]+|just this once[,: ]+|这(?:一)?次[，,:： ]*(?=(?:请|别|先|不要|只要|改用|用|写|帮|把|给)))(.+)$/iu,
+          )?.[1]
+        : undefined);
     if (instruction)
       return decision('explicit', 'current_instruction', string(instruction, 'instruction'));
     const selected =

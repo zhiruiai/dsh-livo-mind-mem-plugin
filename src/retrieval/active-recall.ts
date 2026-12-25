@@ -10,6 +10,7 @@ import {
 } from '../memory/consolidation.js';
 import { selectOnlineEvidence } from './online-selector.js';
 import {
+  anchoredEvent,
   coherentGroup,
   conflictsWithEvent,
   namesActor,
@@ -20,8 +21,9 @@ import {
   distinctLinks,
   linkedSources,
 } from './evidence-pair.js';
+import { projectedTime } from '../answer/time-relations.js';
 import { groupCheck } from '../answer/cross-reading.js';
-import { quantityBridge } from '../answer/quantity-bridge.js';
+import { combinedRate, quantityBridge } from '../answer/quantity-bridge.js';
 import { rankStates } from './semantic.js';
 import { fitsWholeSources } from '../answer/presentation.js';
 
@@ -252,7 +254,7 @@ function prepareReading(
     );
   };
   const veto = { direct: true, resolve: () => null };
-  const choice = (ids: number[]) => {
+  const choice = (ids: number[], rateChecked = false) => {
     const rows = ids.map((i) => observations[i]);
     // A partial group can imply a false balance. Block later passage and
     // selector fallbacks from silently narrowing this known set.
@@ -275,6 +277,7 @@ function prepareReading(
         reason: 'mind_evidence',
         tentative: true,
         key: rows[0].key,
+        ...(rateChecked && { rateChecked }),
         value: null,
         evidence: rows.map(({ id, at, value }) => ({ id, at, text: value, sourceForm: 'whole' })),
       };
@@ -307,6 +310,32 @@ function prepareReading(
     (ids?.length === 2 && candidates.every((i) => ids.includes(i)))
   )
     return { local };
+  if (
+    (kind === 'time' || kind === 'duration') &&
+    !semantic.rerank &&
+    semantic.evidenceMinScore == null
+  ) {
+    const proof = projectedTime(read.text, values);
+    if (proof && coherentGroup(read.text, proof.lines)) {
+      const related = proof.lines.map((s) => values.indexOf(s));
+      if (related.every((id) => candidates.includes(id))) return { local: choice(related, true) };
+    }
+  }
+  if (
+    !group &&
+    kind &&
+    kind !== 'identity' &&
+    !semantic.rerank &&
+    semantic.evidenceMinScore == null
+  ) {
+    const scope = anchoredEvent(read.text, values, candidates);
+    if (scope && (!ids || ids.every((i) => scope.includes(i)))) {
+      const lines = scope.map((i) => values[i]);
+      const check =
+        kind === 'quantity' ? combinedRate(read.text, lines) : groupCheck(read.text, lines);
+      if (check) return { local: choice(scope, kind === 'quantity') };
+    }
+  }
   const rank = async () => {
     const states = candidates.map((i) => observations[i]);
     const ranked = await rankStates({ states, text: read.text, config: semantic, signal });

@@ -2,6 +2,7 @@ export declare function sharedClues(anchor: string, question: string): string[];
 export declare function distinctLinks(words: string[], sources: string[]): Set<string>;
 export declare function connectedChain(question: string, rows: string[], visible: string[]): boolean;
 export declare function coherentGroup(question: string, lines: string[]): boolean;
+export declare function anchoredEvent(q: string, values: string[], candidates: number[]): number[] | undefined;
 export declare function readingPath(question: string, lines: string[]): {
     score: number;
     order: number[];

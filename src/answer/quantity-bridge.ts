@@ -332,6 +332,95 @@ function sharedCost(q: string, quotes: string[]) {
   return '(' + cost + ' − ' + back + ') ÷ ' + people + ' = ' + cents / people / 100 + '元';
 }
 
+// Combine exactly two components billed at the same unit, or two measured
+// ingredients at an explicit ratio. Called only for archive-checked groups.
+export function combinedRate(q: string, lines: string[]) {
+  if (
+    lines.length !== 3 ||
+    !/(?:一共|合计|总共|共计).*多少(?:元|毫升|克)[?？]?$/u.test(q) ||
+    [q, ...lines].some(
+      (s) =>
+        blocked(s.replace(/[？?]$/u, '')) ||
+        /打折|另外|另[付收]|退|扣|赠|含|部分|剩|还有|额外|不|没|[约近半或负±~%-]|减|损耗|[他她]|上次|之前|曾经|预计|原价|原来|还差|变成|换成|临时|单独|坏|破损|用掉|送出|卖|丢|少了|价内|全包|[多几]余|差不多|以[上下]|至少|最多|每人|分别|免费|作废|优惠/u.test(
+          s,
+        ),
+    )
+  )
+    return;
+  const rows = lines.map(operand).filter((r) => !!r);
+  const start = rows.filter((a) => !a.per && rows.some((b) => b.per === a.unit));
+  if (start.length !== 1) return;
+  const [{ value, unit, tail }] = start,
+    count = integer(value);
+  if (!count || !/^\p{Script=Han}{1,8}$/u.test(tail) || !q.includes(tail)) return;
+  const rates = rows.filter((r) => r.per === unit);
+  if (rates.length === 2 && /多少元/u.test(q)) {
+    const fee = rates.find((r) => /费/u.test(r.text)),
+      price = rates.find((r) => !/费/u.test(r.text));
+    const service = fee && /(\p{Script=Han}{2}费)/u.exec(fee.text)?.[1];
+    if (
+      !fee ||
+      !price ||
+      !service ||
+      !/买|购|订/u.test(start[0].text) ||
+      !new RegExp(
+        tail +
+          '(?:料|价格|费用|价)?(?:和|与|加上|及|跟)' +
+          service +
+          '(?:一共|合计|总共|共计)(?:付了|花了|要)?多少元[?？]?$',
+        'u',
+      ).test(q) ||
+      !price.text.includes(tail) ||
+      !rates.every((r) => unitPrice.test(r.text) && integer(r.value)) ||
+      /押金|定金|保证金|实付|总价|合计|一共|总共|打包价|综合价|全包/u.test(lines.join(''))
+    )
+      return;
+    const a = integer(price.value),
+      b = integer(fee.value);
+    return count + ' × (' + a + ' + ' + b + ') = ' + count * (a + b) + '元';
+  }
+  if (rates.length !== 1 || rows.length !== 2 || !/^[杯份瓶盒桶碗]$/u.test(unit)) return;
+  const [part] = rates;
+  const measure = part.unit === '毫升' ? '体积' : part.unit === '克' ? '质量' : '';
+  if (
+    !measure ||
+    !integer(part.value) ||
+    !new RegExp(
+      tail +
+        '[，,]?(?:(?:调好|混合|配好|做完)后)?(?:一共|合计|总共|共计)有?多少' +
+        part.unit +
+        '[?？]?$',
+      'u',
+    ).test(q)
+  )
+    return;
+  if (
+    !/^\p{Script=Han}{1,6}$/u.test(part.tail) ||
+    !part.text.includes(tail) ||
+    part.text.includes('每' + unit + '还')
+  )
+    return;
+  const pair = matchRow(lines)(
+    '\\p{Script=Han}{0,14}' +
+      tail +
+      '只用' +
+      part.tail +
+      '和\\p{Script=Han}{1,6}[，,]' +
+      measure +
+      '比(?:是|为)?' +
+      n +
+      '比' +
+      n +
+      '。?',
+  );
+  if (!pair || !lines.some((s) => s.includes('每' + unit) && /放|用|加|装/u.test(s))) return;
+  const a = integer(pair[1]),
+    b = integer(pair[2]),
+    x = integer(part.value);
+  if (a && b && Number.isInteger((x * b) / a))
+    return `${count} × ${x} × (${a} + ${b}) ÷ ${a} = ${count * (x + (x * b) / a)}${part.unit}`;
+}
+
 export function rateChain(q: string, quotes: string[], terms: string[]) {
   if (q.includes('押金')) return sharedCost(q, quotes);
   if (q.includes('最多能装满')) return fullContainers(q, quotes);

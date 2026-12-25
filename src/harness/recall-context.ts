@@ -156,6 +156,7 @@ function resolveContext(
       action: 'consider historical evidence',
       tentative: true,
       selectedSources: true,
+      ...(result.rateChecked && { rateChecked: true }),
       ...((result.reason === 'speaker_quote' || result.reason === 'linked_recall') && {
         reason: result.reason,
       }),
