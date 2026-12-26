@@ -352,7 +352,8 @@ export function extractChinese(
       // every prior mention, including the other attributes of that object.
       if (
         !/更正|纠正|说错/u.test(original) &&
-        ((index > 0 && (field.length <= 4 || past || /[也则都]$/u.test(field))) ||
+        ((piece.includes('改用') && /照旧|不变|仍按|沿用|没[挪动换改]/u.test(body)) ||
+          (index > 0 && (field.length <= 4 || past || /[也则都]$/u.test(field))) ||
           (/^\d{1,2}[:：]\d\d/u.test(value) && /[,，].{0,30}(?:分钟|小时|刻钟)/u.test(body)))
       )
         continue;

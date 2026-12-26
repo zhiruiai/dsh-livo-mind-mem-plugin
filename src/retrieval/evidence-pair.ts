@@ -775,7 +775,7 @@ function pathTopics(question: string) {
   ];
 }
 
-function statement(text: string) {
+export function statement(text: string) {
   return (
     text.length <= 200 &&
     safeSource(text) &&

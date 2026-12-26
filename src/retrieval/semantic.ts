@@ -114,6 +114,12 @@ async function embed(
   return ordered;
 }
 
+function cosine(a: Float32Array, b: Float32Array) {
+  let dot = 0;
+  for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
+  return Math.max(-1, Math.min(1, dot));
+}
+
 /**
  * Rank one bounded snapshot from MemoryEngine.listStates. Each state object
  * carries an out-of-band origin. Refuse mixed scopes, stale snapshots and
@@ -122,6 +128,7 @@ async function embed(
 export async function rankStates({
   states,
   dialogueQuotes,
+  connect,
   text,
   config,
   signal,
@@ -129,6 +136,8 @@ export async function rankStates({
 }: {
   states: EmbeddingInput[];
   dialogueQuotes?: ReadonlyMap<string, string>;
+  /** Synchronous, internal scoring of pairs from this authorized batch only. */
+  connect?: (ranked: RankedKey[], similarity: (left: string, right: string) => number) => void;
   text: string;
   config?: SemanticConfig;
   signal?: AbortSignal;
@@ -248,6 +257,7 @@ export async function rankStates({
     }
     if (!query) return null;
     const ranked = new Map<string, number>();
+    const links = observations && connect ? new Map<string, Float32Array>() : undefined;
     for (const doc of docs) {
       const vector =
         fresh.get(doc.fingerprint) ??
@@ -258,9 +268,8 @@ export async function rankStates({
         cache.clear();
         return null;
       }
-      let dot = 0;
-      for (let i = 0; i < query.length; i++) dot += query[i] * vector[i];
-      const score = Math.max(-1, Math.min(1, dot));
+      if (!doc.excerpt) links?.set(doc.key, vector);
+      const score = cosine(query, vector);
       // Keep the whole transcript score. A stronger local match contributes
       // half the gap, so a few shared words cannot dominate by themselves.
       const prior = ranked.get(doc.key) ?? -Infinity;
@@ -270,7 +279,21 @@ export async function rankStates({
     if (index) for (const [key, vector] of index.hits) cache.set(key, vector);
     for (const [key, vector] of fresh) cache.set(key, vector);
     while (cache.size > cacheLimit) cache.delete(cache.keys().next().value!);
-    return [...ranked].map(([key, score]) => ({ key, score })).sort((a, b) => b.score - a.score);
+    const result = [...ranked]
+      .map(([key, score]) => ({ key, score }))
+      .sort((a, b) => b.score - a.score);
+    if (links && connect) {
+      try {
+        connect(result, (a, b) => {
+          const x = links.get(a),
+            y = links.get(b);
+          return x && y ? cosine(x, y) : 0;
+        });
+      } finally {
+        links.clear();
+      }
+    }
+    return result;
   } catch {
     signal?.throwIfAborted();
     return null;

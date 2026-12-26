@@ -313,34 +313,45 @@ export async function selectMemory({
       return early(skipped);
     const local = engine.recall(query);
     if (fixed) initial = local;
-    if (
+    const mayFollow =
       canLink &&
       factual &&
       !reasoner &&
       !lookup &&
       !speechReference(text) &&
       local.action !== 'adapt' &&
-      ['no_usable_evidence', 'ambiguous_topic', 'supported_memory'].includes(local.reason) &&
-      /[，,、和与及]/u.test(text)
-    ) {
-      const chain = attributeSeries(text, sources());
-      if (chain !== undefined) {
-        if (
-          !chain ||
-          !fitsWholeSources(chain.evidence.map((r) => r.value)) ||
-          !engine.completeLookupSources(query, chain) ||
-          revision !== engine.revision()
+      ['no_usable_evidence', 'ambiguous_topic', 'supported_memory'].includes(local.reason);
+    const wholeChain = (
+      chain: { evidence: Observation[]; anchors: string[]; includeSince: number } | null,
+      intent: string,
+    ) => {
+      if (!chain || !fitsWholeSources(chain.evidence.map((r) => r.value))) return early(skipped);
+      const now = live ? { ...query, at: Date.now() } : query;
+      const archive = engine.completeLookupSources(now, chain);
+      if (
+        !archive ||
+        engine.boundaryDecision(now) ||
+        revision !== engine.revision() ||
+        !chain.evidence.every((e) =>
+          archive.some((r) => r.id === e.id && r.at === e.at && r.value === e.value),
         )
-          return early(skipped);
-        const decision = dialogueDecision(chain.evidence);
-        return early({
-          ...decision,
-          reason: 'mind_evidence',
-          evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
-          intent:
-            '按时间逐项核对。后一次只覆盖改过的项目，沿用的项目须从前文找出具体值。缺少依据就说明。',
-        });
-      }
+      )
+        return early(skipped);
+      const decision = dialogueDecision(chain.evidence);
+      return early({
+        ...decision,
+        reason: 'mind_evidence',
+        intent,
+        evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
+      });
+    };
+    if (mayFollow && /[，,、和与及]/u.test(text)) {
+      const chain = attributeSeries(text, sources());
+      if (chain !== undefined)
+        return wholeChain(
+          chain,
+          '按时间逐项核对。后一次只覆盖改过的项目，沿用的项目须从前文找出具体值。缺少依据就说明。',
+        );
     }
     // Keep the complete named series as tentative evidence, never a
     // locally certified answer. Check even older hidden mentions of the name.
@@ -536,6 +547,26 @@ export async function selectMemory({
           ...dialogueDecision(selected.map(({ row }) => row)),
           reason: 'attributed_recall',
         });
+      // A compound question can depend on an update that never repeats
+      // the topic. Explicit fields, procedures and conflicts take priority.
+      if (
+        mayFollow &&
+        semantic &&
+        evidenceSelector === false &&
+        !selected.length &&
+        local.grounding !== 'direct' &&
+        observations.length > 12
+      ) {
+        const { linkedNeighbours } = await import('./linked-neighbours.js');
+        if (revision !== engine.revision()) return early(skipped);
+        const chain = await linkedNeighbours(text, observations, semantic, signal);
+        if (revision !== engine.revision()) return early(skipped);
+        if (chain !== undefined)
+          return wholeChain(
+            chain,
+            '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。',
+          );
+      }
       const directSource =
         local.grounding === 'direct' && local.evidence?.length === 1
           ? local.evidence[0].id

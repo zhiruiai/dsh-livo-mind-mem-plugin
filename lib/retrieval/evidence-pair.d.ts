@@ -27,6 +27,7 @@ export declare function readingPath(question: string, lines: string[]): {
     joined: boolean;
     pivots: string[];
 } | undefined;
+export declare function statement(text: string): boolean;
 export declare function linkedSources(question: string, anchors: string[], values: string[], dense?: string[], eligible?: ReadonlySet<string>): string[];
 export declare function namesActor(event: string, roster: string, requireCurrent?: boolean): boolean;
 export declare function sameEvent(values: string[]): boolean;

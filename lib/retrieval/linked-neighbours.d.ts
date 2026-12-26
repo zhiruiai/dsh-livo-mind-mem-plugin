@@ -1,0 +1,7 @@
+import type { Observation } from '../memory/types.js';
+import type { SemanticConfig } from './types.js';
+export declare function linkedNeighbours(q: string, rows: Observation[], config: SemanticConfig, signal?: AbortSignal): Promise<{
+    evidence: Observation[];
+    anchors: string[];
+    includeSince: number;
+} | null | undefined>;
