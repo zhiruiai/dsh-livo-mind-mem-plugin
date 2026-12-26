@@ -13,8 +13,10 @@ import {
   otherOccurrence,
   readingPath,
   sameEvent,
+  separateChange,
   selectSources,
   sharedClues,
+  statement,
 } from './evidence-pair.js';
 import { fitsWholeSources } from '../answer/presentation.js';
 import { dialogueQuoteLimit, rankStates } from './semantic.js';
@@ -608,6 +610,65 @@ function focusedPassages(text: string, selected: string[], visible: Observation[
   return { next, keepRival };
 }
 
+// Yesterday's assignment is a premise of today's explicit swap, never
+// evidence of today's holder by itself. Keep the normal date gate elsewhere.
+function priorAssignment(
+  engine: MemoryEngine,
+  read: TurnRead,
+  chain: Observation[],
+  visible: Observation[],
+) {
+  const [roles, swap, result] = chain.sort((a, b) => a.at - b.at);
+  const pair =
+    /^(?:今天|今日)(\p{Script=Han}{2,3})[和与](\p{Script=Han}{2,3})(?:互换|对调|交换|调换)了?(?:角色|岗位|职责|分工|班次|位置)/u.exec(
+      swap.value,
+    );
+  if (!pair) return;
+  const names = pair.slice(1);
+  if (names[0] === names[1] || !names.every((n) => result.value.includes(n))) return;
+  const prior = visible.filter((r) => !chain.includes(r) && names.some((n) => r.value.includes(n)));
+  if (prior.length !== 1) return;
+  const [row] = prior;
+  const clauses = row.value.split(/[，,]/u);
+  const lines = [...chain, row].map((r) => r.value);
+  if (
+    !(roles.at < row.at && row.at < swap.at && swap.at < result.at) ||
+    !/^(?:昨天|昨日)/u.test(row.value) ||
+    clauses.length !== 2 ||
+    lines.some(
+      (s) =>
+        !statement(s) ||
+        /撤回|取消|作废|更正|说错|记错|假如|可能|计划|建议|打算|没|不|未|请|改为|改成/u.test(s),
+    ) ||
+    !sameEvent([read.text, ...chain.map((r) => r.value), row.value.slice(2)]) ||
+    !fitsWholeSources(lines)
+  )
+    return;
+  // Each person needs a separate clause with a different role in the roster.
+  for (const [i, part] of clauses.entries()) {
+    const other = clauses[1 - i];
+    if (
+      !names.some((n) => part.includes(n) && !other.includes(n)) ||
+      !sharedClues(part, swap.value).some((w) => roles.value.includes(w) && !other.includes(w))
+    )
+      return;
+  }
+  const archive = engine.completeLookupSources(read, { anchors: names, includeSince: roles.at });
+  const change =
+    /^(?:刚才|之前|上面|前面)?[这那上]?[一1]?条?(?:更正|撤回|取消|作废|不算|说错|记错|改为|改成)/u;
+  if (
+    !archive ||
+    archive.some(
+      (r) =>
+        !lines.includes(r.value) &&
+        (names.some((n) => r.value.includes(n)) ||
+          (change.test(r.value) && !separateChange(r, archive, lines))),
+    )
+  )
+    return;
+  return row;
+}
+
 // Keep the initial passage read private to this module. A caller can defer
 // ranking to check for a direct answer, but cannot supply its own documents.
 export function passageCollection(
@@ -893,6 +954,17 @@ async function rankVisible(
           extra = focus.next;
         }
       }
+    }
+    if (!scoped && group.length + extra.length === 3 && /今天|今日/u.test(read.text)) {
+      const chain = [...group.map((r) => final.get(r.key)!), ...extra];
+      const prior = priorAssignment(
+        engine,
+        live ? { ...read, at: Date.now() } : read,
+        chain,
+        visible,
+      );
+      if (prior && !current()) return [];
+      if (prior) extra.push(prior);
     }
     result.splice(0, result.length, ...group);
     for (const { id, key, at, value } of extra)

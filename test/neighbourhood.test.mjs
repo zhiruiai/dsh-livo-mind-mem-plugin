@@ -15,6 +15,32 @@ const notes = [
 const filler = Array.from({ length: 96 }, (_, i) => '橱窗陈列第' + i + '件陶器。');
 const rows = (a) => a.map((value) => ({ value }));
 
+test('one strong hit can start a chain only if every step is independently linked', () => {
+  const query = '秋季茶展上细柄那把壶放在哪个柜子？';
+  const group = [
+    '秋季茶展上，细柄壶绘着红豆，粗柄壶绘着青竹。',
+    '红豆壶属于溪桥，青竹壶属于松岭。',
+    '溪桥的展品放在南柜，松岭的展品在西柜。',
+  ];
+  const view = rows([...filler, ...group]);
+  assert.deepEqual(neighbourhood(query, view), view.slice(-3));
+  assert.equal(neighbourhood(query, [...view, { value: '红豆壶其实属于石村。' }]), undefined);
+  assert.equal(neighbourhood('茶展上放的是什么？', view), undefined);
+  const weak = rows([...filler, group[0], group[1].replace('青竹', '兰草'), group[2]]);
+  assert.equal(neighbourhood(query, weak), undefined);
+});
+
+test('a common locative ending cannot swamp the actual place', () => {
+  const archive = rows([
+    ...filler.map((s) => '果园里' + s),
+    '校园里，紫色的单车贴圆签，灰色的贴方签。',
+    '校园里两辆车的标签互换了。',
+    '校园关门后圆签的车进西库，方签的进北库。',
+  ]);
+  assert.deepEqual(neighbourhood('校园里紫色的单车去了哪里？', archive), archive.slice(-3));
+  assert.equal(neighbourhood('园里有什么？', archive), undefined);
+});
+
 test('a sparse private collection keeps middle sources and falls back on ambiguity', () => {
   const archive = rows([...notes, ...filler]);
   for (const view of [archive, archive.toReversed()]) {

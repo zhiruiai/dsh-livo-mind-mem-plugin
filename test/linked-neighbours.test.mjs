@@ -109,6 +109,33 @@ test('a negative delivery report only explains an observed delay', () => {
     assert.equal(delayReport(note.replace('推迟', phrase)), false, phrase);
 });
 
+test('a weekly setting can change without merging reports from different days', async (t) => {
+  const { db, read, add } = setup(t);
+  const query = '我的阅读软件周几推送，首页显示什么？';
+  const notes = [
+    '阅读软件最早每周四推送，首页显示书架。',
+    '阅读推送改在周六，首页改为书评。',
+    '昨天我把阅读首页恢复成了以前的页面。',
+  ];
+  embeddings.set(query, [1, 0, 0]);
+  notes.forEach((s, i) => {
+    add(s, 201 + i);
+    embeddings.set(s, [1, i / 3, 0]);
+  });
+  const ask = () =>
+    linkedNeighbours(
+      query,
+      db.listObservations(read).filter((r) => r.at >= 100),
+      semantic,
+    );
+  assert.deepEqual(
+    (await ask())?.evidence.map((r) => r.value),
+    notes,
+  );
+  add('阅读的另一台设备每周日推送。', 221);
+  assert.ok(!(await ask()));
+});
+
 test('a processing fee is not an addition operator', async (t) => {
   const { db, read, calls } = setup(t);
   assert.equal(

@@ -2,10 +2,11 @@ import type { Observation } from '../memory/types.js';
 import { isConversationStatement } from '../memory/extraction.js';
 import { personalRecord } from '../language/personal-record.js';
 import { parseBoundaries } from '../language/boundaries.js';
+import { normalizeWeekdays } from '../language/event-day.js';
 import { scheduleHint } from '../language/schedule-replay.js';
 import { delayReport, sameEvent, separateChange, sharedClues, statement } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
-import { neighbourhood } from './neighbourhood.js';
+import { independentClues, neighbourhood } from './neighbourhood.js';
 import type { SemanticConfig } from './types.js';
 
 // Some follow-ups repeat only one distinctive character of a compound noun.
@@ -48,6 +49,31 @@ function compound(q: string) {
   );
 }
 
+// "Every Friday" is a setting, not the day on which it was edited.
+// Mask just the old and new recurrence for the event check. All quoted
+// text, other dates and any competing mentions still have to agree.
+function weeklySetting(q: string, lines: string[], anchors: string[]) {
+  if (
+    !compound(q) ||
+    !/周几|星期几|礼拜几/u.test(q) ||
+    !anchors.some((w) => lines.every((s) => s.includes(w))) ||
+    lines.some((s) =>
+      /另一|其他人|朋友|临时|仅这|只这|本周|下周|上周|这周|没改|未改|打算/u.test(
+        normalizeWeekdays(s),
+      ),
+    )
+  )
+    return false;
+  const [initial, ...updates] = lines.map(normalizeWeekdays);
+  const repeat = /每周[一二三四五六日]/u;
+  const change = /(?:改[成在为到]|调整[为到]|换[到成])每?周[一二三四五六日]/u;
+  return (
+    repeat.test(initial) &&
+    updates.some((s) => change.test(s)) &&
+    sameEvent([q, initial.replace(repeat, ''), ...updates.map((s) => s.replace(change, ''))])
+  );
+}
+
 // Parallel assignments can change vocabulary at every step. Require two
 // independent links between each pair, unique across the visible archive.
 function parallelPath(q: string, path: Observation[], rows: Observation[]) {
@@ -59,15 +85,7 @@ function parallelPath(q: string, path: Observation[], rows: Observation[]) {
         prior.value.includes(w) &&
         !rows.some((r) => r !== row && r !== prior && r.value.includes(w)),
     );
-    return links.some((x) =>
-      links.some((y) =>
-        [prior, row].every(
-          (r) =>
-            r.value.indexOf(x) + x.length <= r.value.indexOf(y) ||
-            r.value.indexOf(y) + y.length <= r.value.indexOf(x),
-        ),
-      ),
-    );
+    return independentClues(links, prior.value, row.value);
   });
 }
 
@@ -237,12 +255,6 @@ export async function linkedNeighbours(
     )
   )
     return;
-  if (
-    !sameEvent([q, ...lines]) ||
-    new Set(lines).size !== lines.length ||
-    new Set(evidence.map((r) => r.at)).size !== lines.length
-  )
-    return;
   const anchors = clues
     .filter(
       (w) =>
@@ -250,7 +262,13 @@ export async function linkedNeighbours(
         !rows.some((r) => !evidence.includes(r) && r.value.includes(w)),
     )
     .slice(0, 2);
-  if (!anchors.length) return;
+  if (
+    !anchors.length ||
+    new Set(lines).size !== lines.length ||
+    new Set(evidence.map((r) => r.at)).size !== lines.length ||
+    (!sameEvent([q, ...lines]) && !weeklySetting(q, lines, anchors))
+  )
+    return;
   const includeSince = evidence[0].at;
   if (
     rows.some(
