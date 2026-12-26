@@ -13,6 +13,29 @@ export function independentClues(links: string[], a: string, b: string) {
   );
 }
 
+function splitStart(q: string, clues: string[], rows: Observation[]) {
+  // Two distinct clues from the question may point at separate sources.
+  // Accept only one possible pair, with a private link unique to the pair.
+  const labels = [...clues, ...(q.match(/(?:老|第)[一二三四五六七八九十]+/gu) ?? [])];
+  const hits = rows.filter((r) => labels.some((w) => r.value.includes(w)));
+  if (hits.length < 2 || hits.length > 6 || hits.some((r) => r.dialogue || r.value.length > 140))
+    return;
+  let pair: { rows: Observation[]; clues: string[] } | undefined;
+  for (const [i, a] of hits.entries())
+    for (const b of hits.slice(i + 1)) {
+      const left = labels.find((w) => a.value.includes(w) && !b.value.includes(w));
+      const right = labels.find((w) => b.value.includes(w) && !a.value.includes(w));
+      if (!left || !right || !independentClues([left, right], q, a.value + ' ' + b.value)) continue;
+      const link = sharedClues(a.value, q).find(
+        (w) => b.value.includes(w) && !rows.some((r) => r !== a && r !== b && r.value.includes(w)),
+      );
+      if (!link) continue;
+      if (pair) return;
+      pair = { rows: [a, b], clues: [left, right] };
+    }
+  return pair;
+}
+
 // Pairs of labels can persist through a reassignment even when the subject
 // changes at every step. Require a single closed component, not the best path.
 export function pairedAssignments(
@@ -21,6 +44,8 @@ export function pairedAssignments(
   rows: Observation[],
   nominate = false,
 ) {
+  // A single question can span several parallel assignments. A three-
+  // character name is also useful as a seed, never as proof of an edge.
   const starts = rows.filter(({ value }) =>
     independentClues(
       clues.filter((w) => value.includes(w)),
@@ -28,8 +53,18 @@ export function pairedAssignments(
       value,
     ),
   );
-  if (!starts.length || starts.length > 4) return;
-  const group = new Set([starts.sort((a, b) => a.at - b.at)[0]]);
+  if (!nominate && !starts.length) {
+    const names = clues
+      .map((w) => q.slice(q.indexOf(w), q.indexOf(w) + 3))
+      .filter((w) => w.length === 3 && clues.includes(w.slice(1)));
+    if (names.length) starts.push(...rows.filter((r) => names.some((w) => r.value.includes(w))));
+  }
+  if (starts.length > 4 || (nominate && !starts.length)) return;
+  const seed = starts.length
+    ? { rows: [starts.sort((a, b) => a.at - b.at)[0]], clues }
+    : splitStart(q, clues, rows);
+  if (!seed) return;
+  const group = new Set(seed.rows);
   const edges: [string, string, string[]][] = [];
   for (const row of group) {
     const a = row.value;
@@ -48,14 +83,16 @@ export function pairedAssignments(
       if (group.size > 4) return;
     }
   }
-  if (group.size !== (nominate ? 3 : 4) || !starts.every((r) => group.has(r))) return;
+  if (group.size !== (nominate || !starts.length ? 3 : 4) || !starts.every((r) => group.has(r)))
+    return;
   const evidence = [...group].sort((a, b) => a.at - b.at);
   const lines = evidence.map((r) => r.value);
   const outside = rows.filter((r) => !group.has(r));
   const unique = (w: string) => !outside.some((r) => r.value.includes(w));
-  const anchors = clues.filter((w) => lines.some((s) => s.includes(w)) && unique(w));
+  const anchors = seed.clues.filter((w) => lines.some((s) => s.includes(w)) && unique(w));
   if (
     !anchors.length ||
+    (!starts.length && anchors.length !== 2) ||
     !(nominate ? lines.every(statement) && sameEvent([q, ...lines]) : coherentGroup(q, lines)) ||
     new Set(lines).size !== group.size ||
     new Set(evidence.map((r) => r.at)).size !== group.size ||

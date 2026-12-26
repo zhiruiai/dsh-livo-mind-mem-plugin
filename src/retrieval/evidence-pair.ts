@@ -186,7 +186,12 @@ export function coherentGroup(question: string, lines: string[]) {
     lines.length <= 4 &&
     sameEvent([question, ...lines]) &&
     lines.every(
-      (s) => (statement(s) || (question.includes('退') && retainedFee(s))) && !corrected(s),
+      (s) =>
+        (statement(s) ||
+          (question.includes('退') && retainedFee(s)) ||
+          (fraction.test(s) &&
+            statement(s.replace(/没(?:有)?(?:卖|用|送|发)(?:出|掉)?的(?=都|全|留)/u, '余下的')))) &&
+        !corrected(s),
     )
   );
 }
@@ -1287,7 +1292,11 @@ function compatible(a: Topic, b: Topic, sameDay = true) {
   }
   const leftGroups = a.text.match(shortGroup),
     rightGroups = b.text.match(shortGroup);
-  if (leftGroups && rightGroups) return new Set([...leftGroups, ...rightGroups]).size === 1;
+  if (leftGroups && rightGroups)
+    return (
+      leftGroups.every((g) => rightGroups.includes(g)) &&
+      rightGroups.every((g) => leftGroups.includes(g))
+    );
   for (const label of labels) {
     const left = label.exec(a.text)?.[1],
       right = label.exec(b.text)?.[1];

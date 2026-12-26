@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { conditionalLookup } from '../lib/retrieval/conditional-recall.js';
 import { neighbourhood, pairedAssignments } from '../lib/retrieval/neighbourhood.js';
-import { sharedClues } from '../lib/retrieval/evidence-pair.js';
+import { sameEvent, sharedClues } from '../lib/retrieval/evidence-pair.js';
 import { linkedNeighbours } from '../lib/retrieval/linked-neighbours.js';
 
 const archive = (lines) =>
@@ -44,4 +44,54 @@ test('a lone shared query term does not pull unrelated sources into a linked tri
     '旧货市场交换物品的摊主借了门口的桌子。',
   ]);
   assert.deepEqual(neighbourhood(q, rows), rows.slice(0, 3));
+});
+
+const config = { model: 'fixture', url: 'http://127.0.0.1:1' };
+for (const [query, lines, rival] of [
+  [
+    '老提琴放在哪个房间？',
+    [
+      '我家老提琴是钱老师送我的，手鼓来自伯伯。',
+      '钱老师送的乐器取名云杉，伯伯送的叫银杏。',
+      '云杉放进了紫色箱子，银杏放进了白色布袋。',
+      '紫色箱子搬到了地下室，白色布袋收进了阁楼。',
+    ],
+    '云杉和银杏后来都借出去了。',
+  ],
+  [
+    '跟奶奶同住的亲戚，家里老二喜欢哪种运动？',
+    [
+      '奶奶和我姑姑一起住。',
+      '姑姑家有两个小孩，老大叫圆圆，老二叫平平。',
+      '圆圆爱滑冰，平平爱打球。',
+    ],
+    '姑姑还在附近有间书屋。',
+  ],
+  [
+    '邮票最后还剩几枚？',
+    [
+      '寄售处收了四打邮票。',
+      '寄售处第一天售出了邮票十二枚。',
+      '邮票又卖出三分之一，没卖掉的都留了下来。',
+    ],
+    '寄售处又收到两张照片。',
+  ],
+]) {
+  test('sparse clues require unambiguous links for ' + query, async () => {
+    const rows = archive(lines);
+    for (const view of [rows, rows.toReversed()])
+      assert.deepEqual(
+        (await linkedNeighbours(query, view, config))?.evidence,
+        rows.slice(0, lines.length),
+      );
+    for (const extra of [rival, '撤回，' + lines[1]])
+      assert.equal(await linkedNeighbours(query, archive([...lines, extra]), config), undefined);
+  });
+}
+
+test('parallel team labels must agree in both directions', () => {
+  const start = '红队和蓝队出发。';
+  assert.ok(sameEvent([start, '蓝队和红队到达。']));
+  for (const other of ['绿队和红队到达。', '红队到达。', '蓝队和红队以及绿队到达。'])
+    assert.equal(sameEvent([start, other]), false);
 });
