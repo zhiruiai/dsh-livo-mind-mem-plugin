@@ -26,6 +26,21 @@ export const zhQuestion =
 export const zhOptOut =
   /不要(?:使用|参考|回顾|提起)|别(?:提|参考|用)(?:我|以前|之前|过去)|(?:不用|无需)(?:考虑|参考)(?:历史|过去|以前)|假如|假设|如果/u;
 
+// A complete task followed by a one-off format is already actionable.
+// A request to format *remembered* information still needs its evidence.
+export function taskStyleOverride(text: string) {
+  return (
+    /^(?:请你?|麻烦你?)?(?:帮我|给我|替我)?(?:整理|归整|撰写|写|翻译|校对|起草|编辑|导出|汇总|把)\p{Script=Han}{2,32}[，,]\s*(?:这一次|这次|这回|本次)(?:按|用|改用|改成|只|先|换成|依照)[\p{Script=Han}\w]{2,30}[。!！]?$/u.test(
+      text,
+    ) &&
+    !zhQuestion.test(text) &&
+    !/回忆|回顾|记得|记忆|记录|历史|之前|以前|上次|过去|原来|当时|曾经|约定|偏好|习惯|照旧|确认|是否|如果|假如/u.test(
+      text,
+    ) &&
+    !externalAction(text)
+  );
+}
+
 export function expectedAnswer(text: string) {
   if (
     /多少(?:钱|元|度|公里|小时|分钟|次)|几(?:个|次|份|本|公里|分钟|小时)|多[高重长大]|多久/u.test(

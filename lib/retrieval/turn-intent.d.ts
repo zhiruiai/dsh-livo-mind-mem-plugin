@@ -1,6 +1,7 @@
 export declare function asksAboutHistory(text: string): boolean;
 export declare const zhQuestion: RegExp;
 export declare const zhOptOut: RegExp;
+export declare function taskStyleOverride(text: string): boolean;
 export declare function expectedAnswer(text: string): RegExp | null;
 export declare function externalAction(text: string): boolean;
 export declare function declinesHistory(text: string): boolean;

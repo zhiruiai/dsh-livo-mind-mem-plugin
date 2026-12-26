@@ -7,7 +7,7 @@ import { terms } from '../memory/lexical-score.js';
 // matches. A fragment shared only by the records can identify a role or object
 // that the user did not name in the question.
 const common =
-  /[\d零〇一二两三四五六七八九十百千万我你他的了]|开始|结束|完成|一起|实际|多久|多少|几[点分个]|后来|今天|昨天|上次|这次|那次|这批|那批|之后|现在|上午|早上|中午|下午|晚上|时间|小时|分钟|厘米|公斤|千克|毫升|共用|合计|总共|还有|还剩|谁|请问|哪位|那些|这些|自己|这场|活动/u;
+  /[\d零〇一二两三四五六七八九十百千万我你他的了]|开始|结束|完成|一起|实际|多久|多少|几[点分个]|后来|今天|昨天|上次|这次|那次|这批|那批|之后|以后|在周|下那|现在|上午|早上|中午|下午|晚上|时间|小时|分钟|厘米|公斤|千克|毫升|共用|合计|总共|还有|还剩|谁|请问|哪位|那些|这些|自己|这场|活动/u;
 const revision =
   /记错|说错|更正|纠正|撤销|收回|作废|取消|改[成为到]|调整[为到]|更新为|替换|忘掉|别用|不再/u;
 // A conditional grace period describes a deadline, not a cancellation.
@@ -78,6 +78,37 @@ export function sharedClues(anchor: string, question: string) {
       !/[只过是在就和那这都又也说还给有让为把被跟到]/u.test(word) &&
       !/时候|其余|那天|已经|目前|最后|最初|准备|需要|决定|地方|实际|其中|今天|当时/u.test(word) &&
       !question.includes(word),
+  );
+}
+
+// An unbound change can invalidate the chain. A report of the effects of
+// another change needs its own earlier subject, disjoint from this chain.
+export function separateChange<T extends { value: string; at: number }>(
+  row: T,
+  rows: T[],
+  chain: string[],
+) {
+  const effect = /^改[为成]\p{Script=Han}{1,12}?(?:以|之)后[，,]?(.{4,80})$/u.exec(row.value)?.[1];
+  if (
+    !effect ||
+    revision.test(row.value.slice(2)) ||
+    /不算|失效|有误|假如|听说|可能|大概|转述|不要|禁止|请你/u.test(row.value) ||
+    !statement(row.value) ||
+    !/省了|节省|缩短|减少|增加|降低|提高|快了|慢了/u.test(effect) ||
+    /更换|换成|换到|前面|上[一那]条/u.test(effect)
+  )
+    return false;
+  const clues = sharedClues(row.value, '').filter(
+    (w) =>
+      !/改成|改为|以后|之后|比原|原先|照旧|省了|节省|缩短|减少|增加|降低|提高|快了|慢了/u.test(w),
+  );
+  return (
+    !clues.some((w) => chain.some((s) => s.includes(w))) &&
+    clues.some(
+      (w) =>
+        effect.includes(w) &&
+        rows.some((r) => r.at < row.at && r.value.includes(w) && statement(r.value)),
+    )
   );
 }
 
@@ -272,15 +303,23 @@ export function attributeSeries<T extends { value: string; at: number }>(q: stri
         r.at >= since &&
         !evidence.includes(r) &&
         r.value.trim() !== q.trim() &&
-        (/^(?:刚才|之前|前面|上面|其实|后来|最后|再)?(?:那条|这条|说的|那次)?(?:说错|记错|撤回|取消|作废|不算|更正|改[用为成]|换成)/u.test(
+        ((/^(?:刚才|之前|前面|上面|其实|后来|最后|再)?(?:那条|这条|说的|那次)?(?:说错|记错|撤回|取消|作废|不算|更正|改[用为成]|换成)/u.test(
           r.value,
-        ) ||
+        ) &&
+          !separateChange(r, rows, [q, ...lines])) ||
           (changed(r.value) && fields.some((f) => r.value.includes(f)))),
     )
   )
     return null;
   // A continuation without its base cannot supply any inherited value.
   if (carry.test(lines[0]) || !lines.slice(1).some(changed)) return null;
+  // A rollback to the original version cannot be resolved from revisions
+  // alone. Let the linked search try to recover the differently named base.
+  if (
+    update.test(lines[0]) &&
+    lines.slice(1).some((s) => /(?:换回|改回|恢复到?)(?:最初|原来|第一版)/u.test(s))
+  )
+    return;
   return { anchors, includeSince: since, evidence };
 }
 
@@ -782,6 +821,18 @@ export function statement(text: string) {
 // A routing service reporting a delay is different from asking the
 // assistant to set a reminder. Apply source checks to the unmodified quote.
 export function delayReport(text: string) {
+  // A failed delivery explains the delay. The positive schedule update is
+  // evidence of time only, never of the item having been delivered.
+  if (
+    /^\p{Script=Han}{2,12}没(?:有)?送到[，,]\p{Script=Han}{2,24}(?:推迟|延后|顺延)了?[零一二两三四五六七八九十百半\d]+(?:个?小时|分钟|天)。?$/u.test(
+      text,
+    )
+  )
+    return (
+      !/请|帮我|授权|转发|假如|取消|不再|禁止|不要|并未|可能|打算|计划要|需要|建议|是否|(?:没有|没|未|不)(?:推迟|延后|顺延)/u.test(
+        text,
+      ) && declarative(text, true)
+    );
   return (
     /^(?:导航|地图|路况|天气预报)提醒我[^，。？！]{2,20}，[^。？！]*(?:车程|行程|路程|耗时|用时)[^。？！]*(?:分钟|小时)。?$/u.test(
       text,
@@ -791,13 +842,16 @@ export function delayReport(text: string) {
   );
 }
 
-function declarative(text: string) {
+function declarative(text: string, failedDelivery = false) {
   return (
     text.length <= 200 &&
     safeSource(text) &&
     !quotedDialogueSource(text) &&
-    !/[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|假设|例如|如果|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
+    !/[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|假设|例如|如果|并非|不是/u.test(
       text,
+    ) &&
+    !/没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
+      failedDelivery ? text.replace(/没(?:有)?送到/u, '') : text,
     )
   );
 }

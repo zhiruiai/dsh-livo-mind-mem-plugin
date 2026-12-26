@@ -3,6 +3,7 @@ import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { linkedNeighbours } from '../lib/retrieval/linked-neighbours.js';
+import { delayReport, statement } from '../lib/retrieval/evidence-pair.js';
 import { rankStates } from '../lib/retrieval/semantic.js';
 import { responseContext } from '../lib/harness/recall-context.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
@@ -77,6 +78,48 @@ test('a weak query hit beats an unrelated equal-scoring passage through a docume
     notes,
   );
   assert.deepEqual(calls[1], [q]);
+});
+
+test('an independent consequence does not withdraw a chain, but an ambiguous change does', async (t) => {
+  const { add, ask } = setup(t);
+  add('装订机每天能装订五百本。', 201);
+  add('改成双排之后装订效率提高了三成。', 202);
+  assert.deepEqual(
+    (await ask()).evidence.map((e) => e.text),
+    notes,
+  );
+  add('改成直达以后班车用时缩短了十五分钟。', 203);
+  assert.deepEqual((await ask()).evidence, []);
+});
+
+test('an unsupported change and a bare amendment still veto a link', async (t) => {
+  const { db, read } = setup(t);
+  const rows = db.listObservations(read);
+  for (const value of ['改为东门。', '改成双排之后装订效率提高了三成。', '之前那条作废了。']) {
+    const correction = { ...rows[0], id: 'other', key: 'other', value, at: 230 };
+    assert.equal(await linkedNeighbours(q, [...rows, correction], semantic), null, value);
+  }
+});
+
+test('a negative delivery report only explains an observed delay', () => {
+  const note = '灯架没有送到，摄影棚开工时间推迟了半小时。';
+  assert.equal(statement(note), false);
+  assert.equal(delayReport(note), true);
+  for (const phrase of ['没有推迟', '可能推迟', '如果推迟', '请推迟', '是否推迟'])
+    assert.equal(delayReport(note.replace('推迟', phrase)), false, phrase);
+});
+
+test('a processing fee is not an addition operator', async (t) => {
+  const { db, read, calls } = setup(t);
+  assert.equal(
+    await linkedNeighbours(
+      '我订的桌布，布料和加工费一共是多少元？',
+      db.listObservations(read),
+      semantic,
+    ),
+    undefined,
+  );
+  assert.equal(calls.length, 0);
 });
 
 test('pair scoring stays local to one authenticated batch and cannot outlive it', async (t) => {

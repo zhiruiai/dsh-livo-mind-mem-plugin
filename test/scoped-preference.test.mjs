@@ -5,6 +5,7 @@ import { selectMemory } from '../lib/retrieval/selection.js';
 import { responseContext } from '../lib/harness/plugin.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
 import { parseBoundaries } from '../lib/language/boundaries.js';
+import { taskStyleOverride } from '../lib/retrieval/turn-intent.js';
 
 const scope = { role: 'desk', subject: 'me', speaker: 'me', audience: ['me'] };
 function setup(t) {
@@ -61,6 +62,27 @@ test('task rewording requires the same action and object, retaining scope and ex
     assert.equal((await turn(q)).action, 'skip', q);
   save('我写一份总结时不再有固定偏好了。');
   assert.equal((await turn('请帮我写一份总结。')).action, 'skip');
+});
+
+test('a one-turn format stops fallback to unrelated episodes without changing the default', async (t) => {
+  const { save, turn } = setup(t);
+  save('我整理图稿时偏好按主题分组。');
+  save('展览开幕又提前三十分钟。');
+  for (const q of ['请帮我整理图稿，这次按作者排序。', '帮我整理图稿, 本次只列标题']) {
+    const result = await turn(q);
+    assert.equal(result.reason, 'current_instruction');
+    assert.equal(result.context, undefined);
+    assert.deepEqual(result.evidence, []);
+  }
+  assert.equal((await turn('请帮我整理图稿。')).value, '按主题分组');
+  for (const q of [
+    '请整理上次的图稿，这次按作者排序。',
+    '请帮我回忆展览改了几次，这次用表格。',
+    '请整理图稿，这次按什么排序？',
+    '请翻译“帮我整理图稿，这次只列标题”。',
+    '请发给客户，这次用英文。',
+  ])
+    assert.equal(taskStyleOverride(q), false, q);
 });
 
 test('a style preference guides the answer privately and never becomes the answer itself', async (t) => {

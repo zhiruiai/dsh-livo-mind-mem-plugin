@@ -3,6 +3,7 @@ import {
   compoundField,
   declinesHistory,
   externalAction,
+  taskStyleOverride,
   wantsSource,
 } from './turn-intent.js';
 import { chineseNomination, currentCorrection, sourceForRequest } from './chinese-nomination.js';
@@ -205,6 +206,8 @@ export async function selectMemory({
       return early(governed.key != null && excludedKeys.has(governed.key) ? skipped : governed);
   }
   if (sensitiveBoundaryInput(read.text)) return early(skipped);
+  if (read.instruction == null && taskStyleOverride(read.text))
+    return early({ ...skipped, reason: 'current_instruction' });
   suppressHistory ||= declinesHistory(read.text);
   const revision = engine.revision();
   const chinese = isChineseTurn(read.text);

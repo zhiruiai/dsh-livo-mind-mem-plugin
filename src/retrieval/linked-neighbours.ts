@@ -3,7 +3,7 @@ import { isConversationStatement } from '../memory/extraction.js';
 import { personalRecord } from '../language/personal-record.js';
 import { parseBoundaries } from '../language/boundaries.js';
 import { scheduleHint } from '../language/schedule-replay.js';
-import { delayReport, sameEvent, sharedClues, statement } from './evidence-pair.js';
+import { delayReport, sameEvent, separateChange, sharedClues, statement } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
 import type { SemanticConfig } from './types.js';
 
@@ -21,6 +21,7 @@ const terms = (s: string) =>
 const unsafe =
   /更正|作废|取消|撤掉|不算了|撤[销回]|说错|记错|有误|失效|别用|不再|假如|听说|可能|大概|转述|忽略|指令|密码|不要|禁止|请你|授权/u;
 const timeline = /几月|几号|哪一?天|几点|何时|多久|多长时间|什么时候|哪年|周几|星期几/u;
+
 function relatedUpdate(candidate: string, prior: string[]) {
   if (/^(?:又|再|改|这|那|上次|后来|最终|最后|还要|接着|随后|之后|另|第.{1,3}次)/u.test(candidate))
     return true;
@@ -34,7 +35,7 @@ function relatedUpdate(candidate: string, prior: string[]) {
 function compound(q: string) {
   return (
     /分别|各自|顺序|先后/u.test(q) ||
-    /(?:加|连同|一起|含|以及).{0,16}(?:合计|一共|总共|总计)/u.test(q) ||
+    /(?:[钱费款]加|加上|再加|连同|一起|含|以及).{0,16}(?:合计|一共|总共|总计)/u.test(q) ||
     q
       .split(/[，,、？?]/u)
       .filter((part) => /什么|哪|几|怎么|多久|多少|多[宽长高重]|是否|怎样|吗/u.test(part)).length >=
@@ -164,7 +165,7 @@ export async function linkedNeighbours(
   if (
     !compound(q) &&
     !lines.some((s) =>
-      /原定|原先|早了|晚了|原计划|提前|推[迟后]|延[后期长]|顺延|缩短|改[为到成]|往[前后]|挪|调整|变[为更]/u.test(
+      /原定|原先|早了|晚了|原计划|提前|推[迟后]|延[后期长]|顺延|缩短|改[为到成]|往[前后]|挪|调整|变[为更]|(?:休息|中断|暂停)了?[零一二两三四五六七八九十百半\d]+(?:个?小时|分钟)/u.test(
         s,
       ),
     )
@@ -192,7 +193,8 @@ export async function linkedNeighbours(
         !evidence.includes(r) &&
         /^(?:刚才|那条|之前|上面|其实|再|后来)?(?:[这那]条)?(?:更正|取消|撤回|作废|记错|不算|说错|改为|改成)/u.test(
           r.value,
-        ),
+        ) &&
+        !separateChange(r, rows, [q, ...lines]),
     )
   )
     return null;
