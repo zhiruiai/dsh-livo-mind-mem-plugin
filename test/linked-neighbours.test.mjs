@@ -214,6 +214,27 @@ test('a speed change is an interval boundary but a later retraction still vetoes
   assert.equal(calls.length, 0);
 });
 
+test('the complete bill can include a non-price condition and must exclude a competing customer', async (t) => {
+  const { add, ask } = setup(t);
+  const query = '明月去雪岭滑雪，折扣算上以后我还得交多少钱？';
+  const rows = [
+    '明月在雪岭租装备，一天八十块。',
+    '我给明月付过一百块定金，雪岭那边说会抵租金。',
+    '明月已经决定了，在雪岭一共滑三天。',
+    '雪岭还给了明月一张减二十块的折扣券。',
+  ];
+  const other = '雪岭那边小夏滑了五天，给他打了八折。';
+  [...rows, other].forEach((s, i) => add(s, i + 202));
+  const read = { ...scope, text: query, at: 250 };
+  const result = await ask({ read, evidenceSelector: 'adaptive' });
+  assert.deepEqual(
+    result.evidence.map((e) => e.text),
+    rows,
+  );
+  add('之前那条作废了。', 210);
+  assert.deepEqual((await ask({ read })).evidence, []);
+});
+
 test('a negative delivery report only explains an observed delay', () => {
   const note = '灯架没有送到，摄影棚开工时间推迟了半小时。';
   assert.equal(statement(note), false);

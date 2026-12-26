@@ -323,16 +323,14 @@ function eligibleSource(r: Observation, temporal: boolean) {
 // In a long archive a rare repeated subject can bind the rule, the inputs
 // and the exception, even if only one of them resembles the question.
 // Keep the entire subject or defer. Never take the first four of a longer run.
-function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
-  // A ledger or timed transfer can span multiple subjects. A partial
-  // cluster must not bypass the dedicated checks for those calculations.
-  const task = reasoningTask(q);
-  if (task && task !== 'identity') return;
+function repeatedTopic(q: string, clues: string[], rows: Observation[], calculation: boolean) {
   const current = /这[次回趟]|今年|本次|当年|那一?年/u;
   const older = /去年|前一年|上[次回]/u;
   const comparing = older.test(q);
   const rooms = /客厅|餐厅|厨房|书房|卧室|阳台/u;
   const room = rooms.exec(q)?.[0];
+  const shifts = /上午|下午|晚上|早上|中午/u;
+  const shift = shifts.exec(q)?.[0];
   let match: { evidence: Observation[]; anchor: string } | undefined;
   // A named work is more specific than the venue where it was seen.
   const titles = q.match(/《[^《》]{2,18}》/gu);
@@ -344,11 +342,24 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
     const evidence = hits.filter((r) => comparing || !dated || !older.test(r.value));
     if (evidence.length < 3 || evidence.length > 4) continue;
     const lines = evidence.map((r) => r.value);
-    const supported = lines.filter((s) =>
-      clues.some(
-        (w) => !anchor.includes(w) && s.includes(w) && independentClues([anchor, w], q, s),
-      ),
-    );
+    // Before a calculation fills the quote budget, prefer a complete set
+    // sharing two separate subject clues. A venue alone is insufficient.
+    const supports = (w: string, s: string) =>
+      !anchor.includes(w) && s.includes(w) && independentClues([anchor, w], q, s);
+    if (
+      calculation &&
+      (hits.length !== 4 ||
+        evidence.length !== hits.length ||
+        lines.some((s) => /上期|上届|上次|上回|去年|前一年/u.test(s)) ||
+        !clues.some(
+          (w) =>
+            !q.includes(anchor + w) &&
+            !q.includes(w + anchor) &&
+            lines.every((s) => supports(w, s)),
+        ))
+    )
+      continue;
+    const supported = lines.filter((s) => clues.some((w) => supports(w, s)));
     if (
       new Set(lines).size !== lines.length ||
       new Set(evidence.map((r) => r.at)).size !== evidence.length ||
@@ -357,6 +368,7 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
           otherOwner(q, s) ||
           otherOccurrence(q, s) ||
           (room && rooms.test(s) && !s.includes(room)) ||
+          (shift && shifts.test(s) && !s.includes(shift)) ||
           /另一|隔壁|别人|同事|朋友|邻居|打算|上周|上个月|没[带去]/u.test(s),
       ) ||
       supported.length < 2 ||
@@ -536,7 +548,7 @@ export async function linkedNeighbours(
   if (
     rows.length <= 12 ||
     q.length > 100 ||
-    /原话|逐字|以前|之前|上次|假设|如果|帮我|建议|授权|转发/u.test(q) ||
+    /原话|逐字|以前|之前|假设|如果|帮我|建议|授权|转发/u.test(q) ||
     !localIndex(config)
   )
     return;
@@ -553,6 +565,26 @@ export async function linkedNeighbours(
   const eligible = (r: Observation) => eligibleSource(r, temporal);
   const seed = rows.filter((r) => clues.some((w) => r.value.includes(w)));
   if (!seed.length || seed.some((r) => unsafe.test(r.value))) return;
+  const task = reasoningTask(q);
+  const measure = !!task && task !== 'identity';
+  if (q.includes('上次') && task !== 'duration') return;
+  const recurring = !transfer && config.passageCandidates !== 0 && rows.length > 63;
+  const repeated = () => {
+    const group = repeatedTopic(topic, clues, seed, measure);
+    if (group && group.evidence.every(eligible))
+      return checked(
+        q,
+        rows,
+        group.evidence,
+        group.anchors,
+        '核对原话中的对象、时间和适用条件。只答结论，依据不足就说不知道。',
+      );
+  };
+  if (recurring && measure) {
+    const group = repeated();
+    if (group !== undefined) return group;
+  }
+  if (q.includes('上次')) return;
   if (temporal) {
     const group = ledger(q, rows, clues);
     if (group !== undefined) return group;
@@ -571,7 +603,7 @@ export async function linkedNeighbours(
         '沿同一件事核对每一步对应关系，按时间更新。缺少依据就说不知道。',
       );
   }
-  if (!transfer && !compound(q) && config.passageCandidates !== 0 && rows.length > 63) {
+  if (recurring && !compound(q)) {
     const match = linkedTopic(topic, clues, rows, temporal);
     if (match && match.evidence.every(eligible)) {
       const { evidence, anchors } = match;
@@ -589,16 +621,9 @@ export async function linkedNeighbours(
     const group = ledger(q, rows, clues);
     if (group !== undefined) return group;
   }
-  if (!transfer && !compound(q) && config.passageCandidates !== 0 && rows.length > 63) {
-    const group = repeatedTopic(topic, clues, seed);
-    if (group && group.evidence.every(eligible))
-      return checked(
-        q,
-        rows,
-        group.evidence,
-        group.anchors,
-        '核对原话中的对象、时间和适用条件。只答结论，依据不足就说不知道。',
-      );
+  if (recurring && !measure && !compound(q)) {
+    const group = repeated();
+    if (group !== undefined) return group;
   }
   if (ordinary) return;
   const pool = rows.filter(eligible);
