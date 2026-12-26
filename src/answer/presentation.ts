@@ -14,7 +14,7 @@ import { chineseDay, personalRecord, timeField } from '../language/personal-reco
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import { weeklyCheck } from '../language/business-day.js';
-import { hasScheduleUpdates } from '../language/schedule-replay.js';
+import { hasScheduleUpdates, scheduleHint } from '../language/schedule-replay.js';
 import { calculateEvidence } from '../language/derived-answer.js';
 import { crossReading, groupCheck, readerStep } from './cross-reading.js';
 import { combinedRate } from './quantity-bridge.js';
@@ -234,14 +234,15 @@ function selectedLines(
       const records = prefix + quotes.join('\n');
       if ([...records, ...formula].length < budget) return [records, formula];
     }
-    if (
-      ranked &&
+    const timedChanges =
+      (ranked || data.rateChecked) &&
       !data.attributed &&
       !data.reason &&
+      !requestsVerbatim(text) &&
       sources.every((s) => Number.isSafeInteger(s.at)) &&
       new Set(sources.map((s) => s.at)).size === sources.length &&
-      hasScheduleUpdates(text, originals)
-    ) {
+      hasScheduleUpdates(text, originals);
+    if (ranked && timedChanges) {
       const records =
         chronological +
         [...sources]
@@ -255,8 +256,10 @@ function selectedLines(
       !ranked &&
       !kind &&
       data.rateChecked &&
-      (weeklyCheck(originals) ??
-        '先核对首日和例外日期，按周期计算。只输出最终日期，不要逐日列举。条件不足则答不知道。');
+      (timedChanges
+        ? (scheduleHint(text, originals) ?? '按时间顺序核对各次改期，条件不足则答不知道。')
+        : (weeklyCheck(originals) ??
+          '先核对首日和例外日期，按周期计算。只输出最终日期，不要逐日列举。条件不足则答不知道。'));
     if (hint && [...(body + '\n' + hint)].length <= budget) return [body, hint];
     return [body];
   }

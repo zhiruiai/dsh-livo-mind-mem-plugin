@@ -193,3 +193,51 @@ test('a changed duration precedes a separate phase, and competing changes do not
   assert.equal(scheduleHint(q, [a, b, c.replace('后需', '同时需')]), undefined);
   assert.equal(scheduleHint(q, [a, b, c.replace('上色', '装箱')]), undefined);
 });
+
+test('a checked timeline uses signed shifts across leap day without assuming weekly recurrence', () => {
+  const q = '体能复测最后定在二〇二八年几月几日几点？';
+  const notes = [
+    '体能复测原定二〇二八年三月二日上午七点。',
+    '体能复测提前整整三天。',
+    '体能复测在提前后的基础上又推迟二十五个小时。',
+  ];
+  const evidence = notes.map((quote, at) => ({ quote, id: 'line-' + at, at }));
+  const data = {
+    tentative: true,
+    selectedSources: true,
+    action: 'consider historical evidence',
+    rateChecked: true,
+    evidence: evidence.toReversed(),
+  };
+  const result = renderMemoryContext(data, q);
+  assert.match(result, /=2028年2月29日08:00/u);
+  assert.doesNotMatch(result, /按周期/u);
+  assert.ok(notes.every((s) => result.includes(s)));
+  assert.equal(renderMemoryContext(data, q, 12), '');
+  assert.doesNotMatch(renderMemoryContext(data, q.replace('二〇二八', '2027')), /按日历/u);
+  for (const extra of [{ rateChecked: false }, { sourceOrder: 'relevance' }, { attributed: true }])
+    assert.doesNotMatch(renderMemoryContext({ ...data, ...extra }, q), /按日历/u);
+  evidence[0].at = evidence[1].at;
+  assert.doesNotMatch(renderMemoryContext(data, q), /按日历/u);
+});
+
+test('two revised durations are assigned to their own consecutive stages', () => {
+  const q = '这批布料几月几日几点开始裁剪？';
+  const start = '布料十二月三十一日晚上九点送到，原先约好泡四个小时。';
+  const first = '布料浸泡时间加了三个小时。';
+  const next = '布料一出缸就要晾晒九十分钟，晾完马上裁剪。';
+  const last = '风大，晾晒时间缩短了十五分钟。';
+  const hint = (a, b) => scheduleHint(q, [start, a, next, b]);
+  assert.match(hint(first, last), /=1月1日05:15/u);
+  assert.match(hint(first, '晾晒时间增加了十分钟。'), /=1月1日05:40/u);
+  assert.equal(hint('布料漂洗时间加了三个小时。', last), undefined);
+  for (const invalid of [
+    '布料浸泡时间缩短了十五分钟。',
+    '另一批布料晾晒时间缩短了十五分钟。',
+    '晾晒时间预计缩短十五分钟。',
+    '晾晒时间缩短了一百分钟。',
+    '晾晒时间缩短了两小时。',
+    '晾晒时间改为十五分钟。',
+  ])
+    assert.equal(hint(first, invalid), undefined, invalid);
+});

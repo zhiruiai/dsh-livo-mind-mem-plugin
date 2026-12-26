@@ -5,6 +5,7 @@ import { parseBoundaries } from '../language/boundaries.js';
 import { scheduleHint } from '../language/schedule-replay.js';
 import { delayReport, sameEvent, separateChange, sharedClues, statement } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
+import { neighbourhood } from './neighbourhood.js';
 import type { SemanticConfig } from './types.js';
 
 // Some follow-ups repeat only one distinctive character of a compound noun.
@@ -23,18 +24,22 @@ const unsafe =
 const timeline = /几月|几号|哪一?天|几点|何时|多久|多长时间|什么时候|哪年|周几|星期几/u;
 
 function relatedUpdate(candidate: string, prior: string[]) {
-  if (/^(?:又|再|改|这|那|上次|后来|最终|最后|还要|接着|随后|之后|另|第.{1,3}次)/u.test(candidate))
+  if (
+    /^(?:又|再|改|这|那(?!晚|天|时)|上次|后来|最终|最后|还要|接着|随后|之后|另|第.{1,3}次)/u.test(
+      candidate,
+    )
+  )
     return true;
   return sharedClues(candidate, '').some(
     (w) =>
-      !/提前|提早|推后|推迟|延后|顺延|时间|时刻|日期|往前|前挪|往后|后挪|迟后|变更|跟着|维持/u.test(
+      !/提前|提早|推后|推迟|延后|顺延|时间|时刻|日期|往前|前挪|往后|后挪|迟后|变更|跟着|维持|出来|间比/u.test(
         w,
       ) && prior.some((s) => s.includes(w)),
   );
 }
 function compound(q: string) {
   return (
-    /分别|各自|顺序|先后/u.test(q) ||
+    /分别|各自|顺序|先后|依次/u.test(q) ||
     /(?:[钱费款]加|加上|再加|连同|一起|含|以及).{0,16}(?:合计|一共|总共|总计)/u.test(q) ||
     q
       .split(/[，,、？?]/u)
@@ -81,7 +86,11 @@ export async function linkedNeighbours(
       !parseBoundaries(r.value).length,
   );
   const frequency = new Map<string, number>();
-  const docs = pool.map((row) => ({ row, words: terms(row.value) }));
+  // Two literal time hits often leave the unnamed adjustment outside
+  // the topic. Keep the wider character search in that case.
+  const nearby =
+    config.passageCandidates !== 0 && (!temporal || seed.length >= 3) && neighbourhood(topic, pool);
+  const docs = (nearby || pool).map((row) => ({ row, words: terms(row.value) }));
   for (const { words } of docs)
     for (const word of words) frequency.set(word, (frequency.get(word) ?? 0) + 1);
   const overlap = (a: Set<string>, b: Set<string>) => {

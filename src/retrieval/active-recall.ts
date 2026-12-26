@@ -223,6 +223,32 @@ function neighbours(text: string, rows: Observation[], ranked: RankedKey[], loca
   return new Set([best.key, ...keep.map((r) => r.key)]);
 }
 
+// Processing a portion after it leaves the stock is not a second withdrawal.
+// Keep this as reading guidance, never an asserted balance or a new source.
+function remainderHint(q: string, rows: Observation[]) {
+  if (rows.length !== 3 || !/(?:剩|余).{0,18}(?:多少|几)(?:厘米|米|毫升|升|千克|公斤|克)/u.test(q))
+    return;
+  const [base, part, rest] = rows.toSorted((a, b) => a.at - b.at);
+  const lines = [base.value, part.value, rest.value];
+  const unit =
+    /(?:一共|总共|共有|总计).{1,18}(?:裁|剪|切|锯|分|装).{1,10}(每[根条段片块张袋盒包杯桶罐份瓶组卷支])/u.exec(
+      base.value,
+    )?.[1];
+  if (
+    base.at < part.at &&
+    part.at < rest.at &&
+    unit &&
+    /[裁剪切锯分装]好.{0,12}(每\p{Script=Han}).{0,6}(?:剪短|裁短|锯短|切掉|倒掉|用掉|扔掉)/u.exec(
+      part.value,
+    )?.[1] === unit &&
+    /(?:剩|余).{1,24}(?:剪|裁|切|锯|取|拿|倒|用)了/u.test(rest.value) &&
+    !lines.some((s) => /[退放倒补还送]回|重新|假设|如果|并未|没有/u.test(s)) &&
+    coherentGroup(q, lines) &&
+    sharedClues(q, '').some((w) => lines.every((s) => s.includes(w)))
+  )
+    return '统一单位。若是同一批，先从总量扣除份数乘以最初每份用量，再扣从余量另取的量。已分出部分的损耗不能重复扣除。只答结果，依据不足答不知道。';
+}
+
 // Admission is identical for lexical and semantic selection. A partial group
 // must never survive a change of visibility, a deletion or a budget failure.
 function prepareReading(
@@ -273,12 +299,14 @@ function prepareReading(
     const resolve = (): RecallDecision | null => {
       signal?.throwIfAborted();
       if (!current()) return null;
+      const intent = kind === 'quantity' && !rateChecked && remainderHint(read.text, rows);
       return {
         action: 'explicit',
         reason: 'mind_evidence',
         tentative: true,
         key: rows[0].key,
         ...(rateChecked && { rateChecked }),
+        ...(intent && { intent }),
         value: null,
         evidence: rows.map(({ id, at, value }) => ({ id, at, text: value, sourceForm: 'whole' })),
       };
@@ -364,6 +392,28 @@ function prepareReading(
       for (const key of original) keys.add(key);
     }
     if (ranked && !semantic.rerank && semantic.evidenceMinScore == null) {
+      // Two overlapping pairs may be the two halves of the same chain.
+      // Their shared row has to be its middle, with no rival for either link.
+      if (
+        kind === 'identity' &&
+        ids?.length === 2 &&
+        keys.size === 2 &&
+        ids.every((i) => candidates.includes(i))
+      ) {
+        const shared = ids.filter((i) => keys.has(observations[i].key));
+        const union = candidates.filter((i) => keys.has(observations[i].key) || ids.includes(i));
+        if (shared.length === 1 && union.length === 3) {
+          const lines = union.map((i) => values[i]);
+          const path = readingPath(read.text, lines);
+          if (
+            path?.joined &&
+            union[path.order[1]] === shared[0] &&
+            sameEvent(lines) &&
+            !values.some((s, i) => !union.includes(i) && path.pivots.some((w) => s.includes(w)))
+          )
+            return choice(union);
+        }
+      }
       // A cohesive local pair describes the event and an unnamed actor.
       // A single eligible roster can complete it even if it scored below a
       // generic description of the event. Never choose between two rosters.

@@ -18,6 +18,7 @@ import {
 } from './evidence-pair.js';
 import { fitsWholeSources } from '../answer/presentation.js';
 import { dialogueQuoteLimit, rankStates } from './semantic.js';
+import { neighbourhood } from './neighbourhood.js';
 import { rankEnglishSources } from './english-recall.js';
 import { rankChinesePassages } from './chinese-passage-rank.js';
 import { rankChineseSources } from './chinese-source-rank.js';
@@ -695,7 +696,15 @@ async function rankVisible(
   const lexical = english
     ? new Map<string, LexicalScore>()
     : lexicalScores(passages, read.text, words, terms);
-  const nominees = english || !semantic?.model ? rows : shortlist(rows, lexical, semantic);
+  const nominees =
+    english || !semantic?.model
+      ? rows
+      : (expand &&
+          !semantic.rerank &&
+          semantic.evidenceMinScore == null &&
+          semantic.passageCandidates !== 0 &&
+          neighbourhood(read.text, rows)) ||
+        shortlist(rows, lexical, semantic);
   const dialogueQuotes = new Map<string, string>();
   // Spend the two citation slots on the strongest literal matches.
   // Do not embed a question without its reply.

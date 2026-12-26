@@ -76,7 +76,9 @@ export function sharedClues(anchor: string, question: string) {
     (word) =>
       word.length >= 2 &&
       !/[只过是在就和那这都又也说还给有让为把被跟到]/u.test(word) &&
-      !/时候|其余|那天|已经|目前|最后|最初|准备|需要|决定|地方|实际|其中|今天|当时/u.test(word) &&
+      !/时候|其余|那天|已经|目前|最后|最初|准备|需要|决定|地方|实际|其中|今天|当时|前者|后者/u.test(
+        word,
+      ) &&
       !question.includes(word),
   );
 }
@@ -213,7 +215,10 @@ function parallelTopic(q: string, rows: { value: string }[]) {
     if (match && !match.ids.every((i) => ids.includes(i))) return;
     match = { ids, parts: [first, word] };
   }
-  if (match) return { parts: match.parts, subject: q, fields: [] as string[] };
+  // Two fields can co-occur in an early version and both disappear in a
+  // later edit. They cannot identify the object without its subject.
+  if (match && match.parts.some((w) => asks[0].includes(w)))
+    return { parts: match.parts, subject: q, fields: [] as string[] };
 }
 
 function listedTopic(q: string) {
@@ -821,6 +826,15 @@ export function statement(text: string) {
 // A routing service reporting a delay is different from asking the
 // assistant to set a reminder. Apply source checks to the unmodified quote.
 export function delayReport(text: string) {
+  if (
+    /^\p{Script=Han}{2,6}提醒我[^，。？！]{0,16}，\p{Script=Han}{2,16}(?:比原计划|比原定)(?:再)?(?:早|晚)[一二两三四五六七八九十百\d]+天。?$/u.test(
+      text,
+    )
+  )
+    return (
+      !/请|帮|你|给我|替我|麻烦|记得|如果|假如|取消|不再|可能|也许|不要|授权|转发/u.test(text) &&
+      declarative(text)
+    );
   // A failed delivery explains the delay. The positive schedule update is
   // evidence of time only, never of the item having been delivered.
   if (
@@ -911,7 +925,7 @@ export function linkedSources(
   // reserve the two remaining slots for a path linking both parts of the
   // question when a unique new clue leads from a bridge to its endpoint.
   const routes = new Map<string, string[]>();
-  const canJoin = anchors.length === 2 && !eligible && !reasoningTask(question);
+  const canJoin = anchors.length <= 2 && !eligible && !reasoningTask(question);
   const goals = canJoin ? pathTopics(question) : [];
   function follow(anchor: string, next = false) {
     if (!statement(anchor) || changes.has(anchor) || (!next && !overlap(q.words, anchor))) return;
@@ -1004,7 +1018,22 @@ export function linkedSources(
     scores.delete(best);
     if (links.length === 1 && anchors.length < 3) follow(best, true);
   }
-  if (canJoin && links.length === 2 && !readingPath(question, [...anchors, ...links])?.joined) {
+  // With a single dense hit the two intermediates may exhaust the link
+  // budget before the requested property. Only a unique endpoint can fill it.
+  if (canJoin && anchors.length === 1 && links.length === 2) {
+    const chain = [...anchors, ...links];
+    const path = readingPath(question, chain);
+    if (path?.joined && path.order[2] === 2 && path.order[0] === 0) {
+      follow(links[1], true);
+      const missing = goals.filter((w) => !chain.some((s) => s.includes(w)));
+      const ends = routes.get(links[1])?.filter((s) => overlap(missing, s));
+      if (ends?.length === 1 && sameEvent([...chain, ends[0]])) links.push(ends[0]);
+    }
+  } else if (
+    canJoin &&
+    links.length === 2 &&
+    !readingPath(question, [...anchors, ...links])?.joined
+  ) {
     follow(links[1], true);
     const paths = [];
     for (const [bridge, ends] of routes) {
@@ -1334,10 +1363,12 @@ function shortlist(
   if (!seeds.length || seeds.length > 12) return;
   // An indirect source must link to one account. Combining a common word
   // from each of two unrelated accounts creates a spurious connection.
-  // “原来有” can introduce unrelated inventories. It does not identify an item.
+  // “原来有” and “把剩下” can introduce unrelated inventories.
   const links = seeds.map((s) =>
     describe(s).words.filter(
-      (w) => (!archive || !q.words.includes(w)) && (kind !== 'quantity' || !'原来有'.includes(w)),
+      (w) =>
+        (!archive || !q.words.includes(w)) &&
+        (kind !== 'quantity' || !/原来|来有|把剩|剩下/u.test(w)),
     ),
   );
   const best =
