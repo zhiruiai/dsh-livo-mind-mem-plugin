@@ -25,6 +25,42 @@ test('date math is independent of the machine clock and declines year-dependent 
   assert.equal(hint('样本复查在六月一日上午八点或九点。'), undefined);
 });
 
+test('a normal leg and explicit stop cross midnight once, without inventing return time', () => {
+  const q = '接驳车实际到达营地是星期几几点？';
+  const a = '接驳车在星期日晚上十一点从车站出发。';
+  const b = '接驳车从车站到营地按正常车速要开两小时。';
+  const c = '去营地的途中接驳车停了四十分钟，其余时间都按正常车速走。';
+  const evidence = [a, b, c].map((quote, at) => ({ quote, at, id: String(at) }));
+  const view = renderMemoryContext(
+    { tentative: true, selectedSources: true, action: 'consider historical evidence', evidence },
+    q,
+  );
+  assert.match(view, /=周一01:40/u);
+  assert.ok([a, b, c].every((s) => view.includes(s)));
+  for (const note of [
+    c.replace('接驳车', '大巴车'),
+    c.replace('正常', '较慢'),
+    c.replace('停了', '没停了'),
+  ])
+    assert.equal(scheduleHint(q, [a, b, note]), undefined);
+  assert.equal(scheduleHint(q.replace('营地', '车站'), [a, b, c]), undefined);
+});
+
+test('shortening a named process changes its completion, not the start', () => {
+  const q = '我几点取出面团？';
+  const a = '面团放进醒发箱时是周五晚上十点半。';
+  const b = '面团在醒发箱里要待三个半小时。';
+  const c = '面团的醒发时间缩短了十分钟，到点就取出来了。';
+  assert.match(scheduleHint(q, [a, b, c]), /=周六01:50/u);
+  for (const note of [
+    c.replace('面团', '面包'),
+    c.replace('醒发', '烤制'),
+    c.replace('缩短了', '缩短到'),
+    c.replace('十分钟', '四个小时'),
+  ])
+    assert.equal(scheduleHint(q, [a, b, note]), undefined);
+});
+
 test('negative midnight rollover, travel and lead time are separate operations', () => {
   const notes = ['航班原定周一凌晨一点起飞。', '航班提前两个小时。', '航班又推迟一刻钟。'];
   assert.match(scheduleHint('航班周几几点起飞？', notes), /=周日23:15/u);

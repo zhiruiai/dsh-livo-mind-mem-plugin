@@ -36,6 +36,8 @@ const change =
   /扣[了除掉下]|减|退|优惠|补|换|用掉|用了|领走|拿走|消耗|损耗|挑出|剔除|淘汰|破损|不合格|送[出走给]|发[出放]|分[给掉发]|剩|卖|花掉|支出/u;
 const rate = /每|单价/u;
 const anotherEvent = /另一个|另一[场组队期]|隔壁/u;
+// A neighbour receiving some of this stock is not a second stock owner.
+const otherStock = (s: string) => anotherEvent.test(s.replace(/(?<=送给|分给|交给)隔壁/gu, ''));
 const otherPerson = /(?<![其吉])他|她|朋友|同事|别人|其他人/u;
 const past = /[去前]年|上个?月|上一?(?:学期|[期届场轮季])|上周(?![一二三四五六日天末])/u;
 
@@ -360,6 +362,27 @@ function dateOrigin<T extends { value: string }>(q: string, pair: T[], rows: T[]
   return match;
 }
 
+// A replacement count only supersedes the original count. Keep the
+// original unit price and the settlement in the reader's evidence.
+function orderRevision(q: string, lines: string[]) {
+  if (lines.length !== 3 || !/订单/u.test(q) || !/多少[钱元]/u.test(q)) return;
+  const [order, update, payment] = lines;
+  const change = update.match(
+    /订单(?:数量)?(?:改成|改为|调整为)了?[一二两三四五六七八九十百\d]+([盒箱袋件份套本瓶包])(?=[，,。])/u,
+  );
+  if (
+    change &&
+    /下单|订购|购买/u.test(order) &&
+    new RegExp('[一二两三四五六七八九十百\\d]' + change[1], 'u').test(order) &&
+    order.includes('每' + change[1]) &&
+    order.includes('元') &&
+    /(?:单价|标价|价格)(?:没变|不变)/u.test(update) &&
+    /结算|实付|付款/u.test(payment) &&
+    !lines.some((s) => /假如|打算|准备|计划|想要|另外一单|未改|没改|不改|请|预计/u.test(s))
+  )
+    return change[0];
+}
+
 // A start, cadence and duration often share only a name. A weekly
 // exception is not a rival event merely because it names another weekday.
 // Nominate whole statements only; the reader still decides the answer.
@@ -433,7 +456,9 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     /几点|何时|什么时候|时刻/u.test(q) &&
     lines.some((s) => /原定|原计划/u.test(s)) &&
     lines.every((s) => clock.test(s) || duration.test(s));
+  const order = orderRevision(q, lines);
   const amended = (s: string) => {
+    if (order && s === lines[1]) s = s.replace(order, '');
     if (exception(s)) s = s.replace(/取消了?(?=\d{4}年|\d{1,2}月)/u, '');
     if (clockChange) s = s.replace(/(?:改|调整)[到为](?=\d{1,2}(?:[:：]\d\d|点))/u, '');
     return corrected(s);
@@ -496,7 +521,7 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     key,
     evidence,
     anchors: group.anchors,
-    includeSince: dates || clockChange || transfer ? since : undefined,
+    includeSince: dates || clockChange || transfer || order ? since : undefined,
   };
 }
 
@@ -589,8 +614,7 @@ export function measurementGroup(question: string, values: string[], pool?: numb
       continue;
     if (
       lines.some(
-        (s) =>
-          anotherEvent.test(s) || (past.test(s) && !past.test(q)) || differentParticipant(q, s),
+        (s) => otherStock(s) || (past.test(s) && !past.test(q)) || differentParticipant(q, s),
       )
     )
       continue;
@@ -821,6 +845,18 @@ function pathTopics(question: string) {
 
 export function statement(text: string) {
   return !text.includes('提醒我') && declarative(text);
+}
+
+// A posted refund may explicitly exclude a different fee. Keep the
+// negation in the quote and allow no other negated action.
+function partialRefund(s: string) {
+  return (
+    /退[了回][零一二两三四五六七八九十百千万\d]+元[^，,。]{0,12}[，,][\p{Script=Han}]{2,12}没(?:有)?退[回还]?[。.]?$/u.test(
+      s,
+    ) &&
+    !/假如|打算|可能|请求|请你|未退|不退|没退[了回]|尚未|预计/u.test(s) &&
+    statement(s.replace(/没(?:有)?退(?=[回还]?[。.]?$)/u, ''))
+  );
 }
 
 // A routing service reporting a delay is different from asking the
@@ -1082,7 +1118,7 @@ type Topic = ReturnType<typeof describe>;
 const labels = ['组', '队', '社', '班'].map(
   (end) =>
     new RegExp(
-      '([\\p{Script=Han}]{2})(?<!的)' +
+      '(?!是)([\\p{Script=Han}]{2})(?<!的)' +
         (end === '组' ? '(?<!分[成为][两二三四五六七八九十])' : '') +
         (end === '队' ? '(?<![跟领带排离])' : '') +
         (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜这那哪该])' : '') +
@@ -1512,7 +1548,16 @@ export function selectSources(
         ((!extended && kind !== 'identity') || text.length > 200 || !linked(text))
       )
         return;
-      if (!statement(text) || /提[议案](?:已|已经)?撤回/u.test(text)) return;
+      if (
+        !statement(text) &&
+        !(
+          kind === 'quantity' &&
+          /分摊|平摊|均摊|付款|实付|花费/u.test(question) &&
+          partialRefund(text)
+        )
+      )
+        return;
+      if (/提[议案](?:已|已经)?撤回/u.test(text)) return;
       const row = describe(text);
       if (otherOccurrence(question, text)) return;
       if (
@@ -1528,7 +1573,11 @@ export function selectSources(
         return;
       if (row.days.size > 1 && !(ranking && kind === 'quantity' && intervalRecord(q, row))) return;
       if (!compatible(q, row)) return;
-      if (anotherEvent.test(text) || differentTraveller(question, text)) return;
+      if (
+        (kind === 'quantity' ? otherStock(text) : anotherEvent.test(text)) ||
+        differentTraveller(question, text)
+      )
+        return;
       if (
         kind === 'quantity' &&
         /这[回次单笔].{0,20}(?:平摊|均摊|分摊)/u.test(question) &&

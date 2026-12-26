@@ -234,14 +234,23 @@ function selectedLines(
       const records = prefix + quotes.join('\n');
       if ([...records, ...formula].length < budget) return [records, formula];
     }
-    const timedChanges =
-      (ranked || data.rateChecked) &&
+    const timeline =
       !data.attributed &&
       !data.reason &&
       !requestsVerbatim(text) &&
       sources.every((s) => Number.isSafeInteger(s.at)) &&
-      new Set(sources.map((s) => s.at)).size === sources.length &&
-      hasScheduleUpdates(text, originals);
+      new Set(sources.map((s) => s.at)).size === sources.length;
+    if (
+      timeline &&
+      /到达/u.test(text) &&
+      originals.some((s) => s.includes('途中') && s.includes('停了'))
+    ) {
+      const ordered = [...sources].sort((a, b) => Number(a.at) - Number(b.at)).map((s) => s.quote);
+      const travel = scheduleHint(text, ordered);
+      const records = chronological + ordered.map(literal).join('\n');
+      if (travel && [...(records + '\n' + travel)].length <= budget) return [records, travel];
+    }
+    const timedChanges = timeline && hasScheduleUpdates(text, originals);
     if (ranked && timedChanges) {
       const records =
         chronological +

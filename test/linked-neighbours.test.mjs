@@ -122,6 +122,74 @@ test('a processing fee is not an addition operator', async (t) => {
   assert.equal(calls.length, 0);
 });
 
+test('a transfer margin needs the arriving vehicle before the walk and connection', async (t) => {
+  const { db, read, add } = setup(t);
+  const query = '我走到专列站台时离发车还有几分钟？';
+  const legs = [
+    '旅游大巴上午七点到站。',
+    '从大巴下车到走到专列站台，我用了十一分钟。',
+    '我换乘的专列上午八点发车。',
+  ];
+  for (const [i, s] of legs.entries())
+    embeddings.set(
+      s,
+      [
+        [0.62, 0.75, 0],
+        [1, 0.1, 0],
+        [0.84, 0.54, 0],
+      ][i],
+    );
+  embeddings.set(query, [1, 0, 0]);
+  legs.forEach((value, i) => add(value, 201 + i));
+  const ask = () =>
+    linkedNeighbours(
+      query,
+      db.listObservations(read).filter((r) => r.at >= 100),
+      semantic,
+    );
+  const hit = await ask();
+  assert.deepEqual(
+    hit?.evidence.map((r) => r.value),
+    legs,
+  );
+  add('另一班大巴上午八点到站。', 211);
+  assert.ok(!(await ask()));
+});
+
+test('parallel chains require independent names on each edge even when the topic changes', async (t) => {
+  const { db, read, add } = setup(t);
+  const query = '春季花展金奖是谁去领的，回程坐了什么车？';
+  const rows = [
+    '春季花展的金奖是水仙，银奖是牡丹。',
+    '水仙来自南山，牡丹来自东岭。',
+    '南山派小刘去领证，东岭派小郑去领证。',
+    '小刘回程坐大巴，小郑回程坐电车。',
+  ];
+  embeddings.set(query, [1, 0, 0]);
+  const vectors = [
+    [1, 0, 0],
+    [0.65, 0.76, 0],
+    [0.6, -0.8, 0],
+    [0.5, 0, 0.86],
+  ];
+  rows.forEach((s, i) => {
+    add(s, 201 + i);
+    embeddings.set(s, vectors[i]);
+  });
+  const ask = () =>
+    linkedNeighbours(
+      query,
+      db.listObservations(read).filter((r) => r.at >= 100),
+      semantic,
+    );
+  assert.deepEqual(
+    (await ask())?.evidence.map((r) => r.value),
+    rows,
+  );
+  add('小刘最近换了工作。', 210);
+  assert.ok(!(await ask()));
+});
+
 test('pair scoring stays local to one authenticated batch and cannot outlive it', async (t) => {
   const { db, read, calls } = setup(t);
   const states = db.listObservations(read).filter((r) => notes.includes(r.value));

@@ -43,9 +43,32 @@ function compound(q: string) {
     /(?:[钱费款]加|加上|再加|连同|一起|含|以及).{0,16}(?:合计|一共|总共|总计)/u.test(q) ||
     q
       .split(/[，,、？?]/u)
-      .filter((part) => /什么|哪|几|怎么|多久|多少|多[宽长高重]|是否|怎样|吗/u.test(part)).length >=
-      2
+      .filter((part) => /谁|什么|哪|几|怎么|多久|多少|多[宽长高重]|是否|怎样|吗/u.test(part))
+      .length >= 2
   );
+}
+
+// Parallel assignments can change vocabulary at every step. Require two
+// independent links between each pair, unique across the visible archive.
+function parallelPath(q: string, path: Observation[], rows: Observation[]) {
+  return path.every((row, i) => {
+    if (!i) return true;
+    const prior = path[i - 1];
+    const links = sharedClues(row.value, q).filter(
+      (w) =>
+        prior.value.includes(w) &&
+        !rows.some((r) => r !== row && r !== prior && r.value.includes(w)),
+    );
+    return links.some((x) =>
+      links.some((y) =>
+        [prior, row].every(
+          (r) =>
+            r.value.indexOf(x) + x.length <= r.value.indexOf(y) ||
+            r.value.indexOf(y) + y.length <= r.value.indexOf(x),
+        ),
+      ),
+    );
+  });
 }
 
 export async function linkedNeighbours(
@@ -54,16 +77,17 @@ export async function linkedNeighbours(
   config: SemanticConfig,
   signal?: AbortSignal,
 ) {
+  const transfer = /离(?:停止检票|停止登车|发车)还(?:剩|有)?(?:多少|几)分钟/u.test(q);
   if (
     rows.length <= 12 ||
     q.length > 100 ||
-    (!compound(q) && !timeline.test(q)) ||
+    (!compound(q) && !timeline.test(q) && !transfer) ||
     /原话|逐字|以前|之前|上次|假设|如果|帮我|建议|授权|转发/u.test(q) ||
     !config.model ||
     !/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/iu.test(config.url ?? '')
   )
     return;
-  const temporal = timeline.test(q) && !compound(q);
+  const temporal = (timeline.test(q) || transfer) && !compound(q);
   const topic = temporal
     ? q.replace(
         /^(?:按|照|按照|根据)?(?:最后|最终|现在|后来|目前|最新)的(?:安排|打算|计划|通知|消息|说法)[，,]/u,
@@ -130,10 +154,20 @@ export async function linkedNeighbours(
       const first = ranked[0];
       if (ranked.length < 3) return;
       if (first.score < 0.6 || first.score === ranked[1].score) return;
+      if (compound(q) && /谁/u.test(q) && ranked.length >= 4) {
+        const top = ranked
+          .slice(0, 4)
+          .map((r) => byKey.get(r.key)!.row)
+          .sort((a, b) => a.at - b.at);
+        if (seed.includes(top[0]) && seed.includes(top[3]) && parallelPath(q, top, rows)) {
+          result.push(...top);
+          return;
+        }
+      }
       const path = [first.key];
       // Walk at most three edges, combining relevance to the original question
       // with the strongest connection to an already selected premise.
-      while (path.length < 4) {
+      while (path.length < (transfer ? 3 : 4)) {
         const [best, other] = ranked
           .filter((r) => !path.includes(r.key))
           .map(({ key, score }) => {
@@ -171,7 +205,30 @@ export async function linkedNeighbours(
   if (!result.some((r) => seed.includes(r))) return;
   const evidence = result.sort((a, b) => a.at - b.at);
   const lines = evidence.map((r) => r.value);
+  if (transfer) {
+    const leg =
+      /^从(\p{Script=Han}{2,8})下车.*(?:走到|步行到)(\p{Script=Han}{2,10})[,，].*分钟/u.exec(
+        lines[1],
+      );
+    const next = leg?.[2].replace(/(?:检票口|站台)$/u, '');
+    if (
+      !leg ||
+      !next ||
+      next.length < 2 ||
+      !q.includes(leg[2]) ||
+      !lines[0].includes(leg[1]) ||
+      !/到站|抵达/u.test(lines[0]) ||
+      !/换乘|转乘/u.test(lines[2]) ||
+      !/发车/u.test(lines[2]) ||
+      !lines[2].includes(next) ||
+      rows.some(
+        (r) => !evidence.includes(r) && (r.value.includes(leg[1]) || r.value.includes(next)),
+      )
+    )
+      return;
+  }
   if (
+    !transfer &&
     !compound(q) &&
     !lines.some((s) =>
       /原定|原先|早了|晚了|原计划|提前|推[迟后]|延[后期长]|顺延|缩短|改[为到成]|往[前后]|挪|调整|变[为更]|(?:休息|中断|暂停)了?[零一二两三四五六七八九十百半\d]+(?:个?小时|分钟)/u.test(
@@ -207,9 +264,11 @@ export async function linkedNeighbours(
     )
   )
     return null;
-  const intent = temporal
-    ? (scheduleHint(q, lines) ??
-      '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。')
-    : '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。';
+  const intent = transfer
+    ? '先算到站时刻加步行用时，再算检票或发车截止时刻。只答两者相差的分钟数，信息不足就说不知道。'
+    : temporal
+      ? (scheduleHint(q, lines) ??
+        '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。')
+      : '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。';
   return { evidence, anchors, includeSince, intent };
 }
