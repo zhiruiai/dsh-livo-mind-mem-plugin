@@ -170,7 +170,14 @@ function topicScope(q: string, rows: Observation[], count: boolean, temporal: bo
   const shift = conflicts(/上午|下午|晚上/u);
   return rows.filter(
     ({ value: s }) =>
-      !different(s) && !elsewhere(s) && !(count && (room(s) || (!temporal && shift(s)))),
+      !different(s) &&
+      !elsewhere(s) &&
+      !(
+        count &&
+        (room(s) ||
+          (!temporal && shift(s)) ||
+          (/^(?:隔壁|同事|邻居)/u.test(s) && !/隔壁|同事|邻居/u.test(q)))
+      ),
   );
 }
 
@@ -178,7 +185,6 @@ function topicScope(q: string, rows: Observation[], count: boolean, temporal: bo
 // sufficient only for repeated measurements or an unambiguous handoff.
 export function linkedTopic(q: string, clues: string[], rows: Observation[], temporal: boolean) {
   const count = reasoningTask(q) === 'quantity' || /几整?天|多少/u.test(q);
-  const number = /[0-9一二三四五六七八九十百千万半两]/u;
   const handoff = !count && !temporal && /谁|什么|哪/u.test(q);
   if (!handoff && !temporal && !count) return;
   const scope = topicScope(q, rows, count, temporal);
@@ -192,13 +198,31 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
       );
     return index.get(word)!;
   };
-  const labels = clues.filter((w) => uses(w).length && uses(w).length <= 5);
+  const day = count && q.match(eventDay)?.[0];
+  const labels = [...clues, ...(day ? [day] : [])].filter(
+    (w) => uses(w).length && uses(w).length <= 5,
+  );
   if (labels.length < 2) return;
   const hits = (r: Observation) => labels.filter((w) => r.value.includes(w));
-  const seeds = scope.filter((r) => hits(r).length >= 2);
+  const seeds = scope.filter(
+    (r) => hits(r).length >= 2 || (day && uses(day).length === 2 && r.value.includes(day)),
+  );
   if (!seeds.length || seeds.length > 6) return;
   const first = seeds.sort((a, b) => hits(b).length - hits(a).length || a.at - b.at)[0];
   const group = new Set([first]);
+  // A shared venue alone cannot put two measured items on one bill.
+  const units = (s: string) =>
+    [
+      ...s.matchAll(
+        /[每0-9零一二三四五六七八九十百千万半两](公里|公斤|千克|毫升|厘米|[克升米张枚瓶件本袋套只份捆罐盆杯箱盒包斤])/gu,
+      ),
+    ].map((m) =>
+      m[1]
+        .replace(/公斤|斤|千克/u, '克')
+        .replace(/毫升/u, '升')
+        .replace(/公里|厘米/u, '米'),
+    );
+  const sameUnit = (a: string, b: string) => units(a).some((u) => units(b).includes(u));
   const words = (s: string) =>
     sharedClues(s, '').filter(
       (w) => !/^每|叫|分别|日期|[用每]$|以前|目前|全部|今年|当天|随后|上周|周末/u.test(w),
@@ -216,7 +240,9 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
       const w = links[0];
       if (
         links.length > 1 ||
-        (count && labels.includes(w) && number.test(row.value) && number.test(other.value)) ||
+        (count &&
+          (labels.includes(w) || uses(w).length === 2) &&
+          sameUnit(row.value, other.value)) ||
         (handoff &&
           hits(row).length >= 2 &&
           !q.includes(w) &&
@@ -226,6 +252,19 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
         group.add(other);
       if (group.size > 4) return;
     }
+  }
+  if (count && group.size === 2) {
+    const tail = seeds.filter(
+      (r) =>
+        !group.has(r) &&
+        independentClues(
+          hits(r).filter((w) => uses(w).length === 1),
+          q,
+          r.value,
+        ) &&
+        [...group].some((p) => sameUnit(p.value, r.value)),
+    );
+    if (tail.length === 1) group.add(tail[0]);
   }
   if (group.size < 3) return;
   if (count && clues.some((w) => /^[邮运餐车]费$/u.test(w) && uses(w).length > 1)) return;
