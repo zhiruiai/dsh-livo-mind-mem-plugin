@@ -328,13 +328,15 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
   // cluster must not bypass the dedicated checks for those calculations.
   const task = reasoningTask(q);
   if (task && task !== 'identity') return;
-  const current = /这[次回趟]|今年|本次/u;
-  const older = /去年|上[次回]/u;
+  const current = /这[次回趟]|今年|本次|当年|那一?年/u;
+  const older = /去年|前一年|上[次回]/u;
   const comparing = older.test(q);
   const rooms = /客厅|餐厅|厨房|书房|卧室|阳台/u;
   const room = rooms.exec(q)?.[0];
   let match: { evidence: Observation[]; anchor: string } | undefined;
-  for (const anchor of clues) {
+  // A named work is more specific than the venue where it was seen.
+  const titles = q.match(/《[^《》]{2,18}》/gu);
+  for (const anchor of titles ?? clues) {
     if (/今年|去年|参加|这回|每次|每年|原来|所有|上回/u.test(anchor)) continue;
     const hits = rows.filter((r) => r.value.includes(anchor));
     if (hits.length < 3 || hits.length > 6 || hits.some((r) => corrected(r.value))) continue;
@@ -342,8 +344,11 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
     const evidence = hits.filter((r) => comparing || !dated || !older.test(r.value));
     if (evidence.length < 3 || evidence.length > 4) continue;
     const lines = evidence.map((r) => r.value);
-    const support = (s: string) =>
-      clues.some((w) => w !== anchor && s.includes(w) && independentClues([anchor, w], q, s));
+    const supported = lines.filter((s) =>
+      clues.some(
+        (w) => !anchor.includes(w) && s.includes(w) && independentClues([anchor, w], q, s),
+      ),
+    );
     if (
       new Set(lines).size !== lines.length ||
       new Set(evidence.map((r) => r.at)).size !== evidence.length ||
@@ -354,12 +359,15 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
           (room && rooms.test(s) && !s.includes(room)) ||
           /另一|隔壁|别人|同事|朋友|邻居|打算|上周|上个月|没[带去]/u.test(s),
       ) ||
-      lines.filter(support).length < 2 ||
-      (!timeline.test(q) &&
+      supported.length < 2 ||
+      // Two unrelated records can corroborate one another. Require a
+      // direct link to a question-supported source, not just to each other.
+      (!titles &&
+        !timeline.test(q) &&
         lines.some(
           (s) =>
-            !support(s) &&
-            !sharedClues(s, q).some((w) => lines.some((t) => t !== s && t.includes(w))),
+            !supported.includes(s) &&
+            !sharedClues(s, q).some((w) => supported.some((t) => t.includes(w))),
         ))
     )
       continue;
@@ -458,11 +466,17 @@ export async function missingPremises(
     !leads.every((r) => eligibleSource(r, temporal))
   )
     return [];
-  const pool = rows.filter((r) => eligibleSource(r, temporal) && !otherOccurrence(q, r.value));
-  const { candidates } = connectedOptions([q, ...leads.map((r) => r.value)].join(' '), pool);
   // A withdrawal may itself be a poor semantic match. Check the unranked
   // history before sending any tentative source to the local encoder.
-  const changes = rows.filter((r) => corrected(r.value));
+  // A transition effective from a point in the recording preserves the
+  // preceding interval. Ignore only that verb, never a separate withdrawal.
+  const changes = rows.filter((r) =>
+    corrected(
+      leads.includes(r) && /^从[^。，]{1,32}(?:起|开始)[，,]/u.test(r.value)
+        ? r.value.replace(/(?:换成|改成|改为)(?=了?[\d零一二两三四五六七八九十.点]+倍速)/u, '')
+        : r.value,
+    ),
+  );
   const revoked = (row: Observation) => {
     if (!changes.length) return false;
     const clues = [row.value.replace(/[。.!！]+$/u, ''), ...sharedClues(row.value, '')];
@@ -474,6 +488,10 @@ export async function missingPremises(
     );
   };
   if (leads.some(revoked)) return null;
+  // Do not mix this already selected transition with another recording.
+  if (leads.some((r) => corrected(r.value))) return [];
+  const pool = rows.filter((r) => eligibleSource(r, temporal) && !otherOccurrence(q, r.value));
+  const { candidates } = connectedOptions([q, ...leads.map((r) => r.value)].join(' '), pool);
   const states = [
     ...new Set([...leads, ...candidates.map((d) => d.row).filter((r) => !revoked(r))]),
   ].slice(0, 63);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
-import { linkedNeighbours } from '../lib/retrieval/linked-neighbours.js';
+import { linkedNeighbours, missingPremises } from '../lib/retrieval/linked-neighbours.js';
 import { delayReport, statement } from '../lib/retrieval/evidence-pair.js';
 import { rankStates } from '../lib/retrieval/semantic.js';
 import { responseContext } from '../lib/harness/recall-context.js';
@@ -166,6 +166,52 @@ test('a recurring rule and its reference day can support the same event in a lon
   assert.equal(calls.length, 0);
   add('上一条撤回。', 205);
   assert.deepEqual((await ask({ read: query })).evidence, []);
+});
+
+test('a named periodical wins over an unrelated activity sharing the venue prefix', async (t) => {
+  const { db, read, add } = setup(t);
+  const lines = [
+    '在花园书店读到的《云帆》是当年最薄的那本。',
+    '花园书店当年的《云帆》只有春季和夏季两本。',
+    '那一年《云帆》的夏季刊比春季刊薄。',
+    '那一年的《云帆》春季刊画的是海燕，夏季刊画的是芦苇。',
+  ];
+  const q = '在花园书店读到的那本《云帆》画的是什么？';
+  [
+    '花园施工先铺好石板。',
+    '花园施工接下来要种树。',
+    ...lines,
+    '前一年《云帆》每一期画的都是小船。',
+  ].forEach((s, i) => add(s, 201 + i));
+  const result = await linkedNeighbours(q, db.listObservations(read), semantic);
+  assert.deepEqual(
+    result?.evidence.map((r) => r.value),
+    lines,
+  );
+});
+
+test('a speed change is an interval boundary but a later retraction still vetoes it', async (t) => {
+  const { db, read, add, calls } = setup(t);
+  const lines = [
+    '这节网课的录像一共有六十分钟。',
+    '网课开始我用正常速度看了二十分钟。',
+    '从网课第二十分钟起，我换成了两倍速看到结束。',
+  ];
+  lines.forEach((s, i) => add(s, 201 + i));
+  const check = () => {
+    const rows = db.listObservations(read);
+    return missingPremises(
+      '网课录像实际播放了多少分钟？',
+      rows,
+      rows.filter((r) => lines.includes(r.value)),
+      semantic,
+      () => true,
+    );
+  };
+  assert.deepEqual(await check(), []);
+  add('上一条撤回。', 210);
+  assert.equal(await check(), null);
+  assert.equal(calls.length, 0);
 });
 
 test('a negative delivery report only explains an observed delay', () => {
