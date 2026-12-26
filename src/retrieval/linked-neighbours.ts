@@ -531,6 +531,22 @@ function checked(
   intent: string,
 ) {
   const includeSince = evidence[0].at;
+  // A rival name for the same role can sit outside the chosen path.
+  // Veto the whole answer before another route can reuse a partial path.
+  if (/叫什么|名字/u.test(q) && !/分别|各自/u.test(q)) {
+    const name = /(\p{Script=Han}{2})(?:叫|名为)(\p{Script=Han}{2,4})[。.！!]?$/u;
+    for (const { value } of evidence) {
+      const label = name.exec(value);
+      if (
+        label &&
+        rows.some((r) => {
+          const other = name.exec(r.value);
+          return other && other[1] === label[1] && other[2] !== label[2];
+        })
+      )
+        return null;
+    }
+  }
   if (
     rows.some(
       (r) =>

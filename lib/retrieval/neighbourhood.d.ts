@@ -1,5 +1,5 @@
 import type { Observation } from '../memory/types.js';
-export declare function independentClues(links: string[], a: string, b: string): boolean;
+export { independentClues } from './evidence-span.js';
 export declare function pairedAssignments(q: string, clues: string[], rows: Observation[], nominate?: boolean): {
     evidence: Observation[];
     anchors: string[];

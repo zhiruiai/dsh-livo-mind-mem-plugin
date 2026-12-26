@@ -10,16 +10,15 @@ import {
   statement,
 } from './evidence-pair.js';
 
-// Overlapping fragments of the same noun count as a single clue.
-export function independentClues(links: string[], a: string, b: string) {
-  return links.some((x) =>
-    links.some((y) =>
-      [a, b].every(
-        (s) => s.indexOf(x) + x.length <= s.indexOf(y) || s.indexOf(y) + y.length <= s.indexOf(x),
-      ),
-    ),
-  );
-}
+import {
+  independentClues,
+  instant,
+  interval,
+  measures,
+  measuredSpan,
+  relay,
+} from './evidence-span.js';
+export { independentClues } from './evidence-span.js';
 
 function splitStart(q: string, clues: string[], rows: Observation[]) {
   // Two distinct clues from the question may point at separate sources.
@@ -193,27 +192,7 @@ function topicScope(q: string, rows: Observation[], count: boolean, temporal: bo
   );
 }
 
-// Treat a unit as a dimension, never as the identity of the item.
-// A package size or a rate can be the only link between two dimensions.
-function measures(s: string) {
-  const units = new Set<string>();
-  for (const [, unit] of s.matchAll(
-    /[每0-9零一二三四五六七八九十百千万半两](公里|公斤|千[克米]|毫升|厘米|[克升米张枚瓶件本袋套只份捆罐盆杯箱盒包斤圈块个])/gu,
-  )) {
-    units.add(
-      unit
-        .replace(/公斤|斤|千克/u, '克')
-        .replace(/毫升/u, '升')
-        .replace(/公里|厘米|千米/u, '米'),
-    );
-  }
-  return units;
-}
-
 const ratio = /[0-9一二三四五六七八九十百](?:比|分之)[0-9一二三四五六七八九十百]/u;
-const instant =
-  /[0-9零一二两三四五六七八九十](?:点|月.{1,3}[日号])|\d[:：]\d\d|(?:星期|周)[一二三四五六日天]/u;
-const interval = /分钟|小时|刻钟|次日|当天|那天|[0-9一二三四五六七八九十]+天[前后]/u;
 
 // Bounded expansion through literal, uncommon labels. A single bridge is
 // sufficient only for repeated measurements or an unambiguous handoff.
@@ -237,7 +216,17 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
   const labels = [...new Set([...clues, ...owners, ...(day ? [day] : [])])].filter(
     (w) => uses(w).length && uses(w).length <= 5,
   );
+  if (count || temporal) {
+    const span = measuredSpan(q, labels, uses, temporal);
+    if (span) return span;
+  }
+  if (handoff || temporal) {
+    const path = relay(q, labels, uses, temporal);
+    if (path) return path;
+  }
   if (labels.length < 2) return;
+  // Probing a different path must not add anchors to the main search.
+  const topicWords = new Set(labels);
   const hits = (r: Observation) => labels.filter((w) => r.value.includes(w));
   const seeds = scope.filter(
     (r) => hits(r).length >= 2 || (day && uses(day).length === 2 && r.value.includes(day)),
@@ -284,6 +273,7 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
     if (row.dialogue || row.value.length > 140) return;
     const peers = new Map<Observation, string[]>();
     for (const w of words(row.value)) {
+      topicWords.add(w);
       const matches = uses(w);
       if (matches.length > 4) continue;
       for (const other of matches)
@@ -375,7 +365,7 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
   const lines = evidence.map((r) => r.value),
     text = lines.join(' ');
   const anchors = labels.filter(closed);
-  const links = [...index.keys()].filter((w) => uses(w).length >= 2 && closed(w));
+  const links = [...topicWords].filter((w) => uses(w).length >= 2 && closed(w));
   const context = labels.filter((w) => lines.every((s) => s.includes(w)));
   // Only a single two-unit receipt can bridge disjoint endpoints.
   const rates = count ? lines.filter((s) => dimensions(s).size === 2) : [];

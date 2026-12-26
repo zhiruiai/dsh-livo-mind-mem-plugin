@@ -126,7 +126,50 @@ const examples = [
     ],
     '周三上午星河工坊剩了两张彩纸。',
   ],
+  [
+    '余下的茉莉绿茶可以灌几瓶？',
+    ['茉莉绿茶一共泡了2升。', '我倒了两杯，每杯200毫升。', '余下的装进便携瓶，一瓶装400毫升。'],
+    '我给家人盛了两碗绿豆汤。',
+  ],
+  [
+    '松林民宿是几月几号退房？',
+    ['松林民宿订了8月3日入住。', '开始只订了两晚。', '临走又续了三晚才退房。'],
+    '上次出差住了四晚。',
+  ],
+  [
+    '我哪天能收到木雕？',
+    ['木雕将在5月6日上漆。', '上漆3天后才能发货。', '发货后还要两天才到。'],
+    '木匠要去城里挑木料。',
+  ],
+  [
+    '学院演出的领舞叫什么名字？',
+    ['学院演出的领舞穿了一件湖蓝礼服。', '那件湖蓝礼服的主人是乐队的鼓手。', '鼓手叫小慧。'],
+    '演奏笛子的姑娘名叫小安。',
+  ],
 ];
+
+test('a repeated bridge or ambiguous extension cannot complete a sequence', async () => {
+  for (const [index, rival] of [
+    [15, '另一间屋也订了四晚。'],
+    [16, '花瓶要等上漆五天后再送走。'],
+    [17, '另一支乐队的鼓手叫小江。'],
+  ]) {
+    const [q, lines] = examples[index];
+    const rows = archive([...lines, rival]);
+    assert.ok(!(await linkedNeighbours(q, rows, config)));
+    assert.ok(!(await linkedNeighbours(q, rows.toReversed(), config)));
+  }
+});
+
+test('a named second product or two possible allocations cannot fill a missing receipt', async () => {
+  const [q, [start, , end]] = examples[14];
+  for (const middle of [
+    ['橙汁倒了两杯，每杯200毫升。'],
+    ['我倒了两杯，每杯200毫升。', '我倒了三杯，每杯150毫升。'],
+  ]) {
+    assert.ok(!(await linkedNeighbours(q, archive([start, ...middle, end]), config)));
+  }
+});
 
 test('a competing rate or two plausible abbreviated recipients prevent completion', async () => {
   for (const [i, rival] of [
