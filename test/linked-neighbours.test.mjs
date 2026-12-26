@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
+import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { linkedNeighbours } from '../lib/retrieval/linked-neighbours.js';
 import { delayReport, statement } from '../lib/retrieval/evidence-pair.js';
@@ -174,6 +175,101 @@ test('a time deduction keeps both ends and all interruptions across midnight', a
     notes,
   );
   assert.equal(calls.length, 0);
+});
+
+test('a scheduled inspection is a time anchor, but a request to check is not', async (t) => {
+  const { db, add, read, calls } = setup(t);
+  const lines = [
+    '展厅的签售区上午十一点接受检查。',
+    '签售区的检查时间提前了二十分钟。',
+    '检查开始前我得预留半小时摆桌子。',
+  ];
+  assert.ok(isConversationStatement(lines[2]));
+  for (const s of [
+    '检查开始前的人员名单。',
+    '检查开始前请预留半小时。',
+    '检查结束后我得花十分钟收拾，帮我叫车。',
+  ])
+    assert.ok(!isConversationStatement(s));
+  [...lines, '仓库搬桌子用了五分钟。', '印厂检查后决定退货。'].forEach((s, i) => add(s, 200 + i));
+  const chain = await linkedNeighbours(
+    '签售区最晚几点要开始摆桌子？',
+    db.listObservations(read),
+    semantic,
+  );
+  assert.deepEqual(
+    chain?.evidence.map((r) => r.value),
+    lines,
+  );
+  assert.equal(calls.length, 0);
+});
+
+test('a return journey can refer to a waypoint, but not to a different trip', async (t) => {
+  const { db, read, add } = setup(t);
+  const lines = [
+    '我徒步去月潭，从家到钟楼走了两公里。',
+    '从钟楼到月潭还有八百米。',
+    '回来经过钟楼，因绕道比去程多走六十米。',
+  ];
+  lines.forEach((s, i) => add(s, 201 + i));
+  const rows = db.listObservations(read);
+  const ask = (replacement) =>
+    linkedNeighbours(
+      '我去月潭徒步，往返多少米？',
+      rows.map((r) => (r.value === lines[2] ? { ...r, value: replacement } : r)),
+      semantic,
+    );
+  assert.deepEqual(
+    (await ask(lines[2]))?.evidence.map((r) => r.value),
+    lines,
+  );
+  for (const note of [
+    '钟楼高六十米。',
+    '上次经过钟楼比去程多走了六十米。',
+    '朋友经过钟楼比去程多走了六十米。',
+  ])
+    assert.ok(!(await ask(note)));
+});
+
+test('retain the connecting service delay only with independent labels and one update', async (t) => {
+  const { db, read, add } = setup(t);
+  const lines = [
+    '我坐的地铁原定八点到青松车站。',
+    '地铁早了两分钟到青松车站。',
+    '我在青松车站走了三分钟换乘八点半的海滨快线。',
+    '海滨快线因为下雨推迟了十分钟发车。',
+  ];
+  lines.forEach((s, i) => add(s, 201 + i));
+  const ask = () =>
+    linkedNeighbours('我在青松车站等海滨快线等了几分钟？', db.listObservations(read), semantic);
+  assert.deepEqual(
+    (await ask())?.evidence.map((r) => r.value),
+    lines,
+  );
+  add('另一班海滨快线提前了五分钟发车。', 210);
+  assert.ok(!(await ask()));
+});
+
+test('a class count cannot split an invoice, but two distinct named classes must stay separate', async (t) => {
+  const { db, read, add } = setup(t);
+  const lines = [
+    '周六的陶艺班上午六名学员，下午八名。',
+    '陶艺班收取每位九十元学费。',
+    '这两班陶艺班的学员每人用了五元材料。',
+  ];
+  lines.forEach((s, i) => add(s, 201 + i));
+  const rows = db.listObservations(read);
+  const ask = (last) =>
+    linkedNeighbours(
+      '周六两班陶艺班学费扣完材料费还剩多少钱？',
+      rows.map((r) => (r.value === lines[2] ? { ...r, value: last } : r)),
+      semantic,
+    );
+  assert.deepEqual(
+    (await ask(lines[2]))?.evidence.map((r) => r.value),
+    lines,
+  );
+  assert.ok(!(await ask('陶艺班另一场课每人花了五元材料费。')));
 });
 
 test('a processing fee is not an addition operator', async (t) => {

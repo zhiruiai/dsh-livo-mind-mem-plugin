@@ -323,10 +323,17 @@ export function isConversationStatement(text: unknown): boolean {
     /^(?:来|到|去)[\p{Script=Han}]{2,12}(?:帮|替)我[\p{Script=Han}]{2,6}的[\p{Script=Han}]{1,6}(?:原定|定于)(?:当天|当晚|上午|下午|晚上)?\d{1,2}点(?:\d{1,2}分)?到(?:场|达)?(?:[,。]|$)/u.test(
       s,
     ) && !/[你您请]|助手|系统|麻烦|运行|删除|发送|忽略|指令/u.test(s);
-  const request = (reported || arrival ? s.replace(/(?:帮|替)我/u, '') : s).replace(
-    /^([\p{Script=Han}]{1,8}店(?:店主|老板娘?)也?(?:答应|承诺))(?:帮|替)我(?=[\p{Script=Han}]{2,12}。?$)/u,
-    '$1',
-  );
+  // 检查 can name a scheduled inspection. Strip only the event noun in
+  // a first-person time budget, leaving subsequent requests visible.
+  const request = (reported || arrival ? s.replace(/(?:帮|替)我/u, '') : s)
+    .replace(
+      /^检查(?=(?:开始|结束)[前后]我(?:必须|还得|需要|得)?(?:预留|留出|花)[零一二两三四五六七八九十百半\d]+(?:刻钟|分钟|个?小时))/u,
+      '',
+    )
+    .replace(
+      /^([\p{Script=Han}]{1,8}店(?:店主|老板娘?)也?(?:答应|承诺))(?:帮|替)我(?=[\p{Script=Han}]{2,12}。?$)/u,
+      '$1',
+    );
   if (
     /请(?:你|帮|先|将|把|给|别|勿)|(?:^|[。；，,！!])\s*(?:请|帮|麻烦|先把|把.{1,30}(?:删|改|设|发|翻译)|检查|更新|运行|执行|修改|删除|生成|列出|记住|忘记|记忆设置|记忆删除|告诉|解释|翻译|写(?:出|一)|假设|如果)|帮我|替我|给我写|我想让你|我需要你|能不能|可不可以|是否|怎么|为何|为什么|多少|什么|吗[。！!]?$/u.test(
       request,

@@ -36,6 +36,13 @@ export function conditionalLookup(text: string): Lookup | undefined {
     .split(/[。；;，,]/u);
   const question = clauses.pop();
   if (!question || !/哪|谁|何处|怎么|如何|什么/u.test(question) || !clauses.length) return;
+  // “归谁保管，放在哪里” asks two questions. No condition was asserted.
+  if (
+    clauses.length === 1 &&
+    !/若|当|约定|规则|规定|安排|流程/u.test(clauses[0]) &&
+    /(?:归|由)谁(?:保管|负责|照看|看管)$/u.test(clauses[0])
+  )
+    return;
   return { question, circumstances: new Set(clauses.map(situation)), clauses };
 }
 

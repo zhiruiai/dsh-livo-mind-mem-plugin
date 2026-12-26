@@ -8,6 +8,7 @@ import { scheduleHint } from '../language/schedule-replay.js';
 import {
   coherentGroup,
   delayReport,
+  otherOccurrence,
   sameEvent,
   separateChange,
   sharedClues,
@@ -15,7 +16,7 @@ import {
 } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
 import { remainderHint } from './active-recall.js';
-import { independentClues, neighbourhood } from './neighbourhood.js';
+import { independentClues, neighbourhood, pairedAssignments } from './neighbourhood.js';
 import type { SemanticConfig } from './types.js';
 
 // Some follow-ups repeat only one distinctive character of a compound noun.
@@ -98,17 +99,30 @@ function parallelPath(q: string, path: Observation[], rows: Observation[]) {
   });
 }
 
+const timeIntent = (q: string, lines: string[]) =>
+  scheduleHint(q, lines) ??
+  '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。';
+
 // A balance, its adjustments and the original price can score very
 // differently. Keep a closed set of numeric records as one reading.
 function ledger(q: string, rows: Observation[], clues: string[]) {
   const kind = reasoningTask(q);
-  if (kind !== 'quantity' && kind !== 'duration') return;
+  if (kind !== 'quantity' && kind !== 'duration' && kind !== 'time') return;
   const amount =
-    /[零〇一二两三四五六七八九十百千万半\d](?:[小大]?[元盏只本份张袋杯瓶箱斤根罐件套克米点人次捆]|分钟|小时|分之|毫升|厘米|千克|个)/u;
+    kind !== 'quantity'
+      ? /[零〇一二两三四五六七八九十百半\d](?:点|刻钟|分钟|个?小时)|\d[:：]\d\d/u
+      : /[零〇一二两三四五六七八九十百千万半\d](?:[小大]?[元盏只本份张袋杯瓶箱斤根罐件套克米点人次捆名位]|分钟|小时|分之|毫升|厘米|千克|公里|千米|个)/u;
   const seeds = clues.filter(
     (w) => !/以前|目前|总计|今天|昨天|上午|下午|每人|这批|这回|所有|一共|合计/u.test(w),
   );
-  const sources = rows.filter((r) => seeds.some((w) => r.value.includes(w)));
+  // Ignore incidental place mentions without times, retaining every change
+  // or withdrawal even if it no longer contains a number.
+  const relevant = (s: string) =>
+    kind === 'quantity' ||
+    amount.test(s) ||
+    unsafe.test(s) ||
+    /改|调整|换|迟|早|晚|延|提前|推后|刻钟|秒钟?/u.test(s);
+  const sources = rows.filter((r) => seeds.some((w) => r.value.includes(w)) && relevant(r.value));
   if (
     sources.length < 2 ||
     sources.length > 12 ||
@@ -116,18 +130,14 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
   )
     return;
   // A second relation can join a record with no literal query hit.
-  // Require two disjoint clues to nominate that relation independently.
   const links = new Set(sources.flatMap((r) => sharedClues(r.value, q)));
   if (links.size > 192) return;
   const groups = new Map<string, { members: Observation[]; keys: string[] }>();
   for (const w of [...seeds, ...links]) {
-    const members = rows.filter((r) => r.value.includes(w));
-    if (
-      members.length < 3 ||
-      members.length > 4 ||
-      !members.every((r) => amount.test(r.value)) ||
-      members.filter((r) => sources.includes(r)).length < 2
-    )
+    // Most fragments occur in just one receipt. Avoid scanning the archive for them.
+    if (sources.filter((r) => r.value.includes(w)).length < 2) continue;
+    const members = rows.filter((r) => r.value.includes(w) && relevant(r.value));
+    if (members.length < 3 || members.length > 4 || !members.every((r) => amount.test(r.value)))
       continue;
     const id = JSON.stringify(members.map((r) => r.id));
     const group = groups.get(id) ?? { members, keys: [] };
@@ -138,22 +148,76 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
   const all = new Set<Observation>();
   for (const { members, keys } of groups.values()) {
     const key = keys.find((w) => seeds.includes(w));
-    if (!key && !independentClues(keys, members[0].value, members[1].value)) continue;
+    // An unnamed return leg still has a second constraint: a comparison
+    // with the outbound leg, in the same dimension, at the same waypoint.
+    const roundTrip =
+      /往返|来回|去回/u.test(q) &&
+      members.every((r) => /[一二两三四五六七八九十百千万\d](?:公里|千?米)/u.test(r.value)) &&
+      members.some((r) => /(?:比去[时程]|比来时|原路).{0,10}(?:多|少|长|短)/u.test(r.value));
+    if (
+      kind === 'time' &&
+      (!members.every((r) => sources.includes(r)) ||
+        !seeds.some((w) => members.filter((r) => r.value.includes(w)).length >= 2) ||
+        !members.some((r) => /分钟|小时|刻钟/u.test(r.value)) ||
+        !members.some((r) => /[零一二两三四五六七八九十\d]点|\d[:：]\d\d/u.test(r.value)))
+    )
+      continue;
+    if (
+      !key &&
+      kind !== 'time' &&
+      !roundTrip &&
+      !independentClues(keys, members[0].value, members[1].value)
+    )
+      continue;
     if (all.size && members.filter((r) => all.has(r)).length < 2) return;
     anchors.push(key ?? keys[0]);
     for (const r of members) all.add(r);
   }
   if (!all.size || all.size > 4 || anchors.length > 2) return;
+  // Two legs can share only the transfer record. The second service must
+  // be named in the question and in exactly one explicit timing update.
+  if (kind === 'duration' && all.size === 3 && anchors.length === 1) {
+    const extra = sources.filter((r) => !all.has(r) && amount.test(r.value));
+    if (extra.length === 1 && /早到|晚[到开了]|延误|提前|推迟|延后/u.test(extra[0].value)) {
+      const update = extra[0];
+      const keys = seeds.filter(
+        (w) => update.value.includes(w) && sources.filter((r) => r.value.includes(w)).length === 2,
+      );
+      if (
+        independentClues(keys, q, update.value) &&
+        [...all].some((r) => keys.every((w) => r.value.includes(w)))
+      ) {
+        anchors.push(keys[0]);
+        all.add(update);
+      }
+    }
+  }
   const evidence = [...all].sort((a, b) => a.at - b.at);
   const lines = evidence.map((r) => r.value);
   const support = seeds.filter((w) => lines.some((s) => s.includes(w)));
+  // Prefer a complete action over its suffix when testing for a competing
+  // time record (e.g. 搭架子 vs 擦架子). Keep explicit changes in scope.
+  const overlaps = (s: string) =>
+    support.some(
+      (w) =>
+        s.includes(w) &&
+        (kind !== 'time' ||
+          /改|延|提前|推迟/u.test(s) ||
+          !support.some(
+            (p) =>
+              p.endsWith(w[0]) &&
+              q.includes(p + w.slice(1)) &&
+              lines.some((line) => line.includes(p + w.slice(1))) &&
+              !s.includes(p),
+          )),
+    );
   // Another receipt, ratio or interval under one of these same labels
   // may be a missing operand. Leave the whole choice to the normal route.
   if (
     sources.some(
       (r) =>
         !all.has(r) &&
-        support.some((w) => r.value.includes(w)) &&
+        overlaps(r.value) &&
         (amount.test(r.value) ||
           /[一二两三四五六七八九十百千万半\d][秒倍趟]|先付|追加|抵扣|尚欠|退还/u.test(r.value)),
     ) ||
@@ -164,6 +228,7 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
     evidence.some(
       (r) =>
         r.dialogue ||
+        otherOccurrence(q, r.value) ||
         personalRecord(r.value) ||
         parseBoundaries(r.value).length ||
         unsafe.test(r.value) ||
@@ -173,7 +238,13 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
     )
   )
     return;
-  return checked(q, rows, evidence, anchors, remainderHint(q, evidence) ?? '');
+  return checked(
+    q,
+    rows,
+    evidence,
+    anchors,
+    kind === 'time' ? timeIntent(q, lines) : (remainderHint(q, evidence) ?? ''),
+  );
 }
 
 export async function linkedNeighbours(
@@ -201,7 +272,13 @@ export async function linkedNeighbours(
   const clues = sharedClues(topic, '').filter(
     (w) => !/[谁哪怎几多少什么]|最后|最终|按时|现在|原定|时候|每次|这次|分别/u.test(w),
   );
-  if (!transfer && !compound(q) && !timeline.test(q)) return ledger(q, rows, clues);
+  if (temporal) {
+    const group = ledger(q, rows, clues);
+    if (group !== undefined) return group;
+  }
+  const paired = /(?:谁|哪|什么).+(?:谁|哪|什么|几号)/u.test(q) && !temporal;
+  const ordinary = !transfer && !compound(q) && !timeline.test(q);
+  if (ordinary && !paired) return ledger(q, rows, clues);
   const seed = rows.filter((r) => clues.some((w) => r.value.includes(w)));
   if (!seed.length || seed.some((r) => unsafe.test(r.value))) return;
   const pool = rows.filter(
@@ -214,6 +291,18 @@ export async function linkedNeighbours(
       isConversationStatement(r.value) &&
       !parseBoundaries(r.value).length,
   );
+  if (paired) {
+    const group = pairedAssignments(q, clues, rows);
+    if (group && group.evidence.every((r) => pool.includes(r)))
+      return checked(
+        q,
+        rows,
+        group.evidence,
+        group.anchors,
+        '沿同一件事核对每一步对应关系，按时间更新。缺少依据就说不知道。',
+      );
+    if (ordinary) return ledger(q, rows, clues);
+  }
   const frequency = new Map<string, number>();
   // Two literal time hits often leave the unnamed adjustment outside
   // the topic. Keep the wider character search in that case.
@@ -359,8 +448,7 @@ export async function linkedNeighbours(
   const intent = transfer
     ? '先算到站时刻加步行用时，再算检票或发车截止时刻。只答两者相差的分钟数，信息不足就说不知道。'
     : temporal
-      ? (scheduleHint(q, lines) ??
-        '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。')
+      ? timeIntent(q, lines)
       : '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。';
   return checked(q, rows, evidence, anchors, intent);
 }

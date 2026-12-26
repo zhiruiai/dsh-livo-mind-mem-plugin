@@ -3,6 +3,34 @@ import test from 'node:test';
 import { namedSeries } from '../lib/retrieval/evidence-pair.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
 
+test('a single evening clock is normalized outside the quotes without displacing evidence', () => {
+  const question = '放映结束是星期几几点几分？';
+  const original = '露天放映原定周五晚上十点四十五分开始。';
+  const change = '放映推迟了半小时，全片时长九十分钟。';
+  const render = (first, last = change, budget = 240, extra = {}) =>
+    renderMemoryContext(
+      {
+        tentative: true,
+        selectedSources: true,
+        tentativeIntent: '核对变更。',
+        evidence: [first, last].map((quote, at) => ({ at, quote, sourceForm: 'whole' })),
+        ...extra,
+      },
+      question,
+      budget,
+    );
+  const quotes =
+    '用户先后说过（按时间顺序）：' + [original, change].map((s) => JSON.stringify(s)).join('\n');
+  const plain = quotes + '\n核对变更。';
+  assert.match(render(original), /晚上十点四十五分即22:45/u);
+  assert.ok(render(original).startsWith(quotes + '\n'));
+  assert.equal(render(original, change, [...plain].length), plain);
+  assert.equal(render(original, change, 240, { attributed: true }), plain);
+  assert.doesNotMatch(render(original, '临时改到21:00开始。'), /22:45/u);
+  for (const time of ['十点四十五分', '晚上十二点半', '晚上十点六十分', '晚上十点四十五分十秒'])
+    assert.doesNotMatch(render(original.replace('晚上十点四十五分', time)), /即\d/u);
+});
+
 test('journey guidance distinguishes departure changes from travel time without inventing a clock', () => {
   const query = '去南湾几点落地？';
   const notes = [

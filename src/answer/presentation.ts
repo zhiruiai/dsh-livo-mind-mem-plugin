@@ -14,6 +14,8 @@ import { chineseDay, personalRecord, timeField } from '../language/personal-reco
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import { weeklyCheck } from '../language/business-day.js';
+import { slotClock } from '../language/duration-plan.js';
+import { wallTime } from '../language/elapsed-time.js';
 import { hasScheduleUpdates, scheduleHint } from '../language/schedule-replay.js';
 import { calculateEvidence } from '../language/derived-answer.js';
 import { crossReading, groupCheck, readerStep } from './cross-reading.js';
@@ -163,6 +165,18 @@ function quoteOptions(source: string, text: string, limit: number): string[] {
   return [...new Set([...options, ...ranked.map((s) => s.quote)])];
 }
 
+// Restate a single evening clock in 24-hour notation, without assigning it
+// to an event or treating the original plan as the actual start.
+function eveningClock(body: string) {
+  const [stamp, other] =
+    body.match(
+      /(?:晚上)?[零一二两三四五六七八九十\d]{1,3}[点时](?:[零一二三四五六七八九十\d]{1,3}分(?![零一二三四五六七八九十\d钟秒])|半|[一三]刻)?|\d{1,2}[:：]\d{2}/gu,
+    ) ?? [];
+  if (other || !stamp?.startsWith('晚上') || !/[分半刻]$/u.test(stamp)) return;
+  const minutes = slotClock(stamp);
+  if (minutes !== undefined) return stamp + '即' + wallTime(minutes) + '，若跨午夜则换日。';
+}
+
 function selectedLines(
   data: Omit<AnswerContext, 'evidence'> & { evidence: (Evidence & { quote: string })[] },
   text: string,
@@ -182,10 +196,13 @@ function selectedLines(
     sources.every((s) => s.sourceForm === 'whole')
   ) {
     const body = prefix + sources.map((s) => literal(s.quote)).join('\n');
-    if ([...body].length > budget) return [];
-    return [...(body + '\n' + data.tentativeIntent)].length <= budget
-      ? [body, data.tentativeIntent]
-      : [body];
+    const remaining = budget - [...body].length;
+    if (remaining < 0) return [];
+    const intent = data.tentativeIntent;
+    if ([...intent].length >= remaining) return [body];
+    const clock =
+      !data.attributed && !data.reason && reasoningTask(text) === 'time' && eveningClock(body);
+    return [body, clock && [...(clock + intent)].length < remaining ? clock + intent : intent];
   }
   // A chain is atomic. Reserve room for every full quote before considering
   // an equation. Falling back to one highly ranked row can hide a correction.

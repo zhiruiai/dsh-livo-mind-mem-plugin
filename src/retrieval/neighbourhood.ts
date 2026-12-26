@@ -1,5 +1,6 @@
 import type { Observation } from '../memory/types.js';
-import { sharedClues } from './evidence-pair.js';
+import { reasoningTask } from '../language/chinese.js';
+import { coherentGroup, sameEvent, sharedClues, statement } from './evidence-pair.js';
 
 // Overlapping fragments of the same noun count as a single clue.
 export function independentClues(links: string[], a: string, b: string) {
@@ -10,6 +11,58 @@ export function independentClues(links: string[], a: string, b: string) {
       ),
     ),
   );
+}
+
+// Pairs of labels can persist through a reassignment even when the subject
+// changes at every step. Require a single closed component, not the best path.
+export function pairedAssignments(
+  q: string,
+  clues: string[],
+  rows: Observation[],
+  nominate = false,
+) {
+  const starts = rows.filter(({ value }) =>
+    independentClues(
+      clues.filter((w) => value.includes(w)),
+      q,
+      value,
+    ),
+  );
+  if (!starts.length || starts.length > 4) return;
+  const group = new Set([starts.sort((a, b) => a.at - b.at)[0]]);
+  const edges: [string, string, string[]][] = [];
+  for (const row of group) {
+    const a = row.value;
+    if (a.length > 140 || row.dialogue) return;
+    const words = [
+      ...sharedClues(a, ''),
+      ...(a.match(/(?:第[一二三四五六七八九十]名|[一二三四五六七八九十]号\p{Script=Han})/gu) ?? []),
+    ];
+    for (const next of rows) {
+      if (group.has(next)) continue;
+      const b = next.value;
+      const links = words.filter((w) => b.includes(w));
+      if (!independentClues(links, a, b)) continue;
+      edges.push([a, b, links]);
+      group.add(next);
+      if (group.size > 4) return;
+    }
+  }
+  if (group.size !== (nominate ? 3 : 4) || !starts.every((r) => group.has(r))) return;
+  const evidence = [...group].sort((a, b) => a.at - b.at);
+  const lines = evidence.map((r) => r.value);
+  const outside = rows.filter((r) => !group.has(r));
+  const unique = (w: string) => !outside.some((r) => r.value.includes(w));
+  const anchors = clues.filter((w) => lines.some((s) => s.includes(w)) && unique(w));
+  if (
+    !anchors.length ||
+    !(nominate ? lines.every(statement) && sameEvent([q, ...lines]) : coherentGroup(q, lines)) ||
+    new Set(lines).size !== group.size ||
+    new Set(evidence.map((r) => r.at)).size !== group.size ||
+    !edges.every(([a, b, links]) => independentClues(links.filter(unique), a, b))
+  )
+    return;
+  return { evidence, anchors: anchors.slice(0, 2) };
 }
 
 // Nomination only. The caller still checks revisions, visibility and
@@ -33,6 +86,12 @@ export function neighbourhood(q: string, rows: Observation[]) {
   let frontier = rows.filter((r) => terms.some((w) => r.value.includes(w)));
   if (!frontier.length || frontier.length > 4 || frontier.some((r) => r.value.includes('《')))
     return;
+  // If every premise directly matches, a fourth incidental hit can bring
+  // unrelated branches into the ranking. Keep the linked trio for nomination.
+  if (frontier.length === 4 && !reasoningTask(q)) {
+    const trio = pairedAssignments(q, terms, rows, true)?.evidence;
+    if (trio?.every((r) => frontier.includes(r))) return frontier.filter((r) => trio.includes(r));
+  }
   const single = frontier.length === 1;
   if (single && !independentClues(terms, q, frontier[0].value)) return;
   const pool = new Set(frontier);
