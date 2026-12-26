@@ -3,6 +3,7 @@ import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
+import { reviewReading } from '../lib/retrieval/active-recall.js';
 import { projectedTime } from '../lib/answer/time-relations.js';
 import { factualQuestion } from '../lib/retrieval/passage-recall.js';
 import { responseContext } from '../lib/harness/recall-context.js';
@@ -740,6 +741,148 @@ test('adaptive recall reviews competing records once even when local ranking ret
   });
   assert.equal(suppressed.prompt, '');
   assert.equal(calls.length, 1);
+});
+
+test('adaptive recall can recover an omitted premise outside the first two passages', async (t) => {
+  const query = '减去中途休息时间，夜间客车实际开了多久？';
+  const records = [
+    '我坐的夜间客车昨晚十点从车站出发。',
+    '今天早上七点，夜间客车到了终点。',
+    '在路边休息了十五分钟。',
+  ];
+  const sources = [...background, ...records];
+  const config = prefer(t, sources, [...background.map(() => 0.1), 0.94, 0.91, 0.62]);
+  const calls = [];
+  const llm = {
+    async *stream(request) {
+      const { options } = JSON.parse(request.messages[0].content[0].text);
+      calls.push(options);
+      const ids = records.map((s) => options.find((o) => o.value === s)?.id);
+      yield { type: 'text-delta', index: 0, text: JSON.stringify({ intent: 'fact', ids }) };
+      yield { type: 'finish', reason: { kind: 'stop' } };
+    },
+  };
+  const offline = await recall(sources, query, { ...config, llm, evidenceSelector: false });
+  assert(!offline.prompt.includes(records[2]), offline.prompt);
+  assert.equal(calls.length, 0);
+  const active = await recall(sources, query, { ...config, llm, evidenceSelector: 'adaptive' });
+  assert.equal(calls.length, 1, active.prompt);
+  assert.equal(calls[0].length, 3);
+  for (const s of records) assert(active.prompt.includes(s), active.prompt);
+  const options = { ...config, llm, evidenceSelector: 'adaptive' };
+  await recall([...sources, records[2]], query, options);
+  assert.equal(calls.at(-1).filter((o) => o.value === records[2]).length, 1);
+  const before = calls.length;
+  const withdrawn = await recall(
+    [...sources, '在路边休息了十五分钟这条记录已撤回。'],
+    query,
+    options,
+  );
+  assert(!withdrawn.prompt.includes(records[2]), withdrawn.prompt);
+  assert(!JSON.stringify(calls.slice(before)).includes('十五分钟'));
+});
+
+test('a supplement expiring during import or a persisted vector read stays private', async (t) => {
+  const at = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now: at });
+  const records = ['画室买了四套颜料。', '每套颜料有十盒。', '画室每盒颜料是六元。'];
+  const scope = { role: 'helper', speaker: 'me', subject: 'me', audience: ['me'] };
+  const calls = [];
+  let duringFetch = false;
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const { input } = JSON.parse(body);
+    calls.push(...input);
+    if (duringFetch) t.mock.timers.tick(1000);
+    return Response.json({ data: input.map((_, index) => ({ index, embedding: [1, 0] })) });
+  });
+  for (const persistObservations of [false, true]) {
+    const engine = new MemoryEngine(':memory:', { observationDays: 1 });
+    t.after(() => engine.close());
+    const now = Date.now();
+    for (const [i, text] of [...records, ...background].entries())
+      engine.write({
+        ...scope,
+        text,
+        id: 'r' + i,
+        at: i === 2 ? now - 86400000 + 500 : now,
+        captureEpisodes: 'conversation',
+        facts: [],
+      });
+    const read = { ...scope, at: now, text: '画室买颜料花了多少钱？' };
+    assert(engine.listObservations(read).some((r) => r.value === records[2]));
+    const evidence = records.slice(0, 2).map((text, i) => ({ id: 'r' + i, text, at: now }));
+    duringFetch = persistObservations;
+    const pending = reviewReading(
+      { action: 'explicit', reason: 'passage_recall', evidence, tentative: true },
+      {
+        engine,
+        read,
+        live: true,
+        revision: engine.revision(),
+        provider: 'local',
+        model: 'fixture',
+        llm: {
+          async *stream() {
+            calls.push('selector');
+          },
+        },
+        semantic: { url: 'http://127.0.0.1:1/embeddings', model: 'fixture', persistObservations },
+      },
+    );
+    if (!persistObservations) t.mock.timers.tick(1000);
+    await pending;
+    assert(!calls.includes(records[2]) && !calls.includes('selector'));
+  }
+  assert(calls.includes('画室买颜料花了多少钱？'));
+});
+
+test('supplemental evidence stays scoped and is rechecked after selection', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const records = ['画室买了四套颜料。', '每套颜料有十盒。', '画室每盒颜料是六元。'];
+  const hidden = '画室每盒颜料是两元。';
+  const scope = { role: 'helper', speaker: 'me', subject: 'me', audience: ['me'] };
+  const at = Date.now();
+  const write = (text, id, role = scope.role) =>
+    engine.write({ ...scope, role, text, id, at, captureEpisodes: 'conversation', facts: [] });
+  for (const [i, s] of [...records, ...background].entries()) write(s, 'r' + i);
+  write(hidden, 'hidden', 'another-role');
+  const read = { ...scope, at, text: '画室买颜料花了多少钱？' };
+  const evidence = records.slice(0, 2).map((text, i) => ({ id: 'r' + i, text, at }));
+  const draft = { action: 'explicit', reason: 'passage_recall', tentative: true, evidence };
+  const config = prefer(
+    t,
+    [...records, ...background],
+    [0.9, 0.8, 0.6, ...background.map(() => 0.1)],
+  );
+  const requests = [];
+  const run = (ids, change = false) =>
+    reviewReading(draft, {
+      engine,
+      read,
+      live: true,
+      revision: engine.revision(),
+      ...config,
+      provider: 'local',
+      model: 'fixture',
+      llm: {
+        async *stream(request) {
+          requests.push(request.messages[0].content[0].text);
+          if (change) write('临时增加一项记录。', 'new');
+          yield { type: 'text-delta', index: 0, text: JSON.stringify({ intent: 'fact', ids }) };
+          yield { type: 'finish', reason: { kind: 'stop' } };
+        },
+      },
+    });
+  assert.deepEqual((await run([1, 2, 99])).evidence, evidence);
+  assert.deepEqual((await run([3])).evidence, evidence);
+  assert.deepEqual(
+    (await run([1, 3])).evidence.map((e) => e.text),
+    records,
+  );
+  assert.equal(await run([1, 2, 3], true), null);
+  assert.equal(requests.length, 4);
+  assert(!requests.some((s) => s.includes(hidden)));
 });
 
 test('adaptive selection cannot settle a competing assignment to the same role', async (t) => {

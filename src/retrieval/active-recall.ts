@@ -469,37 +469,72 @@ function prepareReading(
   return { local, rank };
 }
 
-// Reconsider a competing attribution without uploading the rest of the archive.
-// Keep calculations intact: removing one adjustment may invent a balance.
+// An arithmetic review may add a premise, never discard an adjustment.
+// Attribution reviews may instead narrow an existing group.
 export async function reviewReading(
   draft: RecallDecision,
-  { engine, read, revision, live, ...route }: ReadingOptions & ModelRoute,
+  { engine, read, revision, live, semantic, ...route }: ReadingOptions & ModelRoute,
 ): Promise<RecallDecision | null> {
-  const rows = draft.evidence;
+  const rows = [...draft.evidence];
+  const lines = rows.map((e) => e.text);
   const task = reasoningTask(read.text);
-  if (
-    (task && task !== 'identity') ||
-    rows.some((e) => e.excerpt && e.excerpt !== e.text) ||
-    !coherentGroup(
-      read.text,
-      rows.map((e) => e.text),
+  const extend = rows.length === 2 || (task && task !== 'identity');
+  if (rows.some((e) => e.excerpt && e.excerpt !== e.text)) return draft;
+  if (extend) {
+    if (
+      !semantic ||
+      !route.llm ||
+      rows.length < 2 ||
+      rows.length >= 4 ||
+      draft.rateChecked ||
+      groupCheck(read.text, lines) ||
+      (task === 'quantity' && quantityBridge(read.text, lines))
     )
-  )
-    return draft;
+      return draft;
+  } else if (!coherentGroup(read.text, lines)) return draft;
+  const supplement = extend ? await import('./linked-neighbours.js') : null;
   const snapshot = () =>
     new Map(
       engine.listObservations(live ? { ...read, at: Date.now() } : read).map((r) => [r.id, r]),
     );
   const initial = snapshot();
   const current = () => {
-    if (revision !== engine.revision()) return false;
+    if (
+      revision !== engine.revision() ||
+      engine.boundaryDecision(live ? { ...read, at: Date.now() } : read)
+    )
+      return false;
     const visible = live ? snapshot() : initial;
+    // A scheduled correction or expiry may change the pool without a write.
+    if (
+      supplement &&
+      live &&
+      (visible.size !== initial.size ||
+        [...initial].some(
+          ([id, r]) => visible.get(id)?.value !== r.value || visible.get(id)?.at !== r.at,
+        ))
+    )
+      return false;
     return rows.every((e) => {
       const r = visible.get(e.id);
       return r && !r.dialogue && r.at === e.at && r.value === e.text;
     });
   };
   if (!current()) return null;
+  if (supplement && semantic) {
+    const more = await supplement.missingPremises(
+      read.text,
+      [...initial.values()],
+      rows.map((e) => initial.get(e.id)!),
+      semantic,
+      current,
+      route.signal,
+    );
+    if (!more) return null;
+    rows.push(...more.map(({ id, at, value }) => ({ id, at, text: value })));
+    if (!current()) return null;
+    if (!more.length) return draft;
+  }
   const choice = await selectOnlineEvidence({
     ...route,
     text: read.text,
@@ -519,6 +554,20 @@ export async function reviewReading(
   if (choice.use === 'clarify')
     return { action: 'clarify', reason: 'selector_uncertain', evidence: [] };
   if (choice.use === 'skip') return { action: 'skip', reason: 'mind_abstained', evidence: [] };
+  if (extend) {
+    if (choice.use !== 'explicit' || !draft.evidence.some((e) => choice.sourceIds.includes(e.id)))
+      return draft;
+    const extra = rows.slice(lines.length).filter((e) => choice.sourceIds.includes(e.id));
+    if (!extra.length || !sameEvent(extra.map((e) => e.text))) return draft;
+    const evidence = [...draft.evidence, ...extra].sort((a, b) => a.at - b.at);
+    if (evidence.length > 4 || !fitsWholeSources(evidence.map((e) => e.text))) return draft;
+    return {
+      ...draft,
+      reason: 'mind_evidence',
+      intent: choice.intent,
+      evidence: evidence.map((e) => ({ ...e, sourceForm: 'whole' })),
+    };
+  }
   if (choice.sourceIds.length < 2 || choice.sourceIds.length >= rows.length) return draft;
   const evidence = choice.keys.map((k) => rows[Number(k)]);
   // A rival sharing an intermediate name or object can change the answer.

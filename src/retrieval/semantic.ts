@@ -129,6 +129,7 @@ export async function rankStates({
   states,
   dialogueQuotes,
   connect,
+  isCurrent,
   text,
   config,
   signal,
@@ -136,6 +137,8 @@ export async function rankStates({
 }: {
   states: EmbeddingInput[];
   dialogueQuotes?: ReadonlyMap<string, string>;
+  /** Optional time-sensitive visibility guard, including index cache misses. */
+  isCurrent?: () => boolean;
   /** Synchronous, internal scoring of pairs from this authorized batch only. */
   connect?: (ranked: RankedKey[], similarity: (left: string, right: string) => number) => void;
   text: string;
@@ -169,7 +172,8 @@ export async function rankStates({
           origin.namespace)
     )
       return null;
-    const current = () => origin.engine.revision() === origin.revision;
+    const current = () =>
+      origin.engine.revision() === origin.revision && (!isCurrent || isCurrent());
     if (!current()) return null;
     const scope = [
       origin.namespace,

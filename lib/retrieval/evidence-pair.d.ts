@@ -4,6 +4,7 @@ export declare function separateChange<T extends {
     at: number;
 }>(row: T, rows: T[], chain: string[]): boolean;
 export declare function distinctLinks(words: string[], sources: string[]): Set<string>;
+export declare const corrected: (s: string) => boolean;
 export declare function connectedChain(question: string, rows: string[], visible: string[]): boolean;
 export declare function coherentGroup(question: string, lines: string[]): boolean;
 export declare function attributeSeries<T extends {

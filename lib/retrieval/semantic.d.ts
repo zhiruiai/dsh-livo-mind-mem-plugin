@@ -22,9 +22,11 @@ export declare const dialogueQuoteLimit = 2;
  * carries an out-of-band origin. Refuse mixed scopes, stale snapshots and
  * unmarked inputs before sending any state to the configured provider.
  */
-export declare function rankStates({ states, dialogueQuotes, connect, text, config, signal, cacheScope, }: {
+export declare function rankStates({ states, dialogueQuotes, connect, isCurrent, text, config, signal, cacheScope, }: {
     states: EmbeddingInput[];
     dialogueQuotes?: ReadonlyMap<string, string>;
+    /** Optional time-sensitive visibility guard, including index cache misses. */
+    isCurrent?: () => boolean;
     /** Synchronous, internal scoring of pairs from this authorized batch only. */
     connect?: (ranked: RankedKey[], similarity: (left: string, right: string) => number) => void;
     text: string;

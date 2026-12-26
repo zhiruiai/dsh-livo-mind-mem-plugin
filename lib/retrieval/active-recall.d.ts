@@ -27,7 +27,7 @@ export declare function archiveReading(options: ReadingOptions, extended: boolea
     resolve: () => RecallDecision | null;
 } | undefined>;
 export declare function remainderHint(q: string, rows: Observation[]): "统一单位。若是同一批，先从总量扣除份数乘以最初每份用量，再扣从余量另取的量。已分出部分的损耗不能重复扣除。只答结果，依据不足答不知道。" | undefined;
-export declare function reviewReading(draft: RecallDecision, { engine, read, revision, live, ...route }: ReadingOptions & ModelRoute): Promise<RecallDecision | null>;
+export declare function reviewReading(draft: RecallDecision, { engine, read, revision, live, semantic, ...route }: ReadingOptions & ModelRoute): Promise<RecallDecision | null>;
 /** Ask the turn model to choose among scoped states and episodes. A null
  * result means that the ordinary store should answer this request instead. */
 export declare function activeRecall({ engine, read, llm, provider, model, sessionId, signal, recent, states, denseStates, semantic, excludedKeys, live, revision, timeoutMs, allowFact, scene, fallback, evidenceSelector, }: ActiveRecallOptions): Promise<RecallDecision | null>;

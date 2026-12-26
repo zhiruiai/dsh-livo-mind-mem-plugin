@@ -349,7 +349,11 @@ export async function selectMemory({
       });
     };
     const canFollow =
-      mayFollow && semantic && evidenceSelector === false && local.grounding !== 'direct';
+      mayFollow &&
+      semantic &&
+      local.grounding !== 'direct' &&
+      (evidenceSelector === false ||
+        (evidenceSelector === 'adaptive' && reasoningTask(text) === 'identity'));
     const follow = async (observations: Observation[]) => {
       const { linkedNeighbours } = await import('./linked-neighbours.js');
       if (revision !== engine.revision()) return early(skipped);
@@ -783,6 +787,7 @@ export async function selectMemory({
       const result = await reviewReading(draft, {
         engine,
         read,
+        semantic: canLink ? semantic : undefined,
         revision,
         live,
         llm,

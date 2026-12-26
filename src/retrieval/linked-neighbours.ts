@@ -7,6 +7,7 @@ import { reasoningTask } from '../language/chinese.js';
 import { scheduleHint } from '../language/schedule-replay.js';
 import {
   coherentGroup,
+  corrected,
   delayReport,
   otherOccurrence,
   sameEvent,
@@ -305,6 +306,126 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
   );
 }
 
+function eligibleSource(r: Observation, temporal: boolean) {
+  return (
+    !r.dialogue &&
+    r.value.length <= 140 &&
+    (statement(r.value) || (temporal && delayReport(r.value))) &&
+    !unsafe.test(r.value) &&
+    !personalRecord(r.value) &&
+    isConversationStatement(r.value) &&
+    !parseBoundaries(r.value).length
+  );
+}
+
+function connectedOptions(q: string, pool: Observation[]) {
+  const frequency = new Map<string, number>();
+  const docs = pool.map((row) => ({ row, words: terms(row.value) }));
+  for (const { words } of docs)
+    for (const word of words) frequency.set(word, (frequency.get(word) ?? 0) + 1);
+  const overlap = (a: Set<string>, b: Set<string>) => {
+    const weights = [];
+    for (const w of a) if (b.has(w)) weights.push(Math.min(1, 4 / (frequency.get(w) ?? 1)));
+    return weights
+      .sort((x, y) => y - x)
+      .slice(0, 3)
+      .reduce((sum, x, i) => sum + x / (i + 1), 0);
+  };
+  // Keep one bounded embedding batch. Include records that overlap with a
+  // seed even when they have no terms in common with the question.
+  const question = terms(q);
+  const nominated = docs
+    .map((d) => ({ ...d, weight: overlap(d.words, question) }))
+    .sort((a, b) => b.weight - a.weight);
+  const neighbours = new Set(
+    nominated
+      .filter((d) => d.weight > 0)
+      .slice(0, 8)
+      .flatMap((d) => [...d.words]),
+  );
+  const candidates = nominated
+    .map((d) => ({ ...d, weight: d.weight + overlap(d.words, neighbours) }))
+    .filter((d) => d.weight > 0)
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 63);
+  return { candidates, overlap, question };
+}
+
+function localIndex(config: SemanticConfig) {
+  return (
+    config.model &&
+    /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/iu.test(config.url ?? '')
+  );
+}
+
+// The first reading is a set of leads, not the limit of what Mind can see.
+// Rank a bounded local neighbourhood around both the question and its sources.
+export async function missingPremises(
+  q: string,
+  rows: Observation[],
+  leads: Observation[],
+  config: SemanticConfig,
+  isCurrent: () => boolean,
+  signal?: AbortSignal,
+) {
+  const temporal = timeline.test(q);
+  if (
+    !localIndex(config) ||
+    (!temporal && !reasoningTask(q)) ||
+    rows.length <= 12 ||
+    q.length > 100 ||
+    !leads.every((r) => eligibleSource(r, temporal))
+  )
+    return [];
+  const pool = rows.filter((r) => eligibleSource(r, temporal) && !otherOccurrence(q, r.value));
+  const { candidates } = connectedOptions([q, ...leads.map((r) => r.value)].join(' '), pool);
+  // A withdrawal may itself be a poor semantic match. Check the unranked
+  // history before sending any tentative source to the local encoder.
+  const changes = rows.filter((r) => corrected(r.value));
+  const revoked = (row: Observation) => {
+    if (!changes.length) return false;
+    const clues = [row.value.replace(/[。.!！]+$/u, ''), ...sharedClues(row.value, '')];
+    return changes.some(
+      (r) =>
+        r.at >= row.at &&
+        (/^(?:刚才|上一?条|这条|那条)?(?:更正|撤回|作废|记错|说错)/u.test(r.value) ||
+          clues.some((w) => r.value.includes(w))),
+    );
+  };
+  if (leads.some(revoked)) return null;
+  const states = [
+    ...new Set([...leads, ...candidates.map((d) => d.row).filter((r) => !revoked(r))]),
+  ].slice(0, 63);
+  if (states.length === leads.length) return [];
+  const byKey = new Map(states.map((r) => [r.key, r]));
+  const result: Observation[] = [];
+  await rankStates({
+    states,
+    text: q,
+    config,
+    isCurrent,
+    signal,
+    connect(ranked, similarity) {
+      const related = ranked
+        .filter((r) => r.score >= 0.5 && !leads.includes(byKey.get(r.key)!))
+        .map((r) => ({
+          row: byKey.get(r.key)!,
+          score: r.score + Math.max(...leads.map((l) => similarity(l.key, r.key))),
+        }))
+        .sort((a, b) => b.score - a.score);
+      for (const { row, score } of related) {
+        if (score < 1.1 || result.length === 6) break;
+        if (
+          !result.some((r) => r.value === row.value) &&
+          leads.every((l) => l.value !== row.value && sameEvent([q, l.value, row.value]))
+        )
+          result.push(row);
+      }
+    },
+  });
+  return result;
+}
+
 export async function linkedNeighbours(
   q: string,
   rows: Observation[],
@@ -316,8 +437,7 @@ export async function linkedNeighbours(
     rows.length <= 12 ||
     q.length > 100 ||
     /原话|逐字|以前|之前|上次|假设|如果|帮我|建议|授权|转发/u.test(q) ||
-    !config.model ||
-    !/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/iu.test(config.url ?? '')
+    !localIndex(config)
   )
     return;
   const temporal = (timeline.test(q) || transfer) && !compound(q);
@@ -330,14 +450,7 @@ export async function linkedNeighbours(
   const clues = sharedClues(topic, '').filter(
     (w) => !/[谁哪怎几多少什么]|最后|最终|按时|现在|原定|时候|每次|这次|分别/u.test(w),
   );
-  const eligible = (r: Observation) =>
-    !r.dialogue &&
-    r.value.length <= 140 &&
-    (statement(r.value) || (temporal && delayReport(r.value))) &&
-    !unsafe.test(r.value) &&
-    !personalRecord(r.value) &&
-    isConversationStatement(r.value) &&
-    !parseBoundaries(r.value).length;
+  const eligible = (r: Observation) => eligibleSource(r, temporal);
   const seed = rows.filter((r) => clues.some((w) => r.value.includes(w)));
   if (!seed.length || seed.some((r) => unsafe.test(r.value))) return;
   if (temporal) {
@@ -373,39 +486,11 @@ export async function linkedNeighbours(
   }
   if (ordinary) return ledger(q, rows, clues);
   const pool = rows.filter(eligible);
-  const frequency = new Map<string, number>();
   // Two literal time hits often leave the unnamed adjustment outside
   // the topic. Keep the wider character search in that case.
   const nearby =
     config.passageCandidates !== 0 && (!temporal || seed.length >= 3) && neighbourhood(topic, pool);
-  const docs = (nearby || pool).map((row) => ({ row, words: terms(row.value) }));
-  for (const { words } of docs)
-    for (const word of words) frequency.set(word, (frequency.get(word) ?? 0) + 1);
-  const overlap = (a: Set<string>, b: Set<string>) => {
-    const weights = [];
-    for (const w of a) if (b.has(w)) weights.push(Math.min(1, 4 / (frequency.get(w) ?? 1)));
-    return weights
-      .sort((x, y) => y - x)
-      .slice(0, 3)
-      .reduce((sum, x, i) => sum + x / (i + 1), 0);
-  };
-  // Keep one bounded embedding batch. Include records that overlap with a
-  // seed even when they have no terms in common with the question.
-  const question = terms(q);
-  const nominated = docs
-    .map((d) => ({ ...d, weight: overlap(d.words, question) }))
-    .sort((a, b) => b.weight - a.weight);
-  const neighbours = new Set(
-    nominated
-      .filter((d) => d.weight > 0)
-      .slice(0, 8)
-      .flatMap((d) => [...d.words]),
-  );
-  const candidates = nominated
-    .map((d) => ({ ...d, weight: d.weight + overlap(d.words, neighbours) }))
-    .filter((d) => d.weight > 0)
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, 63);
+  const { candidates, overlap, question } = connectedOptions(q, nearby || pool);
   if (candidates.length < 3) return;
   const byKey = new Map(candidates.map((d) => [d.row.key, d]));
   const result: Observation[] = [];
