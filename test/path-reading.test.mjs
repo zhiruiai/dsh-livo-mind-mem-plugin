@@ -8,6 +8,39 @@ import {
 } from '../lib/retrieval/evidence-pair.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
 
+test('a swap stays before its consequences regardless of similarity order', () => {
+  const q = '紫罗兰最后送去了哪家店？';
+  const notes = [
+    '紫罗兰贴圆签，风信子贴方签。',
+    '装箱前我把两盆花的标签对调了。',
+    '小乔带走了贴方签的花，小唐拿了贴圆签的花。',
+    '小乔送去北店，小唐送去南店。',
+  ];
+  const render = (order, at, budget) =>
+    renderMemoryContext(
+      {
+        tentative: true,
+        selectedSources: true,
+        sourceOrder: 'relevance',
+        evidence: order.map((i) => ({ id: 's' + i, at: at?.[i] ?? i + 1, quote: notes[i] })),
+      },
+      q,
+      budget,
+    );
+  for (const order of [
+    [0, 2, 3, 1],
+    [3, 1, 2, 0],
+  ]) {
+    const text = render(order);
+    assert.equal(
+      text,
+      '用户先后说过（按时间顺序）：' + notes.map((s) => JSON.stringify(s)).join('\n'),
+    );
+    assert.equal(render(order, undefined, [...text].length - 1), '');
+    assert.doesNotMatch(render(order, [1, 2, 2, 3]), /按时间顺序/u);
+  }
+});
+
 test('each hop needs an unambiguous full identifier, including outside the shortlist', () => {
   const q = '我订的乐谱放在哪儿？';
   const rows = ['我订的乐谱订单号是 A382。', 'A382 对应 B561。', 'B561 存在北门。'];
