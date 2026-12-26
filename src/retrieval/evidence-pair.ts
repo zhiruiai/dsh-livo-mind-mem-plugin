@@ -384,6 +384,12 @@ function orderRevision(q: string, lines: string[]) {
 }
 
 const cadence = /每(?:隔|过)?[一二两三四五六七八九十百\d]{0,4}(?:天|日|周)/u;
+const workDays = /[一二两三四五六七八九十百\d]个?(?:工作日|营业日|开工日)/u;
+const weekendRule =
+  /(?<![上本下])(?:周末|周六[和、及至]?周?日)(?:都)?(?:不算|不计入)(?:工作日|营业日|开工日)/u;
+const closure = /\d{1,2}月\d{1,2}[日号](?=(?:额外|临时)?(?:放假|歇业|休息|闭店|停工))/u;
+const missedDate =
+  /\d{1,2}月\d{1,2}[日号](?=[那这][次趟班节][^，。]{0,16}(?:没|未).{0,12}(?:仍按|照原|沿用|不变))/u;
 const coach = /大巴|中巴|客车|班车|长途车/u;
 
 // An unnamed drive is usable only when the archive has a single timed
@@ -479,14 +485,14 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
         tail &&
         !common.test(key + tail) &&
         matches.every((r) => r.value.includes(key + tail) || r.value.includes(key + '的' + tail));
-      // A recurring action can be separated from its subject by the cadence.
+      // Calendar clauses can separate two independent parts of a title.
       const name = q.slice(q.indexOf(key), q.indexOf(key) + 3);
       const repeated =
-        periodic &&
+        ((periodic && matches.some((r) => cadence.test(r.value))) ||
+          (dates && matches.some((r) => workDays.test(r.value)))) &&
         name.length === 3 &&
         !common.test(name) &&
         matches.every((r) => r.value.includes(name)) &&
-        matches.some((r) => cadence.test(r.value)) &&
         clues.some(
           (w) => ![...w].some((c) => name.includes(c)) && matches.every((r) => r.value.includes(w)),
         );
@@ -502,14 +508,14 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
   const lines = evidence.map((r) => r.value);
   // Only a particular dated occurrence can be skipped. Keep an overall
   // cancellation, a withdrawal, or a second correction as a veto.
-  const skipped =
-    periodic && lines.some((s) => cadence.test(s))
-      ? lines.find((s) =>
-          /[一二三四五六七八九十\d]{1,3}月[一二三四五六七八九十\d]{1,3}[日号][那这]次[^，。]{0,12}取消[，,].{0,10}日期(?:没改|不变)/u.test(
-            s,
-          ),
-        )
-      : undefined;
+  const cycle = periodic && lines.some((s) => cadence.test(s));
+  const skipped = cycle
+    ? lines.find((s) =>
+        /[一二三四五六七八九十\d]{1,3}月[一二三四五六七八九十\d]{1,3}[日号][那这]次[^，。]{0,12}取消[，,].{0,10}日期(?:没改|不变)/u.test(
+          s,
+        ),
+      )
+    : undefined;
   const exception = (s: string) =>
     s === skipped ||
     (dates &&
@@ -562,9 +568,18 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
   const schedule = (s: string) =>
     exception(s) ||
     (dates && /(?:每逢?|跳过|不计入|只算)(?:周|星期|礼拜)|遇到周末.{0,3}跳过/u.test(s));
+  // The days excluded by a work calendar are not competing start dates.
+  // Mask only the rule for compatibility; keep the original quotes intact.
+  const work = dates && lines.some((s) => workDays.test(s));
+  const context = lines
+    .filter((s) => !schedule(s))
+    .map((s) => {
+      if (work) return normalizeWeekdays(s).replace(weekendRule, '').replace(closure, '');
+      return cycle ? s.replace(missedDate, '') : s;
+    });
   if (
     !transfer &&
-    (!sameEvent([q, ...lines.filter((s) => !schedule(s))]) ||
+    (!sameEvent([q, ...context]) ||
       lines.some((s) => !schedule(s) && !/[零〇一二两三四五六七八九十百千万半\d]/u.test(s)))
   )
     return;
@@ -1188,8 +1203,9 @@ const labels = ['组', '队', '社', '班'].map(
     new RegExp(
       '(?!是)([\\p{Script=Han}]{2})(?<!的)' +
         (end === '组' ? '(?<!分[成为][两二三四五六七八九十])' : '') +
-        (end === '队' ? '(?<![跟领带排离])(?!队医)' : '') +
-        (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜这那哪该航])' : '') +
+        (end === '队' ? '(?<![跟领带排离车])(?!队医)' : '') +
+        (end === '社' ? '(?!社区)' : '') +
+        (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜这那哪该航排缺])' : '') +
         end +
         '(?!员|长|友|织|会|合|次|车|级)',
       'u',
@@ -1197,6 +1213,10 @@ const labels = ['组', '队', '社', '班'].map(
 );
 const shortGroup =
   /[甲乙丙丁戊己庚辛壬癸红黄蓝绿紫橙黑白][组队班]|(?:^|(?<=[给和由与、]))[一二三四五六七八九十][组班](?!车|船|次)/gu;
+// 车队 is one suffix. Two accounts of a handoff may list the same
+// participants in reverse order. A question's 哪个 is not a fleet name.
+const fleets = (s: string): string[] =>
+  s.match(/(?![哪这那几每各]|[一两某][个支家])\p{Script=Han}{2}(?<!的)(?=车队)/gu) ?? [];
 function compatible(a: Topic, b: Topic, sameDay = true) {
   const home = /家里|家中|家用/u,
     work = /工作室|公司|办公室/u;
@@ -1214,6 +1234,11 @@ function compatible(a: Topic, b: Topic, sameDay = true) {
   )
     return false;
   if (a.titles && b.titles && !a.titles.some((t) => b.titles?.includes(t))) return false;
+  if (a.text.includes('车队') && b.text.includes('车队')) {
+    const left = fleets(a.text),
+      right = fleets(b.text);
+    if (left.some((n) => !right.includes(n)) && right.some((n) => !left.includes(n))) return false;
+  }
   const leftGroups = a.text.match(shortGroup),
     rightGroups = b.text.match(shortGroup);
   if (leftGroups && rightGroups) return new Set([...leftGroups, ...rightGroups]).size === 1;

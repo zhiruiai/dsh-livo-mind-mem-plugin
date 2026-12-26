@@ -136,6 +136,46 @@ test('a weekly setting can change without merging reports from different days', 
   assert.ok(!(await ask()));
 });
 
+test('a closed bill keeps its original quantities and declines an outside payment or revocation', async (t) => {
+  const { db, read, add, calls } = setup(t);
+  const query = '取货时算上运费，我还要付给玻璃厂多少钱？';
+  const bill = [
+    '我在玻璃厂订了八只杯子，每只三十元。',
+    '玻璃厂收我二十元运费。',
+    '我给玻璃厂交了八十元定金，取货时抵扣。',
+  ];
+  bill.forEach((s, i) => add(s, 201 + i));
+  const rows = db.listObservations(read).filter((r) => r.at >= 100);
+  const ask = (extra) => linkedNeighbours(query, [...rows, ...extra], semantic);
+  const chain = await ask([]);
+  assert.deepEqual(
+    chain.evidence.map((r) => r.value),
+    bill,
+  );
+  for (const value of ['运费又另加了五元。', '玻璃厂后来取消了订单。', '之前那条作废了。']) {
+    assert.ok(!(await ask([{ ...rows[0], id: 'new', at: 225, value }])), value);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('a time deduction keeps both ends and all interruptions across midnight', async (t) => {
+  const { add, ask, read, calls } = setup(t);
+  const notes = [
+    '我昨晚九点开始剪短片，今天凌晨两点完工。',
+    '剪短片时从昨晚十一点到今天凌晨一点一直在等配音。',
+    '我在短片剪辑期间另休息了二十分钟。',
+  ];
+  notes.forEach((s, i) => add(s, 201 + i));
+  const result = await ask({
+    read: { ...read, text: '扣除等待和休息，我实际剪短片用了几小时几分钟？' },
+  });
+  assert.deepEqual(
+    result.evidence.map((r) => r.text),
+    notes,
+  );
+  assert.equal(calls.length, 0);
+});
+
 test('a processing fee is not an addition operator', async (t) => {
   const { db, read, calls } = setup(t);
   assert.equal(

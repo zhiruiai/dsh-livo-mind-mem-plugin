@@ -79,3 +79,32 @@ test('an unnamed night drive only completes a unique matching departure and dela
     ],
   );
 });
+
+test('a missed visit does not turn a timetable into a second start or a class name', () => {
+  const first = '巡回医疗车第一次义诊是4月2日。';
+  const schedule = '巡回医疗车每隔两周义诊一次，按最初日期排班。';
+  const missed = '4月16日那趟医疗车没有义诊，此后仍按原排班，没有再缺班。';
+  check(
+    '巡回医疗车第四次义诊是几月几日？',
+    [first, schedule, missed],
+    [
+      [first, schedule, '4月16日那趟医疗车是首次义诊。'],
+      [first, schedule, missed.replace('医疗车', '宣传车')],
+    ],
+  );
+});
+
+test('weekend and holiday exclusions do not erase independent start dates', () => {
+  const rule = '维修部修收音机需要四个工作日，星期六和星期日不算工作日。';
+  const start = '我在8月1日周四送修收音机，维修部从次日开始计时。';
+  const closed = '维修部8月5日临时歇业一天，收音机当天不计工期。';
+  check(
+    '维修部应在几月几日修好收音机？',
+    [rule, start, closed],
+    [
+      [rule, start, closed.replace('临时歇业一天', '收到收音机')],
+      [rule, start, closed.replace('维修部', '服务部').replace('收音机', '吸尘器')],
+      [rule.replace('星期六和星期日不算工作日', '星期六开始修理'), start, closed],
+    ],
+  );
+});

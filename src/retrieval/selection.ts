@@ -348,6 +348,15 @@ export async function selectMemory({
         evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
       });
     };
+    const canFollow =
+      mayFollow && semantic && evidenceSelector === false && local.grounding !== 'direct';
+    const follow = async (observations: Observation[]) => {
+      const { linkedNeighbours } = await import('./linked-neighbours.js');
+      if (revision !== engine.revision()) return early(skipped);
+      const chain = await linkedNeighbours(text, observations, semantic!, signal);
+      if (revision !== engine.revision()) return early(skipped);
+      if (chain !== undefined) return wholeChain(chain, chain?.intent ?? '');
+    };
     if (mayFollow && /[，,、和与及]/u.test(text)) {
       const chain = attributeSeries(text, sources());
       if (chain !== undefined)
@@ -441,6 +450,15 @@ export async function selectMemory({
       if (needPlan && asksEndTime(text) && !requiresPlan(text)) {
         const bundle = series();
         if (bundle) return bundle;
+      }
+      if (
+        needPlan &&
+        canFollow &&
+        reasoningTask(text) === 'duration' &&
+        /扣除|不计|减去/u.test(text)
+      ) {
+        const complete = await follow(sources());
+        if (complete) return complete;
       }
       // A failed multi-record calculation must not fall through to a
       // single receipt, window or old question in semantic recall.
@@ -552,19 +570,9 @@ export async function selectMemory({
         });
       // A compound question can depend on an update that never repeats
       // the topic. Explicit fields, procedures and conflicts take priority.
-      if (
-        mayFollow &&
-        semantic &&
-        evidenceSelector === false &&
-        !selected.length &&
-        local.grounding !== 'direct' &&
-        observations.length > 12
-      ) {
-        const { linkedNeighbours } = await import('./linked-neighbours.js');
-        if (revision !== engine.revision()) return early(skipped);
-        const chain = await linkedNeighbours(text, observations, semantic, signal);
-        if (revision !== engine.revision()) return early(skipped);
-        if (chain !== undefined) return wholeChain(chain, chain?.intent ?? '');
+      if (canFollow && !selected.length && observations.length > 12) {
+        const complete = await follow(observations);
+        if (complete) return complete;
       }
       const directSource =
         local.grounding === 'direct' && local.evidence?.length === 1

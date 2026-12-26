@@ -225,7 +225,7 @@ function neighbours(text: string, rows: Observation[], ranked: RankedKey[], loca
 
 // Processing a portion after it leaves the stock is not a second withdrawal.
 // Keep this as reading guidance, never an asserted balance or a new source.
-function remainderHint(q: string, rows: Observation[]) {
+export function remainderHint(q: string, rows: Observation[]) {
   if (rows.length !== 3 || !/(?:剩|余).{0,18}(?:多少|几)(?:厘米|米|毫升|升|千克|公斤|克)/u.test(q))
     return;
   const [base, part, rest] = rows.toSorted((a, b) => a.at - b.at);

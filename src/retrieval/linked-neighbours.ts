@@ -3,9 +3,18 @@ import { isConversationStatement } from '../memory/extraction.js';
 import { personalRecord } from '../language/personal-record.js';
 import { parseBoundaries } from '../language/boundaries.js';
 import { normalizeWeekdays } from '../language/event-day.js';
+import { reasoningTask } from '../language/chinese.js';
 import { scheduleHint } from '../language/schedule-replay.js';
-import { delayReport, sameEvent, separateChange, sharedClues, statement } from './evidence-pair.js';
+import {
+  coherentGroup,
+  delayReport,
+  sameEvent,
+  separateChange,
+  sharedClues,
+  statement,
+} from './evidence-pair.js';
 import { rankStates } from './semantic.js';
+import { remainderHint } from './active-recall.js';
 import { independentClues, neighbourhood } from './neighbourhood.js';
 import type { SemanticConfig } from './types.js';
 
@@ -89,6 +98,84 @@ function parallelPath(q: string, path: Observation[], rows: Observation[]) {
   });
 }
 
+// A balance, its adjustments and the original price can score very
+// differently. Keep a closed set of numeric records as one reading.
+function ledger(q: string, rows: Observation[], clues: string[]) {
+  const kind = reasoningTask(q);
+  if (kind !== 'quantity' && kind !== 'duration') return;
+  const amount =
+    /[零〇一二两三四五六七八九十百千万半\d](?:[小大]?[元盏只本份张袋杯瓶箱斤根罐件套克米点人次捆]|分钟|小时|分之|毫升|厘米|千克|个)/u;
+  const seeds = clues.filter(
+    (w) => !/以前|目前|总计|今天|昨天|上午|下午|每人|这批|这回|所有|一共|合计/u.test(w),
+  );
+  const sources = rows.filter((r) => seeds.some((w) => r.value.includes(w)));
+  if (
+    sources.length < 2 ||
+    sources.length > 12 ||
+    sources.some((r) => r.dialogue || r.value.length > 160 || unsafe.test(r.value))
+  )
+    return;
+  // A second relation can join a record with no literal query hit.
+  // Require two disjoint clues to nominate that relation independently.
+  const links = new Set(sources.flatMap((r) => sharedClues(r.value, q)));
+  if (links.size > 192) return;
+  const groups = new Map<string, { members: Observation[]; keys: string[] }>();
+  for (const w of [...seeds, ...links]) {
+    const members = rows.filter((r) => r.value.includes(w));
+    if (
+      members.length < 3 ||
+      members.length > 4 ||
+      !members.every((r) => amount.test(r.value)) ||
+      members.filter((r) => sources.includes(r)).length < 2
+    )
+      continue;
+    const id = JSON.stringify(members.map((r) => r.id));
+    const group = groups.get(id) ?? { members, keys: [] };
+    group.keys.push(w);
+    groups.set(id, group);
+  }
+  const anchors: string[] = [];
+  const all = new Set<Observation>();
+  for (const { members, keys } of groups.values()) {
+    const key = keys.find((w) => seeds.includes(w));
+    if (!key && !independentClues(keys, members[0].value, members[1].value)) continue;
+    if (all.size && members.filter((r) => all.has(r)).length < 2) return;
+    anchors.push(key ?? keys[0]);
+    for (const r of members) all.add(r);
+  }
+  if (!all.size || all.size > 4 || anchors.length > 2) return;
+  const evidence = [...all].sort((a, b) => a.at - b.at);
+  const lines = evidence.map((r) => r.value);
+  const support = seeds.filter((w) => lines.some((s) => s.includes(w)));
+  // Another receipt, ratio or interval under one of these same labels
+  // may be a missing operand. Leave the whole choice to the normal route.
+  if (
+    sources.some(
+      (r) =>
+        !all.has(r) &&
+        support.some((w) => r.value.includes(w)) &&
+        (amount.test(r.value) ||
+          /[一二两三四五六七八九十百千万半\d][秒倍趟]|先付|追加|抵扣|尚欠|退还/u.test(r.value)),
+    ) ||
+    !independentClues(support, q, lines.join(' ')) ||
+    !coherentGroup(q, lines) ||
+    new Set(lines).size !== lines.length ||
+    new Set(evidence.map((r) => r.at)).size !== lines.length ||
+    evidence.some(
+      (r) =>
+        r.dialogue ||
+        personalRecord(r.value) ||
+        parseBoundaries(r.value).length ||
+        unsafe.test(r.value) ||
+        /另一|上次|上回|临时|朋友|同事|别人|隔壁|建议|打算|大约|还没|前一批|上个?月|上周|去年/u.test(
+          r.value,
+        ),
+    )
+  )
+    return;
+  return checked(q, rows, evidence, anchors, remainderHint(q, evidence) ?? '');
+}
+
 export async function linkedNeighbours(
   q: string,
   rows: Observation[],
@@ -99,7 +186,6 @@ export async function linkedNeighbours(
   if (
     rows.length <= 12 ||
     q.length > 100 ||
-    (!compound(q) && !timeline.test(q) && !transfer) ||
     /原话|逐字|以前|之前|上次|假设|如果|帮我|建议|授权|转发/u.test(q) ||
     !config.model ||
     !/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/iu.test(config.url ?? '')
@@ -115,6 +201,7 @@ export async function linkedNeighbours(
   const clues = sharedClues(topic, '').filter(
     (w) => !/[谁哪怎几多少什么]|最后|最终|按时|现在|原定|时候|每次|这次|分别/u.test(w),
   );
+  if (!transfer && !compound(q) && !timeline.test(q)) return ledger(q, rows, clues);
   const seed = rows.filter((r) => clues.some((w) => r.value.includes(w)));
   if (!seed.length || seed.some((r) => unsafe.test(r.value))) return;
   const pool = rows.filter(
@@ -269,6 +356,22 @@ export async function linkedNeighbours(
     (!sameEvent([q, ...lines]) && !weeklySetting(q, lines, anchors))
   )
     return;
+  const intent = transfer
+    ? '先算到站时刻加步行用时，再算检票或发车截止时刻。只答两者相差的分钟数，信息不足就说不知道。'
+    : temporal
+      ? (scheduleHint(q, lines) ??
+        '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。')
+      : '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。';
+  return checked(q, rows, evidence, anchors, intent);
+}
+
+function checked(
+  q: string,
+  rows: Observation[],
+  evidence: Observation[],
+  anchors: string[],
+  intent: string,
+) {
   const includeSince = evidence[0].at;
   if (
     rows.some(
@@ -278,15 +381,9 @@ export async function linkedNeighbours(
         /^(?:刚才|那条|之前|上面|其实|再|后来)?(?:[这那]条)?(?:更正|取消|撤回|作废|记错|不算|说错|改为|改成)/u.test(
           r.value,
         ) &&
-        !separateChange(r, rows, [q, ...lines]),
+        !separateChange(r, rows, [q, ...evidence.map((e) => e.value)]),
     )
   )
     return null;
-  const intent = transfer
-    ? '先算到站时刻加步行用时，再算检票或发车截止时刻。只答两者相差的分钟数，信息不足就说不知道。'
-    : temporal
-      ? (scheduleHint(q, lines) ??
-        '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。')
-      : '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。';
   return { evidence, anchors, includeSince, intent };
 }

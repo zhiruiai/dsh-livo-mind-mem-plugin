@@ -279,7 +279,9 @@ function selectedLines(
       (timedChanges
         ? (scheduleHint(text, originals) ?? '按时间顺序核对各次改期，条件不足则答不知道。')
         : (weeklyCheck(originals) ??
-          '先核对首日和例外日期，按周期计算。只输出最终日期，不要逐日列举。条件不足则答不知道。'));
+          (originals.some((s) => /工作日|营业日|开工日/u.test(s))
+            ? '确定计数首日，排除规定的休息日和额外停工日，再给有效日期编号。只答所问日期，条件不足则答不知道。'
+            : '先核对首日和例外日期，按周期计算。只输出最终日期，不要逐日列举。条件不足则答不知道。')));
     if (hint && [...(body + '\n' + hint)].length <= budget) return [body, hint];
     return [body];
   }
