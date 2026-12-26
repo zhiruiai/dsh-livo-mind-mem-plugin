@@ -590,6 +590,7 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
         amended(s) ||
         anotherEvent.test(s) ||
         differentParticipant(q, shared ? s.replace(/其他人/gu, '') : s) ||
+        (!dates && reasoningTask(q) === 'quantity' && otherOwner(q, s)) ||
         (s === datedStart ? past.test(s.replace(/去年/u, '')) : past.test(s)) ||
         (s !== skipped && /临时取消/u.test(s)) ||
         /上次|上回|未定|可能|或者|待定|无需|请你|不算了/u.test(s),
@@ -1351,6 +1352,13 @@ const asksDistance = /(?:多少|几)(?:公里|千米|米|步)/u;
 const pair = /我[和跟与](他|她|朋友|同事)|(他|她|朋友|同事)[和跟与]我/u;
 const motion =
   /^(?:周[一二三四五六日]|[昨今]天)?(?:上午|早上|中午|下午|傍晚|晚上)?(?:一起|共同|一同)?[又再]?(?:骑行|骑车|步行|徒步|跑步|[骑走跑游]了)/u;
+
+// A third party's own stock is distinct from an amount handed to them.
+export function otherOwner(question: string, source: string) {
+  return (
+    !/[他她]/u.test(question) && /(?<![其吉])[他她](?:家|的|\p{Script=Han}{1,2}里的)/u.test(source)
+  );
+}
 
 // “我和她一起骑行” includes my distance. “我跟她说” doesn't make
 // her ride mine. Only an explicitly requested pair can pool solo rides.

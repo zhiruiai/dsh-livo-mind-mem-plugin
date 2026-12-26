@@ -1,7 +1,14 @@
 import { eventDay, normalizeWeekdays } from '../language/event-day.js';
 import type { Observation } from '../memory/types.js';
 import { reasoningTask } from '../language/chinese.js';
-import { coherentGroup, sameEvent, sharedClues, statement } from './evidence-pair.js';
+import {
+  coherentGroup,
+  connectedChain,
+  otherOwner,
+  sameEvent,
+  sharedClues,
+  statement,
+} from './evidence-pair.js';
 
 // Overlapping fragments of the same noun count as a single clue.
 export function independentClues(links: string[], a: string, b: string) {
@@ -152,7 +159,8 @@ export function neighbourhood(q: string, rows: Observation[]) {
 
 function topicScope(q: string, rows: Observation[], count: boolean, temporal: boolean) {
   const different = (s: string) =>
-    /上回|上次|去年|另外?一[家组只批单次]|上周末|试跑|返程时/u.test(s);
+    ((count || temporal) && /上回|去年/u.test(s)) ||
+    /上次|另外?一[家组只批单次张]|上周末|试跑|返程时/u.test(s);
   if (different(q)) return;
   const point = /在(\p{Script=Han}{2})(\p{Script=Han}{3})/u.exec(q);
   const elsewhere = (s: string) =>
@@ -168,10 +176,14 @@ function topicScope(q: string, rows: Observation[], count: boolean, temporal: bo
   };
   const room = conflicts(/客厅|餐厅|厨房|书房|卧室|阳台/u);
   const shift = conflicts(/上午|下午|晚上/u);
+  const foreign = (s: string) =>
+    otherOwner(q, s) ||
+    (!q.includes('那期') && /^(?:同事|朋友|[哥姐弟妹])[\p{Script=Han}]{0,3}那期/u.test(s));
   return rows.filter(
     ({ value: s }) =>
       !different(s) &&
       !elsewhere(s) &&
+      !((count || temporal) && foreign(s)) &&
       !(
         count &&
         (room(s) ||
@@ -180,6 +192,28 @@ function topicScope(q: string, rows: Observation[], count: boolean, temporal: bo
       ),
   );
 }
+
+// Treat a unit as a dimension, never as the identity of the item.
+// A package size or a rate can be the only link between two dimensions.
+function measures(s: string) {
+  const units = new Set<string>();
+  for (const [, unit] of s.matchAll(
+    /[每0-9零一二三四五六七八九十百千万半两](公里|公斤|千[克米]|毫升|厘米|[克升米张枚瓶件本袋套只份捆罐盆杯箱盒包斤圈块个])/gu,
+  )) {
+    units.add(
+      unit
+        .replace(/公斤|斤|千克/u, '克')
+        .replace(/毫升/u, '升')
+        .replace(/公里|厘米|千米/u, '米'),
+    );
+  }
+  return units;
+}
+
+const ratio = /[0-9一二三四五六七八九十百](?:比|分之)[0-9一二三四五六七八九十百]/u;
+const instant =
+  /[0-9零一二两三四五六七八九十](?:点|月.{1,3}[日号])|\d[:：]\d\d|(?:星期|周)[一二三四五六日天]/u;
+const interval = /分钟|小时|刻钟|次日|当天|那天|[0-9一二三四五六七八九十]+天[前后]/u;
 
 // Bounded expansion through literal, uncommon labels. A single bridge is
 // sufficient only for repeated measurements or an unambiguous handoff.
@@ -198,8 +232,9 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
       );
     return index.get(word)!;
   };
-  const day = count && q.match(eventDay)?.[0];
-  const labels = [...clues, ...(day ? [day] : [])].filter(
+  const day = (count || temporal) && q.match(eventDay)?.[0];
+  const owners: string[] = temporal ? [...new Set(q.match(/我家|我俩|我们/gu))] : [];
+  const labels = [...new Set([...clues, ...owners, ...(day ? [day] : [])])].filter(
     (w) => uses(w).length && uses(w).length <= 5,
   );
   if (labels.length < 2) return;
@@ -210,22 +245,40 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
   if (!seeds.length || seeds.length > 6) return;
   const first = seeds.sort((a, b) => hits(b).length - hits(a).length || a.at - b.at)[0];
   const group = new Set([first]);
-  // A shared venue alone cannot put two measured items on one bill.
-  const units = (s: string) =>
-    [
-      ...s.matchAll(
-        /[每0-9零一二三四五六七八九十百千万半两](公里|公斤|千克|毫升|厘米|[克升米张枚瓶件本袋套只份捆罐盆杯箱盒包斤])/gu,
-      ),
-    ].map((m) =>
-      m[1]
-        .replace(/公斤|斤|千克/u, '克')
-        .replace(/毫升/u, '升')
-        .replace(/公里|厘米/u, '米'),
+  const units = new Map<string, Set<string>>();
+  const dimensions = (s: string) => {
+    if (!units.has(s)) units.set(s, measures(s));
+    return units.get(s)!;
+  };
+  const sameUnit = (a: string, b: string) => [...dimensions(a)].some((u) => dimensions(b).has(u));
+  // A relative time can point backwards to a unique clock or date. A
+  // venue also in the question needs independent ownership evidence.
+  const timeLink = (word: string, target: Observation) => {
+    const matches = uses(word);
+    if (!q.includes(word)) return matches.length === 2 && instant.test(target.value);
+    if (interval.test(target.value) && hits(target).length >= 2) return true;
+    return (
+      instant.test(target.value) &&
+      !owners.includes(word) &&
+      matches.filter((r) => instant.test(r.value)).length === 1 &&
+      owners.some((p) => matches.filter((r) => r.value.includes(p)).length >= 2)
     );
-  const sameUnit = (a: string, b: string) => units(a).some((u) => units(b).includes(u));
+  };
+  if (count && day && uses(day).length === 2 && first.value.includes(day)) {
+    // Two measurements on a named day can use different units for the
+    // same action. Require that action as well as the calendar match.
+    for (const r of uses(day))
+      if (
+        dimensions(r.value).size &&
+        r.value
+          .match(/[^的好去有没在是到说]了/gu)
+          ?.some((w) => q.includes(w) && first.value.includes(w))
+      )
+        group.add(r);
+  }
   const words = (s: string) =>
-    sharedClues(s, '').filter(
-      (w) => !/^每|叫|分别|日期|[用每]$|以前|目前|全部|今年|当天|随后|上周|周末/u.test(w),
+    [...sharedClues(s, ''), ...owners.filter((w) => s.includes(w))].filter(
+      (w) => !/^每|叫|分别|日期|[用每]$|以前|目前|全部|今年|当天|随后|上周|周末|上回/u.test(w),
     );
   for (const row of group) {
     if (row.dialogue || row.value.length > 140) return;
@@ -239,10 +292,19 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
     for (const [other, links] of peers) {
       const w = links[0];
       if (
-        links.length > 1 ||
+        (links.length > 1 &&
+          (!temporal ||
+            !owners.length ||
+            !instant.test(other.value) ||
+            independentClues(links, row.value, other.value))) ||
         (count &&
           (labels.includes(w) || uses(w).length === 2) &&
-          sameUnit(row.value, other.value)) ||
+          (sameUnit(row.value, other.value) ||
+            (labels.includes(w) &&
+              ratio.test(row.value) &&
+              hits(row).length >= 2 &&
+              seeds.some((r) => r !== other && sameUnit(r.value, other.value))))) ||
+        (temporal && interval.test(row.value) && timeLink(w, other)) ||
         (handoff &&
           hits(row).length >= 2 &&
           !q.includes(w) &&
@@ -265,6 +327,31 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
         [...group].some((p) => sameUnit(p.value, r.value)),
     );
     if (tail.length === 1) group.add(tail[0]);
+    // A later receipt may abbreviate both the beneficiary and the item.
+    // Require two rare shared characters and the rate's output unit.
+    const requested = q.replace(/多少|几/gu, '每');
+    if (
+      !tail.length &&
+      [...group].some((r) => dimensions(r.value).size === 2 && sameUnit(r.value, requested))
+    ) {
+      const chars = [
+        ...new Set(q.replace(/[我你他的了在这那有个几多少块张元最后还剩一共总计]/gu, '')),
+      ].filter((w) => /\p{Script=Han}/u.test(w) && first.value.includes(w) && uses(w).length <= 4);
+      const more = [...new Set(chars.flatMap(uses))].filter(
+        (r) =>
+          !group.has(r) &&
+          sameUnit(r.value, requested) &&
+          chars.some(
+            (c) =>
+              r.value.includes(c) &&
+              chars.some((d) => r.value.includes(d) && Math.abs(q.indexOf(c) - q.indexOf(d)) > 1),
+          ),
+      );
+      if (more.length === 1) {
+        group.add(more[0]);
+        labels.push(...chars.filter((w) => more[0].value.includes(w)));
+      }
+    }
   }
   if (group.size < 3) return;
   if (count && clues.some((w) => /^[邮运餐车]费$/u.test(w) && uses(w).length > 1)) return;
@@ -290,10 +377,33 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
   const anchors = labels.filter(closed);
   const links = [...index.keys()].filter((w) => uses(w).length >= 2 && closed(w));
   const context = labels.filter((w) => lines.every((s) => s.includes(w)));
+  // Only a single two-unit receipt can bridge disjoint endpoints.
+  const rates = count ? lines.filter((s) => dimensions(s).size === 2) : [];
+  const ends = lines.filter((s) => !rates.includes(s));
+  const rate =
+    rates.length === 1 &&
+    ends.length === 2 &&
+    ends.every((t) => sameUnit(rates[0], t)) &&
+    !sameUnit(ends[0], ends[1]);
+  const timed =
+    temporal &&
+    lines.filter((s) => instant.test(s)).length === 1 &&
+    ((lines.filter((s) => interval.test(s)).length >= 2 &&
+      anchors.filter((w) => uses(w).length === 1).length >= 2) ||
+      (context.length >= 2 && /每[0-9一二两三四五六七八九十]*[周天]/u.test(text)));
+  const verifiedPath =
+    handoff &&
+    lines.length === 3 &&
+    connectedChain(
+      q,
+      lines,
+      rows.map((r) => r.value),
+    );
   if (
-    !independentClues(anchors, q, text) ||
+    (!independentClues(anchors, q, text) &&
+      !(verifiedPath && anchors.length >= 2 && links.length >= 3)) ||
     !links.length ||
-    !independentClues([...links, ...context], text, text) ||
+    (!rate && !timed && !independentClues([...links, ...context], text, text)) ||
     new Set(lines).size !== group.size ||
     new Set(evidence.map((r) => r.at)).size !== group.size
   )
@@ -304,6 +414,7 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
   if (
     handoff &&
     !changed &&
+    !verifiedPath &&
     !lines.slice(1).every((s, i) =>
       links.some((w) => {
         const name = s.slice(s.indexOf(w), s.indexOf(w) + 3);

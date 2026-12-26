@@ -37,6 +37,7 @@ export declare function linkedSources(question: string, anchors: string[], value
 export declare function namesActor(event: string, roster: string, requireCurrent?: boolean): boolean;
 export declare function sameEvent(values: string[]): boolean;
 export declare function sameBatch(question: string, source: string, other: string): boolean;
+export declare function otherOwner(question: string, source: string): boolean;
 export declare function otherOccurrence(question: string, source: string): boolean;
 export declare function conflictsWithEvent(question: string, source: string): boolean;
 export declare function evidencePair(question: string, sources: string[]): number[] | undefined;
