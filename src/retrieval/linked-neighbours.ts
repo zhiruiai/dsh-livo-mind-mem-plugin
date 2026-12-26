@@ -16,7 +16,12 @@ import {
 } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
 import { remainderHint } from './active-recall.js';
-import { independentClues, neighbourhood, pairedAssignments } from './neighbourhood.js';
+import {
+  independentClues,
+  linkedTopic,
+  neighbourhood,
+  pairedAssignments,
+} from './neighbourhood.js';
 import type { SemanticConfig } from './types.js';
 
 // Some follow-ups repeat only one distinctive character of a compound noun.
@@ -325,15 +330,6 @@ export async function linkedNeighbours(
   const clues = sharedClues(topic, '').filter(
     (w) => !/[谁哪怎几多少什么]|最后|最终|按时|现在|原定|时候|每次|这次|分别/u.test(w),
   );
-  if (temporal) {
-    const group = ledger(q, rows, clues);
-    if (group !== undefined) return group;
-  }
-  const paired = /谁|哪|什么/u.test(q) && !temporal;
-  const ordinary = !transfer && !compound(q) && !timeline.test(q);
-  if (ordinary && !paired) return ledger(q, rows, clues);
-  const seed = rows.filter((r) => clues.some((w) => r.value.includes(w)));
-  if (!seed.length || seed.some((r) => unsafe.test(r.value))) return;
   const eligible = (r: Observation) =>
     !r.dialogue &&
     r.value.length <= 140 &&
@@ -342,6 +338,14 @@ export async function linkedNeighbours(
     !personalRecord(r.value) &&
     isConversationStatement(r.value) &&
     !parseBoundaries(r.value).length;
+  const seed = rows.filter((r) => clues.some((w) => r.value.includes(w)));
+  if (!seed.length || seed.some((r) => unsafe.test(r.value))) return;
+  if (temporal) {
+    const group = ledger(q, rows, clues);
+    if (group !== undefined) return group;
+  }
+  const paired = /谁|哪|什么/u.test(q) && !temporal;
+  const ordinary = !transfer && !compound(q) && !timeline.test(q);
   if (paired) {
     const group = pairedAssignments(q, clues, rows);
     if (group && group.evidence.every(eligible))
@@ -352,8 +356,22 @@ export async function linkedNeighbours(
         group.anchors,
         '沿同一件事核对每一步对应关系，按时间更新。缺少依据就说不知道。',
       );
-    if (ordinary) return ledger(q, rows, clues);
   }
+  if (!transfer && !compound(q) && config.passageCandidates !== 0 && rows.length > 63) {
+    const match = linkedTopic(topic, clues, rows, temporal);
+    if (match && match.evidence.every(eligible)) {
+      const { evidence, anchors } = match;
+      const intent = temporal
+        ? timeIntent(
+            q,
+            evidence.map((r) => r.value),
+          )
+        : (remainderHint(q, evidence) ??
+          '核对同一人、同一事项的原话，按先后更新。缺少依据就答不知道。');
+      return checked(q, rows, evidence, anchors, intent);
+    }
+  }
+  if (ordinary) return ledger(q, rows, clues);
   const pool = rows.filter(eligible);
   const frequency = new Map<string, number>();
   // Two literal time hits often leave the unnamed adjustment outside
