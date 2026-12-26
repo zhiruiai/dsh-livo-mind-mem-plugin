@@ -10,6 +10,7 @@ import {
   corrected,
   delayReport,
   otherOccurrence,
+  otherOwner,
   sameEvent,
   separateChange,
   sharedClues,
@@ -22,6 +23,7 @@ import {
   linkedTopic,
   neighbourhood,
   pairedAssignments,
+  titlePath,
 } from './neighbourhood.js';
 import type { SemanticConfig } from './types.js';
 
@@ -318,6 +320,85 @@ function eligibleSource(r: Observation, temporal: boolean) {
   );
 }
 
+// In a long archive a rare repeated subject can bind the rule, the inputs
+// and the exception, even if only one of them resembles the question.
+// Keep the entire subject or defer. Never take the first four of a longer run.
+function repeatedTopic(q: string, clues: string[], rows: Observation[]) {
+  // A ledger or timed transfer can span multiple subjects. A partial
+  // cluster must not bypass the dedicated checks for those calculations.
+  const task = reasoningTask(q);
+  if (task && task !== 'identity') return;
+  const current = /这[次回趟]|今年|本次/u;
+  const older = /去年|上[次回]/u;
+  const comparing = older.test(q);
+  const rooms = /客厅|餐厅|厨房|书房|卧室|阳台/u;
+  const room = rooms.exec(q)?.[0];
+  let match: { evidence: Observation[]; anchor: string } | undefined;
+  for (const anchor of clues) {
+    if (/今年|去年|参加|这回|每次|每年|原来|所有|上回/u.test(anchor)) continue;
+    const hits = rows.filter((r) => r.value.includes(anchor));
+    if (hits.length < 3 || hits.length > 6 || hits.some((r) => corrected(r.value))) continue;
+    const dated = current.test(q) || hits.filter((r) => current.test(r.value)).length >= 2;
+    const evidence = hits.filter((r) => comparing || !dated || !older.test(r.value));
+    if (evidence.length < 3 || evidence.length > 4) continue;
+    const lines = evidence.map((r) => r.value);
+    const support = (s: string) =>
+      clues.some((w) => w !== anchor && s.includes(w) && independentClues([anchor, w], q, s));
+    if (
+      new Set(lines).size !== lines.length ||
+      new Set(evidence.map((r) => r.at)).size !== evidence.length ||
+      lines.some(
+        (s) =>
+          otherOwner(q, s) ||
+          otherOccurrence(q, s) ||
+          (room && rooms.test(s) && !s.includes(room)) ||
+          /另一|隔壁|别人|同事|朋友|邻居|打算|上周|上个月|没[带去]/u.test(s),
+      ) ||
+      lines.filter(support).length < 2 ||
+      (!timeline.test(q) &&
+        lines.some(
+          (s) =>
+            !support(s) &&
+            !sharedClues(s, q).some((w) => lines.some((t) => t !== s && t.includes(w))),
+        ))
+    )
+      continue;
+    // A second matching subject can be a narrower description of the
+    // same records. Disjoint alternatives require a different reading.
+    if (match) {
+      const prior = match.evidence;
+      if (prior.every((r) => evidence.includes(r))) continue;
+      if (!evidence.every((r) => prior.includes(r))) return;
+    }
+    match = { evidence, anchor };
+  }
+  if (!match) return;
+  const { evidence, anchor } = match;
+  // A recurring ordinal is a rule, not the date on the calendar used to
+  // evaluate it. Leave the original wording intact for the reader.
+  const groups = (s: string) =>
+    s
+      .match(/\p{Script=Han}组/gu)
+      ?.sort()
+      .join('') ?? '';
+  const labels = evidence.map((r) => groups(r.value)).filter(Boolean);
+  const parallel =
+    labels.length >= 2 && labels[0].length >= 4 && labels.every((s) => s === labels[0]);
+  const compare = (s: string) =>
+    normalizeWeekdays(s)
+      .replace(/每月([^。，]{0,5})第[一二三四五]个周[一二三四五六日]/gu, '每月$1')
+      .replace(/(?:我们|我这|(?<!第)[一二三四五六七八九十]个|每|下一)组/gu, '该小组')
+      .replace(/\p{Script=Han}组/gu, (w) => (parallel && s !== q ? ' ' + w : w));
+  if (
+    !coherentGroup(
+      compare(q),
+      evidence.map((r) => compare(r.value)),
+    )
+  )
+    return;
+  return { evidence: evidence.sort((a, b) => a.at - b.at), anchors: [anchor] };
+}
+
 function connectedOptions(q: string, pool: Observation[]) {
   const frequency = new Map<string, number>();
   const docs = pool.map((row) => ({ row, words: terms(row.value) }));
@@ -431,6 +512,7 @@ export async function linkedNeighbours(
   rows: Observation[],
   config: SemanticConfig,
   signal?: AbortSignal,
+  isCurrent?: () => boolean,
 ) {
   const transfer = /离(?:停止检票|停止登车|发车)还(?:剩|有)?(?:多少|几)分钟/u.test(q);
   if (
@@ -460,7 +542,8 @@ export async function linkedNeighbours(
   const paired = /谁|哪|什么/u.test(q) && !temporal;
   const ordinary = !transfer && !compound(q) && !timeline.test(q);
   if (paired) {
-    const group = pairedAssignments(q, clues, rows);
+    const group = pairedAssignments(q, clues, rows) ?? titlePath(q, clues, rows);
+    if (group === null) return null;
     if (group && group.evidence.every(eligible))
       return checked(
         q,
@@ -484,7 +567,22 @@ export async function linkedNeighbours(
       return checked(q, rows, evidence, anchors, intent);
     }
   }
-  if (ordinary) return ledger(q, rows, clues);
+  if (ordinary) {
+    const group = ledger(q, rows, clues);
+    if (group !== undefined) return group;
+  }
+  if (!transfer && !compound(q) && config.passageCandidates !== 0 && rows.length > 63) {
+    const group = repeatedTopic(topic, clues, seed);
+    if (group && group.evidence.every(eligible))
+      return checked(
+        q,
+        rows,
+        group.evidence,
+        group.anchors,
+        '核对原话中的对象、时间和适用条件。只答结论，依据不足就说不知道。',
+      );
+  }
+  if (ordinary) return;
   const pool = rows.filter(eligible);
   // Two literal time hits often leave the unnamed adjustment outside
   // the topic. Keep the wider character search in that case.
@@ -498,6 +596,7 @@ export async function linkedNeighbours(
     states: candidates.map((d) => d.row),
     text: q,
     config,
+    isCurrent,
     signal,
     connect(ranked, similarity) {
       const first = ranked[0];
@@ -637,7 +736,7 @@ function checked(
       (r) =>
         r.at >= includeSince &&
         !evidence.includes(r) &&
-        /^(?:刚才|那条|之前|上面|其实|再|后来)?(?:[这那]条)?(?:更正|取消|撤回|作废|记错|不算|说错|改为|改成)/u.test(
+        /^(?:刚才|那条|之前|上面|其实|再|后来)?(?:[这那]条|上一?条)?(?:更正|取消|撤回|作废|记错|不算|说错|改为|改成)/u.test(
           r.value,
         ) &&
         !separateChange(r, rows, [q, ...evidence.map((e) => e.value)]),

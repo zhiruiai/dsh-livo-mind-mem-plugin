@@ -96,10 +96,76 @@ test('an independent consequence does not withdraw a chain, but an ambiguous cha
 test('an unsupported change and a bare amendment still veto a link', async (t) => {
   const { db, read } = setup(t);
   const rows = db.listObservations(read);
-  for (const value of ['改为东门。', '改成双排之后装订效率提高了三成。', '之前那条作废了。']) {
+  for (const value of [
+    '改为东门。',
+    '改成双排之后装订效率提高了三成。',
+    '之前那条作废了。',
+    '上一条撤回。',
+  ]) {
     const correction = { ...rows[0], id: 'other', key: 'other', value, at: 230 };
     assert.equal(await linkedNeighbours(q, [...rows, correction], semantic), null, value);
   }
+});
+
+test('a private follow-up rechecks expiry before each embedding batch', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const { input } = JSON.parse(body);
+    sent.push(...input);
+    t.mock.timers.tick(1000);
+    return Response.json({ data: input.map((_, index) => ({ index, embedding: [1, 0] })) });
+  });
+  for (const persistObservations of [false, true]) {
+    const engine = new MemoryEngine(':memory:', { observationDays: 1 });
+    t.after(() => engine.close());
+    const now = Date.now();
+    const rest = Array.from({ length: 16 }, (_, i) => '公交站的第' + i + '份失物记录已经归档。');
+    for (const [i, text] of [...notes, ...rest].entries())
+      engine.write({
+        ...scope,
+        text,
+        id: 'e' + i,
+        facts: [],
+        captureEpisodes: 'conversation',
+        at: i === 0 ? now - 86400000 + 500 : now - 30 + i,
+      });
+    const read = { ...scope, at: now, text: q };
+    assert(engine.listObservations(read).some((r) => r.value === notes[0]));
+    const pending = selectMemory({
+      engine,
+      read,
+      semantic: { ...semantic, persistObservations },
+      mind: true,
+      privateArchive: true,
+      evidenceSelector: 'adaptive',
+      reasoner: false,
+      live: true,
+    });
+    if (!persistObservations) t.mock.timers.tick(1000);
+    assert.deepEqual((await pending).result.evidence, []);
+    assert(!sent.includes(notes[0]));
+  }
+  assert(sent.includes(q));
+});
+
+test('a recurring rule and its reference day can support the same event in a long archive', async (t) => {
+  const { db, read, add, ask, calls } = setup(t);
+  const rows = [
+    '春季的灯影展在三月开幕。',
+    '灯影展每月只在第三个星期四开放。',
+    '那年看灯影展时，三月一日是星期五。',
+  ];
+  rows.forEach((s, i) => add(s, 200 + i));
+  const query = { ...read, text: '春季的灯影展在几月几日开放？' };
+  const result = await ask({ read: query, evidenceSelector: 'adaptive' });
+  assert.deepEqual(
+    result.evidence.map((e) => e.text),
+    rows,
+  );
+  assert.equal(calls.length, 0);
+  add('上一条撤回。', 205);
+  assert.deepEqual((await ask({ read: query })).evidence, []);
 });
 
 test('a negative delivery report only explains an observed delay', () => {

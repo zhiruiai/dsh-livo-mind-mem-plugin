@@ -323,7 +323,9 @@ export async function selectMemory({
       !lookup &&
       !speechReference(text) &&
       local.action !== 'adapt' &&
-      ['no_usable_evidence', 'ambiguous_topic', 'supported_memory'].includes(local.reason);
+      ['no_usable_evidence', 'ambiguous_topic', 'supported_memory', 'recent_episode'].includes(
+        local.reason,
+      );
     const wholeChain = (
       chain: { evidence: Observation[]; anchors: string[]; includeSince: number } | null,
       intent: string,
@@ -348,17 +350,35 @@ export async function selectMemory({
         evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
       });
     };
+    // Preserve a verified local chain before asking the adaptive selector
+    // to reconstruct it from a narrower set of independently ranked passages.
     const canFollow =
       mayFollow &&
       semantic &&
       local.grounding !== 'direct' &&
-      (evidenceSelector === false ||
-        (evidenceSelector === 'adaptive' && reasoningTask(text) === 'identity'));
+      (evidenceSelector === false || evidenceSelector === 'adaptive');
     const follow = async (observations: Observation[]) => {
       const { linkedNeighbours } = await import('./linked-neighbours.js');
-      if (revision !== engine.revision()) return early(skipped);
-      const chain = await linkedNeighbours(text, observations, semantic!, signal);
-      if (revision !== engine.revision()) return early(skipped);
+      // Expiry and scheduled corrections can change visibility without a write.
+      const current = () => {
+        if (revision !== engine.revision()) return false;
+        if (!live) return true;
+        const now = { ...query, at: Date.now() };
+        if (engine.boundaryDecision(now)) return false;
+        const visible = engine.listObservations(now);
+        return (
+          visible.length === observations.length &&
+          visible.every(
+            (r, i) =>
+              r.id === observations[i].id &&
+              r.value === observations[i].value &&
+              r.at === observations[i].at,
+          )
+        );
+      };
+      if (!current()) return early(skipped);
+      const chain = await linkedNeighbours(text, observations, semantic!, signal, current);
+      if (!current()) return early(skipped);
       if (chain !== undefined) return wholeChain(chain, chain?.intent ?? '');
     };
     if (mayFollow && /[，,、和与及]/u.test(text)) {

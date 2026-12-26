@@ -4,6 +4,7 @@ import { MemoryEngine } from '../lib/memory/engine.js';
 import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { reviewReading } from '../lib/retrieval/active-recall.js';
+import { titlePath } from '../lib/retrieval/neighbourhood.js';
 import { projectedTime } from '../lib/answer/time-relations.js';
 import { factualQuestion } from '../lib/retrieval/passage-recall.js';
 import { responseContext } from '../lib/harness/recall-context.js';
@@ -694,6 +695,65 @@ test('a three-step name lookup can cross two rare labels even below the default 
   for (const s of rows) assert(prompt.includes(s), prompt);
   const corrected = await run([...sources, '晴川的真名记录有误，已经撤回。']);
   assert(!corrected.prompt.includes(rows[2]), corrected.prompt);
+});
+
+test('a unique work and its named chapter can bridge the question and the final source', async (t) => {
+  const rows = [
+    '睡前故事我选了林姨带来的那本童话集里的第一篇。',
+    '林姨带来的童话集叫《小河边》。',
+    '《小河边》的第一篇叫《纸风车》。',
+    '《纸风车》的插画是姚欣画的。',
+  ];
+  const q = '我选的睡前故事，插画是谁画的？';
+  const sources = [...background, ...rows];
+  const opts = prefer(t, sources, [...background.map(() => 0.1), 0.96, 0.48, 0.43, 0.38]);
+  for (const evidenceSelector of [false, 'adaptive']) {
+    const { prompt, calls } = await recall(sources, q, { ...opts, evidenceSelector });
+    assert(
+      rows.every((s) => prompt.includes(s)),
+      prompt,
+    );
+    assert.equal(calls, 0);
+  }
+  const path = (values) =>
+    titlePath(
+      q,
+      ['睡前', '故事', '插画'],
+      values.map((value, at) => ({ value, at })),
+    );
+  assert.deepEqual(path(rows)?.anchors, ['《小河边》', '《纸风车》']);
+  const record = [
+    '睡前故事我选了林姨带来的那张唱片里的开场曲。',
+    '林姨带来的唱片叫《小河边》。',
+    '《小河边》的第一首叫《纸风车》。',
+    rows[3],
+  ];
+  assert.deepEqual(path(record)?.anchors, ['《小河边》', '《纸风车》']);
+  assert(!path(record.with(2, '《小河边》的第二首叫《纸风车》。')));
+  assert(!path([...rows, '《纸风车》的插画由唐明绘制。']));
+  assert(!path([...rows, '我选的另一个睡前故事是村口的老树。']));
+  for (const who of ['我妹妹', '我的朋友'])
+    assert(!path(rows.with(0, rows[0].replace('我选', who + '选'))));
+  assert(!path(rows.with(1, '林姨带来的另一本童话集叫《小河边》。')));
+  assert(!path(rows.with(1, '林叔带来的童话集叫《小河边》。')));
+  for (const link of ['的第二篇叫', '的第一章叫', '旁边是', '的续集是'])
+    assert(!path(rows.with(2, '《小河边》' + link + '《纸风车》。')), link);
+  for (const change of [
+    '上一条撤回。',
+    '林姨带来的童话集那条作废了。',
+    '第一篇的说法有误。',
+    '姚欣的署名已经撤回。',
+    '后来我换成第二篇了。',
+  ])
+    assert.equal(path([...rows, change]), null, change);
+  const withdrawn = await recall([...sources, '上一条撤回。'], q, {
+    ...opts,
+    evidenceSelector: 'adaptive',
+  });
+  assert.deepEqual(withdrawn.result.evidence, []);
+  assert(!path(rows.with(2, '书摊上有《小河边》和《纸风车》。')));
+  assert(!path(rows.with(2, '《小河边》的第一篇改成了《纸风车》。')));
+  assert(!path(rows.toReversed()));
 });
 
 test('adaptive recall reviews competing records once even when local ranking returned early', async (t) => {
