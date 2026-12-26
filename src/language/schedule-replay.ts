@@ -18,7 +18,12 @@ const move = new RegExp(
   'gu',
 );
 const before = new RegExp('前(' + span + ')开始', 'u');
-const travel = new RegExp('(?:路上|途中|车程|航程)(?:需?要|得|为)?[开走坐]?(' + span + ')', 'gu');
+const travel = new RegExp(
+  '(?:路上|途中|车程|航程|到\\p{Script=Han}{2,6}(?=要航行))(?:需?要|得|为)?(?:[开走坐]|航行)?(' +
+    span +
+    ')',
+  'gu',
+);
 const duration = new RegExp(span, 'u');
 const invalid =
   /假如|假设|如果|或|可能|也许|估计|大致|大概|应该|据说|听说|貌似|左右|大约|至少|最多|工作日|时区|预计|暂定|取消|撤|未|不(?!变|动)|没(?:有|能|再|提前|推|延|变)|指令|之前|本来要|不变了|作废|更正|紧接着|比原|改[到在为成]|每隔|另[外一]|分别|各自|缩短|延长|加长|第[二三四五六七八九十\d][次段场批趟]/u;
@@ -27,8 +32,48 @@ function minutes(s: string) {
   return s.endsWith('天') ? positiveInteger(s.slice(0, -1)) * 1440 : lengthOf(s);
 }
 
-// This is a conditional calculation on selected, chronological quotations.
-// It never certifies the final answer or writes an inferred date into memory.
+// A revised duration plus a subsequent, non-overlapping phase. An
+// adjustment replaces the old duration, rather than changing the start.
+function phases(q: string, [start, change, finish, ...more]: string[]) {
+  if (
+    !finish ||
+    more.length ||
+    !q.includes('几点') ||
+    /同时|重叠|穿插|中断|暂停|停了|提前|顺延|推迟|不含|包括|包含|工作日|时区|取消|约|或|可能|估计|假如|如果|大概|左右|也许|不确定|预计|至少|撤|作废|未|没|不(?:是|会|用|需|能|再|应)|指令|据说|听说|暂定|最多|应该|大致|假设|更正|多次|每次|每隔|直到|改为|改到/u.test(
+      start + change + finish,
+    )
+  )
+    return;
+  const forms = [start, change, finish].map((s) => [...s.matchAll(new RegExp(span, 'gu'))]);
+  if (forms.some((m) => m.length !== 1)) return;
+  const [a, b, c] = forms.map(([m]) => m);
+  const original = start.slice(0, a.index);
+  const adjustment = change.slice(0, b.index);
+  const tail = finish.slice(c.index + c[0].length);
+  if (
+    !/计划|需|要|持续|历时/u.test(original) ||
+    !/(?:比原(?:来|计划)|原先|原本)(?:再|还)?[多少]$|(?:延长|增加|缩短)了?$/u.test(adjustment) ||
+    !linked(original, adjustment) ||
+    !/后|接着|随后/u.test(finish.slice(0, c.index)) ||
+    !/^(?:才|再|之后|后)/u.test(tail) ||
+    ![...tail.matchAll(/(?=(\p{Script=Han}{2}))/gu)].some(
+      (m) => q.includes(m[1]) && !/才能|开始|然后|之后|以后/u.test(m[1]),
+    ) ||
+    !/^[，。,.]?$/u.test(change.slice(b.index + b[0].length)) ||
+    !/^[，。,.]?$/u.test(start.slice(a.index + a[0].length)) ||
+    [...(change + finish).matchAll(date)].length ||
+    /点|\d:\d/u.test(change + finish)
+  )
+    return;
+  const [base, offset, extra] = [a, b, c].map((m) => minutes(m[0]));
+  if (!base || !offset || !extra) return;
+  const updated = base + (/缩短|少$/u.test(adjustment) ? -offset : offset);
+  if (updated <= 0) return;
+  return [updated, extra];
+}
+
+// The same arithmetic serves both a tentative reading and a fully bound
+// ledger. Only the latter can be used to answer without the reader.
 function replay(q: string, lines: string[]) {
   if (
     invalid.test(q.replace(/改[到在为]/gu, '')) ||
@@ -36,7 +81,9 @@ function replay(q: string, lines: string[]) {
   )
     return;
   const [initial, ...updates] = lines.map(normalizeWeekdays);
+  const stages = phases(q, [initial, ...updates]);
   if (
+    !stages &&
     [initial, ...updates].some(
       (s) =>
         invalid.test(s) ||
@@ -70,7 +117,8 @@ function replay(q: string, lines: string[]) {
     total += n;
     steps.push((n < 0 ? '−' : '+') + (n % 1440 ? Math.abs(n) + '分' : Math.abs(n / 1440) + '天'));
   };
-  for (const line of updates) {
+  if (stages) stages.forEach(add);
+  for (const line of stages ? [] : updates) {
     const shifts = [...line.matchAll(move)];
     if (
       shifts.length !== 1 ||
@@ -106,8 +154,12 @@ function replay(q: string, lines: string[]) {
     if (!n) return;
     add(-n);
   }
-  if (/抵达|到达|到站/u.test(q)) {
-    if (!stamp || journeys.length !== 1 || !/出发|发车|开车/u.test(initial)) return;
+  if (
+    !stages &&
+    (/抵达|到达|到站/u.test(q) ||
+      journeys.some((m) => m[0].startsWith('到') && q.includes(m[0].split('要')[0])))
+  ) {
+    if (!stamp || journeys.length !== 1 || !/出发|发车|开车|起航|启程/u.test(initial)) return;
     const n = minutes(journeys[0][1]);
     if (!n) return;
     add(n);
@@ -118,14 +170,69 @@ function replay(q: string, lines: string[]) {
     ? '周' + week[(((week.indexOf(base[1]) + days) % 7) + 7) % 7]
     : calendarAnswer(base, days, [])?.calculation.split(' = ')[1];
   if (!day) return;
-  return (
-    base +
-    (stamp ? wallTime(time) : '') +
-    steps.join('') +
-    '=' +
-    day +
-    (stamp ? wallTime(total - days * 1440) : '')
-  );
+  const answer = day + (stamp ? wallTime(total - days * 1440) : '');
+  const calculation = base + (stamp ? wallTime(time) : '') + steps.join('') + '=' + answer;
+  return { answer, calculation };
+}
+
+// A direct answer needs an exact event name on every line, a single
+// calendar baseline and complete relative changes. Even an unnamed later
+// statement may revise the plan. The caller rechecks visibility at delivery.
+const namedDate =
+  /^([\p{Script=Han}]{2,15}?)(?:的时间)?(?:最后|最终|现在|改期后)?(?:定在|是|在)?(几月几[日号])(几点(?:几分)?)?(开始|出发|开场|举行)?[？?]?$/u;
+const datedStart = new RegExp(
+  '^(?:原定|原计划|定在|原先定在|原定在)(?:' +
+    date.source +
+    ')(?:' +
+    clock.source.slice(1) +
+    ')?(开始|出发|开场|举行)?$',
+  'u',
+);
+const shiftOnly = new RegExp('^(?:后来|随后|最后|最终)?(?:又|再)?' + move.source + '$', 'u');
+export function datedSchedule<T extends { at: number; value: string }>(
+  q: string,
+  rows: T[],
+  blocked: (s: string) => boolean,
+) {
+  const query = namedDate.exec(q);
+  if (!query || blocked(q.replace(/[？?]$/u, ''))) return;
+  const [, label, , at, action] = query;
+  if (
+    /[我他她你谁哪几这那每前后最第和与或把将不没未已再]|上次|下次|原定|原来|周[一二三四五六日天]|星期|礼拜|当天|改期|现在|计划|之前|以后|通知|据说|据悉|本周|本月/u.test(
+      label,
+    )
+  )
+    return;
+  const evidence = rows
+    .filter((r) => r.value.includes(label) && r.value !== q)
+    .sort((a, b) => a.at - b.at);
+  if (evidence.length < 3 || evidence.length > 4) return;
+  const includeSince = evidence[0].at;
+  if (rows.some((r) => r.at >= includeSince && r.value !== q && !evidence.includes(r))) return;
+  const lines: string[] = [];
+  for (const [i, { value, at: time }] of evidence.entries()) {
+    if (
+      !Number.isSafeInteger(time) ||
+      time === evidence[i - 1]?.at ||
+      !value.startsWith(label) ||
+      blocked(value)
+    )
+      return;
+    const line = normalizeWeekdays(value.slice(label.length)).replace(/[。.]$/u, '');
+    if (!i) {
+      const start = datedStart.exec(line);
+      if (
+        !start ||
+        !line.includes('月') ||
+        !!at !== /点|:/u.test(line) ||
+        (action && action !== start[1])
+      )
+        return;
+    } else if (!shiftOnly.test(line)) return;
+    lines.push(line);
+  }
+  const result = replay(q, lines);
+  if (result) return { ...result, anchors: [label], includeSince, evidence };
 }
 
 // A shift phrase such as “又推迟” can occur across unrelated events. Require
@@ -165,10 +272,10 @@ export function scheduleHint(q: string, lines: string[]) {
     )
   )
     return;
-  const formula = replay(q, used);
-  if (!formula) return;
+  const result = replay(q, used);
+  if (!result) return;
   const range = others.length
     ? '第' + used.map((s) => lines.indexOf(s) + 1).join('、') + '条'
     : '各条';
-  return '若' + range + '属同一日程，试算' + formula + '。核对后只答结论。';
+  return '若' + range + '属同一日程，按日历核算 ' + result.calculation + '。只答等号后的日期时间。';
 }

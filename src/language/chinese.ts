@@ -135,33 +135,49 @@ export function withdrawnPreference(value: string): boolean {
   return /^(?:不再有(?:固定|特别)?偏好|取消(?:之前|原来)的偏好)了?$/u.test(value);
 }
 
-// Match a request's grammatical variants while retaining the complete object.
-// Never match a policy by a shared noun or a semantic similarity alone.
+// Only normalize a complete, affirmative verb-object request. Substrings,
+// shared topics and generically similar verbs are insufficient to act on.
 function requestedActivity(task: string) {
+  if (
+    task.length > 40 ||
+    !/^\p{Script=Han}+$/u.test(task) ||
+    /如果|假如|可能|不要|不再|别|仅|只用|改用|按原|以后|之后|先把|顺便|发给|转发|然后|再去|帮他|帮她/u.test(
+      task,
+    )
+  )
+    return task;
   const nominal =
-    /^(?:进行|做|开展)(?:一[轮次遍])?([\p{Script=Han}]{2,15})(评审|审查|复核|校对|分析|整理|检查|测试)$/u.exec(
+    /^(?:进行|做|开展)(?:一[轮次遍])?(\p{Script=Han}{2,15})(评审|审查|复核|校对|分析|整理|检查|测试)$/u.exec(
       task,
     );
-  if (nominal) return (nominal[2] === '评审' ? '审查' : nominal[2]) + nominal[1];
+  if (nominal) task = nominal[2] + nominal[1];
   const object =
-    /^把(?:这[份篇张个本])?([\p{Script=Han}]{2,15})(校对|整理|检查|压缩|翻译|导出)(?:一下|一遍|好)?(?:给我)?$/u.exec(
+    /^把(?:这(?:几|一)?[份篇张个本段幅条])?(\p{Script=Han}{2,15}?)(校对|整理|归整|检查|压缩|翻译|导出|存成文件|的(?:体积|文件大小)缩小)(?:一下|一遍|好)?(?:给我)?$/u.exec(
       task,
     );
-  if (object) return object[2] + object[1];
-  return task.replace(
-    /^(撰写|写|绘制|画|起草|整理|检查|翻译|校对|审核)(?:一|这)[份篇张个本封](?=\p{Script=Han}{2,}$)/u,
-    '$1',
-  );
+  if (object) {
+    const action = object[2];
+    task = (action.startsWith('的') ? '压缩' : action === '存成文件' ? '导出' : action) + object[1];
+  }
+  return task
+    .replace(/^(?:草拟|起草|撰写|编写|拟写|拟(?=一[份篇条封]))/u, '写')
+    .replace(/^归整/u, '整理')
+    .replace(/^评审/u, '审查')
+    .replace(/^绘制/u, '画')
+    .replace(
+      /^(写|画|整理|检查|翻译|校对|审核|压缩|导出)(?:一|这|这几|几)[份篇张个本封条段幅](?=\p{Script=Han}{2,}$)/u,
+      '$1',
+    )
+    .replace(/^(整理|压缩|检查)(\p{Script=Han}{0,12})文件夹$/u, '$1$2目录')
+    .replace(
+      /^(?:给这(?:个|段)(?:函数|方法|接口|类|模块|组件))?(?:写|补写?|添加)(?:[一几]个)?(单测|单元测试|回归测试|集成测试)$/u,
+      (_, kind) => '写' + (kind === '单测' ? '单元测试' : kind),
+    );
 }
 
 // Removing a single named scope must leave exactly the requested activity.
 // This also handles an object qualified by the scope, e.g. 写…的周报.
-export function preferenceScene(
-  text: string,
-  scope: string,
-  cue: string,
-  hasKey?: (key: string) => boolean,
-): boolean {
+export function preferenceScene(text: string, scope: string, cue: string): boolean {
   const turn = normalized(text).replace(/[。!?]+$/u, '');
   const parts = scope ? turn.split(scope) : ['', turn];
   if (parts.length !== 2 || !cue || offScene(text)) return false;
@@ -173,12 +189,15 @@ export function preferenceScene(
     /^(?:我(?:正在|正|在|要|准备|打算|想|需要)|(?:请|麻烦|能否|能不能|可以)?你?(?:帮我|给我|替我|为我)|请你?)(.+)$/u.exec(
       task,
     );
-  if (!request) return false;
-  const activity = request[1].replace(/(?:吗|吧|[,。](?:请)?帮我(?:看看|看一下|开个头))$/u, '');
-  if (activity === normalized(cue)) return true;
-  // A more specific cue (including a withdrawal) shadows its grammatical fallback.
-  const key = (scope ? 'scope/' + scope + '/' : '') + 'preference/' + activity;
-  return requestedActivity(activity) === normalized(cue) && !hasKey?.(key);
+  const directive = request?.[1] ?? (/^把.+给我$/u.test(task) ? task : '');
+  if (!directive) return false;
+  const activity = directive.replace(/(?:吗|吧|[,。](?:请)?帮我(?:看看|看一下|开个头))$/u, '');
+  const stored = normalized(cue);
+  if (activity === stored) return true;
+  // A present object can use a general style. A preference tied to "this"
+  // object cannot be promoted into a rule for every object on later turns.
+  if (/[这那]/u.test(stored)) return false;
+  return requestedActivity(activity) === requestedActivity(stored);
 }
 
 export function extractChinese(

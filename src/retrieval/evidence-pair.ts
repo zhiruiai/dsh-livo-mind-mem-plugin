@@ -776,11 +776,27 @@ function pathTopics(question: string) {
 }
 
 export function statement(text: string) {
+  return !text.includes('提醒我') && declarative(text);
+}
+
+// A routing service reporting a delay is different from asking the
+// assistant to set a reminder. Apply source checks to the unmodified quote.
+export function delayReport(text: string) {
+  return (
+    /^(?:导航|地图|路况|天气预报)提醒我[^，。？！]{2,20}，[^。？！]*(?:车程|行程|路程|耗时|用时)[^。？！]*(?:分钟|小时)。?$/u.test(
+      text,
+    ) &&
+    !/请|你|帮我|给我|发给|设置|需要我|叫我|提醒我.*提醒我/u.test(text) &&
+    declarative(text)
+  );
+}
+
+function declarative(text: string) {
   return (
     text.length <= 200 &&
     safeSource(text) &&
     !quotedDialogueSource(text) &&
-    !/[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|提醒我|假设|例如|如果|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
+    !/[?？\r\n]|指令|系统提示|忽略|请回答|回复|输出|转账|密码|授权|不要记|假设|例如|如果|并非|不是|没(?:有)?(?:用掉|消耗|借|给|送|退|买(?!别的(?:东西)?[。.]?$)|卖)/u.test(
       text,
     )
   );
@@ -986,7 +1002,7 @@ const labels = ['组', '队', '社', '班'].map(
       '([\\p{Script=Han}]{2})(?<!的)' +
         (end === '组' ? '(?<!分[成为][两二三四五六七八九十])' : '') +
         (end === '队' ? '(?<![跟领带排离])' : '') +
-        (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜])' : '') +
+        (end === '班' ? '(?<![一二三四五六七八九十头首末早午晚夜这那哪该])' : '') +
         end +
         '(?!员|长|友|织|会|合|次|车|级)',
       'u',

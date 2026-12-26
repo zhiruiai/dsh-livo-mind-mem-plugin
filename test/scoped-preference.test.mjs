@@ -172,6 +172,76 @@ test('an activity containing 时 and a command still have a single authenticated
   assert.equal((await turn('帮我制定时间表。')).action, 'skip');
 });
 
+test('a private update, tie or specific object must not yield a general default', async (t) => {
+  const { save, read, engine, turn } = setup(t);
+  const audience = ['me', 'visitor'];
+  const { keys } = save('我画线路图时偏好标出里程。', { audience });
+  save('我绘制线路图时偏好先标出绕行路线。');
+  const q = '请帮我画线路图。';
+  assert.equal((await turn(q)).value, '先标出绕行路线');
+  assert.equal(engine.recall(read(q, { audience, selection: { keys } })).action, 'skip');
+  save('我起草日报时偏好分段。', { at: 3 });
+  save('我写日报时偏好单行。', { at: 3 });
+  assert.equal((await turn('请帮我撰写日报。')).action, 'skip');
+  save('我给这个类补单测时偏好模拟网络。');
+  assert.equal((await turn('帮我写单元测试。')).action, 'skip');
+});
+
+test('paraphrases retain the full task object and reject negation, attribution and temporary overrides', async (t) => {
+  const { engine, read, save, turn } = setup(t);
+  save('我撰写邀请函时更喜欢用短句。');
+  save('我归整资料文件夹时偏好按主题分类。');
+  save('我压缩视频时更喜欢保留原声。');
+  save('我导出账单时更喜欢保留小数。');
+  save('我编写集成测试时更喜欢隔离依赖。');
+  for (const [q, want] of [
+    ['帮我起草一封邀请函。', '用短句'],
+    ['请把资料目录整理好。', '按主题分类'],
+    ['请把这几段视频的体积缩小。', '保留原声'],
+    ['把这份账单存成文件给我。', '保留小数'],
+    ['请帮我给这个模块补几个集成测试。', '隔离依赖'],
+  ]) {
+    const r = await turn(q);
+    assert.equal(r.action, 'adapt', q);
+    assert.equal(r.value, want, q);
+    assert.equal(engine.recall(read(q, { speaker: 'other' })).action, 'skip');
+  }
+  for (const q of [
+    '帮我翻译邀请函。',
+    '帮我起草一封正式邀请函。',
+    '帮我起草邀请函后发送。',
+    '请帮我起草邀请函，这次多点细节。',
+    '我不想写邀请函。',
+    '如果我起草邀请函呢？',
+    '同事在写邀请函。',
+    '请把账单发给我。',
+    '把账单存成文件给我会怎样？',
+    '请帮我整理客户资料目录。',
+    '请把这几段视频的时长缩小。',
+    '帮我写单元测试。',
+  ])
+    assert.deepEqual(engine.listStates(read(q)), [], q);
+});
+
+test('the latest equivalent task shadows older records, even on narrowed or private reads', async (t) => {
+  const { save, read, turn, engine } = setup(t);
+  const { keys } = save('我写月报时偏好先列数据。');
+  save('我起草月报时更喜欢先列重点。');
+  const q = '请帮我写月报。';
+  assert.equal((await turn(q)).value, '先列重点');
+  assert.equal(engine.recall(read(q, { selection: { keys } })).action, 'skip');
+  save('我撰写月报时取消之前的偏好。');
+  assert.equal((await turn(q)).action, 'skip');
+  assert.equal(engine.recall(read(q, { selection: { keys } })).action, 'skip');
+  save('我写月报时偏好先写风险。');
+  assert.equal((await turn('请帮我起草月报。')).value, '先写风险');
+  save('在海风项目中，我起草月报时更喜欢突出测试结果。');
+  assert.equal((await turn('海风项目，请帮我写月报。')).value, '突出测试结果');
+  save('在海风项目中，我撰写月报时不再有特别偏好了。');
+  assert.equal((await turn('海风项目，请帮我写月报。')).action, 'skip');
+  assert.equal((await turn(q)).value, '先写风险');
+});
+
 test('revoking a style for a sharing or storage task does not create an unrelated policy', async (t) => {
   const { save, turn } = setup(t);
   for (const [activity, cancellation] of [

@@ -903,10 +903,12 @@ export class MemoryEngine {
     // keys keep scoped overrides in the SQL input, even when private or expired.
     const narrow =
       version === 'current' && keys && ![...keys].some((k) => k.startsWith(episodePrefix));
+    const preferenceAliases = narrow && [...keys].some((k) => k.startsWith('preference/'));
     const filter = narrow
       ? `AND s.key IN (
       SELECT value FROM json_each(?) UNION ALL
-      SELECT key FROM mem_states WHERE role=? AND subject=? AND key GLOB 'scope/*')`
+      SELECT key FROM mem_states WHERE role=? AND subject=? AND (key GLOB 'scope/*'
+        ${preferenceAliases ? "OR key GLOB 'preference/*'" : ''}))`
       : '';
     // Only cache a private, current view. Historical, topic and scene reads
     // need their own cutoffs. A foreground write must never cache uncommitted data.
@@ -1000,8 +1002,31 @@ export class MemoryEngine {
     }
     // A scope-specific state supersedes the generic attribute inside its
     // named context, even when the new value is private or has expired.
-    for (const key of groups.keys())
-      if (key.startsWith('scope/')) groups.delete(key.split('/').slice(2).join('/'));
+    const matches: StateRow[] = [];
+    for (const [key, group] of groups) {
+      const scoped = key.startsWith('scope/');
+      if (scoped) groups.delete(key.split('/').slice(2).join('/'));
+      if (
+        context &&
+        group.length &&
+        activityPreference(group[0]) &&
+        preferenceScene(context, scoped ? key.split('/')[1] : '', group[0].cue)
+      )
+        matches.push(group[0]);
+    }
+    // Select among all phrasings before filtering expired or hidden rows.
+    // A reset under another spelling must also veto explicitly selected keys.
+    const scopedMatches = matches.filter((r) => r.key.startsWith('scope/'));
+    const [latest, other] = (scopedMatches.length ? scopedMatches : matches).sort(
+      (a, b) => b.effective - a.effective,
+    );
+    const currentTask =
+      other &&
+      (other.effective === latest.effective ||
+        (scopedMatches.length &&
+          scopedMatches.some((r) => r.key.split('/')[1] !== latest.key.split('/')[1])))
+        ? undefined
+        : latest?.key;
     const visibleEpisode = episodeVisibility(
       [...groups.values()].flat().filter((r) => r.kind !== 'episode'),
     );
@@ -1026,12 +1051,7 @@ export class MemoryEngine {
           if (activityPreference(r)) {
             if (withdrawnPreference(r.value)) return false;
             const actor = input.speaker ?? (members.length === 1 ? members[0] : null);
-            const scope = r.key.startsWith('scope/') ? r.key.split('/')[1] : '';
-            if (
-              actor !== r.subject ||
-              (context && !preferenceScene(context, scope, r.cue, (key) => groups.has(keyFor(key))))
-            )
-              return false;
+            if (actor !== r.subject || (context && currentTask !== r.key)) return false;
             // Older rows may have dropped the project qualifier. Never promote an excerpt.
             const [source] = extractChinese(r.quote);
             return (

@@ -23,6 +23,7 @@ import { measurement } from './measurement.js';
 import { asksBusinessDay, businessDay } from './business-day.js';
 import { asksGroupShare, groupShare } from './group-share.js';
 import { asksScheduleChange, scheduleChange } from './schedule-change.js';
+import { datedSchedule } from './schedule-replay.js';
 
 type Source = { at: number; value: string };
 
@@ -262,6 +263,7 @@ function planned<T extends Source>(text: string, rows: T[]) {
 export function calculateEvidence<T extends Source>(text: string, rows: T[]) {
   return (
     scheduleChange(text, rows, revisesSchedule) ??
+    datedSchedule(text, rows, blocked) ??
     businessDay(text, rows) ??
     groupShare(text, rows) ??
     planned(text, rows) ??

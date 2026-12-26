@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scheduleHint } from '../lib/language/schedule-replay.js';
-import { sameEvent } from '../lib/retrieval/evidence-pair.js';
+import { delayReport, sameEvent, statement } from '../lib/retrieval/evidence-pair.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
+import { calculateEvidence } from '../lib/language/derived-answer.js';
+import { MemoryEngine } from '../lib/memory/engine.js';
+import { selectMemory } from '../lib/retrieval/selection.js';
+import { verifyLinkedAnswer } from '../lib/retrieval/linked-recall.js';
+import { responseContext } from '../lib/harness/recall-context.js';
 
 const question = '样本复查最后定在几月几日几点？';
 const original = '样本复查定在二〇二四年二月二十八日晚上九点。';
@@ -68,6 +73,21 @@ test('counts of groups do not replace actual labels and conflicting groups stay 
   assert.ok(sameEvent(['花苗分为三组，育苗组要在周二复核。', '育苗组复核时间推迟一天。']));
   assert.equal(sameEvent(['花苗分为三组，育苗组在周二复核。', '对照组复核时间推迟一天。']), false);
   assert.equal(sameEvent(['甲组取样。', '乙组延后取样。']), false);
+  assert.ok(sameEvent(['我坐那班客轮。', '公告说那班客轮改期了。']));
+  assert.equal(sameEvent(['甲班改期了。', '乙班照旧。']), false);
+});
+
+test('a navigation report is usable for timing only and never authorizes a reminder', () => {
+  const report = '地图提醒我山路封闭，车程增加十分钟。';
+  assert.ok(delayReport(report));
+  assert.equal(statement(report), false);
+  for (const s of [
+    '提醒我明天检查路况，车程还有十分钟。',
+    '导航提醒我请你发给大家，车程增加十分钟。',
+    '地图提醒我路口封闭，你提醒我车程多留十分钟。',
+    '导航提醒我别忘了密码，车程增加十分钟。',
+  ])
+    assert.equal(delayReport(s), false, s);
 });
 
 test('ranked schedules keep every quotation, reorder only with distinct times and no excerpts', () => {
@@ -96,4 +116,80 @@ test('ranked schedules keep every quotation, reorder only with distinct times an
   data.evidence[0].at = 33;
   data.evidence[0].sourceForm = 'excerpt';
   assert.doesNotMatch(read(), /仅按同一事项/u);
+});
+
+test('an exact named schedule survives reordering and is checked again before delivery', async (t) => {
+  const db = new MemoryEngine(':memory:');
+  t.after(() => db.close());
+  const scope = { role: 'desk', subject: 'me', speaker: 'me', audience: ['me'] };
+  const add = (at, text, extra = {}) =>
+    db.write({ ...scope, id: 'evt-' + at, at, text, captureEpisodes: 'conversation', ...extra });
+  const q = '研讨会最后定在几月几日几点开始？';
+  const read = { ...scope, at: 100, text: q };
+  add(1, '研讨会原定2024年12月31日晚上十点开始。');
+  add(3, '研讨会又提前五十分钟。');
+  add(2, '研讨会推迟三个小时。');
+  const { result } = await selectMemory({
+    engine: db,
+    read,
+    mind: true,
+    reasoner: false,
+    privateArchive: true,
+  });
+  assert.equal(result.reason, 'linked_recall');
+  const verify = () => verifyLinkedAnswer(db, read, result.evidence, 'question');
+  assert.equal(verify(), '2025年1月1日00:10');
+  const context = responseContext(result, null, new Set(), [], q);
+  context.verifiedLink = { question: q, answer: verify() };
+  const view = renderMemoryContext(context, q);
+  assert.ok(result.evidence.every((r) => view.includes(r.text)));
+  assert.ok(view.includes(verify()));
+  assert.equal(verifyLinkedAnswer(db, read, result.evidence.slice(1), 'question'), null);
+  assert.equal(
+    verifyLinkedAnswer(db, { ...read, audience: ['me', 'visitor'] }, result.evidence, 'question'),
+    null,
+  );
+  add(4, '那条已经撤回了。', {
+    facts: [{ key: 'hidden', kind: 'preference', mode: 'adapt', value: '撤回' }],
+  });
+  assert.equal(verify(), null);
+});
+
+test('a local calendar answer needs one unambiguous timeline, distinct timestamps and exact labels', () => {
+  const q = '山海读书会改期后是几月几日？';
+  const lines = [
+    '山海读书会原定2028年2月27日。',
+    '山海读书会推后了三天。',
+    '山海读书会又提前一天。',
+  ];
+  const rows = lines.map((value, at) => ({ value, at: at + 1 }));
+  assert.equal(calculateEvidence(q, rows)?.answer, '2028年2月29日');
+  for (const value of [
+    '江南读书会又提前一天。',
+    '山海读书会预计提前一天。',
+    '又提前一天。',
+    '山海读书会改到下午三点。',
+    '山海读书会又提前一天，演讲另算。',
+  ])
+    assert.equal(calculateEvidence(q, [...rows.slice(0, 2), { value, at: 3 }]), undefined, value);
+  assert.equal(calculateEvidence(q, [...rows, { at: 4, value: '不对，还是原计划。' }]), undefined);
+  assert.equal(calculateEvidence(q, [rows[0], rows[1], { ...rows[2], at: 2 }]), undefined);
+  assert.equal(calculateEvidence(q.replace('几日', '几日几点'), rows), undefined);
+});
+
+test('a changed duration precedes a separate phase, and competing changes do not get summed', () => {
+  const q = '这批陶土几月几日几点可以开始上色？';
+  const a = '陶土九月三十日下午五点开工，原计划晾晒十小时。';
+  const b = '晾晒时间比原计划再多四个小时。';
+  const c = '陶土晾晒后需冷却半个小时才能上色。';
+  assert.match(scheduleHint(q, [a, b, c]), /=10月1日07:30/u);
+  for (const change of [
+    '晾晒时间比原计划再多四个小时以上。',
+    '晾晒时间比原计划再多四个小时，后来又少了两小时。',
+    '包装时间比原计划再多四个小时。',
+    '晾晒时间也许比原计划再多四个小时。',
+  ])
+    assert.equal(scheduleHint(q, [a, change, c]), undefined, change);
+  assert.equal(scheduleHint(q, [a, b, c.replace('后需', '同时需')]), undefined);
+  assert.equal(scheduleHint(q, [a, b, c.replace('上色', '装箱')]), undefined);
 });
