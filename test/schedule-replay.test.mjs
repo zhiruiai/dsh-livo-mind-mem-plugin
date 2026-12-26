@@ -50,6 +50,9 @@ test('no calculation on resets, ambiguity, parallel events or incomplete duratio
     '样本复查顺延两天半。',
     '样本复查比原计划早两天。',
     '样本复查提前三天又推迟一天。',
+    '样本复查可能提前十八分钟。',
+    '样本复查也许推迟半小时。',
+    '据说样本复查应该提前一小时。',
     '隔壁联欢会推迟了一天。',
     '样本复查推迟了三十分钟左右。',
   ]) {
