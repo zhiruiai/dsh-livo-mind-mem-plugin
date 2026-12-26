@@ -14,6 +14,7 @@ import { chineseDay, personalRecord, timeField } from '../language/personal-reco
 import { focusedConversationFact } from '../language/chinese-factual-evidence.js';
 import { hostRoleLine, speakerLine } from '../language/speaker-line.js';
 import { weeklyCheck } from '../language/business-day.js';
+import { hasScheduleUpdates } from '../language/schedule-replay.js';
 import { calculateEvidence } from '../language/derived-answer.js';
 import { crossReading, groupCheck, readerStep } from './cross-reading.js';
 import { combinedRate } from './quantity-bridge.js';
@@ -232,6 +233,23 @@ function selectedLines(
         '，否则不采用。';
       const records = prefix + quotes.join('\n');
       if ([...records, ...formula].length < budget) return [records, formula];
+    }
+    if (
+      ranked &&
+      !data.attributed &&
+      !data.reason &&
+      sources.every((s) => Number.isSafeInteger(s.at)) &&
+      new Set(sources.map((s) => s.at)).size === sources.length &&
+      hasScheduleUpdates(text, originals)
+    ) {
+      const records =
+        chronological +
+        [...sources]
+          .sort((a, b) => Number(a.at) - Number(b.at))
+          .map((s) => literal(s.quote))
+          .join('\n');
+      const guidance = '仅按同一事项的变更核对日期和时间，直接答结论。信息不够就答不知道。';
+      if ([...records, ...guidance].length < budget) return [records, guidance];
     }
     const hint =
       !ranked &&

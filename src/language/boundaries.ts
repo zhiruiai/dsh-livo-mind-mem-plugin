@@ -1,3 +1,4 @@
+import { extractChinese, withdrawnPreference } from './chinese.js';
 import { hostRoleLine, speakerLine } from './speaker-line.js';
 
 interface BoundaryState {
@@ -537,6 +538,17 @@ export function parseBoundaries(text: string): BoundaryFact[] {
   const startDate = validateStart(clean);
   if (startDate === null) return [];
   if (sensitiveBoundaryInput(text)) return sensitiveRule(clean, startDate);
+  // In a preference withdrawal the task may itself name a policy operation
+  // (e.g. 发布). Route it back to the original preference key.
+  if (clean.includes('偏好')) {
+    const [item] = extractChinese(text);
+    if (
+      item?.kind === 'preference' &&
+      withdrawnPreference(item.value) &&
+      !restrictive.test(item.cue)
+    )
+      return [];
+  }
   const sentences = clean
     .replace(schedule, '')
     .split(/[，,；;。！!：:]/u)

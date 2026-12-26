@@ -561,11 +561,7 @@ export async function selectMemory({
         if (revision !== engine.revision()) return early(skipped);
         const chain = await linkedNeighbours(text, observations, semantic, signal);
         if (revision !== engine.revision()) return early(skipped);
-        if (chain !== undefined)
-          return wholeChain(
-            chain,
-            '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。',
-          );
+        if (chain !== undefined) return wholeChain(chain, chain?.intent ?? '');
       }
       const directSource =
         local.grounding === 'direct' && local.evidence?.length === 1

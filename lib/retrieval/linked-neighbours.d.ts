@@ -4,4 +4,5 @@ export declare function linkedNeighbours(q: string, rows: Observation[], config:
     evidence: Observation[];
     anchors: string[];
     includeSince: number;
+    intent: string;
 } | null | undefined>;

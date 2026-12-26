@@ -4,6 +4,7 @@ import { MemoryEngine } from '../lib/memory/engine.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { responseContext } from '../lib/harness/plugin.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
+import { parseBoundaries } from '../lib/language/boundaries.js';
 
 const scope = { role: 'desk', subject: 'me', speaker: 'me', audience: ['me'] };
 function setup(t) {
@@ -41,6 +42,25 @@ test('the same activity keeps separate project preferences and a default', async
   assert.equal((await turn('青竹项目，请帮我写周报。')).value, '先列风险');
   assert.equal((await turn('红枫项目，请帮我写周报。')).value, '先列结果');
   assert.equal((await turn('请帮我写周报。')).value, '用短句');
+});
+
+test('task rewording requires the same action and object, retaining scope and exact withdrawals', async (t) => {
+  const { save, turn } = setup(t);
+  save('在青松项目中，我审查接口时更喜欢先看兼容性。');
+  save('我整理账单时更喜欢按时间排序。');
+  save('我写总结时更喜欢分为两段。');
+  assert.equal((await turn('青松项目，请帮我做一轮接口评审。')).value, '先看兼容性');
+  assert.equal((await turn('帮我把这份账单整理一下。')).value, '按时间排序');
+  assert.equal((await turn('请帮我写一份总结。')).value, '分为两段');
+  for (const q of [
+    '请帮我做一轮接口评审。',
+    '青松项目，请帮我做一轮接口测试。',
+    '请帮我翻译一份总结。',
+    '请帮我写一份总结，这次只列标题。',
+  ])
+    assert.equal((await turn(q)).action, 'skip', q);
+  save('我写一份总结时不再有固定偏好了。');
+  assert.equal((await turn('请帮我写一份总结。')).action, 'skip');
 });
 
 test('a style preference guides the answer privately and never becomes the answer itself', async (t) => {
@@ -150,4 +170,23 @@ test('an activity containing 时 and a command still have a single authenticated
   save('在飞鸢组里，我制定时间表时更喜欢分栏排版。', { command: true });
   assert.equal((await turn('帮我制定飞鸢组的时间表。')).value, '分栏排版');
   assert.equal((await turn('帮我制定时间表。')).action, 'skip');
+});
+
+test('revoking a style for a sharing or storage task does not create an unrelated policy', async (t) => {
+  const { save, turn } = setup(t);
+  for (const [activity, cancellation] of [
+    ['写发布公告', '不再有固定偏好了'],
+    ['备份文档', '取消之前的偏好'],
+    ['做公开展示', '不再有特别偏好'],
+  ]) {
+    const task = '请帮我' + activity + '。';
+    save('我' + activity + '时更喜欢按照日期排序。');
+    assert.equal((await turn(task)).value, '按照日期排序', activity);
+    const update = '我' + activity + '时' + cancellation + '。';
+    assert.deepEqual(parseBoundaries(update), []);
+    save(update);
+    assert.equal((await turn(task)).action, 'skip', activity);
+  }
+  assert.equal(parseBoundaries('不要分享我的写作偏好。')[0]?.kind, 'boundary');
+  assert.equal(parseBoundaries('我写发布公告时不要分享内部草稿。')[0]?.kind, 'boundary');
 });

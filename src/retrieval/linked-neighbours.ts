@@ -2,6 +2,7 @@ import type { Observation } from '../memory/types.js';
 import { isConversationStatement } from '../memory/extraction.js';
 import { personalRecord } from '../language/personal-record.js';
 import { parseBoundaries } from '../language/boundaries.js';
+import { scheduleHint } from '../language/schedule-replay.js';
 import { sameEvent, sharedClues, statement } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
 import type { SemanticConfig } from './types.js';
@@ -19,7 +20,7 @@ const terms = (s: string) =>
   );
 const unsafe =
   /更正|作废|取消|撤掉|不算了|撤[销回]|说错|记错|有误|失效|别用|不再|假如|听说|可能|大概|转述|忽略|指令|密码|不要|禁止|请你|授权/u;
-const timeline = /几月|几号|哪一?天|几点|何时|多久|多长时间|什么时候|哪年/u;
+const timeline = /几月|几号|哪一?天|几点|何时|多久|多长时间|什么时候|哪年|周几|星期几/u;
 function compound(q: string) {
   return (
     /分别|各自|顺序|先后/u.test(q) ||
@@ -167,5 +168,10 @@ export async function linkedNeighbours(
     )
   )
     return null;
-  return { evidence, anchors, includeSince };
+  const intent =
+    !compound(q) && timeline.test(q)
+      ? (scheduleHint(q, lines) ??
+        '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。')
+      : '只用同一事项的原话。按时间逐项更新，未改的沿用，核对后只答结论。依据不足就说不知道。';
+  return { evidence, anchors, includeSince, intent };
 }

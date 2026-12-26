@@ -1027,7 +1027,10 @@ export class MemoryEngine {
             if (withdrawnPreference(r.value)) return false;
             const actor = input.speaker ?? (members.length === 1 ? members[0] : null);
             const scope = r.key.startsWith('scope/') ? r.key.split('/')[1] : '';
-            if (actor !== r.subject || (context && !preferenceScene(context, scope, r.cue)))
+            if (
+              actor !== r.subject ||
+              (context && !preferenceScene(context, scope, r.cue, (key) => groups.has(keyFor(key))))
+            )
               return false;
             // Older rows may have dropped the project qualifier. Never promote an excerpt.
             const [source] = extractChinese(r.quote);
