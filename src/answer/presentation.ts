@@ -298,7 +298,9 @@ function selectedLines(
         : (weeklyCheck(originals) ??
           (originals.some((s) => /工作日|营业日|开工日/u.test(s))
             ? '确定计数首日，排除规定的休息日和额外停工日，再给有效日期编号。只答所问日期，条件不足则答不知道。'
-            : '先核对首日和例外日期，按周期计算。只输出最终日期，不要逐日列举。条件不足则答不知道。')));
+            : /几点|时刻/u.test(text)
+              ? '按原话核对各阶段的先后和用时，注意跨日。答出日期和时刻，条件不足则答不知道。'
+              : '先核对首日和例外日期，按周期计算。只输出最终日期，不要逐日列举。条件不足则答不知道。')));
     if (hint && [...(body + '\n' + hint)].length <= budget) return [body, hint];
     return [body];
   }

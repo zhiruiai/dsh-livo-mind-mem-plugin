@@ -272,6 +272,71 @@ test('a class count cannot split an invoice, but two distinct named classes must
   assert.ok(!(await ask('陶艺班另一场课每人花了五元材料费。')));
 });
 
+test('a retained charge survives a refund without importing a coupon for a different item', async (t) => {
+  const { add, db, read } = setup(t);
+  const lines = [
+    '秋季市集买了五本诗集，每本二十元。',
+    '市集订单退了两本诗集，按原价退款。',
+    '市集订单另收了八元邮费，退货时没退邮费。',
+  ];
+  [...lines, '那套毛笔是从西安寄来的。', '寄那套毛笔时用了一张三元邮费券。'].forEach((s, i) =>
+    add(s, 200 + i),
+  );
+  const ask = () =>
+    linkedNeighbours(
+      '秋季市集退货后算上邮费我实际付了多少钱？',
+      db.listObservations(read),
+      semantic,
+    );
+  assert.deepEqual(
+    (await ask())?.evidence.map((r) => r.value),
+    lines,
+  );
+  add('邮费还有两元没结清。', 208);
+  assert.ok(!(await ask()));
+});
+
+test('an adjacent weekday can close a single interrupted session but cannot skip days', async (t) => {
+  const { add, db, read } = setup(t);
+  const lines = [
+    '我星期日晚上十一点开始整理书架。',
+    '整理书架期间我休息了十分钟。',
+    '周一凌晨一点整理书架完工。',
+  ];
+  lines.forEach((s, i) => add(s, 201 + i));
+  const ask = (day) =>
+    linkedNeighbours(
+      '扣掉休息，我整理书架用了多少分钟？',
+      db.listObservations(read).map((r) => ({ ...r, value: r.value.replace('周一', day) })),
+      semantic,
+    );
+  assert.deepEqual(
+    (await ask('周一'))?.evidence.map((r) => r.value),
+    lines,
+  );
+  assert.ok(!(await ask('周二')));
+});
+
+test('a planting count includes trays, losses and recipients, even when the unit changes', async (t) => {
+  const { db, read, add } = setup(t);
+  const lines = [
+    '露台的豆苗买了三盘。',
+    '豆苗每盘二十棵。',
+    '豆苗有六棵没成活。',
+    '剩余豆苗平分到九个花盆。',
+  ];
+  lines.forEach((s, i) => add(s, 201 + i));
+  const chain = await linkedNeighbours(
+    '露台花盆里每盆豆苗有几棵？',
+    db.listObservations(read),
+    semantic,
+  );
+  assert.deepEqual(
+    chain?.evidence.map((r) => r.value),
+    lines,
+  );
+});
+
 test('a processing fee is not an addition operator', async (t) => {
   const { db, read, calls } = setup(t);
   assert.equal(

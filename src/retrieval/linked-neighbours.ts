@@ -2,7 +2,7 @@ import type { Observation } from '../memory/types.js';
 import { isConversationStatement } from '../memory/extraction.js';
 import { personalRecord } from '../language/personal-record.js';
 import { parseBoundaries } from '../language/boundaries.js';
-import { normalizeWeekdays } from '../language/event-day.js';
+import { eventDay, normalizeWeekdays } from '../language/event-day.js';
 import { reasoningTask } from '../language/chinese.js';
 import { scheduleHint } from '../language/schedule-replay.js';
 import {
@@ -103,6 +103,26 @@ const timeIntent = (q: string, lines: string[]) =>
   scheduleHint(q, lines) ??
   '只看同一事项，按先后更新，分清时间点与时长。只答最后的日期或时间，依据不足答不知道。';
 
+// Only an explicit evening start and next-morning finish can span two
+// weekday labels. Mask the finish day for compatibility, never in the quote.
+function overnight(q: string, lines: string[]) {
+  const days = '一二三四五六日';
+  const [start, ...rest] = lines.map(normalizeWeekdays);
+  const end = rest.at(-1)!;
+  const day = /周([一二三四五六日])(?:晚上|夜里|晚间)/u.exec(start)?.[1];
+  if (
+    !day ||
+    !/开始|开工|启动/u.test(start) ||
+    !/完成|结束|收工|完工/u.test(end) ||
+    !rest.slice(0, -1).every((s) => /中断|暂停|休息/u.test(s)) ||
+    (normalizeWeekdays(q + lines.join(' ')).match(eventDay)?.length ?? 0) !== 2
+  )
+    return lines;
+  const next = '周' + days[(days.indexOf(day) + 1) % 7];
+  if (!end.includes(next + '凌晨') && !end.includes(next + '早上')) return lines;
+  return [...lines.slice(0, -1), end.replace(next, '')];
+}
+
 // A balance, its adjustments and the original price can score very
 // differently. Keep a closed set of numeric records as one reading.
 function ledger(q: string, rows: Observation[], clues: string[]) {
@@ -111,7 +131,7 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
   const amount =
     kind !== 'quantity'
       ? /[零〇一二两三四五六七八九十百半\d](?:点|刻钟|分钟|个?小时)|\d[:：]\d\d/u
-      : /[零〇一二两三四五六七八九十百千万半\d](?:[小大]?[元盏只本份张袋杯瓶箱斤根罐件套克米点人次捆名位]|分钟|小时|分之|毫升|厘米|千克|公里|千米|个)/u;
+      : /(?<!另)[零〇一二两三四五六七八九十百千万半\d](?:[小大]?[元盏只本份张袋杯瓶箱斤根罐件套克米点人次捆名位盘颗棵]|分钟|小时|分之|毫升|厘米|千克|公里|千米|个)/u;
   const seeds = clues.filter(
     (w) => !/以前|目前|总计|今天|昨天|上午|下午|每人|这批|这回|所有|一共|合计/u.test(w),
   );
@@ -211,6 +231,24 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
               !s.includes(p),
           )),
     );
+  // A fee name alone need not join two different orders. Only separate a
+  // charge if it names a distinct item repeated elsewhere in the archive.
+  const separateBill = (s: string) => {
+    const hits = support.filter((w) => s.includes(w));
+    if (
+      hits.length !== 1 ||
+      !/^[运邮餐车]费$/u.test(hits[0]) ||
+      !lines.some((l) => l.includes(hits[0]) && /收|付/u.test(l))
+    )
+      return false;
+    const item = /那(?:箱|批|袋|套|包|本)(\p{Script=Han}{2,8}?)(?=时|的|[，,])/u.exec(s)?.[1];
+    return (
+      item &&
+      !q.includes(item) &&
+      !lines.some((l) => l.includes(item)) &&
+      rows.some((r) => r.value !== s && r.value.includes(item) && !overlaps(r.value))
+    );
+  };
   // Another receipt, ratio or interval under one of these same labels
   // may be a missing operand. Leave the whole choice to the normal route.
   if (
@@ -218,11 +256,12 @@ function ledger(q: string, rows: Observation[], clues: string[]) {
       (r) =>
         !all.has(r) &&
         overlaps(r.value) &&
+        !separateBill(r.value) &&
         (amount.test(r.value) ||
           /[一二两三四五六七八九十百千万半\d][秒倍趟]|先付|追加|抵扣|尚欠|退还/u.test(r.value)),
     ) ||
     !independentClues(support, q, lines.join(' ')) ||
-    !coherentGroup(q, lines) ||
+    !coherentGroup(q, kind === 'duration' ? overnight(q, lines) : lines) ||
     new Set(lines).size !== lines.length ||
     new Set(evidence.map((r) => r.at)).size !== lines.length ||
     evidence.some(

@@ -185,7 +185,9 @@ export function coherentGroup(question: string, lines: string[]) {
     lines.length >= 3 &&
     lines.length <= 4 &&
     sameEvent([question, ...lines]) &&
-    lines.every((s) => statement(s) && !corrected(s))
+    lines.every(
+      (s) => (statement(s) || (question.includes('退') && retainedFee(s))) && !corrected(s),
+    )
   );
 }
 
@@ -429,21 +431,23 @@ function nightJourney<T extends { value: string; at: number }>(q: string, rows: 
 // Nominate whole statements only; the reader still decides the answer.
 export function namedSeries<T extends { value: string; at: number }>(q: string, rows: T[]) {
   const transfer = /谁|哪一?位/u.test(q) && /转手|转交|转送|传给|转给/u.test(q);
+  const weekday = /周几/u.test(normalizeWeekdays(q)) && !/几[年月日号点]/u.test(q);
   if (
     q.length > 96 ||
     !safeSource(q) ||
     (!transfer &&
+      !weekday &&
       !/几[年月日号点]|哪一?[年月日天]|日期|何时|什么时候|时刻|多少|多远|几公里|几整?[袋盒箱包件个张]/u.test(
         q,
       )) ||
     /逐字|原话|转述|比较|分别|假如|如果|上次|以前|曾经|之前|为什么/u.test(q)
   )
     return;
-  const dates = /几[年月日号]|哪一?[年月日天]|日期/u.test(q);
+  const dates = weekday || /几[年月日号]|哪一?[年月日天]|日期/u.test(q);
   const arrival = /落地|到达|抵达|到站|到目的地/u.test(q) && /几点|何时|什么时候/u.test(q);
   const periodic = dates && /第[一二三四五六七八九十百\d]+[次节]/u.test(q);
   let group;
-  for (const key of eventKeys(q)) {
+  for (const key of weekday ? [] : eventKeys(q)) {
     // A place and an event may be joined by 的 in the announcement only.
     // Keep both spellings in the archive check, even if one is invisible.
     const anchors = dates ? [key, key.slice(0, 2) + '的' + key.slice(2)] : [key];
@@ -473,13 +477,30 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
   }
   // A short name in the question may expand to the same longer title
   // in every record. The short form itself must be unambiguous.
+  let datedStart: string | undefined;
   if (!group && (dates || arrival)) {
     const clues = sharedClues(q, '');
     for (const key of clues) {
       if (!/^\p{Script=Han}{2}$/u.test(key) || /[年月日周天时次哪几]|日期|当天|最后/u.test(key))
         continue;
       const matches = rows.filter((r) => r.value.includes(key));
-      if (matches.length !== 3) continue;
+      if (matches.length < 3 || matches.length > 4) continue;
+      const values = matches.map((r) => r.value);
+      // The question can name the milestone instead of its ordinal. Bind
+      // it to a separate row, distinct from the start, cadence and any skip.
+      const roles = [
+        values.filter((s) => /第(?!1[次节轮])[二三四五六七八九十\d]+[次节轮]/u.test(s)),
+        values.filter((s) => cadence.test(s)),
+        values.filter((s) => /第[一1][个次节轮]/u.test(s) && normalizeWeekdays(s).match(eventDay)),
+        values.filter((s) => /\d+月\d+[日号].{0,8}(?:停课|暂停|跳过)/u.test(s)),
+      ];
+      const indexed =
+        dates &&
+        roles.every((role, i) => role.length === Number(i < values.length)) &&
+        new Set(roles.flat()).size === values.length &&
+        clues.some((w) => ![...w].some((c) => key.includes(c)) && roles[0][0].includes(w)) &&
+        !values.some((s) => otherPerson.test(s) || /另外|别的/u.test(s));
+      if (!indexed && (weekday || matches.length !== 3)) continue;
       const tail = matches[0].value.match(new RegExp(key + '的?([\\p{Script=Han}]{2})', 'u'))?.[1];
       const title =
         tail &&
@@ -496,8 +517,26 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
         clues.some(
           (w) => ![...w].some((c) => name.includes(c)) && matches.every((r) => r.value.includes(w)),
         );
-      if (!title && !repeated) continue;
-      if (group && group.matches.some((r, i) => r !== matches[i])) return;
+      // A dated start can belong to the previous year. Require a second
+      // shared noun and an explicit continuation of both duration stages.
+      const [start, step, end] = [...matches].sort((a, b) => a.at - b.at).map((r) => r.value);
+      const stages =
+        dates &&
+        q.includes('几点') &&
+        matches.length === 3 &&
+        /去年\d+月\d+[日号]/u.test(start) &&
+        clock.test(start) &&
+        !values.some((s) => otherPerson.test(s) || /今年|另外|别的/u.test(s)) &&
+        [step, end].every((s) => /这[次批回]/u.test(s) && duration.test(s) && !clock.test(s)) &&
+        /后|再|接着/u.test(end) &&
+        sharedClues(start, q).some((w) => step.includes(w) && end.includes(w));
+      if (!title && !repeated && !indexed && !stages) continue;
+      if (
+        group &&
+        (group.matches.length !== matches.length || group.matches.some((r, i) => r !== matches[i]))
+      )
+        return;
+      if (stages) datedStart = start;
       group = { key, matches, anchors: [key] };
     }
   }
@@ -546,7 +585,7 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
         amended(s) ||
         anotherEvent.test(s) ||
         differentParticipant(q, shared ? s.replace(/其他人/gu, '') : s) ||
-        past.test(s) ||
+        (s === datedStart ? past.test(s.replace(/去年/u, '')) : past.test(s)) ||
         (s !== skipped && /临时取消/u.test(s)) ||
         /上次|上回|未定|可能|或者|待定|无需|请你|不算了/u.test(s),
     )
@@ -575,6 +614,7 @@ export function namedSeries<T extends { value: string; at: number }>(q: string, 
     .filter((s) => !schedule(s))
     .map((s) => {
       if (work) return normalizeWeekdays(s).replace(weekendRule, '').replace(closure, '');
+      if (weekday && cadence.test(s)) return s.replace(/周末照[排常]/u, '');
       return cycle ? s.replace(missedDate, '') : s;
     });
   if (
@@ -932,6 +972,12 @@ export function statement(text: string) {
 
 // A posted refund may explicitly exclude a different fee. Keep the
 // negation in the quote and allow no other negated action.
+function retainedFee(s: string) {
+  const paid =
+    /收了?[零一二两三四五六七八九十百千万\d]+元([运邮餐车]费)[，,]退[货款]时没(?:有)?退\1[。.]?$/u;
+  return paid.test(s) && statement(s.replace(/没(?:有)?退(?=..[。.]?$)/u, ''));
+}
+
 function partialRefund(s: string) {
   return (
     /退[了回][零一二两三四五六七八九十百千万\d]+元[^，,。]{0,12}[，,][\p{Script=Han}]{2,12}没(?:有)?退[回还]?[。.]?$/u.test(
