@@ -1616,7 +1616,7 @@ export class MemoryEngine {
     // “这次把…做完以后，还有多少？” describes a completed event. A
     // one-turn imperative or an explicit host instruction still wins.
     const asksResult =
-      /^这(?:一)?次(?:把\p{Script=Han}{2,20}[好完了](?:以|之)?后|给\p{Script=Han}{2,12}(?=[，,]按[^，,。?？]{0,12}速))[，,][^？?。]{0,48}(?:多少|几点|多久|几[个只张件本])[^\s？?。]{0,16}[？?]$/u.test(
+      /^这(?:一)?次(?:把\p{Script=Han}{2,20}[好完了](?:以|之)?后|给\p{Script=Han}{2,16}(?:做|寄|送|带|订|买|拿|准备|定制|安排|收集)(?:来|去|好|过)?的\p{Script=Han}{1,12}|给\p{Script=Han}{2,12}(?=[，,]按[^，,。?？]{0,12}速))[，,][^？?。]{0,48}(?:多少|几点|多久|几[个只张件本])[^\s？?。]{0,16}[？?]$/u.test(
         text,
       ) && !/请|帮|替|发给|发送|转发|记住|删除|提醒|告诉|允许|授权|执行|[你您别不]/u.test(text);
     const instruction =

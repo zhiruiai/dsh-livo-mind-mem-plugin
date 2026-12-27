@@ -1,5 +1,11 @@
 import type { Evidence, Observation } from '../memory/types.js';
 import type { SemanticConfig } from './types.js';
+export declare function semanticReading(q: string, rows: Observation[], config: SemanticConfig, isCurrent: () => boolean, signal?: AbortSignal): Promise<{
+    evidence: Observation[];
+    anchors: string[];
+    includeSince: number;
+    intent: string;
+} | null | undefined>;
 export declare function archiveNeighbours(q: string, rows: Observation[], selected: Evidence[], config: SemanticConfig, isCurrent: () => boolean, signal?: AbortSignal): Promise<{
     evidence: Observation[];
     anchors: string[];

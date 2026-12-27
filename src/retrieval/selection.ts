@@ -412,10 +412,23 @@ export async function selectMemory({
       local.grounding !== 'direct' &&
       (evidenceSelector === false || evidenceSelector === 'adaptive');
     const follow = async (observations: Observation[], needEnd = false) => {
-      const { linkedNeighbours } = await import('./linked-neighbours.js');
+      const { linkedNeighbours, semanticReading } = await import('./linked-neighbours.js');
       // Expiry and scheduled corrections can change visibility without a write.
       const current = () => unchanged(observations);
       if (!current()) return early(skipped);
+
+      if (
+        !needEnd &&
+        evidenceSelector === 'adaptive' &&
+        llm &&
+        !individualCostQuestion(text) &&
+        !differentOwner(text, observations) &&
+        !foreignProfileQuestion(text, observations)
+      ) {
+        const match = await semanticReading(text, observations, semantic!, current, signal);
+        if (!current()) return early(skipped);
+        if (match !== undefined) return whole(match, match?.intent ?? '');
+      }
       const chain = await linkedNeighbours(text, observations, semantic!, signal, current);
       if (!current()) return early(skipped);
       if (chain && needEnd) {

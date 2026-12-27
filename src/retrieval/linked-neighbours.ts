@@ -1,6 +1,6 @@
 import type { Evidence, Observation } from '../memory/types.js';
 import { fitsWholeSources } from '../answer/presentation.js';
-import { isConversationStatement } from '../memory/extraction.js';
+import { isConversationStatement, quotedDialogueSource } from '../memory/extraction.js';
 import { personalRecord } from '../language/personal-record.js';
 import { parseBoundaries } from '../language/boundaries.js';
 import { eventDay, normalizeWeekdays } from '../language/event-day.js';
@@ -597,6 +597,152 @@ function sourceGraph(q: string, leads: Observation[], rows: Observation[], clues
   return { candidates, connected };
 }
 
+function archiveQuery(q: string, rows: Observation[], config: SemanticConfig) {
+  return !(
+    !localIndex(config) ||
+    config.passageCandidates != null ||
+    config.rerank ||
+    config.observationSearch === false ||
+    rows.length <= 63 ||
+    q.length > 100 ||
+    /原话|逐字|假设|如果|授权|转发|更正|撤回|提醒我/u.test(q)
+  );
+}
+
+function archiveClues(q: string) {
+  return sharedClues(q, '').filter(
+    (w) => !/[谁哪几多少什么]|最后|一共|时间|这次|当天|小时|分钟|以前|准备|上次|今年/u.test(w),
+  );
+}
+
+function archiveSource(r: Observation) {
+  return (
+    !r.dialogue &&
+    !quotedDialogueSource(r.value) &&
+    r.value.length <= 140 &&
+    !personalRecord(r.value) &&
+    !unsafe.test(r.value) &&
+    isConversationStatement(r.value) &&
+    !parseBoundaries(r.value).length
+  );
+}
+
+// A common subject can overlap another shop, project or team by a single
+// noun. Partial overlap with a repeated name is not support for a merger.
+function competingSubject(clues: string[], leads: Observation[], value: string) {
+  const common = clues.filter((w) => leads.every((r) => r.value.includes(w)));
+  const shared = common.filter((w) => value.includes(w)).length;
+  return shared > 0 && common.length - shared >= 2;
+}
+
+// Keep the semantic ranking independent of the lexical shortlist. A
+// coherent neighbourhood may contain a premise that shares no words
+// with the question. Competing records near the cut go to the slower
+// source-by-source reading instead of silently truncating the event.
+export async function semanticReading(
+  q: string,
+  rows: Observation[],
+  config: SemanticConfig,
+  isCurrent: () => boolean,
+  signal?: AbortSignal,
+) {
+  if (!archiveQuery(q, rows, config)) return;
+  const states = rows.filter(archiveSource);
+  if (states.length < 6) return;
+  const byKey = new Map(states.map((r) => [r.key, r]));
+  let reading: { evidence: Observation[]; anchors: string[] } | undefined;
+  const scores = await rankStates({
+    states,
+    text: q,
+    config,
+    signal,
+    isCurrent,
+    connect(ranked, similarity) {
+      if (
+        ranked.length < 6 ||
+        ranked[0].score < Math.max(0.58, config.minScore ?? 0) ||
+        ranked[3].score === ranked[4].score
+      )
+        return;
+      const top = ranked.slice(0, 5);
+      // Compare each candidate to the background of this query. Generic
+      // records match many unrelated questions in a dense embedding space.
+      const background = ranked[Math.min(19, ranked.length - 1)].score;
+      const floor = Math.max(0.4, background + 0.035);
+      const group = top.filter(
+        (r, i) =>
+          r.score >= floor &&
+          top.some(
+            (other, j) => j !== i && other.score >= floor && similarity(r.key, other.key) >= 0.5,
+          ),
+      );
+      if (group.length < 3 || (group.length === 5 && ranked[4].score === ranked[5].score)) return;
+      // A weak tail needs the separate, source-linked retrieval path.
+      if (group.length === 5 && (group[3].score - group[4].score > 0.14 || group[4].score < 0.5))
+        return;
+      const evidence = group.map((r) => byKey.get(r.key)!);
+      const clues = archiveClues(q);
+      const shared = clues.filter((w) => evidence.filter((r) => r.value.includes(w)).length >= 2);
+      if (!shared.some((w) => evidence.slice(0, 2).some((r) => r.value.includes(w)))) return;
+      if (
+        evidence.length >= 4 &&
+        evidence.some((r) =>
+          competingSubject(
+            clues,
+            evidence.filter((other) => other !== r),
+            r.value,
+          ),
+        )
+      )
+        return;
+      if (!sameEvent([q, ...evidence.map((r) => r.value)])) return;
+      const next = byKey.get(ranked[5].key)!;
+      if (
+        group.length === 5 &&
+        ranked[5].score >= floor &&
+        shared.some((w) => next.value.includes(w) && evidence.every((r) => r.value.includes(w)))
+      )
+        return;
+      reading = { evidence, anchors: shared };
+    },
+  });
+  signal?.throwIfAborted();
+  if (!scores || !reading || !isCurrent()) return;
+  return verifiedReading(
+    q,
+    rows,
+    reading.evidence,
+    reading.anchors,
+    '仅答最终结果与单位。先区分对象，再按原话核算。',
+  );
+}
+
+function verifiedReading(
+  q: string,
+  rows: Observation[],
+  evidence: Observation[],
+  anchors: string[],
+  intent: string,
+) {
+  evidence.sort((a, b) => a.at - b.at);
+  if (
+    !fitsWholeSources(evidence.map((r) => r.value)) ||
+    new Set(evidence.map((r) => r.at)).size !== evidence.length ||
+    new Set(evidence.map((r) => r.value)).size !== evidence.length
+  )
+    return;
+  if (
+    rows.some(
+      (r) =>
+        !evidence.includes(r) &&
+        anchors.some((w) => r.value.includes(w)) &&
+        (unsafe.test(r.value) || corrected(r.value)),
+    )
+  )
+    return;
+  return checked(q, rows, evidence, anchors.slice(0, 2), intent);
+}
+
 // Without a chain, rank the full visible history. Strong agreement
 // between sources can recover a reading even with no lexical shortlist.
 // All cuts are tentative: tied ranks, hidden corrections and partial records
@@ -609,30 +755,10 @@ export async function archiveNeighbours(
   isCurrent: () => boolean,
   signal?: AbortSignal,
 ) {
-  if (
-    !localIndex(config) ||
-    config.passageCandidates != null ||
-    config.rerank ||
-    config.observationSearch === false ||
-    rows.length <= 63 ||
-    selected.length > 4 ||
-    q.length > 100 ||
-    /原话|逐字|假设|如果|授权|转发|更正|撤回|提醒我/u.test(q)
-  )
-    return;
-  const clues = sharedClues(q, '').filter(
-    (w) => !/[谁哪几多少什么]|最后|一共|时间|这次|当天|小时|分钟|以前|准备|上次|今年/u.test(w),
-  );
+  if (selected.length > 4 || !archiveQuery(q, rows, config)) return;
+  const clues = archiveClues(q);
   if (!clues.length) return;
-  const states = rows.filter(
-    (r) =>
-      !r.dialogue &&
-      r.value.length <= 140 &&
-      !personalRecord(r.value) &&
-      !unsafe.test(r.value) &&
-      isConversationStatement(r.value) &&
-      !parseBoundaries(r.value).length,
-  );
+  const states = rows.filter(archiveSource);
   const leads = states.filter((r) =>
     selected.some((e) => e.id === r.id && e.at === r.at && e.text === r.value),
   );
@@ -642,8 +768,6 @@ export async function archiveNeighbours(
   if (batch.length <= leads.length) return;
   const byKey = new Map(batch.map((r) => [r.key, r]));
   const extras: Observation[] = [];
-  const common =
-    leads.length < 3 ? [] : clues.filter((w) => leads.every((r) => r.value.includes(w)));
   const outside = outsideContext(q);
   let best: Observation[] = [];
   // A generic role in the question (哪支队) isn't a named team.
@@ -652,14 +776,16 @@ export async function archiveNeighbours(
     // Protect a repeated subject from a close alternative that shares
     // only its venue or one of its attributes.
     if (leads.length >= 3) {
-      const shared = common.filter((w) => s.includes(w));
-      if (
-        (!linked && clues.filter((w) => s.includes(w)).length < 2) ||
-        (shared.length &&
-          shared.length < common.length &&
-          (!linked || common.length - shared.length >= 2))
-      )
-        return false;
+      if (competingSubject(clues, leads, s)) return false;
+      if (!linked) {
+        const common = clues.filter((w) => leads.every((r) => r.value.includes(w)));
+        const shared = common.filter((w) => s.includes(w));
+        if (
+          clues.filter((w) => s.includes(w)).length < 2 ||
+          (shared.length && shared.length < common.length)
+        )
+          return false;
+      }
     }
     const prior = /以前|上上?周|上个月|去年|上次|上回|隔壁|上期|上届|上一轮|前一年|前几天/u;
     if (prior.test(s) && !/这回|这次|本次/u.test(s)) return false;
@@ -734,13 +860,6 @@ export async function archiveNeighbours(
   // may lose its slot to a tight four-source cluster with three shared rows.
   const evidence = replace || best.length === 5 ? best : [...new Set([...leads, ...best])];
   if (evidence.length > 5 || (evidence.length === 5 && best.length < 5)) return;
-  evidence.sort((a, b) => a.at - b.at);
-  if (
-    !fitsWholeSources(evidence.map((r) => r.value)) ||
-    new Set(evidence.map((r) => r.at)).size !== evidence.length ||
-    new Set(evidence.map((r) => r.value)).size !== evidence.length
-  )
-    return;
   const anchors = clues
     .map((word) => ({ word, count: best.filter((r) => r.value.includes(word)).length }))
     .filter((t) => t.count >= 2)
@@ -755,20 +874,11 @@ export async function archiveNeighbours(
     )
   )
     return;
-  if (
-    rows.some(
-      (r) =>
-        !evidence.includes(r) &&
-        anchors.some((w) => r.value.includes(w)) &&
-        (unsafe.test(r.value) || corrected(r.value)),
-    )
-  )
-    return;
-  return checked(
+  return verifiedReading(
     q,
     rows,
     evidence,
-    anchors.slice(0, 2),
+    anchors,
     '只给最终答案和单位。排除不同对象、时段的记录，条件不足答不知道。',
   );
 }
