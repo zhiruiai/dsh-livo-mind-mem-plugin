@@ -357,7 +357,7 @@ export async function selectMemory({
       semantic &&
       local.grounding !== 'direct' &&
       (evidenceSelector === false || evidenceSelector === 'adaptive');
-    const follow = async (observations: Observation[]) => {
+    const follow = async (observations: Observation[], needEnd = false) => {
       const { linkedNeighbours } = await import('./linked-neighbours.js');
       // Expiry and scheduled corrections can change visibility without a write.
       const current = () => {
@@ -379,6 +379,14 @@ export async function selectMemory({
       if (!current()) return early(skipped);
       const chain = await linkedNeighbours(text, observations, semantic!, signal, current);
       if (!current()) return early(skipped);
+      if (chain && needEnd) {
+        const lines = chain.evidence.map((r) => r.value);
+        if (
+          lines.filter((s) => /[零一二两三四五六七八九十\d]点|\d[:：]\d\d/u.test(s)).length !== 1 ||
+          !lines.some((s) => /分钟|小时|刻钟/u.test(s))
+        )
+          return early(skipped);
+      }
       if (chain !== undefined) return wholeChain(chain, chain?.intent ?? '');
     };
     if (mayFollow && /[，,、和与及]/u.test(text)) {
@@ -478,10 +486,10 @@ export async function selectMemory({
       if (
         needPlan &&
         canFollow &&
-        reasoningTask(text) === 'duration' &&
-        /扣除|不计|减去/u.test(text)
+        ((reasoningTask(text) === 'duration' && /扣除|不计|减去/u.test(text)) ||
+          (asksEndTime(text) && sources().length > 63))
       ) {
-        const complete = await follow(sources());
+        const complete = await follow(sources(), asksEndTime(text));
         if (complete) return complete;
       }
       // A failed multi-record calculation must not fall through to a

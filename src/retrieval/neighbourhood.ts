@@ -402,6 +402,22 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
     }
     for (const [other, links] of peers) {
       const w = links[0];
+      // Two overlapping fragments of one verb are weak evidence. Don't
+      // pull an unmeasured side story into a calculation on that basis.
+      if (
+        (count || (temporal && /几点|几月|几号|多久/u.test(q))) &&
+        links.length > 1 &&
+        hits(other).length < 2 &&
+        !dimensions(other.value).size &&
+        !instant.test(other.value) &&
+        !interval.test(other.value) &&
+        !corrected(other.value) &&
+        !/[\d零二两三四五六七八九十百千万半]|一[元天次本盒张斤]|改|变|例外|取消|减|加|少|多|剩|退|延|只|不|没|除/u.test(
+          other.value,
+        ) &&
+        !independentClues(links, row.value, other.value)
+      )
+        continue;
       if (
         (links.length > 1 &&
           (!temporal ||
@@ -547,12 +563,24 @@ export function linkedTopic(q: string, clues: string[], rows: Observation[], tem
     !normalizeWeekdays(q).match(eventDay) &&
     lines.some((s) => /相差|每隔|间隔|连续|每周|每[一二三四五六七八九十]+天/u.test(s)) &&
     anchors.some((w) => lines.every((s) => s.includes(w)));
+  // A proposed dimension is an operand, not a correction to the original
+  // measurement. Only mask that marker for a single, jointly named target.
+  const target =
+    /(?:准备|打算)把[^，。]{1,12}改到(?=\p{Script=Han}{0,4}[一二三四五六七八九十百半\d]+(?:毫米|厘米|米))/u;
+  const sizing =
+    count &&
+    /多少(?:毫米|厘米|米)/u.test(q) &&
+    independentClues(context, q, text) &&
+    lines.every((s) => dimensions(s).has('米')) &&
+    lines.filter((s) => target.test(s)).length === 1;
   const compare = (s: string) =>
-    recurring
-      ? normalizeWeekdays(s).replace(eventDay, ' ')
-      : changed
-        ? s.replace(/改由|换成/gu, '交由')
-        : s;
+    sizing
+      ? s.replace(target, (part) => part.slice(0, -2) + '做到')
+      : recurring
+        ? normalizeWeekdays(s).replace(eventDay, ' ')
+        : changed
+          ? s.replace(/改由|换成/gu, '交由')
+          : s;
   if (!coherentGroup(compare(q), lines.map(compare))) return;
   const second = anchors.find((w) => independentClues([anchors[0], w], q, text));
   return { evidence, anchors: second ? [anchors[0], second] : anchors.slice(0, 2) };

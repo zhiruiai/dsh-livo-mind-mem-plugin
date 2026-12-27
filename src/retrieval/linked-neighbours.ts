@@ -17,6 +17,7 @@ import {
   statement,
 } from './evidence-pair.js';
 import { rankStates } from './semantic.js';
+import { instant } from './evidence-span.js';
 import { remainderHint } from './active-recall.js';
 import {
   independentClues,
@@ -320,6 +321,98 @@ function eligibleSource(r: Observation, temporal: boolean) {
   );
 }
 
+function outsideContext(q: string) {
+  const rooms = /客厅|餐厅|厨房|书房|卧室|阳台/u;
+  const shifts = /上午|下午|晚上|早上|中午/u;
+  const room = rooms.exec(q)?.[0];
+  const shift = shifts.exec(q)?.[0];
+  return (s: string) =>
+    otherOwner(q, s) ||
+    otherOccurrence(q, s) ||
+    (room && rooms.test(s) && !s.includes(room)) ||
+    (shift && shifts.test(s) && !s.includes(shift));
+}
+
+// A chain of constraints may change subject between receipts or timetable
+// entries. Use the union of overlapping query labels. Never trim a longer
+// component to fit the reader, or let a single venue bind unrelated facts.
+function constraints(q: string, clues: string[], seed: Observation[], timed: boolean) {
+  // A stand-alone surcharge must pass the ledger's ownership checks.
+  if (clues.some((w) => /^[运邮车餐]费$/u.test(w))) return;
+  const measured = (s: string) =>
+    timed
+      ? instant.test(s) ||
+        /[零一二两三四五六七八九十半\d]个?(?:分钟|小时|刻钟|(?:工作|营业|自然)?[天日周])/u.test(s)
+      : /[每一二两三四五六七八九十百千万半零\d]/u.test(s);
+  const pool = seed.filter((r) => measured(r.value));
+  const labels = clues.filter(
+    (w) => !/今天|昨天|每人|每个|个人|时间|最迟|最晚|打算|计划|公里|当天|合适|起来|这周/u.test(w),
+  );
+  const all = new Set<Observation>();
+  const anchors: string[] = [];
+  for (const w of labels) {
+    const matches = pool.filter((r) => r.value.includes(w));
+    if (matches.length < 2 || matches.length > 4) continue;
+    for (const row of matches) all.add(row);
+    if (all.size > 4) return;
+    anchors.push(w);
+  }
+  if (all.size < 3) return;
+  // A unique endpoint can repeat the object from the question and a
+  // different name from two already-linked premises.
+  const core = [...all];
+  for (const row of pool) {
+    if (all.has(row) || !labels.some((w) => row.value.includes(w))) continue;
+    if (sharedClues(row.value, q).some((w) => core.filter((r) => r.value.includes(w)).length >= 2))
+      all.add(row);
+  }
+  if (all.size > 4) return;
+  if (anchors.length < 2 && all.size === core.length) return;
+  const evidence = [...all].sort((a, b) => a.at - b.at);
+  const lines = evidence.map((r) => r.value);
+  const support = labels.filter((w) => lines.some((s) => s.includes(w)));
+  // At most two indexed anchors can be checked against hidden sources.
+  // Require them to meet on one receipt and cover the entire group.
+  const a = anchors.find((w) => lines.every((s) => s.includes(w))) ?? anchors[0];
+  const b = [...anchors, ...support].find(
+    (w) =>
+      w !== a &&
+      lines.every((s) => s.includes(a) || s.includes(w)) &&
+      (lines.some((s) => s.includes(a) && s.includes(w) && independentClues([a, w], q, s)) ||
+        (all.size > core.length &&
+          core.every((r) => r.value.includes(a)) &&
+          independentClues([a, w], q, lines.join(' ')))),
+  );
+  if (
+    !b ||
+    new Set(evidence.map((r) => r.at)).size !== lines.length ||
+    new Set(lines).size !== lines.length ||
+    lines.some(outsideContext(q)) ||
+    lines.some((s) => /上上周|上期|上届|上次|上回|去年|隔壁|另一|另外/u.test(s)) ||
+    seed.some(
+      (r) =>
+        !all.has(r) &&
+        (r.value.includes(a) || r.value.includes(b)) &&
+        (corrected(r.value) ||
+          measured(r.value) ||
+          support.filter((w) => r.value.includes(w)).length > 1),
+    )
+  )
+    return;
+  // Business calendars constrain a dated transaction. Their recurring
+  // weekdays are not rival dates. Keep the original quote for the reader.
+  const compare = (s: string) =>
+    normalizeWeekdays(s)
+      .replace(
+        /(?:每逢|都是)周[一二三四五六日](?:和|到)周[一二三四五六日](?=上班|开门|休息|歇业)/gu,
+        ' ',
+      )
+      .replace(/周末(?=休息|歇业)/gu, ' ')
+      .replace(/[几每]组/gu, '该小组');
+  if (!coherentGroup(compare(q), lines.map(compare))) return;
+  return { evidence, anchors: [a, b] };
+}
+
 // In a long archive a rare repeated subject can bind the rule, the inputs
 // and the exception, even if only one of them resembles the question.
 // Keep the entire subject or defer. Never take the first four of a longer run.
@@ -327,10 +420,7 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[], calculat
   const current = /这[次回趟]|今年|本次|当年|那一?年/u;
   const older = /去年|前一年|上[次回]/u;
   const comparing = older.test(q);
-  const rooms = /客厅|餐厅|厨房|书房|卧室|阳台/u;
-  const room = rooms.exec(q)?.[0];
-  const shifts = /上午|下午|晚上|早上|中午/u;
-  const shift = shifts.exec(q)?.[0];
+  const outside = outsideContext(q);
   let match: { evidence: Observation[]; anchor: string } | undefined;
   // A named work is more specific than the venue where it was seen.
   const titles = q.match(/《[^《》]{2,18}》/gu);
@@ -364,12 +454,7 @@ function repeatedTopic(q: string, clues: string[], rows: Observation[], calculat
       new Set(lines).size !== lines.length ||
       new Set(evidence.map((r) => r.at)).size !== evidence.length ||
       lines.some(
-        (s) =>
-          otherOwner(q, s) ||
-          otherOccurrence(q, s) ||
-          (room && rooms.test(s) && !s.includes(room)) ||
-          (shift && shifts.test(s) && !s.includes(shift)) ||
-          /另一|隔壁|别人|同事|朋友|邻居|打算|上周|上个月|没[带去]/u.test(s),
+        (s) => outside(s) || /另一|隔壁|别人|同事|朋友|邻居|打算|上周|上个月|没[带去]/u.test(s),
       ) ||
       supported.length < 2 ||
       // Two unrelated records can corroborate one another. Require a
@@ -606,8 +691,26 @@ export async function linkedNeighbours(
       );
   }
   if (recurring && !compound(q)) {
-    const match = linkedTopic(topic, clues, rows, temporal);
-    if (match && match.evidence.every(eligible)) {
+    let match = linkedTopic(topic, clues, rows, temporal);
+    if (match && !match.evidence.every(eligible)) match = undefined;
+    if (!match && ordinary) {
+      const group = ledger(q, rows, clues);
+      if (group !== undefined) return group;
+    }
+    // Completion may add a missing input but cannot replace an established
+    // chain with a different set of measurements.
+    const prior = match?.evidence ?? [];
+    if ((temporal || measure) && prior.length < 4) {
+      const more = constraints(q, clues, seed, temporal || task === 'duration');
+      if (
+        more &&
+        more.evidence.length > prior.length &&
+        more.evidence.every(eligible) &&
+        prior.every((r) => more.evidence.includes(r))
+      )
+        match = more;
+    }
+    if (match) {
       const { evidence, anchors } = match;
       const intent = temporal
         ? timeIntent(
@@ -619,7 +722,7 @@ export async function linkedNeighbours(
       return checked(q, rows, evidence, anchors, intent);
     }
   }
-  if (ordinary) {
+  if (ordinary && !recurring) {
     const group = ledger(q, rows, clues);
     if (group !== undefined) return group;
   }

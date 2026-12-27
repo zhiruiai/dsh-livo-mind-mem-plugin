@@ -6,16 +6,28 @@ import { Tokenizer } from '@huggingface/tokenizers';
 import * as ort from 'onnxruntime-node';
 
 const dir=process.argv[2];
-if(!dir) throw new Error('Usage: node bench/embeddings.mjs MODEL_DIR [PORT]');
+if(!dir) throw new Error('Usage: node bench/embeddings.mjs MODEL_DIR [PORT] [--stable]');
 const tokenizer=new Tokenizer(JSON.parse(await readFile(join(dir,'tokenizer.json'),'utf8')),{});
 const session=await ort.InferenceSession.create(join(dir,'bge.onnx'),{
   executionProviders:['cpu'],intraOpNumThreads:2,
 });
 
+// Quantized ONNX activations can depend on the other strings in a batch.
+// Keep HTTP batching, but give each input an independent inference when
+// comparing cold/warm caches or different question orders.
+const stable = process.argv.includes('--stable');
 async function embeddings(input) {
   const texts=typeof input==='string'?[input]:input;
   if(!Array.isArray(texts)||texts.length===0||texts.length>128||texts.some(t=>typeof t!=='string')) {
     throw new Error('Expected 1–128 strings');
+  }
+  if(stable && texts.length>1){
+    const data=[];
+    for(const text of texts) {
+      const [row]=await embeddings(text);
+      data.push({...row,index:data.length});
+    }
+    return data;
   }
   const ids=texts.map(t=>{
     const ids=tokenizer.encode(t,{add_special_tokens:true}).ids;
@@ -56,4 +68,4 @@ const server=createServer(async(req,res)=>{
     res.writeHead(400,{'content-type':'application/json'}).end(JSON.stringify({error:'Invalid embedding request'}));
   }
 });
-server.listen(Number(process.argv[3]??19872),'127.0.0.1',()=>console.log('BGE ready on',server.address().port));
+server.listen(Number(process.argv.slice(3).find(v=>v!=='--stable')??19872),'127.0.0.1',()=>console.log('BGE ready on',server.address().port));
