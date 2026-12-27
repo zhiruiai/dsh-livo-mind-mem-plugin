@@ -66,6 +66,7 @@ You should see **`pnpm test`**. These commands need no model key and do not run 
 | **Change a decision** | Track the current value separately from its sources. Check for corrections, withdrawals and expiration before reuse. [Update a preference](docs/guide.md#用中文管理约定) |
 | **Revisit a discussion** | Preserve speaker labels so a colleague’s “I” stays attributed to that colleague. [Import a conversation](docs/guide.md#导入一段有署名的对话) |
 | **Ask an indirect question** | Follow names, objects and events across eligible private records and pass the evidence to your model in chronological order. [Configure recall](docs/guide.md#在中文私聊中复核跨记录线索) |
+| **Repeat a workflow** | Add a check to the step that failed. After you report two successful trials, you can adopt the check or roll it back. [Try workflow memory](docs/guide.md#试用流程记忆) (source candidate, opt-in). |
 
 <details>
 <summary><strong>Developer view · From messages to evidence</strong></summary>

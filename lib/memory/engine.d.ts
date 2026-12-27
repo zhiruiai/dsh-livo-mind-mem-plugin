@@ -43,6 +43,13 @@ export declare class MemoryEngine {
     write(input: MemoryWrite): WriteReceipt;
     /** Only import an explicitly supplied private transcript. No personal state is inferred. */
     importDialogue(input: MemoryWrite): WriteReceipt;
+    workflow(input: MemoryWrite): {
+        kind: "success";
+        text: string;
+    } | {
+        kind: "error";
+        text: string;
+    };
     forget(input: ForgetRequest): ForgetReceipt;
     boundaryDecision(input: MemoryRead): MemoryDecision | undefined;
     listSceneCues(input: MemoryRead): Readonly<SceneCue>[];

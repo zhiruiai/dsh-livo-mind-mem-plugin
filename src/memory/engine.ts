@@ -56,6 +56,7 @@ import {
 } from './lexical-score.js';
 import { clearVectorIndex, configure, initializeSchema, type Connection } from './schema.js';
 import { ObservationVectors, vectorViews } from './observation-vectors.js';
+import { eraseWorkflows, workflowCommand } from './workflows.js';
 import type { StateRow, StoredStateRow } from './rows.js';
 import type {
   EngineOptions,
@@ -551,12 +552,12 @@ export class MemoryEngine {
     return this.revision() === revision ? visible : null;
   }
 
-  #transaction<T>(fn: () => T): T {
+  #transaction<T>(fn: () => T, discard?: (result: T) => boolean): T {
     this.#current = undefined;
     this.#db.exec('BEGIN IMMEDIATE');
     try {
       const result = fn();
-      this.#db.exec('COMMIT');
+      this.#db.exec(discard?.(result) ? 'ROLLBACK' : 'COMMIT');
       return result;
     } catch (error) {
       // FULL, IOERR and a ROLLBACK trigger can already have rolled back the
@@ -869,6 +870,31 @@ export class MemoryEngine {
       })
       .map((r) => r.id);
   }
+  workflow(input: MemoryWrite) {
+    const scope = [string(input.role, 'role'), string(input.subject, 'subject')];
+    const id = string(input.id, 'id'),
+      at = time(input.at, 'at');
+    if (
+      input.command !== true ||
+      input.speaker !== scope[1] ||
+      input.audience.length !== 1 ||
+      input.audience[0] !== scope[1]
+    )
+      return { kind: 'error' as const, text: 'Workflows require a private command.' };
+    const text = string(input.text, 'text');
+    const execute = () =>
+      workflowCommand(
+        this.#db,
+        scope,
+        text,
+        at,
+        (name) => digest(['flow', name]),
+        (key) => this.#claim(scope, id, 'flow/' + key + '/' + digest(text)),
+      );
+    if (text === 'flow list' || /^flow +show /u.test(text)) return execute();
+    // Rejected feedback must not leave a receipt that could later appear successful.
+    return this.#transaction(execute, (result) => result.kind === 'error');
+  }
   forget(input: ForgetRequest): ForgetReceipt {
     const scope = [string(input.role, 'role'), string(input.subject, 'subject')];
     const id = string(input.id, 'id'),
@@ -940,7 +966,9 @@ export class MemoryEngine {
               new Set(rows.filter((r) => r.kind !== 'episode').map((r) => r.id)),
             )
           : [];
-      const deleted = this.#eraseSources(scope, [...new Map(rows.map((r) => [r.id, r])).values()]);
+      const deleted =
+        this.#eraseSources(scope, [...new Map(rows.map((r) => [r.id, r])).values()]) +
+        (key === null ? eraseWorkflows(this.#db, scope, at) : 0);
       // A raw utterance may mention other attributes in addition to those
       // the extractor recognized. A targeted forget also drops unclassified quotes.
       const erased = this.#db

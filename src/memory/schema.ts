@@ -16,6 +16,18 @@ export const tables = [
   'mem_erasures',
 ];
 
+// Optional durable data. Keep legacy and opt-out installations untouched.
+export const workflowSchema = `CREATE TABLE mem_workflows (
+  role TEXT NOT NULL, subject TEXT NOT NULL, name TEXT NOT NULL,
+  recorded INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(role,subject,name)
+)`;
+
+export function hasWorkflows(db: Connection) {
+  const row = db.prepare("SELECT sql FROM sqlite_schema WHERE name='mem_workflows'").get();
+  if (row && row.sql !== workflowSchema) throw Error('Incompatible workflow schema');
+  return !!row;
+}
+
 // Rebuildable, never part of a migration or backup. A source owns at most
 // one embedding, even when the provider or authorization scope changes.
 export const vectorSchema = `CREATE TABLE mem_observation_vectors (
@@ -46,8 +58,11 @@ export function requireSchema(db: Connection, exact = false) {
   );
   if (exact && found.has('mem_observation_vectors') && hasVectorIndex(db))
     found.delete('mem_observation_vectors');
-  if (!tables.every((name) => found.has(name)) || (exact && found.size !== tables.length))
+  const durable =
+    found.has('mem_workflows') && hasWorkflows(db) ? [...tables, 'mem_workflows'] : tables;
+  if (!durable.every((name) => found.has(name)) || (exact && found.size !== durable.length))
     throw Error('Incompatible or incomplete MindMem database');
+  return durable;
 }
 
 export function configure(db: Connection) {

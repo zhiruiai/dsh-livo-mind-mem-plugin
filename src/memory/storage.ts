@@ -24,7 +24,7 @@ import {
   clearVectorIndex,
   initializeSchema,
   requireSchema,
-  tables,
+  workflowSchema,
   type Connection,
 } from './schema.js';
 
@@ -140,8 +140,8 @@ function transfer(db: Connection, storeId: string, source?: Connection) {
   db.exec('BEGIN IMMEDIATE; DELETE FROM mem_store_identity');
   if (!source) db.prepare('INSERT INTO mem_store_identity VALUES(1,?)').run(storeId);
   else {
-    requireSchema(source, true);
-    for (const table of tables) {
+    for (const table of requireSchema(source, true)) {
+      if (table === 'mem_workflows') db.exec(workflowSchema);
       const columns = (conn: Connection) =>
         conn
           .prepare('PRAGMA table_info(' + table + ')')
@@ -165,7 +165,7 @@ function verifyCopy(db: Connection, source?: Connection) {
   if (source) {
     const digest = (conn: Connection) => {
       const hash = createHash('sha256');
-      for (const table of tables) {
+      for (const table of requireSchema(conn, true)) {
         hash.update(table);
         for (const row of conn.prepare('SELECT * FROM ' + table + ' ORDER BY rowid').iterate())
           hash.update(JSON.stringify(Object.values(row)) + '\n');

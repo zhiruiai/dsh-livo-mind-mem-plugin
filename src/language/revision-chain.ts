@@ -251,7 +251,10 @@ export function withdrawnSchedule(text: string, rows: Source[]) {
       text.trim(),
     );
   if (!match || invalid.test(match[1])) return false;
-  const field = match[1];
+  return withdrawnEvent(match[1], text, rows);
+}
+
+export function withdrawnEvent(field: string, text: string, rows: readonly Source[]) {
   const history = rows.filter((r) => r.value.trim() !== text.trim()).sort((a, b) => b.at - a.at);
   const pos = history.findIndex((r) => r.value.includes(field));
   if (pos < 0) return false;
@@ -259,7 +262,7 @@ export function withdrawnSchedule(text: string, rows: Source[]) {
   return (
     withdrawal.test(history[pos].value) ||
     (pos > 0 &&
-      /^(?:我)?(?:后来|之前|现在|刚才)?(?:取消|撤销|作废|撤回|改期|待定|不算数|说错|记错|未确定)了?[。.]?$/u.test(
+      /^(?:我)?(?:后来|之前|现在|刚才)?(?:刚?收到通知[，,])?(?:今天|今晚|明天|明晚|这次|本次)?(?:取消|撤销|作废|撤回|改期|待定|不算数|说错|记错|未确定)了?[。.]?$/u.test(
         history[pos - 1].value,
       ))
   );

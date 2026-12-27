@@ -13,6 +13,11 @@ import { openProtected } from '../lib/memory/protected.js';
 const windows = { skip: process.platform !== 'win32' };
 const scope = { role: 'assistant', subject: 'a', speaker: 'a', audience: ['a'] };
 const marker = '独立合成样本-白釉花瓶-7531';
+const step = '独立流程样本-检查封签-2375';
+const flow = (db, text, at = 11) =>
+  db.workflow({ ...scope, command: true, text: 'flow ' + text, at, id: 'flow-' + at });
+const setFlow = (db) => assert.equal(flow(db, 'set 入库 = ' + step + ' > 登记').kind, 'success');
+const checkFlow = (db) => assert.ok(flow(db, 'show 入库').text.includes(step));
 const save = (engine, at = 10) =>
   engine.write({
     ...scope,
@@ -207,12 +212,14 @@ for (const mode of ['local', 'pq'])
         assert.equal(save(db).stored, 1);
         assert.equal(save(db).duplicate, true);
         assert.equal(read(db), marker);
+        setFlow(db);
         const { sha256 } = await run(['backup', live, snap]);
         const latest = await run(['checkpoint', live, stamp]);
         assert.equal(latest.storeId, storeId);
         for (const name of [live, live + '-wal', live + '.sealed', snap, stamp]) {
           const data = await readFile(name);
           assert(!data.includes(marker));
+          assert(!data.includes(step));
           assert(!data.includes('SQLite format 3'));
           assert(!data.includes(storeId));
         }
@@ -238,10 +245,17 @@ for (const mode of ['local', 'pq'])
         const copy = await open(restored, mode);
         try {
           assert.equal(read(copy), marker);
+          checkFlow(copy);
         } finally {
           copy.close();
         }
         assert.notDeepEqual(await readFile(live + '.sealed'), await readFile(restored + '.sealed'));
+        assert.equal(flow(db, 'forget 入库', 19).kind, 'success');
+        await run(['checkpoint', live, f('after-flow')]);
+        await assert.rejects(
+          run(['restore', snap, f('after-flow'), sha256, f('old-flow'), ...keys]),
+          /checkpoint disagree/,
+        );
         db.forget({ ...scope, id: 'delete', at: 20, key: '收藏' });
         await run(['checkpoint', live, f('latest')]);
         await assert.rejects(
@@ -263,6 +277,7 @@ test(
     const db = new MemoryEngine(f('plain'));
     try {
       save(db);
+      setFlow(db);
     } finally {
       db.close();
     }
@@ -278,6 +293,7 @@ test(
       const engine = await open(f(mode), mode);
       try {
         assert.equal(read(engine), marker);
+        checkFlow(engine);
       } finally {
         engine.close();
       }

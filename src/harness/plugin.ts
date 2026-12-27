@@ -20,6 +20,7 @@ import { verifyLinkedAnswer } from '../retrieval/linked-recall.js';
 import { declaresRelationship } from '../language/attributed-claims.js';
 import { declaresPlanInput } from '../language/derived-answer.js';
 import { conditionalRecord } from '../language/conditional-record.js';
+import { withdrawnEvent } from '../language/revision-chain.js';
 import { speakerLine } from '../language/speaker-line.js';
 import {
   parseBoundaries,
@@ -84,7 +85,11 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
       name: 'mindmem',
       definitionId: 'dsh-mind-mem-plugin/mindmem' as CommandDefinitionId,
       description: 'Read, set or erase local memory for this workspace and identity',
-      input: { hint: 'get <key> | set <key> = <value> | forget <key|all>' },
+      input: {
+        hint:
+          'get <key> | set <key> = <value> | forget <key|all>' +
+          (config.workflows === true ? ' | flow list | flow show <name>' : ''),
+      },
       recordInput: false,
       handler({ agent, rawInput, commandId, signal }) {
         signal.throwIfAborted();
@@ -93,12 +98,6 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
           : { kind: 'user', rpcId: 'command' };
         const scope = identity(profile, config, agent.session, { source });
         if (!scope) return { kind: 'error', text: 'This session has no user-owned memory scope.' };
-        const operation = control('memory ' + rawInput.trim());
-        if (!operation)
-          return {
-            kind: 'error',
-            text: 'Usage: /mindmem get <key> | set <key> = <value> | forget <key|all>',
-          };
         const input = {
           ...scope,
           command: true,
@@ -106,6 +105,17 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
           text: rawInput.trim(),
           at: Date.now(),
         };
+        if (config.workflows === true && /^flow(?: |$)/u.test(input.text)) {
+          if (!isPrivateSession(profile, config, { source }))
+            return { kind: 'error', text: 'Workflows require a private session.' };
+          return engine.workflow(input);
+        }
+        const operation = control('memory ' + input.text);
+        if (!operation)
+          return {
+            kind: 'error',
+            text: 'Usage: /mindmem get <key> | set <key> = <value> | forget <key|all>',
+          };
         if (operation.kind === 'write') {
           const report = measure('write', () =>
             engine.write({
@@ -459,6 +469,12 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
               text,
               selected.toSorted((a, b) => a.at - b.at).map((e) => e.value),
             );
+          // Once a plan is withdrawn, even its old operands can mislead
+          // the reader. Check before rendering, as well as at delivery.
+          if (proof && withdrawnEvent(proof.anchor, text, engine.listObservations(read))) {
+            context = undefined;
+            continue;
+          }
           if (proof) context.verifiedCalculation = proof.equation;
           allowExtract = !!proof || config.extractiveRecall === true;
           if (allowExtract)
@@ -480,7 +496,11 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
                       anchors: [proof.anchor],
                       includeSince: Math.min(...selected.map((e) => e.at)),
                     })
-                    ?.filter((r) => r.id !== message.id)
+                    // A previous verbatim copy of this calculation question
+                    // adds no premise. Keep bound facts and every other quote.
+                    ?.filter(
+                      (r) => r.id !== message.id && (r.value !== text || r.linkedKeys.length > 0),
+                    )
                 : engine.listObservations(now);
               if (!rows || (proof && rows.length !== selected.length)) return false;
               return selected.every((e) =>

@@ -7,6 +7,8 @@ export interface Config extends EngineOptions {
   roleId?: string;
   /** Only register /mindmem. No automatic capture or model-facing hooks. */
   commandsOnly?: boolean;
+  /** Allow explicit /mindmem flow commands in private sessions. */
+  workflows?: boolean;
   episodes?: boolean;
   captureEpisodes?: 'conversation';
   speakerWriteReceipts?: boolean;
