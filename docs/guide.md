@@ -97,9 +97,9 @@ Web 使用 `--profile web`。链接安装时要保留仓库路径，更新后重
 
 **这个项目怎么跑测试？** 换到两个都有记录的工作目录，分别查询同一个字段。`web/` 刚从 `npm test` 改用 `pnpm test`，`api/` 还在用 `pytest -q`。
 
-![在两个工作目录中执行 /mindmem get test，web 返回 pnpm test，api 返回 pytest -q。](workspaces.svg)
+![在两个工作目录中执行 /mindmem get test，web 返回 pnpm test，api 返回 pytest -q。](mindmem-dsh-demo.gif)
 
-上图是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 独立进程的实测结果。这里的 `test` 是自定义字段，查询只返回保存的文字，不会执行测试。
+动图按顺序回放了 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 6 次独立启动。使用同一个本地用户和记忆库，每次只执行一条原生命令，模型请求为 0。这里的 `test` 是自定义字段，查询只返回保存的文字，不会执行测试。[查看静态对照图](workspaces.svg)
 
 ### 用中文管理约定
 
