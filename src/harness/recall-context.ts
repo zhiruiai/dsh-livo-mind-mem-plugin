@@ -85,6 +85,7 @@ export function responseContext(
   if (data?.reason === 'speaker_quote')
     return selectedSpeakerQuote(text, data) ? data : { action: 'missing' };
   if (!requestsVerbatim(text)) return data;
+  if (data?.reason === 'archive_candidates') return { action: 'missing' };
   if (data?.tentative) {
     const excerpt = attributableExcerpt(text, data.evidence?.filter((e) => e?.id) ?? []);
     return excerpt ? { tentative: true, evidence: [excerpt] } : { action: 'missing' };

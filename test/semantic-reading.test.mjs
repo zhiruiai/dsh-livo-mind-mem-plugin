@@ -5,6 +5,7 @@ import { semanticReading } from '../lib/retrieval/linked-neighbours.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { responseContext } from '../lib/harness/recall-context.js';
 import { renderMemoryContext } from '../lib/answer/presentation.js';
+import { recoverMemoryAnswer } from '../lib/answer/answer-check.js';
 
 const scope = { role: 'assistant', speaker: 'owner', subject: 'owner', audience: ['owner'] };
 const query = '长桥车展布置好以后，一共还剩多少张票？';
@@ -83,7 +84,7 @@ test('overnight evidence is readable without certifying a single day or inventin
   assert.doesNotMatch(text, /已核对|最终对象|逐步|列式复算/u);
   assert.equal(renderMemoryContext(ctx, q, 40), '');
 });
-test('the reader can recover a bridge outside the semantic shortlist, never a one-sided match', async (t) => {
+function nightMarket(t, ...later) {
   const q = '旧书夜市给我盖纪念章的摊主养了哪只小猫？';
   const notes = [
     '旧书夜市给我盖纪念章的摊位挂着蓝布帘。',
@@ -94,11 +95,47 @@ test('the reader can recover a bridge outside the semantic shortlist, never a on
   ];
   const bridge = '挂蓝布帘的是晴雨伞，绿布帘的才叫棉花糖。';
   const other = '那张挂着蓝布帘的照片拍糊了。';
-  const hit = await fixture(t, [bridge, other], false, q, notes).run();
+  return { ...fixture(t, [bridge, other, ...later], false, q, notes), notes, bridge };
+}
+test('the reader can recover a bridge outside the semantic shortlist, never a one-sided match', async (t) => {
+  const { run, notes, bridge } = nightMarket(t);
+  const hit = await run();
   assert.deepEqual(
     hit?.evidence.map((r) => r.value),
     [...notes, bridge],
   );
+});
+test('a withdrawal naming only the intermediate source blocks the whole reading', async (t) => {
+  const { run, context } = nightMarket(t, '蓝布帘的摊主归属有误，那条作废。');
+  assert.equal(await run(), null);
+  assert.ok(!(await context())?.evidence?.length);
+});
+test('unrelated corrections leave the intermediate source intact', async (t) => {
+  const { run, bridge } = nightMarket(t, '公交车的末班时间有误，那条作废。');
+  assert.ok((await run())?.evidence.some((x) => x.value === bridge));
+});
+test('the first quote alone cannot disprove an amount supported by several candidates', () => {
+  const q = '我买的长桥车展门票一共花了多少钱？';
+  const ctx = {
+    reason: 'archive_candidates',
+    tentative: true,
+    evidence: [{ quote: '我在长桥车展买了两张门票。' }, { quote: '长桥车展门票每张三十元。' }],
+  };
+  assert.equal(recoverMemoryAnswer('60元', q, ctx), '60元');
+  assert.equal(recoverMemoryAnswer('不知道', q, ctx), '不知道');
+});
+test('a verbatim request cannot treat the first semantic candidate as a quotation', async (t) => {
+  const q = '关于长桥车展的原句？';
+  const { run, sent } = fixture(t, [], false, q);
+  assert.equal(await run(), undefined);
+  assert.deepEqual(sent, []);
+  const draft = {
+    action: 'explicit',
+    tentative: true,
+    reason: 'archive_candidates',
+    evidence: topic.map((text, i) => ({ id: String(i), at: i + 1, text })),
+  };
+  assert.equal(responseContext(draft, null, new Set(), [], q)?.action, 'missing');
 });
 test('semantic reading retains an indirect receipt before lexical pruning and reuses the local index', async (t) => {
   const { sent, run } = fixture(t);
