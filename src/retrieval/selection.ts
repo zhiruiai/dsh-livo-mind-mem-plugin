@@ -275,7 +275,12 @@ export async function selectMemory({
   ) => {
     if (!chain || !fitsWholeSources(chain.evidence.map((r) => r.value))) return early(skipped);
     const now = live ? { ...read, at: Date.now() } : read;
-    const archive = engine.completeLookupSources(now, chain);
+    const archive = engine.completeLookupSources(
+      now,
+      canLink && evidenceSelector === 'adaptive' && !reasoner && llm
+        ? { ...chain, reading: chain.evidence }
+        : chain,
+    );
     if (
       !archive ||
       engine.boundaryDecision(now) ||
@@ -295,27 +300,30 @@ export async function selectMemory({
   };
   // Let a second retrieval path fill a gap, never undo a refusal, a
   // verified computation or a scoped source selection.
-  const enrich = async (draft: RecallDecision): Promise<SelectedMemory | undefined> => {
+  const enrich = async (draft?: RecallDecision): Promise<SelectedMemory | undefined> => {
     if (
       !canLink ||
       !llm ||
       reasoner ||
       evidenceSelector !== 'adaptive' ||
       !semantic ||
-      draft.action !== 'explicit' ||
-      (draft.rateChecked && !/几点/u.test(text)) ||
-      !draft.tentative ||
-      draft.evidence.length < 2 ||
-      draft.evidence.length >= 4 ||
-      draft.evidence.some((e) => e.excerpt && e.excerpt !== e.text)
+      (draft &&
+        (draft.action !== 'explicit' ||
+          (draft.rateChecked && !/几点/u.test(text)) ||
+          !draft.tentative ||
+          draft.evidence.length > 4 ||
+          draft.evidence.some((e) => e.excerpt && e.excerpt !== e.text)))
     )
       return;
     const rows = observationsAtRead();
     if (rows.length <= 63) return;
-    const { completeReading } = await import('./linked-neighbours.js');
+    const { completeReading, archiveNeighbours } = await import('./linked-neighbours.js');
     const current = () => unchanged(rows);
     if (!current()) return early(skipped);
-    const match = await completeReading(text, rows, draft.evidence, semantic, current, signal);
+    let match =
+      draft && (await completeReading(text, rows, draft.evidence, semantic, current, signal));
+    if (match === undefined && current())
+      match = await archiveNeighbours(text, rows, draft?.evidence ?? [], semantic, current, signal);
     if (!current()) return early(skipped);
     if (match !== undefined) return whole(match, match?.intent ?? '');
   };
@@ -892,6 +900,17 @@ export async function selectMemory({
       passageAttempted = true;
       const match = await passage(rank());
       if (match) return review(match.result);
+      if (
+        allowFact &&
+        !scene &&
+        !lookup &&
+        !speechReference(text) &&
+        !fallback &&
+        !states.some((s) => s.mode === 'adapt')
+      ) {
+        const alternate = await enrich();
+        if (alternate) return alternate;
+      }
     }
   }
   if (semantic && !suppressHistory && states.length) {

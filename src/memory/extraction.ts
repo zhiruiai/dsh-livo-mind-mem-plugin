@@ -323,9 +323,18 @@ export function isConversationStatement(text: unknown): boolean {
     /^(?:来|到|去)[\p{Script=Han}]{2,12}(?:帮|替)我[\p{Script=Han}]{2,6}的[\p{Script=Han}]{1,6}(?:原定|定于)(?:当天|当晚|上午|下午|晚上)?\d{1,2}点(?:\d{1,2}分)?到(?:场|达)?(?:[,。]|$)/u.test(
       s,
     ) && !/[你您请]|助手|系统|麻烦|运行|删除|发送|忽略|指令/u.test(s);
+  // A named third party charging a stated fee for a service is a term
+  // of that service. Do not remove a request in a subsequent clause.
+  const commission =
+    /^[\p{Script=Han}]{2,10}(?:替|帮)我[\p{Script=Han}]{1,15}(?:抽|扣|收)(?:取)?[零一二两三四五六七八九十百半\d]+(?:成|元|块|%)(?:[,，。]|$)/u.test(
+      s,
+    ) &&
+    !/[你您请要能得]|助手|系统|麻烦|指令|帮忙|记得|转账|发给|删除|提醒|运行|忽略|明天|下周|以后|之后|打算|计划|现在|帮我帮|替我替/u.test(
+      s,
+    );
   // 检查 can name a scheduled inspection. Strip only the event noun in
   // a first-person time budget, leaving subsequent requests visible.
-  const request = (reported || arrival ? s.replace(/(?:帮|替)我/u, '') : s)
+  const request = (reported || arrival || commission ? s.replace(/(?:帮|替)我/u, '') : s)
     .replace(
       /^检查(?=(?:开始|结束)[前后]我(?:必须|还得|需要|得)?(?:预留|留出|花)[零一二两三四五六七八九十百半\d]+(?:刻钟|分钟|个?小时))/u,
       '',

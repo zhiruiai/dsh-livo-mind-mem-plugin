@@ -49,6 +49,7 @@ import {
   episodeVisibility,
   fieldNames,
   independentId,
+  terms as lexicalTerms,
   relevance,
   reportsOrNegatesCue,
   viewLexicon,
@@ -395,7 +396,9 @@ export class MemoryEngine {
    * Truncated, expired and hidden sources in the checked set still veto. */
   completeLookupSources(
     input: MemoryRead,
-    scope?: { subject: string; event?: string } | { anchors: string[]; includeSince?: number },
+    scope?:
+      | { subject: string; event?: string }
+      | { anchors: string[]; includeSince?: number; reading?: readonly Observation[] },
     evidence?: readonly Observation[],
   ): Observation[] | null {
     const { role, subject, speaker, audience: members } = input;
@@ -465,10 +468,58 @@ export class MemoryEngine {
         terms.some((term) => row.value.includes(term)),
     );
     const quotes = new Map(visible.map((row) => [row.id, row.value]));
-    return this.revision() === revision &&
-      sources.every((row) => typeof row.id === 'string' && quotes.get(row.id) === row.quote)
-      ? visible
-      : null;
+    const gaps = sources.filter(
+      (row) => typeof row.id !== 'string' || quotes.get(row.id) !== row.quote,
+    );
+    if (gaps.length) {
+      const reading = scope && 'anchors' in scope && scope.reading;
+      if (
+        !reading ||
+        !reading.length ||
+        since === undefined ||
+        input.asOf != null ||
+        !reading.every((r) =>
+          visible.some((v) => v.id === r.id && v.value === r.value && v.at === r.at),
+        )
+      )
+        return null;
+      // A typed setting can be current and independently attested without
+      // ever being a searchable observation. It must not veto every later
+      // tentative reading. Never export it or excuse a hidden observation.
+      const topic = normal([input.text, ...terms, ...reading.map((r) => r.value)].join(' '));
+      const settings = this.#groups({ ...input, text: '' })
+        .filter((g) => g.length === 1)
+        .map(([r]) => r);
+      const attested = this.#db.prepare(`SELECT 1 FROM mem_receipts r
+        WHERE role=? AND subject=? AND id=? AND digest=?
+        AND NOT EXISTS (SELECT 1 FROM mem_observations o WHERE o.role=r.role AND o.subject=r.subject AND o.id=r.id)`);
+      for (const { id, quote } of gaps) {
+        const field = settings.find((r) => r.id === id && r.quote === quote);
+        if (
+          !field ||
+          (field.kind !== 'fact' && field.kind !== 'preference') ||
+          field.recorded !== field.effective ||
+          field.until_at !== null ||
+          field.audience !== JSON.stringify([subject]) ||
+          !attested.get(
+            role,
+            subject,
+            field.id,
+            digest(['source', field.recorded, [subject], field.quote]),
+          ) ||
+          !extractFacts(field.quote).some(
+            (f) => f.key === field.key && f.value === field.value && f.kind === field.kind,
+          ) ||
+          /更正|撤|作废|取消|说错|有误|上一?条|[这那]条|刚才|之前|改口|不算|别用|忽略|记错|数量|金额|^(?:改|换|那个|这个|它|此|上述)|\d/u.test(
+            field.quote,
+          ) ||
+          terms.some((t) => field.quote.includes(t)) ||
+          [...lexicalTerms(field.quote)].some((t) => topic.includes(t))
+        )
+          return null;
+      }
+    }
+    return this.revision() === revision ? visible : null;
   }
 
   #transaction<T>(fn: () => T): T {

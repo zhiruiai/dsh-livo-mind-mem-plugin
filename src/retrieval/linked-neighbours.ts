@@ -325,11 +325,14 @@ function eligibleSource(r: Observation, temporal: boolean) {
 function outsideContext(q: string) {
   const rooms = /客厅|餐厅|厨房|书房|卧室|阳台/u;
   const shifts = /上午|下午|晚上|早上|中午/u;
+  const duties = /早班|午班|晚班|夜班/u;
+  const duty = duties.exec(q)?.[0];
   const room = rooms.exec(q)?.[0];
   const shift = shifts.exec(q)?.[0];
   return (s: string) =>
     otherOwner(q, s) ||
     otherOccurrence(q, s) ||
+    (duty && duties.test(s) && !s.includes(duty)) ||
     (room && rooms.test(s) && !s.includes(room)) ||
     (shift && shifts.test(s) && !s.includes(shift));
 }
@@ -545,6 +548,149 @@ function localIndex(config: SemanticConfig) {
   );
 }
 
+// Independently rank the entire visible private history. Strong agreement
+// between sources can recover a reading even with no lexical shortlist.
+// All cuts are tentative: tied ranks, hidden corrections and partial records
+// must never manufacture a unique answer.
+export async function archiveNeighbours(
+  q: string,
+  rows: Observation[],
+  selected: Evidence[],
+  config: SemanticConfig,
+  isCurrent: () => boolean,
+  signal?: AbortSignal,
+) {
+  if (
+    !localIndex(config) ||
+    config.passageCandidates != null ||
+    config.rerank ||
+    config.observationSearch === false ||
+    rows.length <= 63 ||
+    q.length > 100 ||
+    /原话|逐字|假设|如果|授权|转发|更正|撤回|提醒我/u.test(q)
+  )
+    return;
+  const clues = sharedClues(q, '').filter(
+    (w) => !/[谁哪几多少什么]|最后|一共|时间|这次|当天|小时|分钟|以前|准备|上次|今年/u.test(w),
+  );
+  if (!clues.length) return;
+  const states = rows.filter(
+    (r) =>
+      !r.dialogue &&
+      r.value.length <= 140 &&
+      !personalRecord(r.value) &&
+      !unsafe.test(r.value) &&
+      isConversationStatement(r.value) &&
+      !parseBoundaries(r.value).length,
+  );
+  const leads = states.filter((r) =>
+    selected.some((e) => e.id === r.id && e.at === r.at && e.text === r.value),
+  );
+  if (states.length < 5 || leads.length !== selected.length) return;
+  const byKey = new Map(states.map((r) => [r.key, r]));
+  const common =
+    leads.length < 3 ? [] : clues.filter((w) => leads.every((r) => r.value.includes(w)));
+  const outside = outsideContext(q);
+  const best: Observation[] = [];
+  // A generic role in the question (哪支队) isn't a named team.
+  const event = q.replace(/(?:哪|那|这|每)[支个](?:队|班|组|社)|的队伍/gu, ' ');
+  const inScope = (s: string) => {
+    // Protect a repeated subject from a close alternative that shares
+    // only its venue or one of its attributes.
+    if (leads.length >= 3) {
+      const shared = common.filter((w) => s.includes(w));
+      if (
+        clues.filter((w) => s.includes(w)).length < 2 ||
+        (shared.length && shared.length < common.length)
+      )
+        return false;
+    }
+    const prior = /以前|上上?周|上个月|去年|上次|上回|隔壁|上期|上届/u;
+    if (prior.test(s) && !/这回|这次|本次/u.test(s)) return false;
+    const owner = /^(?:我[的家]?)?(妹妹|姐姐|弟弟|哥哥|邻居|同事|朋友)/u.exec(s)?.[1];
+    if (owner && !q.includes(owner) && !leads.some((r) => r.value.includes(owner))) return false;
+    const line = s.replace(/^(?:上次|上回)(?=.*(?:这次|这回|本次))/u, '');
+    return !outside(line) && sameEvent([event, line]);
+  };
+  const scores = await rankStates({
+    states,
+    text: q,
+    config,
+    signal,
+    isCurrent,
+    connect(ranked, similarity) {
+      const top = ranked.slice(0, 4);
+      if (top[0].score < Math.max(0.66, config.minScore ?? 0) || top[3].score === ranked[4].score)
+        return;
+      for (const { key, score } of top) {
+        const row = byKey.get(key)!;
+        if (
+          score < 0.56 ||
+          !clues.some((w) => row.value.includes(w)) ||
+          !top.some((t) => t.key !== key && similarity(key, t.key) >= 0.6)
+        )
+          continue;
+        if (!leads.includes(row) && !inScope(row.value)) continue;
+        best.push(row);
+      }
+    },
+  });
+  signal?.throwIfAborted();
+  if (!scores || best.length < 3 || !best.some((r) => !leads.includes(r)) || !isCurrent()) return;
+  // Preserve already selected sources. Only an isolated low-score outlier
+  // may lose its slot to a tight four-source cluster with three shared rows.
+  const evidence = [...new Set([...leads, ...best])];
+  if (evidence.length > 4) {
+    const outliers = leads.filter((r) => !best.includes(r));
+    if (
+      leads.length !== 4 ||
+      best.length !== 4 ||
+      outliers.length !== 1 ||
+      (scores.find((t) => t.key === outliers[0].key)?.score ?? 1) >= 0.46 ||
+      scores[3].score < 0.63
+    )
+      return;
+    evidence.splice(evidence.indexOf(outliers[0]), 1);
+  }
+  evidence.sort((a, b) => a.at - b.at);
+  if (
+    !fitsWholeSources(evidence.map((r) => r.value)) ||
+    new Set(evidence.map((r) => r.at)).size !== evidence.length ||
+    new Set(evidence.map((r) => r.value)).size !== evidence.length
+  )
+    return;
+  const anchors = clues
+    .map((word) => ({ word, count: best.filter((r) => r.value.includes(word)).length }))
+    .filter((t) => t.count >= 2)
+    .sort((a, b) => b.count - a.count)
+    .map((t) => t.word);
+  if (
+    !anchors.length ||
+    !best.every(
+      (r) =>
+        anchors.some((w) => r.value.includes(w)) ||
+        sharedClues(r.value, q).some((w) => best.some((t) => t !== r && t.value.includes(w))),
+    )
+  )
+    return;
+  if (
+    rows.some(
+      (r) =>
+        !evidence.includes(r) &&
+        anchors.some((w) => r.value.includes(w)) &&
+        (unsafe.test(r.value) || corrected(r.value)),
+    )
+  )
+    return;
+  return checked(
+    q,
+    rows,
+    evidence,
+    anchors.slice(0, 2),
+    '核对同一对象与时段，只答最终结论和单位。缺少依据答不知道。',
+  );
+}
+
 // Cross-check the selected quotations against the question independently.
 // A missing premise must relate to both, not merely be the next result in
 // the vector index. Existing premises keep their slots in the reader budget.
@@ -598,7 +744,7 @@ export async function completeReading(
     return;
   if (!checked(q, rows, leads, anchors, '')) return null;
   const outside = outsideContext(q);
-  const shift = /早班|午班|晚班|夜班/u.exec(q)?.[0];
+
   const strong = new Set<Observation>();
   const candidates = pool.filter((row) => {
     const s = row.value;
@@ -608,7 +754,6 @@ export async function completeReading(
       outside(s) ||
       lines.includes(s) ||
       /上上?周|上个月|去年|上次|上回|另[一外]|^隔壁|上期|上届/u.test(s) ||
-      (shift && /早班|午班|晚班|夜班/u.test(s) && !s.includes(shift)) ||
       (s.match(/妹妹|姐姐|弟弟|哥哥|邻居|同事/gu) ?? []).some(
         (w) => !q.includes(w) && !lines.some((l) => l.includes(w)),
       )
