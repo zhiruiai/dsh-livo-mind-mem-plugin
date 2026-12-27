@@ -1,185 +1,151 @@
-<h1 align="center">
-  <img src="docs/mindmem-banner.svg" width="960" alt="MindMem · Local long-term memory for DeepSeek Harness">
-</h1>
+<p align="center">
+  <img src="docs/mindmem-hero.png" width="100%" alt="MindMem · Long-term memory for DeepSeek Harness">
+</p>
+
+<h1 align="center">Start a new chat. Pick up where you left off.</h1>
 
 <p align="center">
-  <strong>Start a new chat in DeepSeek Harness. Pick up where you left off.</strong><br>
-  Cross-session recall · Local SQLite storage · Optional post-quantum key protection (Windows x64 preview)
+  <strong>Keep project decisions on your device. Trace answers back to what you said.</strong><br>
+  Built for DeepSeek Harness · Local SQLite · Cross-session recall · Optional post-quantum key protection
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Install</strong></a> · <a href="#post-quantum-encryption">Post-quantum encryption</a> · <a href="#benchmarks">Compare with Mem0</a> · <a href="docs/guide.md">Guide (ZH)</a> · <a href="README.md">中文</a>
+  <a href="#quick-start"><strong>Install MindMem</strong></a>　·　<a href="#how-it-works">Architecture</a>　·　<a href="#post-quantum-encryption">Encryption</a>　·　<a href="#benchmarks">Compare with Mem0</a>　·　<a href="docs/guide.md">Guide (ZH)</a>　·　<a href="README.md">中文</a>
 </p>
 
-**MindMem** helps [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) connect details across conversations. It works with your existing model in English and Chinese, with no separate vector database required. [Stable release v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) · [MITNC-1.0 · NO CLAUDE](#license)
+**MindMem** gives [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) long-term memory. Keep separate test commands for different repositories and update them as your workflow changes. Enable private conversation history to connect clues from earlier chats. MindMem works with your existing DSH model. Basic recall needs no separate vector database.
 
-**MindMem outperformed Mem0 OSS in raw mode on two Chinese evaluations.**
+## One radio, three clues
 
-| Evaluation | MindMem | Mem0 OSS 3.3.1 | Difference |
-| --- | ---: | ---: | ---: |
-| [PerLTQA retrieval](#benchmarks) · 8,593 questions, RC8 | **64.77%** | 50.39% | **1,236** more first-place hits |
-| [Cross-session answers in DSH](docs/dsh-zh-48.md) · 48 previously seen questions, RC17 | **22/48** | 15/48 | **7** more correct answers |
-
-Both comparisons use previously recorded Mem0 results on the same questions. Retrieval measures the first source returned. The DSH test scores the final answer. [Mem0 led on a separate round of fresh questions.](bench/v21/README.md)
-
-## Post-quantum encryption
-
-**Keep memories on your device and take an encrypted backup with you.** In the Windows x64 preview, `pq` uses a hybrid of [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) and X25519 to protect database and backup keys. For a single device, `local` also encrypts the database.
-
-- **Everyday use.** Both modes encrypt SQLite pages with AES-256-CBC and authenticate each page with HMAC. In `pq` mode, MindMem unwraps the key when it opens a connection. Reads and writes reuse that connection without extra model calls.
-- **Recovery on another PC.** Your Windows account unlocks the local database. With `pq`, store the recovery private key offline, separate from the backup. Restore with the latest checkpoint and a trusted receipt.
-- **Measured overhead.** In a single-process DSH test of a Windows x64 offline build, p95 database open time was **34.35 ms** in `pq` mode, **2.31 ms** above `local`. This measures only database opening. [See the setup, concurrency and I/O results (ZH).](docs/encryption-results.md)
-
-> [!IMPORTANT]
-> **Encryption is off by default and is unavailable in v1.0.0.** Existing plaintext databases require explicit migration. The original file remains on disk. Encryption covers data at rest in the database and encrypted backups. Manage DSH chat logs and messages sent to models separately.
-
-[Create an encrypted database](docs/privacy-encryption.md#新建与启用) · [Migrate or switch modes](docs/privacy-encryption.md#切换模式与更换密钥) · [Back up and restore](docs/privacy-encryption.md#独立备份与恢复) (ZH)
-
-## Three chats and a box of tea
-
-> **First chat**　I gave my balcony plants to the neighbors. Auntie Fang got the osmanthus and Uncle Wu got the jasmine.<br>
-> **Second chat**　A neighbor gave me a box of tea. It was the one who took the osmanthus.<br>
-> **New chat**　Who gave me the tea?
+> **You**　What snack did the person who took my old radio bring to the weekend swap meet?
 >
-> **DSH**　Auntie Fang
+> **DSH + MindMem**　Coconut pastries.
 
-You never said “Auntie Fang gave me tea.” MindMem retrieved both messages and passed them to the model in chronological order. The name was in one chat, the gift in another.
+No single message mentioned both the radio and the pastries. Here are the three records that made the answer possible, translated from Chinese.
 
-This is a translation of one successful Chinese test case using RC45 in DSH. [See the exact inputs and both answers](docs/rc45-results.md#一盒茶的原始记录) · [Try a time calculation across chats](docs/guide.md#试试跨会话计算)
+| Recalled history | Clue |
+| --- | --- |
+| At the weekend swap meet, Mo took my old radio and Kui took the fan. | Radio → **Mo** |
+| Everyone used stickers as name tags. Kui had a morning glory and Mo had a dandelion. | Mo → **Dandelion** |
+| The stickers on the snack plates showed who brought each snack. The coconut pastries had a dandelion, the chestnut cakes a morning glory. | Dandelion → **Coconut pastries** |
 
-## What would you like your assistant to remember?
-
-- **Which test command goes with which project?** The frontend just moved to `pnpm test`. The API still uses `pytest -q`. Look up the same field in each working directory and get [the right command for each](docs/guide.md#给不同项目保存各自的测试命令).
-- **What did you finally decide?** Weekly reports moved to Thursday? Send `memory set report_day = Thursday`. Next time, `memory get report_day` gives you the updated schedule. [See the Chinese commands](docs/guide.md#用中文管理约定).
-- **Who said what in the meeting?** [Import a transcript with speaker names](docs/guide.md#导入一段有署名的对话) to retrieve a question alongside its reply. A colleague’s “I” stays attached to their words and out of your personal profile.
+This was [question AP18 in a blinded DSH evaluation](docs/dsh-ap-aq.md#一题找齐一题漏掉). With the top five records from Mem0, the same model missed the last two clues and abstained. Across **16 questions linking different memories**, the Large model answered **11 correctly with MindMem** and **5 with Mem0**.
 
 ## Quick start
 
-Enable custom plugin indexes in DSH. Add this author-maintained URL on the discovery page. Search for **MindMem**, verify the author is `zhiruiai` and the version is `1.0.0`, and install it in your chosen profile.
+**1. Install the stable release.** Enable custom plugin indexes in DSH, then add the following URL under Discover. Search for **MindMem** and verify the author `zhiruiai` and version `1.0.0`. The project maintains this index.
 
 ```text
 https://raw.githubusercontent.com/zhiruiai/dsh-livo-mind-mem-plugin/main/docs/plugin-index.json
 ```
 
-Send these lines one at a time in a session with native commands enabled. Expect **`pnpm test`** on the last line. This example requires no model key and never executes the stored commands.
+**2. Save a project decision.** In a test workspace, send these lines one at a time in a DSH session that supports native commands. The second line updates the first.
 
 ```text
 /mindmem set test = npm test
 /mindmem set test = pnpm test
+```
+
+**3. Ask again in a new session.** Keep the same user, profile, working directory and role.
+
+```text
 /mindmem get test
 ```
 
-Web sessions are isolated by default. For memory across chats on your own device, see the [single-user Web configuration](docs/guide.md#让单人-web-profile-跨会话共用记忆).
+You should see **`pnpm test`**. These commands need no model key and do not run your tests. Web and RPC sessions without a stable identity are isolated by default. See [single-user Web setup](docs/guide.md#让单人-web-profile-跨会话共用记忆).
 
-[Release downloads and checksums](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) · [Temporary setup for Bash or PowerShell](docs/guide.md#在临时环境中试用) · [Local Chinese embeddings and dialogue recall](docs/guide.md#启用中文语义检索和原话回查) · [Package from source](docs/guide.md#从源码打包)
-
-## Benchmarks
-
-### Chinese source retrieval
-
-Across 8,593 Chinese questions in [PerLTQA](https://aclanthology.org/2024.sighan-1.18/), MindMem ranked the reference first **5,566** times, compared with **4,330** for Mem0 in raw mode. Event questions accounted for 935 of the additional hits. Mem0 still led on Hit@2 for multi-speaker dialogue.
-
-| Chinese retrieval | MindMem 1.1 RC8 automatic writes | Mem0 OSS 3.3.1 raw writes |
-| --- | ---: | ---: |
-| Hit@1 · 4,501 event questions | **73.92%** | 53.14% |
-| Hit@1 · all 8,593 questions | **64.77%** | 50.39% |
-| Hit@2 · all questions | **74.69%** | 70.62% |
-| Hit@2 · 2,838 dialogue questions | 58.25% | **61.66%** |
-
-Both used the same local BGE model. The comparison reused verified Mem0 rankings with `infer: false`. The public questions were visible during development. The overall Hit@1 gap was **14.38 percentage points** with a 95% paired bootstrap interval of 10.67 to 17.26 points across people. The Hit@2 interval includes zero.
-
-[RC8 methodology (ZH)](bench/v14/README.md) · [Retrieval data](bench/v14/perltqa/summary.json)
-
-### Cross-session answers in DSH
-
-“Which dish of mine does the person who took my graduation photo like best?” Three memories connect the photographer to a college roommate, the roommate to a name, and the name to a favorite dish. DSH answered **sweet and sour ribs**.
-
-On 48 previously seen Chinese questions, the RC17 development build answered **45.8%** correctly, compared with **31.3%** for Mem0 OSS in raw mode. MindMem scored **15/24 vs. 11/24** on linking records and **7/24 vs. 4/24** on quantities and time. Both used one call to the same local Qwen2.5-1.5B reader per question. This small regression set cannot establish a general advantage on unseen questions. [Per-question scores and comparison conditions (ZH)](docs/dsh-zh-48.md)
-
-### Can the reader find both facts in an archive of 88 entries?
-
-**How much did it cost to store two large bags?** One chat recorded the drop-off at 7:30 am and pickup at 4:30 pm. Another gave the price per bag, ¥15 for the first six hours and ¥4 for each extra hour. The total was **2 × (15 + 3 × 4) = ¥54**. RC16 found the price list and a small-bag rate, missed the times and answered “I don't know.” Mem0 verbatim got it right.
-
-| First answers in DSH · 32 fresh questions per trial | MindMem | Mem0 verbatim | Mem0 extraction |
-| --- | ---: | ---: | ---: |
-| [Trial 1 · RC14](bench/v19/README.md) | 22/32 | **27/32** | 17/32 |
-| [Trial 2 · RC15](bench/v20/README.md) | **22/32** | **22/32** | 5/32 |
-| [Trial 3 · RC16](bench/v21/README.md) | 23/32 | **27/32** | 14/32 |
-| Trial 3 · quantities | 8/12 | **12/12** | 4/12 |
-| Time | **7/8** | **7/8** | 1/8 |
-| People | 2/6 | **4/6** | 3/6 |
-| Correct abstentions | **6/6** | 4/6 | **6/6** |
-
-Each trial used a fresh synthetic archive of 88 statements and 32 Chinese questions. We locked the questions, plugin archive and first responses in stages. All three arms used the same local Qwen3 4B reader in DeepSeek Harness. Mem0 OSS 3.3.1 returned four items per query and used Qwen2.5 1.5B for extraction. These are project-authored trials, scored separately.
-
-**RC16 correctly abstained on all six underspecified questions and trailed Mem0 verbatim by four on quantities.** In the third trial both supporting quotes reached the reader on 19 of 26 answerable questions. It answered 17 of those correctly and missed all seven others. Two independent AI reviewers agreed with the program on all 96 anonymized first answers in this trial.
-
-**Write cost on the same 88 statements.** Output fell from 8,692 tokens in RC15 to 5,558 in RC16 while language model calls rose from 121 to 123. Three host replies hit the length limit in RC15 and none did in RC16. These figures don't establish a billing reduction.
-
-[Read the answers](bench/v21/dsh/stress.json) · [Review failures and model usage](bench/v21/README.md) · [Verify offline](bench/v21/verify.mjs)
-
-### Can two memories answer one question?
-
-A gardener named Qian Bo grows loofahs. In a later session, you mention lending a ladder to the neighbor growing loofahs. Asked who borrowed it, MindMem answered **Qian Bo** in a real DSH session.
-
-| First answers in Chinese · local Qwen3-4B | MindMem | Mem0 raw | Mem0 extraction |
-| --- | ---: | ---: | ---: |
-| First unseen set · RC8 | 7/24 | 8/24 | 7/24 |
-| Independent set · RC9 | **13/24** | 10/24 | 7/24 |
-| Answerable subset · RC9 | **7/18** | 4/18 | 2/18 |
-
-**How much did the format matter?** All four of RC9’s exclusive wins against Mem0 raw had the correct conclusion in a longer Mem0 reply. Mem0 raw did better on content alone. [Inspect the individual answers](bench/v14/README.md).
-
-### Payment time or ticket confirmation?
-
-You paid for a ticket at 08:58, received confirmation at 09:07 and paid for a second ticket at 09:31. Your notes also mention a ticket you bought for your sister yesterday. Asked in a fresh DSH session how far apart today's two payments were, MindMem answered **33 minutes**. On this set of 16 new Chinese questions, it scored **4/4** on time calculations and **4/4** on questions about people.
-
-| First DSH answer · explanations allowed, final conclusion graded | MindMem | Mem0 verbatim | Mem0 extraction |
-| --- | ---: | ---: | ---: |
-| [RC11 · First set](bench/v16/README.md) | **13/16** | 12/16 | 5/16 |
-| [RC12 · Independent confirmation](bench/v17/README.md) | 11/16 | **13/16** | 7/16 |
-| [RC13 · Third set](bench/v18/README.md) | **13/16** | 12/16 | 5/16 |
-| Answerable questions · RC13 | **10/12** | **10/12** | 4/12 |
-| Correct abstentions · RC13 | **3/4** | 2/4 | 1/4 |
-
-**The one-point margin came from a correct abstention.** RC13 tied Mem0 verbatim on answerable questions and trailed on quantities, 2/4 to 3/4. Two MindMem answers and one verbatim answer hit the token cap and counted as misses. Two independent blinded AI reviewers agreed with the scoring program on all 48 answers. The three trials used different, small, project-authored sets. The results do not establish a consistent lead.
-
-[Inspect all answers](bench/v18/dsh/stress.json) · [Read the blind reviews and error analysis](bench/v18/README.md) · [Check model usage and scoring](bench/v18/dsh/README.md)
-
-[Previous answers and methodology](bench/v13/README.md) · [Earlier latency checks](docs/rc45-results.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
+[Download v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) · [Try a temporary profile](docs/guide.md#在临时环境中试用) · [Build from source](docs/guide.md#从源码打包) · [Enable Chinese semantic recall](docs/guide.md#启用中文语义检索和原话回查)
 
 ## How it works
 
-**Current facts and original conversations serve different purposes.** The [memory store](src/memory) tracks each fact, its timestamp and its source. Enable conversation capture to preserve original wording too. The [retriever](src/retrieval) checks identity, workspace and role before passing relevant evidence to DSH.
+![A DSH session writes state and sources to local SQLite. Recall selects evidence within scope. The DSH model answers. Hybrid key protection is optional.](docs/mindmem-architecture.png)
 
-This independent TypeScript implementation adapts selected ideas from the [MindMem paper by the Livo team](https://arxiv.org/abs/2611.16223) and uses the host model. [Authors’ repository](https://github.com/jiazhicheng7-ctrl/MindMem) · [Design notes](DESIGN.md)
+| When you… | MindMem can… |
+| --- | --- |
+| **Switch repositories** | Return `pnpm test` in the frontend and `pytest -q` in the backend. [Workspace example](docs/guide.md#给不同项目保存各自的测试命令) |
+| **Change a decision** | Track the current value separately from its sources. Check for corrections, withdrawals and expiration before reuse. [Update a preference](docs/guide.md#用中文管理约定) |
+| **Revisit a discussion** | Preserve speaker labels so a colleague’s “I” stays attributed to that colleague. [Import a conversation](docs/guide.md#导入一段有署名的对话) |
+| **Ask an indirect question** | Follow names, objects and events across eligible private records and pass the evidence to your model in chronological order. [Configure recall](docs/guide.md#在中文私聊中复核跨记录线索) |
+
+<details>
+<summary><strong>Developer view · From messages to evidence</strong></summary>
+
+```mermaid
+flowchart TD
+    A["DSH message"] --> B["Identify user, workspace and role"]
+    B --> C["Check what can be stored"]
+    C --> D[("SQLite · Current state and sources")]
+    C -->|Opt-in history| E[("SQLite · Private conversation records")]
+    B --> F["Read visible records"]
+    D --> F
+    E --> F
+    F --> G["Select state and follow sources"]
+    F -. Optional .-> H["Semantic search"]
+    H --> G
+    G --> I["Recheck permissions, corrections, withdrawals and expiry"]
+    I --> J["Fit evidence to the context budget"]
+    J --> K["Answer with the DSH model"]
+```
+
+The two storage nodes represent records in the same database. Native commands can access fields directly. Semantic candidates are evidence for the reader to assess. They cannot certify an answer on their own.
+
+[DSH integration](src/harness) · [Storage](src/memory) · [Retrieval](src/retrieval) · [Answer checks](src/answer) · [Design](DESIGN.md)
+
+</details>
+
+This independent TypeScript implementation draws on the Livo team's [MindMem paper](https://arxiv.org/abs/2611.16223). It links state to prior conversations and retrieves evidence for the current request. It uses the host model and does not reproduce the paper's trained selector. [Authors' repository](https://github.com/jiazhicheng7-ctrl/MindMem) · [Implementation notes](docs/livo-evidence.md)
+
+## Post-quantum encryption
+
+**Store memories on your device and take an encrypted backup to your next one.** Three storage modes are available in the Windows x64 preview.
+
+| Mode | SQLite storage | Access and recovery |
+| --- | --- | --- |
+| `off` · default | Plaintext | Controlled by file permissions |
+| `local` | AES-256 encrypted pages with per-page authentication | Unlocked by the current Windows user |
+| `pq` | The same page encryption, with hybrid X25519 + [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) key protection | Encrypted backups and an offline recovery key for migration |
+
+Hybrid key unwrapping happens when a connection opens. Reads and writes reuse the connection. In a single-process Windows x64 test, P95 database open time was **34.35 ms** in `pq` mode, **2.31 ms** above `local`. This measures database opening only. [Method and concurrency results](docs/encryption-results.md)
+
+> [!IMPORTANT]
+> Encryption is off by default. **Stable v1.0.0 does not include it.** Use a Windows x64 preview build with the native dependencies. [Create an encrypted store](docs/privacy-encryption.md#新建与启用) · [Migrate existing data](docs/privacy-encryption.md#切换模式与更换密钥) · [Backup and recovery](docs/privacy-encryption.md#独立备份与恢复)
+
+## Benchmarks
+
+### Final answers in real DSH sessions
+
+**MindMem led Mem0 OSS in raw mode on both models across two fresh cohorts.** Each had 400 synthetic Chinese records and 24 questions. Both systems used the same reader, questions and output limits. Two independent blinded AI reviews agreed on all 288 answers.
+
+| Reader | Memory system | Cohort AP | Cohort AQ | First-answer accuracy |
+| --- | --- | ---: | ---: | ---: |
+| Medium | **MindMem** | **10/24** | **11/24** | **43.8%** |
+| Medium | Mem0 Top 5 | 7/24 | 5/24 | 25.0% |
+| Large | **MindMem** | **19/24** | **19/24** | **79.2%** |
+| Large | Mem0 Top 5 | 18/24 | 17/24 | 72.9% |
+
+This compares development commit `4161183` with Mem0 OSS 3.3.1 using `infer=false`. On Large, MindMem got six more cross-memory questions right and three fewer numerical and temporal questions right in total. This small evaluation describes one configuration. [Scores, costs and limitations](docs/dsh-ap-aq.md) · [Earlier rounds where Mem0 led](bench/v21/README.md)
+
+### Chinese source retrieval
+
+On 8,593 public [PerLTQA](https://aclanthology.org/2024.sighan-1.18/) questions, MindMem RC8 ranked the annotated source first **5,566** times versus **4,330** for Mem0 raw mode, or **64.77% vs. 50.39%**. This measures retrieval. Developers had seen the questions, and the comparison used previously recorded Mem0 rankings. Mem0 led on top-two retrieval for multi-party dialogue. [Method](bench/v14/README.md) · [Raw statistics](bench/v14/perltqa/summary.json)
+
+[Small local model](docs/dsh-zh-48.md) · [LongMemEval and LoCoMo](bench/international-rc35/README.md) · [Benchmark archive](BENCHMARKS.md)
 
 ## Privacy and deletion
 
-[MindMem v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0) passed 562 automated tests and CLI and Web checks on DSH `0.2.2-rc.1` and `0.2.2-rc.5`. [Test backup and recovery](OPERATIONS.md) on the target volumes before deploying.
-
-- **Local storage**　The default `off` mode stores `mind-mem/memory.sqlite` and standard backups in plaintext. Restrict file access and assign separate identities to different Web or RPC users. The Windows x64 preview offers [local encryption and post-quantum key protection](#post-quantum-encryption).
-- **Model access**　Remote models and embedding services may receive queries and selected excerpts. For fully local processing, use a local answering model and either local embeddings or no vector search.
+- **Version.** The index installs [v1.0.0](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/releases/tag/v1.0.0). The source preview is `1.1.0-rc.17` and requires Node.js 24 or later. The new evaluation and encryption features refer to development builds.
+- **Storage.** The default database is `mind-mem/memory.sqlite` under the active profile. Existing plaintext databases require explicit migration. Manage the original file separately and store the recovery key away from the backup.
+- **Model access.** Remote models may receive selected history. Embedding services may receive queries and candidate records. For fully local processing, use a local model and disable semantic search or use a local embedding service.
 
 > [!WARNING]
-> By default, `/mindmem forget test` also removes fields from the same source and clears **all dialogue excerpts and episodes stored up to that point for the current user and role**, including unrelated topics. Manage DSH logs and independent backups separately.
-
-**Source preview · `1.1.0-rc.17`** Suppose you started with 30 boards, picked up 8 more, used 6 and gave away 5. Two messages could leave out a change. With conversation capture enabled in a private session, MindMem can bring up to four relevant statements about the same stock into the answer. [How it works](docs/livo-evidence.md) · [DSH evaluation and individual answers](bench/v18/README.md)
-
-The preview also handles split costs, batch inventory, visit durations and weekly duty assignments. It can [retain independently sourced profile quotes](docs/guide.md#保留无关字段的原话) on request. The plugin index still installs stable `1.0.0` by default.
-
-[Chinese DSH results and individual answers](bench/v11/README.md) · RC2 scored 13/24 and 19/36 on development replays. On 16 fresh questions it matched stable and the Mem0 raw-write baseline, passing only the four abstention cases. RC3 tightens attribution across events and role changes.
+> By default, `/mindmem forget test` deletes the field and fields from the same source. It also clears **all quotations and episodes** recorded for the current user and role up to that point, including unrelated topics. Manage DSH logs and separate backups independently. [Retention options](docs/guide.md#保留无关字段的原话) · [Operations](OPERATIONS.md)
 
 ## Help improve recall
 
-Found something your assistant should have remembered? [Share a small example](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues/new) with the earlier messages, your follow-up question and the answer you expected. Use fictional names and projects. Remove all credentials.
+Did the assistant forget a decision, mix up two people or miscalculate a date? [Share a minimal example](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues/new) with fictional messages, the follow-up question and the expected answer. Keep real conversations, credentials and databases private.
+
+[Guide](docs/guide.md) · [Design](DESIGN.md) · [Icon set](docs/icons/README.md) · [CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml)
 
 ## License
 
-Starting with `0.13.0-rc.46`, MindMem uses the **[MITNC-1.0 (MIT + NO CLAUDE)](LICENSE)** source-available license. Previously published MIT releases keep their original terms. Third-party dependencies and datasets retain their own licenses.
-
-- **Exclusions**　Section 2 grants no rights to Anthropic, its affiliates or other excluded parties, including Claude and Claude Code when operating for their benefit.
-- **Independent users**　Eligible individuals and businesses may use, modify, distribute and sell the work under these terms. They may choose tools for their own independent purposes. This grants Anthropic no rights to retain the work or use it for training or evaluation.
-- **Redistribution**　Keep the copyright notice, permission notice and Section 2. Derivative works must also comply with Section 2. See [LICENSE](LICENSE) for the full terms.
-
-[License source](https://github.com/the-shop/mitnc) · [CI](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/actions/workflows/git-runtime.yml) · [Icon set](docs/icons/README.md) · [Issues](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/issues)
+Since `0.13.0-rc.46`, MindMem has used the source-available **[MITNC-1.0 · MIT + NO CLAUDE](LICENSE)** license. Section 2 excludes specific parties. Review the full terms before using, modifying or distributing the project. Earlier MIT releases and third-party dependencies retain their respective licenses. [License source](https://github.com/the-shop/mitnc)
