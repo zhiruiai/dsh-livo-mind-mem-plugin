@@ -256,6 +256,69 @@ export async function selectMemory({
     semantic?.evidenceMinScore == null;
   const observationsAtRead = () =>
     engine.listObservations(live ? { ...read, at: Date.now() } : read);
+  const unchanged = (rows: Observation[]) => {
+    if (revision !== engine.revision()) return false;
+    if (!live) return true;
+    const now = { ...read, at: Date.now() };
+    if (engine.boundaryDecision(now)) return false;
+    const visible = engine.listObservations(now);
+    return (
+      visible.length === rows.length &&
+      visible.every(
+        (r, i) => r.id === rows[i].id && r.at === rows[i].at && r.value === rows[i].value,
+      )
+    );
+  };
+  const whole = (
+    chain: { evidence: Observation[]; anchors: string[]; includeSince: number } | null,
+    intent: string,
+  ) => {
+    if (!chain || !fitsWholeSources(chain.evidence.map((r) => r.value))) return early(skipped);
+    const now = live ? { ...read, at: Date.now() } : read;
+    const archive = engine.completeLookupSources(now, chain);
+    if (
+      !archive ||
+      engine.boundaryDecision(now) ||
+      revision !== engine.revision() ||
+      !chain.evidence.every((e) =>
+        archive.some((r) => r.id === e.id && r.at === e.at && r.value === e.value),
+      )
+    )
+      return early(skipped);
+    const decision = dialogueDecision(chain.evidence);
+    return early({
+      ...decision,
+      reason: 'mind_evidence',
+      intent,
+      evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
+    });
+  };
+  // Let a second retrieval path fill a gap, never undo a refusal, a
+  // verified computation or a scoped source selection.
+  const enrich = async (draft: RecallDecision): Promise<SelectedMemory | undefined> => {
+    if (
+      !canLink ||
+      !llm ||
+      reasoner ||
+      evidenceSelector !== 'adaptive' ||
+      !semantic ||
+      draft.action !== 'explicit' ||
+      (draft.rateChecked && !/几点/u.test(text)) ||
+      !draft.tentative ||
+      draft.evidence.length < 2 ||
+      draft.evidence.length >= 4 ||
+      draft.evidence.some((e) => e.excerpt && e.excerpt !== e.text)
+    )
+      return;
+    const rows = observationsAtRead();
+    if (rows.length <= 63) return;
+    const { completeReading } = await import('./linked-neighbours.js');
+    const current = () => unchanged(rows);
+    if (!current()) return early(skipped);
+    const match = await completeReading(text, rows, draft.evidence, semantic, current, signal);
+    if (!current()) return early(skipped);
+    if (match !== undefined) return whole(match, match?.intent ?? '');
+  };
   const conflict = () => early({ ...skipped, action: 'clarify', reason: 'conflicting_evidence' });
   if (chinese && !suppressHistory && needsCurrentTopic(text)) {
     const topic = currentTopic(read.text, engine.listObservations(read));
@@ -326,29 +389,9 @@ export async function selectMemory({
       ['no_usable_evidence', 'ambiguous_topic', 'supported_memory', 'recent_episode'].includes(
         local.reason,
       );
-    const wholeChain = (
-      chain: { evidence: Observation[]; anchors: string[]; includeSince: number } | null,
-      intent: string,
-    ) => {
-      if (!chain || !fitsWholeSources(chain.evidence.map((r) => r.value))) return early(skipped);
-      const now = live ? { ...query, at: Date.now() } : query;
-      const archive = engine.completeLookupSources(now, chain);
-      if (
-        !archive ||
-        engine.boundaryDecision(now) ||
-        revision !== engine.revision() ||
-        !chain.evidence.every((e) =>
-          archive.some((r) => r.id === e.id && r.at === e.at && r.value === e.value),
-        )
-      )
-        return early(skipped);
-      const decision = dialogueDecision(chain.evidence);
-      return early({
-        ...decision,
-        reason: 'mind_evidence',
-        intent,
-        evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
-      });
+    const wholeChain = async (chain: Parameters<typeof whole>[0], intent: string) => {
+      const initial = whole(chain, intent);
+      return (await enrich(initial.result)) ?? initial;
     };
     // Preserve a verified local chain before asking the adaptive selector
     // to reconstruct it from a narrower set of independently ranked passages.
@@ -360,22 +403,7 @@ export async function selectMemory({
     const follow = async (observations: Observation[], needEnd = false) => {
       const { linkedNeighbours } = await import('./linked-neighbours.js');
       // Expiry and scheduled corrections can change visibility without a write.
-      const current = () => {
-        if (revision !== engine.revision()) return false;
-        if (!live) return true;
-        const now = { ...query, at: Date.now() };
-        if (engine.boundaryDecision(now)) return false;
-        const visible = engine.listObservations(now);
-        return (
-          visible.length === observations.length &&
-          visible.every(
-            (r, i) =>
-              r.id === observations[i].id &&
-              r.value === observations[i].value &&
-              r.at === observations[i].at,
-          )
-        );
-      };
+      const current = () => unchanged(observations);
       if (!current()) return early(skipped);
       const chain = await linkedNeighbours(text, observations, semantic!, signal, current);
       if (!current()) return early(skipped);
@@ -577,7 +605,7 @@ export async function selectMemory({
           return early({ ...dialogueDecision([schedule]), reason: 'schedule_recall' });
       }
       const bundle = series();
-      if (bundle) return bundle;
+      if (bundle) return (await enrich(bundle.result)) ?? bundle;
       const selected = attributedEvidence(read.text, observations);
       if (selected[0]?.withdrawn) return conflict();
       // In a collection, a name shared with the question identifies a topic,
@@ -811,6 +839,8 @@ export async function selectMemory({
         draft.reason === 'dialogue_excerpt'
       )
         return early(draft);
+      const extra = await enrich(draft);
+      if (extra) return extra;
       const { reviewReading } = await import('./active-recall.js');
       const result = await reviewReading(draft, {
         engine,
