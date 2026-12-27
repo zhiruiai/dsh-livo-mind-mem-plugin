@@ -548,13 +548,8 @@ function localIndex(config: SemanticConfig) {
   );
 }
 
-// The graph is local to this read. An edge joins two records through
-// something more specific than the question (a person, step, or object).
-// A record without a query term needs two independent links to the leads.
-function sourceGraph(q: string, leads: Observation[], rows: Observation[], clues: string[]) {
-  const lines = leads.map((r) => r.value);
-  const context = [q, ...lines].join(' ');
-  const words = Array.from(
+function sourceClues(q: string, lines: string[]) {
+  return Array.from(
     new Set(
       lines
         .flatMap((s) => sharedClues(s, q))
@@ -566,6 +561,15 @@ function sourceGraph(q: string, leads: Observation[], rows: Observation[], clues
         ),
     ),
   );
+}
+
+// The graph is local to this read. An edge joins two records through
+// something more specific than the question (a person, step, or object).
+// A record without a query term needs two independent links to the leads.
+function sourceGraph(q: string, leads: Observation[], rows: Observation[], clues: string[]) {
+  const lines = leads.map((r) => r.value);
+  const context = [q, ...lines].join(' ');
+  const words = sourceClues(q, lines);
   const rare = clues.filter(
     (w) => lines.some((s) => s.includes(w)) && rows.filter((r) => r.value.includes(w)).length <= 8,
   );
@@ -611,7 +615,7 @@ function archiveQuery(q: string, rows: Observation[], config: SemanticConfig) {
 
 function archiveClues(q: string) {
   return sharedClues(q, '').filter(
-    (w) => !/[谁哪几多少什么]|最后|一共|时间|这次|当天|小时|分钟|以前|准备|上次|今年/u.test(w),
+    (w) => !/[谁哪几多少什么]|最后|一共|时间|这次|当天|小时|分钟|以前|准备|上次|[今去]年/u.test(w),
   );
 }
 
@@ -633,6 +637,30 @@ function competingSubject(clues: string[], leads: Observation[], value: string) 
   const common = clues.filter((w) => leads.every((r) => r.value.includes(w)));
   const shared = common.filter((w) => value.includes(w)).length;
   return shared > 0 && common.length - shared >= 2;
+}
+
+// A missing episode can connect two names in the retrieved sources without
+// repeating the question. Only follow rare links across distinct sources,
+// never a chain of guesses through newly discovered neighbours.
+function linkedSources(q: string, leads: Observation[], rows: Observation[]) {
+  const lines = leads.map((r) => r.value);
+  const rare = sourceClues(q, lines).filter((w) => {
+    let count = 0;
+    for (const row of rows) if (row.value.includes(w) && ++count > 5) return false;
+    return true;
+  });
+  const context = lines.join(' ');
+  return rows.filter((r) => {
+    if (leads.includes(r)) return false;
+    const hits = rare.filter((w) => r.value.includes(w));
+    return (
+      hits.length >= 3 &&
+      independentClues(hits, r.value, context) &&
+      lines.filter((s) => hits.some((w) => s.includes(w))).length >= 2 &&
+      !otherOwner(q, r.value) &&
+      !otherOccurrence(q, r.value)
+    );
+  });
 }
 
 // Keep the semantic ranking independent of the lexical shortlist. A
@@ -677,9 +705,6 @@ export async function semanticReading(
           ),
       );
       if (group.length < 3 || (group.length === 5 && ranked[4].score === ranked[5].score)) return;
-      // A weak tail needs the separate, source-linked retrieval path.
-      if (group.length === 5 && (group[3].score - group[4].score > 0.14 || group[4].score < 0.5))
-        return;
       const clues = archiveClues(q);
       const evidence = group.map((r) => byKey.get(r.key)!);
       // Do not spend the last slot on an isolated match. A source may
@@ -687,10 +712,12 @@ export async function semanticReading(
       if (evidence.length === 5) {
         const tail = evidence[4];
         const leads = evidence.slice(0, 4);
+        if (group[4].score < 0.5) return;
         if (
           !clues.some((w) => tail.value.includes(w)) &&
           !sharedClues(tail.value, q).some((w) => leads.some((r) => r.value.includes(w))) &&
-          !leads.some((r) => similarity(r.key, tail.key) >= 0.6)
+          (group[3].score - group[4].score > 0.14 ||
+            !leads.some((r) => similarity(r.key, tail.key) >= 0.6))
         )
           evidence.pop();
       }
@@ -707,7 +734,9 @@ export async function semanticReading(
         )
       )
         return;
-      if (!sameEvent([q, ...evidence.map((r) => r.value)])) return;
+      // The reader can compare different dates or subjects. These are
+      // candidates for inspection, never premises for a certified answer.
+      if (evidence.some((r) => otherOwner(q, r.value) || otherOccurrence(q, r.value))) return;
       const next = byKey.get(ranked[5].key)!;
       if (
         group.length === 5 &&
@@ -715,22 +744,30 @@ export async function semanticReading(
         shared.some((w) => next.value.includes(w) && evidence.every((r) => r.value.includes(w)))
       )
         return;
-      reading = { evidence, anchors: shared };
+      const linked = linkedSources(q, evidence, states);
+      if (linked.length > 2) return;
+      const candidates = [...evidence, ...linked];
+      // When events differ, a competing source with two independent
+      // query details deserves the slower, scoped retrieval path.
+      if (
+        !sameEvent([q, ...candidates.map((r) => r.value)]) &&
+        rows.some(
+          (r) =>
+            !candidates.includes(r) &&
+            independentClues(
+              clues.filter((w) => r.value.includes(w)),
+              q,
+              r.value,
+            ),
+        )
+      )
+        return;
+      reading = { evidence: candidates, anchors: shared };
     },
   });
   signal?.throwIfAborted();
   if (!scores || !reading || !isCurrent()) return;
-  return verifiedReading(
-    q,
-    rows,
-    reading.evidence,
-    reading.anchors,
-    timeline.test(q)
-      ? '核对同一事件的起止、间隔与例外，按先后推算，保留日期和时刻。'
-      : reasoningTask(q) === 'quantity'
-        ? '先核对每个数量的对象和单位，列式复算，再给最终数值和单位。'
-        : '只沿同一对象的关系逐步核对，回答问题所指的最终对象。',
-  );
+  return verifiedReading(q, rows, reading.evidence, reading.anchors, '');
 }
 
 function verifiedReading(

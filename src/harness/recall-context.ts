@@ -139,6 +139,14 @@ function resolveContext(
     return { action: 'clarify', reason: result.reason };
   if (result.reason === 'different_owner' || result.reason === 'aggregate_only')
     return { action: 'missing', reason: result.reason };
+  // Never promote a semantic neighbourhood to a checked calculation.
+  if (result.reason === 'archive_candidates' && !suppressed) {
+    return {
+      reason: result.reason,
+      tentative: true,
+      evidence: result.evidence.map((e) => ({ id: e.id, at: e.at, quote: e.text })),
+    };
+  }
   if (
     [
       'mind_evidence',

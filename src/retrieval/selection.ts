@@ -272,6 +272,7 @@ export async function selectMemory({
   const whole = (
     chain: { evidence: Observation[]; anchors: string[]; includeSince: number } | null,
     intent: string,
+    reason: 'mind_evidence' | 'archive_candidates' = 'mind_evidence',
   ) => {
     if (!chain || !fitsWholeSources(chain.evidence.map((r) => r.value))) return early(skipped);
     const now = live ? { ...read, at: Date.now() } : read;
@@ -293,7 +294,7 @@ export async function selectMemory({
     const decision = dialogueDecision(chain.evidence);
     return early({
       ...decision,
-      reason: 'mind_evidence',
+      reason,
       intent,
       evidence: decision.evidence.map((e) => ({ ...e, sourceForm: 'whole' as const })),
     });
@@ -427,7 +428,7 @@ export async function selectMemory({
       ) {
         const match = await semanticReading(text, observations, semantic!, current, signal);
         if (!current()) return early(skipped);
-        if (match !== undefined) return whole(match, match?.intent ?? '');
+        if (match !== undefined) return whole(match, '', 'archive_candidates');
       }
       const chain = await linkedNeighbours(text, observations, semantic!, signal, current);
       if (!current()) return early(skipped);

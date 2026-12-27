@@ -403,6 +403,23 @@ export function renderMemoryContext(
   budget = readerBudget,
 ): string {
   if (typeof text !== 'string' || !Number.isSafeInteger(budget) || budget <= 0) return '';
+  if (data?.reason === 'archive_candidates') {
+    const rows = data.evidence ?? [];
+    if (!rows.length || rows.some((r) => !r.quote || r.sourceForm === 'excerpt')) return '';
+    const body = chronological + rows.map((r) => literal(r.quote!)).join('\n');
+    if ([...body].length > budget) return '';
+    // A calculation hint is optional. Leave the response format to the
+    // caller, especially for time intervals and explicit output requests.
+    if (
+      reasoningTask(text) !== 'quantity' ||
+      /日期|天数|(?:多少|几)(?:个)?[年月天日周时秒]|只[给答要说写报用需]|简短|直接|不要|无需|不用|格式|输出|步骤|过程|解释|答案|结果/u.test(
+        text,
+      )
+    )
+      return body;
+    const hint = '\n先核对每个数量的对象和单位，列式复算，再给最终数值和单位。';
+    return [...(body + hint)].length <= budget ? body + hint : body;
+  }
   if (data?.reason === 'dialogue_excerpt') {
     let prompt = '';
     for (const { quote } of data.evidence ?? []) {
