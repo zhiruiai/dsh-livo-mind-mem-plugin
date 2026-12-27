@@ -79,3 +79,49 @@ test('a hidden or expired archived quote still vetoes a reading', (t) => {
     assert.equal(engine.completeLookupSources(input, { ...scope, includeSince: 0, reading }), null);
   }
 });
+
+const fieldUpdate = '茶杯换成青花瓷，放进柜子里了。';
+test('a passive field mention cannot veto an unrelated reading or become evidence', (t) => {
+  const { engine, add, reading } = setup(t);
+  add(2, '我洗茶杯时听见窗外有小鸟叫。');
+  add(3, fieldUpdate);
+  const proof = { ...scope, reading };
+  const visible = engine.listObservations(read);
+  assert.deepEqual(
+    visible.map((r) => r.id),
+    ['3', '1'],
+  );
+  assert.equal(engine.completeLookupSources(read, scope), null);
+  for (let i = 0; i < 2; i++) assert.deepEqual(engine.completeLookupSources(read, proof), visible);
+  for (const input of [
+    { ...read, text: '剧团的茶杯在哪里？' },
+    { ...read, text: '排练时听见了什么鸟叫？' },
+    { ...read, asOf: read.at },
+    { ...read, audience: ['me', 'guest'] },
+    { ...read, conversationStart: { at: 1, id: '1' } },
+  ])
+    assert.equal(engine.completeLookupSources(input, proof), null);
+});
+test('an omitted correction or related phrase still prevents a partial answer', (t) => {
+  for (const text of [
+    '剧团送来一套新茶杯。',
+    '更正，关于茶杯说的那条作废。',
+    '刚才那条有误，我把茶杯收进去了。',
+  ]) {
+    const { engine, add, reading } = setup(t);
+    add(2, text);
+    add(3, fieldUpdate);
+    assert.equal(engine.completeLookupSources(read, { ...scope, reading }), null, text);
+  }
+});
+test('the original receipt and an unbound statement are required', (t) => {
+  for (const extra of [
+    { command: true },
+    { facts: [{ kind: 'fact', key: '茶杯', cue: '茶杯', value: '玻璃', mode: 'explicit' }] },
+  ]) {
+    const { engine, add, reading } = setup(t);
+    add(2, '洗好茶杯后我就在沙发上睡着了。', extra);
+    add(3, fieldUpdate);
+    assert.equal(engine.completeLookupSources(read, { ...scope, reading }), null);
+  }
+});
