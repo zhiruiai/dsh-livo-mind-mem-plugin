@@ -121,7 +121,8 @@ export function measuredSpan(q: string, labels: string[], uses: Mentions, timed:
 // question. Count full phrases in both sources so a date suffix or part
 // of a duration cannot turn into an entity. Prefer a longer unique noun.
 export function relay(q: string, labels: string[], uses: Mentions, timed: boolean) {
-  if (!timed && !/谁|名字|叫什么/u.test(q)) return;
+  const person = /谁|名字|叫什么/u.test(q);
+  if (!timed && !person && !/哪|什么/u.test(q)) return;
   const offset = (s: string) => interval.test(s) || period.test(s);
   const anchors = labels.filter((w) => uses(w).length === 1 && !/名字|什么|几点|时间/u.test(w));
   const starts = [...new Set(anchors.flatMap(uses))].filter((r) =>
@@ -141,9 +142,10 @@ export function relay(q: string, labels: string[], uses: Mentions, timed: boolea
       (w) => !/回去|出来|去年|上回|一起|家里|每天|当天|每次|原来/u.test(w),
     );
   const evidence = [first];
+  let closed = true;
   for (const r of evidence) {
     if (r.dialogue || r.value.length > 140) return;
-    const peers = new Set<Observation>();
+    const peers = new Map<Observation, string[]>();
     const strong = new Set<Observation>();
     for (const w of words(r.value)) {
       if (uses(w).length < 2 || uses(w).length > 4) continue;
@@ -158,7 +160,10 @@ export function relay(q: string, labels: string[], uses: Mentions, timed: boolea
           (timed && !instant.test(t.value) && !offset(t.value))
         )
           continue;
-        peers.add(t);
+        const shared = peers.get(t) ?? [];
+        shared.push(w);
+        peers.set(t, shared);
+        if (!timed && independentClues(shared, r.value, t.value)) strong.add(t);
         const at = r.value.indexOf(w);
         for (const pos of [at - 1, at]) {
           const name = r.value.slice(pos, pos + 3);
@@ -172,10 +177,23 @@ export function relay(q: string, labels: string[], uses: Mentions, timed: boolea
         }
       }
     }
-    if (!peers.size) break;
-    const next = strong.size ? strong : peers;
+    if (!peers.size) {
+      // A fork is not a terminal fact just because neither successor
+      // qualifies as a unique pair.
+      if (!timed && words(r.value).some((w) => uses(w).filter((t) => t.at > r.at).length > 1))
+        return;
+      break;
+    }
+    // A mere word in common at the end of a complete path cannot
+    // justify moving to a new subject.
+    if (!timed && closed && !strong.size && evidence.length === 4 && !/叫|名为/u.test(r.value))
+      break;
+    const next = strong.size ? strong : new Set(peers.keys());
     if (next.size !== 1 || evidence.length === 4) return;
-    evidence.push(...next);
+    const [row] = next;
+    const edge = peers.get(row)!;
+    closed &&= edge.length >= 2 && edge.every((w) => uses(w).length === 2);
+    evidence.push(row);
   }
   if (backwards) evidence.reverse();
   const lines = evidence.map((r) => r.value);
@@ -183,6 +201,6 @@ export function relay(q: string, labels: string[], uses: Mentions, timed: boolea
   if (timed) {
     if (!instant.test(lines[0]) || !lines.slice(1).every((s) => offset(s) && !instant.test(s)))
       return;
-  } else if (!/叫|名为/u.test(lines.at(-1)!)) return;
+  } else if (!closed && (!person || !/叫|名为/u.test(lines.at(-1)!))) return;
   return { evidence, anchors: anchors.filter((w) => first.value.includes(w)).slice(0, 2) };
 }

@@ -5,6 +5,7 @@ import { isConversationStatement } from '../lib/memory/extraction.js';
 import { selectMemory } from '../lib/retrieval/selection.js';
 import { reviewReading } from '../lib/retrieval/active-recall.js';
 import { titlePath } from '../lib/retrieval/neighbourhood.js';
+import { linkedNeighbours } from '../lib/retrieval/linked-neighbours.js';
 import { projectedTime } from '../lib/answer/time-relations.js';
 import { factualQuestion } from '../lib/retrieval/passage-recall.js';
 import { responseContext } from '../lib/harness/recall-context.js';
@@ -594,6 +595,7 @@ test('a private archive reranks competing purchases using one bounded embedding 
 });
 
 const background = Array.from({ length: 16 }, (_, i) => '第' + i + '辆公交车今天出库了。');
+const archive = Array.from({ length: 64 }, (_, i) => '今日发车的是编号' + i + '的公交车。');
 
 test('riding together counts for the speaker and the named pair', async () => {
   const rides = [
@@ -695,6 +697,50 @@ test('a three-step name lookup can cross two rare labels even below the default 
   for (const s of rows) assert(prompt.includes(s), prompt);
   const corrected = await run([...sources, '晴川的真名记录有误，已经撤回。']);
   assert(!corrected.prompt.includes(rows[2]), corrected.prompt);
+});
+
+test('an attribution in the past follows distinct names but never proposes advice', async () => {
+  const records = [
+    '姑姑的生日礼物是那盆紫叶兰。',
+    '紫叶兰移到了西侧书架。',
+    '西侧书架适合养花是园艺师傅提出来的。',
+    '园艺师傅是许欣。',
+  ];
+  const query = '我送给姑姑的生日礼物，当时听谁的建议才挪了位置？';
+  const find = (q, values) =>
+    linkedNeighbours(
+      q,
+      [...archive, ...values].map((value, at) => ({ value, at, id: 'r' + at })),
+      { url: 'http://127.0.0.1:1/v1/embeddings', model: 'fixture' },
+    );
+  assert.deepEqual(
+    (await find(query, records))?.evidence.map((r) => r.value),
+    records,
+  );
+  assert(!(await find(query.replace('当时听', '该听'), records)));
+  assert(!(await find(query, [...records, '园艺师傅是高川。'])));
+});
+
+test('a titled work can lead to a second work only through a unique named relation', () => {
+  const rows = [
+    '露天影院放映的电影叫《夜车》。',
+    '《夜车》的片尾曲叫《花灯》。',
+    '《花灯》由楚南作曲。',
+  ];
+  const q = '露天影院放映的电影，片尾曲是由谁作曲？';
+  const path = (values) =>
+    titlePath(
+      q,
+      ['露天', '影院', '放映', '电影', '片尾', '作曲'],
+      [...archive, ...values].map((value, at) => ({ value, at })),
+    );
+  assert.deepEqual(path(rows)?.anchors, ['《夜车》', '《花灯》']);
+  assert(!path(rows.with(1, '《夜车》旁边还摆着《花灯》。')));
+  assert(!path(rows.with(1, '《夜车》的预告曲叫《花灯》。')));
+  assert(!path(rows.with(2, '《花灯》由明晓作词。')));
+  assert(!path([...rows, '《花灯》由陈言作曲。']));
+  assert(!path([...rows, '露天影院放映的电影叫《冬日》。']));
+  assert.equal(path([...rows, '上一条撤回。']), null);
 });
 
 test('a unique work and its named chapter can bridge the question and the final source', async (t) => {
@@ -943,6 +989,49 @@ test('supplemental evidence stays scoped and is rechecked after selection', asyn
   assert.equal(await run([1, 2, 3], true), null);
   assert.equal(requests.length, 4);
   assert(!requests.some((s) => s.includes(hidden)));
+});
+
+test('only a chain of exclusive links can bypass an attribution review', async (t) => {
+  const engine = new MemoryEngine(':memory:');
+  t.after(() => engine.close());
+  const records = [
+    '春季市集的花艺展由海星工坊主办。',
+    '海星工坊请来竹林社协办。',
+    '竹林社的联络人是周敏。',
+  ];
+  const scope = { role: 'helper', speaker: 'me', subject: 'me', audience: ['me'], at: Date.now() };
+  const write = (text, i) =>
+    engine.write({ ...scope, text, id: 'r' + i, captureEpisodes: 'conversation', facts: [] });
+  [...records, ...archive].forEach(write);
+  const evidence = records.map((text, i) => ({ id: 'r' + i, text, at: scope.at }));
+  const draft = { action: 'explicit', reason: 'passage_recall', tentative: true, evidence };
+  let calls = 0;
+  const review = () =>
+    reviewReading(draft, {
+      engine,
+      read: { ...scope, text: '春季市集花艺展协办方的联络人是谁？' },
+      revision: engine.revision(),
+      live: true,
+      semantic: { url: 'http://127.0.0.1:1/v1/embeddings', model: 'fixture' },
+      provider: 'local',
+      model: 'fixture',
+      llm: {
+        async *stream() {
+          calls++;
+          yield {
+            type: 'text-delta',
+            index: 0,
+            text: JSON.stringify({ intent: 'clarify', ids: [1, 2, 3] }),
+          };
+          yield { type: 'finish', reason: { kind: 'stop' } };
+        },
+      },
+    });
+  assert.equal(await review(), draft);
+  assert.equal(calls, 0);
+  write('竹林社的联络人是陈松。', 'rival');
+  assert.equal((await review()).action, 'clarify');
+  assert.equal(calls, 1);
 });
 
 test('adaptive selection cannot settle a competing assignment to the same role', async (t) => {

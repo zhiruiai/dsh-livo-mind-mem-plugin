@@ -548,7 +548,9 @@ export async function linkedNeighbours(
   if (
     rows.length <= 12 ||
     q.length > 100 ||
-    /原话|逐字|以前|之前|假设|如果|帮我|建议|授权|转发/u.test(q) ||
+    /原话|逐字|以前|之前|假设|如果|帮我|建议|授权|转发/u.test(
+      q.replace(/(?:当时|那天|那时)(?:听|采纳|接受)了?谁的建议/u, ''),
+    ) ||
     !localIndex(config)
   )
     return;

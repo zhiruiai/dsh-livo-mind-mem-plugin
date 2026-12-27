@@ -268,7 +268,9 @@ function prepareReading(
   const kind = reasoningTask(read.text);
   // A scheduled correction can become visible without another write.
   const current = () => {
-    const visible = engine.listObservations(now());
+    const query = now();
+    if (live && engine.boundaryDecision(query)) return false;
+    const visible = engine.listObservations(query);
     return (
       revision === engine.revision() &&
       visible.length === observations.length &&
@@ -392,7 +394,13 @@ function prepareReading(
   }
   const rank = async () => {
     const states = candidates.map((i) => observations[i]);
-    const ranked = await rankStates({ states, text: read.text, config: semantic, signal });
+    const ranked = await rankStates({
+      states,
+      text: read.text,
+      config: semantic,
+      signal,
+      isCurrent: current,
+    });
     signal?.throwIfAborted();
     if (!current()) return veto;
     const original = ids?.map((i) => observations[i].key) ?? [];
@@ -469,6 +477,25 @@ function prepareReading(
   return { local, rank };
 }
 
+// A narrower selection cannot cut an intermediate link (see the final
+// check below). When exclusive links already connect the entire reading
+// there is no legal subset to ask for. A third mention keeps the review.
+function inseparable(q: string, lines: string[], visible: Observation[]) {
+  const words = lines.map((s) => sharedClues(s, q));
+  const group = new Set([0]);
+  for (const i of group)
+    for (const [j, terms] of words.entries()) {
+      if (group.has(j)) continue;
+      if (
+        terms.some(
+          (w) => words[i].includes(w) && visible.filter((r) => r.value.includes(w)).length === 2,
+        )
+      )
+        group.add(j);
+    }
+  return group.size === lines.length;
+}
+
 // An arithmetic review may add a premise, never discard an adjustment.
 // Attribution reviews may instead narrow an existing group.
 export async function reviewReading(
@@ -521,6 +548,13 @@ export async function reviewReading(
     });
   };
   if (!current()) return null;
+  if (
+    !extend &&
+    semantic &&
+    initial.size > 63 &&
+    inseparable(read.text, lines, [...initial.values()])
+  )
+    return draft;
   if (supplement && semantic) {
     const more = await supplement.missingPremises(
       read.text,
