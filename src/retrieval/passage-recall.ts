@@ -108,7 +108,7 @@ export function factualQuestion(text: string, dialogueQuestion = false) {
   // Asking which item matches a personal routine is a lookup. Instructions
   // to act on that routine still go through the normal action checks.
   const which =
-    /(?:周几|星期几|哪\p{Script=Han})[^？?。]{0,72}[？?]$/u.test(text) &&
+    /(?:周几|星期几|哪\p{Script=Han}|(?:排|位列|拿到|获得)第几)[^？?。]{0,72}[？?]$/u.test(text) &&
     !/你|请|提醒|帮我|替我|允许|可以|授权|能否|按.{0,8}约定/u.test(text) &&
     !declinesHistory(text) &&
     !externalAction(text);

@@ -322,8 +322,11 @@ export async function selectMemory({
     if (!current()) return early(skipped);
     let match =
       draft && (await completeReading(text, rows, draft.evidence, semantic, current, signal));
-    if (match === undefined && current())
-      match = await archiveNeighbours(text, rows, draft?.evidence ?? [], semantic, current, signal);
+    if (match !== null && current()) {
+      const base = match ? dialogueDecision(match.evidence).evidence : (draft?.evidence ?? []);
+      const joined = await archiveNeighbours(text, rows, base, semantic, current, signal);
+      if (joined !== undefined) match = joined;
+    }
     if (!current()) return early(skipped);
     if (match !== undefined) return whole(match, match?.intent ?? '');
   };
@@ -900,17 +903,18 @@ export async function selectMemory({
       passageAttempted = true;
       const match = await passage(rank());
       if (match) return review(match.result);
-      if (
-        allowFact &&
-        !scene &&
-        !lookup &&
-        !speechReference(text) &&
-        !fallback &&
-        !states.some((s) => s.mode === 'adapt')
-      ) {
-        const alternate = await enrich();
-        if (alternate) return alternate;
-      }
+    }
+    if (
+      !anchoredState &&
+      allowFact &&
+      !scene &&
+      !lookup &&
+      !speechReference(text) &&
+      !fallback &&
+      !states.some((s) => s.mode === 'adapt')
+    ) {
+      const alternate = await enrich();
+      if (alternate) return alternate;
     }
   }
   if (semantic && !suppressHistory && states.length) {
