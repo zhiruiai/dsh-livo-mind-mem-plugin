@@ -10,6 +10,7 @@ import { openProtected } from '../lib/memory/protected.js';
 import { hasVectorIndex, requireSchema } from '../lib/memory/schema.js';
 import { storageCommand } from '../lib/memory/storage.js';
 import { rankStates } from '../lib/retrieval/semantic.js';
+import { testEncryptedStore } from './device.mjs';
 
 const scope = { role: 'assistant', subject: 'u', speaker: 'u', audience: ['u'] };
 const question = '先前提到了哪座展馆？';
@@ -219,9 +220,8 @@ test('invalid vectors are re-embedded, failing inserts roll back and foreign tab
 });
 
 for (const mode of ['local', 'pq']) {
-  test(
+  testEncryptedStore(
     mode + ' persists inside SQLCipher, supports migration and explicit DSH opt-out',
-    { skip: process.platform !== 'win32' },
     async (t) => {
       const { path, calls } = await fixture(t);
       const keys = mode === 'pq' ? [path + '.recovery'] : [];

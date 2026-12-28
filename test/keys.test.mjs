@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createKeys, createRecovery, recoveryRecipient, unlockKeys } from '../lib/memory/keys.js';
+import { testDeviceKeys } from './device.mjs';
 
 const store = '0123abcd'.repeat(4);
-const windows = { skip: process.platform !== 'win32' };
 function tamper(envelope) {
   const record = JSON.parse(envelope);
   const body = Buffer.from(record.body, 'base64');
@@ -11,9 +11,8 @@ function tamper(envelope) {
   return JSON.stringify({ ...record, body: body.toString('base64') });
 }
 
-test(
-  'local keys bind mode, purpose and store, and reject damaged DPAPI records',
-  windows,
+testDeviceKeys(
+  'local keys bind mode, purpose and store, and reject damaged device records',
   async () => {
     const { envelope, key } = await createKeys('local', store);
     const opened = await unlockKeys(envelope, 'local');
@@ -26,9 +25,8 @@ test(
   },
 );
 
-test(
+testDeviceKeys(
   'a live hybrid envelope opens with either the bound device or the offline identity',
-  windows,
   async () => {
     const { identity, recipient } = await createRecovery();
     const { envelope, key } = await createKeys('pq', store, recipient);
@@ -47,7 +45,7 @@ test(
 
 test(
   'device unlock authenticates the whole payload even with a matching DPAPI binding',
-  windows,
+  { skip: process.platform !== 'win32' },
   async () => {
     const { Dpapi } = await import('@primno/dpapi');
     const { recipient } = await createRecovery();

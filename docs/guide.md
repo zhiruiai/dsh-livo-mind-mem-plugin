@@ -147,7 +147,7 @@ Web 使用 `--profile web`。链接安装时要保留仓库路径，更新后重
 
 ## 配置与隐私
 
-**默认使用明文 SQLite。** Windows x64 加密候选构建支持本机加密和可选的后量子密钥保护。请先阅读[启用、迁移与恢复](privacy-encryption.md)及[交付包的 DSH 和大库实测](encryption-results.md)。正式版 v1.0.0 没有该选项，修改配置不会转换已有数据库。
+**默认使用明文 SQLite。** Windows x64 和 [Linux x64 候选构建](linux-encryption.md)支持本机加密和可选的后量子密钥保护。请先阅读[启用、迁移与恢复](privacy-encryption.md)及[交付包的 DSH 和大库实测](encryption-results.md)。正式版 v1.0.0 没有该选项，修改配置不会转换已有数据库。
 
 - **存储**　默认位置为当前 profile 的 `mind-mem/memory.sqlite`，也可配置 `dbPath`。单人 headless 按系统用户、profile、工作区和角色隔离。Web 与 RPC 缺少稳定身份时默认按会话隔离。
 - **模型**　插件沿用 DSH 的模型。模型端可能收到获准使用的证据，启用向量检索后向量端也会收到查询及可见候选。要让处理全程留在本机，请将模型与向量服务都指向本机。

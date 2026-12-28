@@ -6,6 +6,24 @@ permissions:
   contents: read
 
 jobs:
+  linux-encryption:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm install --global @deepseek-ai/dsh@0.2.2-rc.5 pnpm@11.28.5
+      - name: Test both Linux key sources with the packaged plugin
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsecret-tools gnome-keyring dbus-daemon
+          archive=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
+          export DSH_SMOKE_PACKAGE="$RUNNER_TEMP/$archive"
+          node --test test/{keys,encryption,linux-device,observation-vectors}.test.mjs
+          bash scripts/linux-encryption-smoke.sh
   runtime:
     runs-on: ubuntu-latest
     strategy:

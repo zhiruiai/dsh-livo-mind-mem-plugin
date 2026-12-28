@@ -1,20 +1,20 @@
 # MindMem 数据库加密与恢复
 
-**本地候选版 · Windows x64 · Node.js 24 · DSH 0.2.2-rc.5**
+**本地候选版 · Windows x64 与 [Linux x64](linux-encryption.md) · Node.js 24 · DSH 0.2.2-rc.5**
 
 已发布的 v1.0.0 没有此功能。请使用包含 `lib/memory/protected.js` 和加密依赖的构建。已有库保持明文，安装、升级和重启都不会自动迁移。所有示例都在插件目录运行，路径为示例，请先准备好有独立访问权限的本地目录。
 
 | 配置模式 | 磁盘上的 SQLite | 谁能解锁 | 备份恢复 |
 | --- | --- | --- | --- |
 | `off`，默认 | Node 内置 SQLite，明文 | 有文件权限的用户 | 普通 SQLite 快照与删除检查点 |
-| `local` | AES-256 加密页与逐页认证 | 创建时的 Windows 用户 | 默认依赖原 Windows 用户和系统环境 |
+| `local` | AES-256 加密页与逐页认证 | Windows 当前用户或 Linux 设备凭据 | 需要原设备的解锁能力 |
 | `pq` | 与 `local` 相同 | 本机用户持有的设备密钥 | 加密快照、最新检查点、可信回执和离线恢复私钥 |
 
 选 `local` 适合只在一台设备上工作的人。需要换机或长期保留备份时选 `pq`。**只有 `off` 会写明文数据库。** 只关闭后量子保护时，应迁移到 `local`。
 
 ## 新建与启用
 
-先停止使用目标文件的所有 DSH 进程。路径指向新文件，父目录须已存在。以下 PowerShell 示例的 `E:` 代表单独保管、已经限制访问权限的离线介质。恢复文件含私钥，切勿提交、粘贴到聊天或与备份放在同一个位置。Windows 下文件权限继承父目录的 ACL。
+Linux 用户请先按[桌面与服务器配置指南](linux-encryption.md)准备设备密钥。先停止使用目标文件的所有 DSH 进程。路径指向新文件，父目录须已存在。以下 PowerShell 示例的 `E:` 代表单独保管、已经限制访问权限的离线介质。恢复文件含私钥，切勿提交、粘贴到聊天或与备份放在同一个位置。Windows 下文件权限继承父目录的 ACL。
 
 ```powershell
 $tool = './lib/memory/storage.js'
@@ -42,7 +42,7 @@ node $tool check $db
 
 只想使用显式命令时，可在同级 `config` 中增加 `commandsOnly: true`。插件仅注册 `/mindmem`，跳过自动采集、召回注入、向量检索和辅助模型钩子。DSH 自己的命令输出、聊天历史和外部服务日志仍由宿主管理。
 
-独立 TypeScript 调用使用 `await MemoryEngine.open(path, { encryption: { mode: 'pq' } })`，在 `finally` 中调用 `close()`。同步构造函数仅用于普通库。加密驱动、设备密钥或文件缺失，密钥不匹配，表不完整，打开都会失败。临时锁定需关闭所有访问该库的进程，重新启动时当前 Windows 用户可自动解锁。
+独立 TypeScript 调用使用 `await MemoryEngine.open(path, { encryption: { mode: 'pq' } })`，在 `finally` 中调用 `close()`。同步构造函数仅用于普通库。加密驱动、设备密钥或文件缺失，密钥不匹配，表不完整，打开都会失败。临时锁定需关闭所有访问该库的进程，重新启动时仍需可用的设备凭据。
 
 ## 切换模式与更换密钥
 
@@ -94,7 +94,7 @@ node $tool check $restored
 - 从旧版加密包升级时停掉 DSH，在新目录安装完整包，保留现有数据库、封套和模式。解封性能优化不需要迁移数据。构建 Windows 包需要 Rust MSVC 工具链与 Windows SDK，部署端不需要安装 Rust 或 Go。构建命令为 `npm run pack:windows`，不要用普通 npm 包替代优化包进行性能复测。
 
 - [SQLite3 Multiple Ciphers](https://utelle.github.io/SQLite3MultipleCiphers/docs/ciphers/cipher_sqlcipher/) 使用 SQLCipher 4 兼容格式，4 KiB 页、AES-256-CBC 和逐页 HMAC。绑定采用原生二进制密钥接口和内存临时表。测试中用 SQLCipher 4.22.0 Community 交叉读写了合成文件。兼容驱动没有原版的 `cipher_integrity_check`，本工具执行页认证、SQLite 完整性、外键和数据复制校验。
-- `local` 由 [Windows 当前用户 DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) 保护随机的 32 字节数据库密钥。`pq` 通过 [age-encryption](https://github.com/FiloSottile/typage) 的[混合接收者](https://github.com/FiloSottile/age/blob/main/pq.go)封装密钥，使用 [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) 和 X25519，设备私钥受 DPAPI 保护。产品未经独立安全审计或 FIPS 认证。
+- `local` 由 [Windows 当前用户 DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) 保护随机的 32 字节数据库密钥。`pq` 通过 [age-encryption](https://github.com/FiloSottile/typage) 的[混合接收者](https://github.com/FiloSottile/age/blob/main/pq.go)封装密钥，使用 [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) 和 X25519，Windows 的设备私钥由 DPAPI 保护。Linux 的设备封装使用系统交付的 32 字节密钥与 AES-256-GCM，`pq` 模式将完整的 age 密文作为认证数据的一部分。产品未经独立安全审计或 FIPS 认证。
 - 加密驱动按需加载。后量子解封发生在每次打开连接时，已打开的连接复用至进程关闭，最多缓存 64 条 SQL 语句计划。加密路径不增加模型调用。命令行每次新进程需重新加载依赖、验证身份和解锁。
 - 静态加密降低文件泄露风险。文件大小、访问时间和部分日志元数据仍可能可见。运行中的同账户程序、管理员、系统转储、DSH 消息与外发模型请求仍需单独防护。需要强隔离时应分开操作系统账户和数据库目录。
 - 一并交付的设备密钥封套受当前用户保护，库标识在密封内容和数据库内交叉核对。当前没有独立的硬件计数器或外部登记服务，不能检测完整库和封套同时被换回同账户的旧副本。

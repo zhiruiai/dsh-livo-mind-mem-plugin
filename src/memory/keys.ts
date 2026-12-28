@@ -28,7 +28,12 @@ export async function createRecovery() {
   return { identity, recipient: await recoveryRecipient(identity) };
 }
 
-function protect(bytes: Buffer, binding = domain) {
+async function protect(bytes: Buffer, binding = domain) {
+  if (process.platform === 'linux') {
+    const { seal } = await import('./linux-device.js');
+    return (await seal(bytes, binding)).toString('base64');
+  }
+  if (process.platform !== 'win32') throw Error();
   return Buffer.from(dpapi().protectData(bytes, binding, 'CurrentUser')).toString('base64');
 }
 
@@ -39,7 +44,10 @@ function decode(s: string) {
   return bytes;
 }
 
-function unprotect(blob: string, binding = domain) {
+async function unprotect(blob: string, binding = domain) {
+  if (process.platform === 'linux')
+    return (await import('./linux-device.js')).unseal(decode(blob), binding);
+  if (process.platform !== 'win32') throw Error();
   return dpapi().unprotectData(decode(blob), binding, 'CurrentUser');
 }
 
@@ -61,7 +69,7 @@ export async function createKeys(
   try {
     let body: string, device: string | undefined;
     if (mode === 'local' && recipient === undefined) {
-      body = protect(payload);
+      body = await protect(payload);
     } else if (mode === 'pq' && recipient?.startsWith('age1pq1')) {
       const { Encrypter } = await import('age-encryption');
       const enc = new Encrypter();
@@ -74,7 +82,7 @@ export async function createKeys(
         // Bind the device identity to this exact ciphertext. Backups have no device slot.
         const secret = Buffer.from(pair.identity);
         try {
-          device = protect(secret, sealed);
+          device = await protect(secret, sealed);
         } finally {
           secret.fill(0);
         }
@@ -113,14 +121,14 @@ export async function unlockKeys(
     )
       throw Error();
     if (mode === 'local' && device === undefined && recoveryIdentity === undefined) {
-      payload = unprotect(body);
+      payload = await unprotect(body);
     } else if (mode === 'pq') {
       const sealed = decode(body);
       if (recoveryIdentity !== undefined) {
         payload = await decrypt(sealed, recoveryIdentity);
       } else {
         if (purpose !== 'live') throw Error();
-        const secret = unprotect(device, sealed);
+        const secret = await unprotect(device, sealed);
         try {
           payload = nativeDevice
             ? requireNative('./device.node').open(secret, sealed)

@@ -98,18 +98,18 @@ This independent TypeScript implementation draws on the Livo team's [MindMem pap
 
 ## Post-quantum encryption
 
-**Store memories on your device and take an encrypted backup to your next one.** Three storage modes are available in the Windows x64 preview.
+**Store memories on your device and take an encrypted backup to your next one.** The Windows x64 and [Linux x64](docs/linux-encryption.md) previews offer three storage modes.
 
 | Mode | SQLite storage | Access and recovery |
 | --- | --- | --- |
 | `off` · default | Plaintext | Controlled by file permissions |
-| `local` | AES-256 encrypted pages with per-page authentication | Unlocked by the current Windows user |
+| `local` | AES-256 encrypted pages with per-page authentication | Windows DPAPI, Linux Secret Service or systemd credentials |
 | `pq` | The same page encryption, with hybrid X25519 + [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) key protection | Encrypted backups and an offline recovery key for migration |
 
 Hybrid key unwrapping happens when a connection opens. Reads and writes reuse the connection. In a single-process Windows x64 test, P95 database open time was **34.35 ms** in `pq` mode, **2.31 ms** above `local`. This measures database opening only. [Method and concurrency results](docs/encryption-results.md)
 
 > [!IMPORTANT]
-> Encryption is off by default. **Stable v1.0.0 does not include it.** Use a Windows x64 preview build with the native dependencies. [Create an encrypted store](docs/privacy-encryption.md#新建与启用) · [Migrate existing data](docs/privacy-encryption.md#切换模式与更换密钥) · [Backup and recovery](docs/privacy-encryption.md#独立备份与恢复)
+> Encryption is off by default. **Stable v1.0.0 does not include it.** Use a preview build with native dependencies. [Linux setup and tests](docs/linux-encryption.md) · [Create an encrypted store](docs/privacy-encryption.md#新建与启用) · [Migrate existing data](docs/privacy-encryption.md#切换模式与更换密钥) · [Backup and recovery](docs/privacy-encryption.md#独立备份与恢复)
 
 ## Benchmarks
 

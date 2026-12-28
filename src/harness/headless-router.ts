@@ -5,13 +5,14 @@ import type { SessionId } from '@deepseek-ai/dsh-session';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { localCommandAgents } from './command-scope.js';
+import { localCommandAgents, memoryStartup } from './command-scope.js';
 
 export const name = 'mindmem-headless-router';
 export const inject = ['agents', 'sessions', 'commands', 'agentDefaultModel', 'headlessStartup'];
 
 async function run(ctx: Context, config: Config): Promise<void> {
   await ctx.get('loader')?.await();
+  await memoryStartup.get(ctx.root);
   let task = config.task;
   if (task === undefined || task === '-') {
     const input = [];

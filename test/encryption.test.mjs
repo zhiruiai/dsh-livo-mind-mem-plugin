@@ -7,10 +7,11 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 import { apply } from '../lib/harness/plugin.js';
+import { apply as route } from '../lib/harness/headless-router.js';
 import { storageCommand as run } from '../lib/memory/storage.js';
 import { openProtected } from '../lib/memory/protected.js';
+import { testEncryptedStore } from './device.mjs';
 
-const windows = { skip: process.platform !== 'win32' };
 const scope = { role: 'assistant', subject: 'a', speaker: 'a', audience: ['a'] };
 const marker = '独立合成样本-白釉花瓶-7531';
 const step = '独立流程样本-检查封签-2375';
@@ -73,6 +74,41 @@ test('commandsOnly never registers model or session listeners', async (t) => {
   }
 });
 
+test('headless waits for this host to finish unlocking before dispatching a command', async (t) => {
+  const gate = Promise.withResolvers();
+  const exit = Promise.withResolvers();
+  t.mock.method(MemoryEngine, 'open', () => gate.promise);
+  let ready = false,
+    dispatched = false;
+  const services = {
+    agents: { create: async () => ({ agent: {} }) },
+    sessions: { flush: async () => {} },
+    commands: {
+      register() {
+        ready = true;
+      },
+      execute() {
+        dispatched = true;
+        return ready ? { result: { kind: 'success' } } : undefined;
+      },
+    },
+    appExit: exit.resolve,
+  };
+  const root = {};
+  const get = (name) => services[name];
+  const startup = apply(
+    { root, get, effect() {}, inject: (_, callback) => callback(services) },
+    { dbPath: ':memory:', commandsOnly: true, encryption: { mode: 'pq' } },
+  );
+  route({ root, get }, { task: '/mindmem get test' });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(dispatched, false);
+  gate.resolve({});
+  await startup;
+  assert.equal(await exit.promise, 0);
+  assert.ok(ready && dispatched);
+});
+
 test('diagnostics report startup duration without a path or key on failure', async (t) => {
   const dbPath = (await fixture(t))('private');
   const operations = channel('dsh-mind-mem.operation');
@@ -90,9 +126,8 @@ test('diagnostics report startup duration without a path or key on failure', asy
   }
 });
 
-test(
+testEncryptedStore(
   'protected startup rejects missing erasures instead of recreating an empty deletion history',
-  windows,
   async (t) => {
     const live = (await fixture(t))('broken');
     await run(['init', live, 'local']);
@@ -109,9 +144,8 @@ test(
   },
 );
 
-test(
+testEncryptedStore(
   'two live connections observe corrections and erasures without caching private values',
-  windows,
   async (t) => {
     const f = await fixture(t),
       file = f('two');
@@ -165,9 +199,8 @@ async function journal(path, mode, change = '') {
   }
 }
 
-test(
+testEncryptedStore(
   'opening an old store preserves DELETE until migration to a new WAL store',
-  windows,
   async (t) => {
     const f = await fixture(t);
     await run(['init', f('old'), 'local']);
@@ -191,9 +224,8 @@ test(
 );
 
 for (const mode of ['local', 'pq'])
-  test(
+  testEncryptedStore(
     mode + ' WAL backup, encrypted checkpoint, independent restore and erasure',
-    windows,
     async (t) => {
       const f = await fixture(t);
       const live = f('live'),
@@ -269,9 +301,8 @@ for (const mode of ['local', 'pq'])
     },
   );
 
-test(
+testEncryptedStore(
   'explicit migration off → pq → local → plain keeps identity and never overwrites a destination',
-  windows,
   async (t) => {
     const f = await fixture(t);
     const db = new MemoryEngine(f('plain'));

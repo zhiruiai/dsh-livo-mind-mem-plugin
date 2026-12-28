@@ -98,18 +98,18 @@ flowchart TD
 
 ## 后量子加密
 
-**记忆存在自己的设备上，换机时也能带走加密备份。** Windows x64 预览构建支持三种模式。
+**记忆存在自己的设备上，换机时也能带走加密备份。** Windows x64 和 [Linux x64](docs/linux-encryption.md) 预览构建支持三种模式。
 
 | 模式 | 数据库 | 使用场景 |
 | --- | --- | --- |
 | `off` · 默认 | 明文 SQLite | 试用，或由外部环境保护数据文件 |
-| `local` | AES-256 加密数据页，逐页校验 | 由当前 Windows 用户在本机解锁 |
+| `local` | AES-256 加密数据页，逐页校验 | Windows 使用 DPAPI，Linux 使用系统钥匙串或 systemd 凭据 |
 | `pq` | 同样的数据页加密，另用 X25519 + [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) 混合保护密钥 | 保留离线恢复私钥，支持加密备份与换机恢复 |
 
 后量子保护在打开连接时解封密钥。日常读写复用连接。在一次 Windows x64 单进程测试中，`pq` 开库 P95 为 **34.35 毫秒**，比 `local` 多 **2.31 毫秒**。这里只计开库阶段。[测试环境与并发数据](docs/encryption-results.md)
 
 > [!IMPORTANT]
-> 加密默认关闭，**插件索引安装的 v1.0.0 不包含加密功能**。如需使用，请选择包含原生依赖的 Windows x64 预览构建。[新建加密库](docs/privacy-encryption.md#新建与启用) · [迁移已有库](docs/privacy-encryption.md#切换模式与更换密钥) · [备份与恢复](docs/privacy-encryption.md#独立备份与恢复)
+> 加密默认关闭，**插件索引安装的 v1.0.0 不包含加密功能**。如需使用，请选择包含原生依赖的预览构建。[Linux 部署与实测](docs/linux-encryption.md) · [新建加密库](docs/privacy-encryption.md#新建与启用) · [迁移已有库](docs/privacy-encryption.md#切换模式与更换密钥) · [备份与恢复](docs/privacy-encryption.md#独立备份与恢复)
 
 ## 公开测评
 

@@ -45,6 +45,7 @@
     "./scripts/benchmark-contention.mjs",
     "./scripts/benchmark-sqlite.mjs",
     "./docs/privacy-encryption.md",
+    "./docs/linux-encryption.md",
     "./scripts/gateway-config.cjs",
     "./scripts/web-smoke.mjs",
     "./scripts/chinese-dialogue-smoke.mjs",

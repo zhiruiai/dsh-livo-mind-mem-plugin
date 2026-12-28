@@ -39,7 +39,7 @@ import type { MemoryFact, MemoryState } from '../memory/types.js';
 import { factsForWrite, selectMemory } from '../retrieval/selection.js';
 import type { TurnPlan } from '../retrieval/types.js';
 import { createAdmissionQueue } from './admission.js';
-import { localCommandAgents } from './command-scope.js';
+import { localCommandAgents, memoryStartup } from './command-scope.js';
 import { control, humanText, singleForget } from './commands.js';
 import type { Config } from './config.js';
 import { measure } from './diagnostics.js';
@@ -59,10 +59,16 @@ export function apply(ctx: Context, config: Config = {}): void | Promise<void> {
     profile?.dir ?? join(process.env.DSH_HOME?.trim() || join(homedir(), '.dsh'), 'storages');
   const path = config.dbPath ?? join(base, 'mind-mem', 'memory.sqlite');
   if (path !== ':memory:') mkdirSync(dirname(resolve(path)), { recursive: true, mode: 0o700 });
-  if (config.encryption !== undefined && config.encryption?.mode !== 'off')
-    return measure('open', () => MemoryEngine.open(path, config)).then((engine) =>
+  if (config.encryption !== undefined && config.encryption?.mode !== 'off') {
+    const ready = measure('open', () => MemoryEngine.open(path, config)).then((engine) =>
       install(ctx, config, engine),
     );
+    const root = ctx.root ?? ctx;
+    memoryStartup.set(root, ready);
+    return ready.finally(() => {
+      if (memoryStartup.get(root) === ready) memoryStartup.delete(root);
+    });
+  }
   install(
     ctx,
     config,
