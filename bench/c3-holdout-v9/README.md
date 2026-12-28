@@ -21,7 +21,7 @@
 
 事后按引文存在与否核对，RC10 在有引文的 80 场答对 58 场，Mem0 在这 80 场答对 52 场。余下 16 场 RC10 均已成功写入原话，却没有给出引文，只答对 4 场，Mem0 在同一组答对 11 场。这给后续改进保守召回提供了定位线索。96 场中 66 场只有一至两句，因此简单的最近两句参考组也能取得较高成绩。
 
-远端 `sodu-prd-medium` 读者在预先选定的 24 场中，RC10 **20/24**，Mem0 原文 **24/24**。其中 20 场两边均正确，4 场只有 Mem0 正确；这 4 场中有 3 场 RC10 未给出引文。本次发送了 43 个不同请求，全部正常返回有效字母。差值 −16.67 个百分点，配对百分位区间为 [−33.33，−4.17]，双侧精确 McNemar p = 0.125，仅有 4 个不一致对。[远端逐题答复与统计](remote-result.json)
+远端 qwen 3.5 27B 读者在预先选定的 24 场中，RC10 **20/24**，Mem0 原文 **24/24**。其中 20 场两边均正确，4 场只有 Mem0 正确；这 4 场中有 3 场 RC10 未给出引文。本次发送了 43 个不同请求，全部正常返回有效字母。差值 −16.67 个百分点，配对百分位区间为 [−33.33，−4.17]，双侧精确 McNemar p = 0.125，仅有 4 个不一致对。[远端逐题答复与统计](remote-result.json)
 
 两个受支持的 CLI 版本还运行了命令行和 Web 回归；预定的 8 道公开题另在 DSH 用户会话中实跑。[真实宿主结果、题目数及使用的读取方式](HOST.md)
 
@@ -48,7 +48,7 @@ node bench/c3-mem0-infer-v4/run.mjs read $rc9 $rc9Sha
 python bench/c3-mem0-infer-v4/score.py
 ```
 
-远端使用调用方授权的 `BENCH_READER_URL`、`BENCH_READER_KEY` 和 `BENCH_READER_MODEL=sodu-prd-medium`。该脚本按封存的 24 题检查原话和出处，在同一次运行中对完整请求相同的题只发一次。正常结束但未输出有效选项计错。中途因传输或生成异常未完成的运行不出分。
+远端使用调用方授权的 `BENCH_READER_URL`、`BENCH_READER_KEY` 和 `BENCH_READER_MODEL`，其中 qwen 3.5 27B 对应的网关标识见[原始报告](remote-result.json)的 `model` 字段。该脚本按封存的 24 题检查原话和出处，在同一次运行中对完整请求相同的题只发一次。正常结束但未输出有效选项计错。中途因传输或生成异常未完成的运行不出分。
 
 ```powershell
 node bench/c3-holdout-v5/remote-reader.mjs --self-test bench/c3-holdout-v9/candidate-ctx.json $candidateSha

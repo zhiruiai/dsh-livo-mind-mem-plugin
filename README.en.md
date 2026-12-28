@@ -29,7 +29,7 @@ No single message mentioned both the radio and the pastries. Here are the three 
 | Everyone used stickers as name tags. Kui had a morning glory and Mo had a dandelion. | Mo → **Dandelion** |
 | The stickers on the snack plates showed who brought each snack. The coconut pastries had a dandelion, the chestnut cakes a morning glory. | Dandelion → **Coconut pastries** |
 
-This was [question AP18 in a blinded DSH evaluation](docs/dsh-ap-aq.md#一题找齐一题漏掉). With the top five records from Mem0, the same model missed the last two clues and abstained. Across **16 questions linking different memories**, the Large model answered **11 correctly with MindMem** and **5 with Mem0**.
+This was [question AP18 in a blinded DSH evaluation](docs/dsh-ap-aq.md#一题找齐一题漏掉). With the top five records from Mem0, the same model missed the last two clues and abstained. Across **16 questions linking different memories**, GLM5.3flash answered **11 correctly with MindMem** and **5 with Mem0**.
 
 ## Quick start
 
@@ -119,12 +119,12 @@ Hybrid key unwrapping happens when a connection opens. Reads and writes reuse th
 
 | Reader | Memory system | Cohort AP | Cohort AQ | First-answer accuracy |
 | --- | --- | ---: | ---: | ---: |
-| Medium | **MindMem** | **10/24** | **11/24** | **43.8%** |
-| Medium | Mem0 Top 5 | 7/24 | 5/24 | 25.0% |
-| Large | **MindMem** | **19/24** | **19/24** | **79.2%** |
-| Large | Mem0 Top 5 | 18/24 | 17/24 | 72.9% |
+| qwen 3.5 27B | **MindMem** | **10/24** | **11/24** | **43.8%** |
+| qwen 3.5 27B | Mem0 Top 5 | 7/24 | 5/24 | 25.0% |
+| GLM5.3flash | **MindMem** | **19/24** | **19/24** | **79.2%** |
+| GLM5.3flash | Mem0 Top 5 | 18/24 | 17/24 | 72.9% |
 
-This compares development commit `4161183` with Mem0 OSS 3.3.1 using `infer=false`. On Large, MindMem got six more cross-memory questions right and three fewer numerical and temporal questions right in total. This small evaluation describes one configuration. [Scores, costs and limitations](docs/dsh-ap-aq.md) · [Earlier rounds where Mem0 led](bench/v21/README.md)
+This compares development commit `4161183` with Mem0 OSS 3.3.1 using `infer=false`. With GLM5.3flash, MindMem got six more cross-memory questions right and three fewer numerical and temporal questions right in total. This small evaluation describes one configuration. [Scores, costs and limitations](docs/dsh-ap-aq.md) · [Earlier rounds where Mem0 led](bench/v21/README.md)
 
 ### Chinese source retrieval
 

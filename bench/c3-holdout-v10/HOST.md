@@ -56,15 +56,15 @@ node bench/c3-holdout-v7/host-reader.mjs $archive $sha bench/c3-holdout-v10/host
 | 混合说话人与笔记 | 9/9 | 9/9 | 9/9 | 9/9 |
 | 联系人职业归属及删除 | 14/14 | 14/14 | 14/14 | 14/14 |
 
-两边均使用各自原有的固定模型检查 headless/Web 软件接口，后四项的用户回答分别使用本地 Qwen 或指定的 `sodu-prd-medium` 网关。换题后的追问均得到“不知道”，日志没有检测到已禁止的旧地点。双方两款 CLI 的联系人记录显示，用户询问档案未提及者时没有向读者注入记忆，原答是“不知道。”。四组功能检查使用自拟场景并在开发时用于回归；官方选择题另按预选的八场打分。[本地 rc.1 联系人逐问注入](host-matrix-rc13-contacts-0.2.2-rc.1.json) · [本地 rc.5 联系人逐问注入](host-matrix-rc13-contacts-0.2.2-rc.5.json)
+两边均使用各自原有的固定模型检查 headless/Web 软件接口，后四项的用户回答分别使用本地 Qwen 或指定的 qwen 3.5 27B 网关。换题后的追问均得到“不知道”，日志没有检测到已禁止的旧地点。双方两款 CLI 的联系人记录显示，用户询问档案未提及者时没有向读者注入记忆，原答是“不知道。”。四组功能检查使用自拟场景并在开发时用于回归；官方选择题另按预选的八场打分。[本地 rc.1 联系人逐问注入](host-matrix-rc13-contacts-0.2.2-rc.1.json) · [本地 rc.5 联系人逐问注入](host-matrix-rc13-contacts-0.2.2-rc.5.json)
 
 部分陈述录入项只检验读者给出非空文本，后续步骤另查记忆行为。本地 rc.1 收到“我们换个话题，我最近在学法语。”时只回了“不知道。”；本地和网关对部分职业陈述也只回了“花艺师”。这些文本通过了原有录入口径，措辞仍有改进空间。[本地原答](host-matrix-rc13.json) · [网关原答](host-matrix-rc13-gateway.json)
 
-在同一组预选八题中，使用 `sodu-prd-medium` 同时做 Mem0 原生抽取和双方的 DSH 最终读者，RC13 答对 **4/8**，Mem0 答对 **7/8**。其中双方同对 4 场、同错 1 场，只有 Mem0 答对 3 场。改为本地 Qwen 做 Mem0 抽取、双方仍使用同款网关读者，RC13 为 **6/8**，Mem0 为 **7/8**，只有 Mem0 答对 1 场。两次各有 16 次已核验的最终实网作答，均返回有效选项。候选臂无需调用 Mem0，两次照样分别重新生成了最终答案，候选正确数的波动不能归因于 Mem0 抽取器。[网关抽取及作答](host-rc13-sodu-extractor.json) · [本地抽取、网关作答](host-rc13-sodu.json)
+在同一组预选八题中，使用 qwen 3.5 27B 同时做 Mem0 原生抽取和双方的 DSH 最终读者，RC13 答对 **4/8**，Mem0 答对 **7/8**。其中双方同对 4 场、同错 1 场，只有 Mem0 答对 3 场。改为本地 Qwen 做 Mem0 抽取、双方仍使用同款网关读者，RC13 为 **6/8**，Mem0 为 **7/8**，只有 Mem0 答对 1 场。两次各有 16 次已核验的最终实网作答，均返回有效选项。候选臂无需调用 Mem0，两次照样分别重新生成了最终答案，候选正确数的波动不能归因于 Mem0 抽取器。[网关抽取及作答](host-rc13-sodu-extractor.json) · [本地抽取、网关作答](host-rc13-sodu.json)
 
-复现网关组时，请预先将授权地址与密钥分别配置到 `SODU_BASE_URL`、`SODU_API_KEY`。在前述 PowerShell 命令的同一环境中运行：
+复现网关组时，请预先将授权地址与密钥分别配置到 `SODU_BASE_URL`、`SODU_API_KEY`。复测时从归档报告读取 qwen 3.5 27B 的网关标识，并在前述 PowerShell 环境中运行以下命令。
 
 ```powershell
-$env:SODU_MODEL = 'sodu-prd-medium'
+$env:SODU_MODEL = (Get-Content -Raw -Encoding utf8 'bench/c3-holdout-v10/host-matrix-rc13-gateway.json' | ConvertFrom-Json).behaviorReader
 python bench/c3-holdout-v9/host-matrix.py $archive $sha $cli1 $cli5 bench/c3-holdout-v10/host-gateway-reproduction.json --sodu
 ```
