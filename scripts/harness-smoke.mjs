@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { modelFixture } from './dual-fixture.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +27,6 @@ let ruleReaderRequests = 0;
 let writeRouted = false;
 let selectionRouted = false;
 let evidenceInFinalRequest = false;
-let modelRequests = 0;
-const errors = [];
 
 function fixtureAnswer(body) {
   const raw = JSON.stringify(body.messages);
@@ -60,39 +58,9 @@ function fixtureAnswer(body) {
   return evidenceInFinalRequest ? secret : 'recorded';
 }
 
-const server = createServer(async (req, res) => {
-  try {
-    if (req.method === 'GET') {
-      res.writeHead(200, {'Content-Type':'application/json'});
-      return res.end(JSON.stringify({data:[{id:'deepseek-flash',type:'model',display_name:'Smoke'}]}));
-    }
-    const chunks = [];
-    modelRequests++;
-    for await (const part of req) chunks.push(part);
-    const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    const value = fixtureAnswer(body);
-    res.writeHead(200, {'Content-Type':'text/event-stream'});
-    function send(type, fields) {
-      res.write('event: ' + type + '\ndata: ' + JSON.stringify({type,...fields}) + '\n\n');
-    }
-    send('message_start', {message:{id:'msg-test',type:'message',role:'assistant',content:[],
-      model:body.model,stop_reason:null,usage:{input_tokens:10,output_tokens:0}}});
-    send('content_block_start', {index:0,content_block:{type:'text',text:''}});
-    send('content_block_delta', {index:0,delta:{type:'text_delta',text:value}});
-    send('content_block_stop',{index:0});
-    send('message_delta',{delta:{stop_reason:'end_turn',stop_sequence:null},usage:{output_tokens:10}});
-    send('message_stop',{});
-    res.end();
-  } catch (error) {
-    errors.push(error);
-    res.writeHead(500).end();
-  }
-});
-
-await new Promise(done => server.listen(0, '127.0.0.1', done));
+const model = await modelFixture(fixtureAnswer);
 try {
-  const env = {...process.env, DSH_HOME:join(root,'dsh'), DEEPSEEK_API_KEY:'synthetic-local-only',
-    DEEPSEEK_BASE_URL:'http://127.0.0.1:' + server.address().port};
+  const env = {...process.env,...model.env, DSH_HOME:join(root,'dsh')};
   const invoke = (...args) => run(process.execPath, [dsh,...args],
     {cwd:workspace,env,timeout:60_000,maxBuffer:8*1024*1024,windowsHide:true});
   await invoke('headless','--dump-config');
@@ -105,18 +73,17 @@ try {
   const headless = (...args) => invoke('headless','--patch',overlay,...args);
   await headless('--approval-policy','never',statement);
   const answer = await headless('--approval-policy','never',query);
-  assert.deepEqual(errors, []);
   assert.ok(writeRouted, 'Expected extraction on the native DSH model route');
   assert.ok(selectionRouted, 'Second session should send a persisted state to the selector');
   assert.ok(evidenceInFinalRequest, 'Expected grounded plugin context in the answering request');
   assert.ok(answer.stdout.includes(secret), 'Expected DSH to print the fixture answer');
-  const beforeAdmin = modelRequests;
+  const beforeAdmin = model.requests.length;
   assert.equal((await headless('/mindmem get rehearsal label')).stdout.trim(),secret);
   assert.match((await headless('/mindmem set launch code = moon')).stdout,/Saved/u);
   assert.equal((await headless('/mindmem get launch code')).stdout.trim(),'moon');
   assert.match((await headless('/mindmem forget launch code')).stdout,/Erased 1/u);
   assert.match((await headless('/mindmem get launch code')).stdout,/No memory/u);
-  assert.equal(modelRequests,beforeAdmin, 'Native management must avoid every generation request');
+  assert.equal(model.requests.length,beforeAdmin, 'Native management must avoid every generation request');
   assert.match((await headless('/mindmem set 标记色 = 青瓷绿')).stdout,/Saved/u);
   const localized = await headless('--approval-policy','never',zhQuery);
   assert.equal(localizedEvidence,!directFacts, directFacts ? 'A verified literal lookup answers before the reader' :
@@ -130,6 +97,6 @@ try {
   }
   console.log('PASS: bundle, native routing, cross-session evidence, direct commands and Chinese answer recovery');
 } finally {
-  await new Promise(done => server.close(done));
+  await model.close();
   await rm(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});
 }

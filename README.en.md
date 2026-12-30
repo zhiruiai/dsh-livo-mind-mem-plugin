@@ -98,13 +98,20 @@ This independent TypeScript implementation draws on the Livo team's [MindMem pap
 
 ## Post-quantum encryption
 
-**Store memories on your device and take an encrypted backup to your next one.** The Windows x64 and [Linux x64](docs/linux-encryption.md) previews offer three storage modes.
+**Store memories on your device and take an encrypted backup to your next one.** The current Windows x64 and [Linux x64](docs/linux-encryption.md) source supports four storage modes.
 
 | Mode | SQLite storage | Access and recovery |
 | --- | --- | --- |
 | `off` · default | Plaintext | Controlled by file permissions |
 | `local` | AES-256 encrypted pages with per-page authentication | Windows DPAPI, Linux Secret Service or systemd credentials |
 | `pq` | The same page encryption, with hybrid X25519 + [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) key protection | Encrypted backups and an offline recovery key for migration |
+| [`vault`](docs/privacy-encryption.md#保险库) | Hybrid key protection with an additional passphrase | Device credential plus passphrase, a separately protected recovery key and a five-minute idle lock |
+
+**[Dual stores](docs/privacy-encryption.md#双库协同)** pair a `local` or `pq` store with an independent `vaultPath`. Project preferences can be remembered and recalled while the vault stays locked. The private launcher routes recognized personal fields locally before the DSH inbox. For other sensitive data use `/mindmem vault set` explicitly. Rules can miss unlabeled information.
+
+See the [Windows dual-store startup measurements and optional DSH patches](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/blob/main/patches/dsh-app-boot/RESULTS.md) (Chinese). Host patches require a separate installation. Full-process P95 overhead remains above 50 ms.
+
+Standalone vault mode disables automatic capture and model injection. Only local headless output can display private values. DSH command history and Web receive status receipts. Use Node.js 24.7+ and a build containing [the private launcher](scripts/vault.mjs).
 
 Hybrid key unwrapping happens when a connection opens. Reads and writes reuse the connection. In a single-process Windows x64 test, P95 database open time was **34.35 ms** in `pq` mode, **2.31 ms** above `local`. This measures database opening only. [Method and concurrency results](docs/encryption-results.md)
 

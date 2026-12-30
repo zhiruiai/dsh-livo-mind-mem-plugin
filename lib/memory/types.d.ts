@@ -111,7 +111,7 @@ export interface TopicHint {
 export interface EngineOptions {
     /** Encrypted stores must first be provisioned by mindmem-storage. */
     encryption?: {
-        mode: 'off' | 'local' | 'pq';
+        mode: 'off' | 'local' | 'pq' | 'vault';
     };
     observationDays?: number;
     observationLimit?: number;

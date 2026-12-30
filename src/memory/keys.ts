@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { unwrapSecret, wrapSecret } from './passphrase.js';
 
 // Only the Windows package selects this binding. Loading failures must fail closed.
 declare const MINDMEM_WIN_UNLOCK: boolean;
@@ -10,7 +11,7 @@ const dpapi = (): typeof import('@primno/dpapi').Dpapi =>
     ? requireNative('@primno/dpapi/prebuilds/win32-x64/@primno+dpapi.node')
     : requireNative('@primno/dpapi').Dpapi;
 
-type Mode = 'local' | 'pq';
+export type Mode = 'local' | 'pq' | 'vault';
 type Purpose = 'live' | 'backup' | 'checkpoint';
 const domain = Buffer.from('mindmem/key-envelope/v1');
 
@@ -59,6 +60,7 @@ export async function createKeys(
   recipient?: string,
   purpose: Purpose = 'live',
   digest?: string,
+  password?: Buffer,
 ) {
   if (!/^[0-9a-f]{32}$/.test(storeId)) throw Error('Invalid store identity');
   if (purpose === 'checkpoint' ? !digest || !/^[0-9a-f]{64}$/.test(digest) : digest !== undefined)
@@ -70,7 +72,7 @@ export async function createKeys(
     let body: string, device: string | undefined;
     if (mode === 'local' && recipient === undefined) {
       body = await protect(payload);
-    } else if (mode === 'pq' && recipient?.startsWith('age1pq1')) {
+    } else if ((mode === 'pq' || mode === 'vault') && recipient?.startsWith('age1pq1')) {
       const { Encrypter } = await import('age-encryption');
       const enc = new Encrypter();
       const pair = purpose === 'live' ? await createRecovery() : undefined;
@@ -82,7 +84,10 @@ export async function createKeys(
         // Bind the device identity to this exact ciphertext. Backups have no device slot.
         const secret = Buffer.from(pair.identity);
         try {
-          device = await protect(secret, sealed);
+          if (mode === 'vault') {
+            if (!password) throw Error();
+            device = await protect(await wrapSecret(secret, password, 'device'), sealed);
+          } else device = await protect(secret, sealed);
         } finally {
           secret.fill(0);
         }
@@ -109,6 +114,7 @@ export async function unlockKeys(
   mode: Mode,
   purpose: Purpose = 'live',
   recoveryIdentity?: string,
+  password?: Buffer,
 ) {
   let payload: Uint8Array | undefined;
   try {
@@ -122,14 +128,26 @@ export async function unlockKeys(
       throw Error();
     if (mode === 'local' && device === undefined && recoveryIdentity === undefined) {
       payload = await unprotect(body);
-    } else if (mode === 'pq') {
+    } else if (mode === 'pq' || mode === 'vault') {
       const sealed = decode(body);
       if (recoveryIdentity !== undefined) {
         payload = await decrypt(sealed, recoveryIdentity);
       } else {
         if (purpose !== 'live') throw Error();
-        const secret = await unprotect(device, sealed);
+        let secret = await unprotect(device, sealed);
         try {
+          if (mode === 'vault') {
+            if (!password) throw Error();
+            // Load the JS hybrid provider while Argon2id runs in the worker pool.
+            const [opened, loaded] = await Promise.allSettled([
+              unwrapSecret(secret, password, 'device'),
+              nativeDevice ? undefined : import('age-encryption'),
+            ]);
+            if (opened.status === 'rejected') throw opened.reason;
+            secret.fill(0);
+            secret = opened.value;
+            if (loaded.status === 'rejected') throw loaded.reason;
+          }
           payload = nativeDevice
             ? requireNative('./device.node').open(secret, sealed)
             : await decrypt(sealed, new TextDecoder().decode(secret));
@@ -146,7 +164,7 @@ export async function unlockKeys(
       meta.purpose !== purpose ||
       typeof meta.storeId !== 'string' ||
       !/^[0-9a-f]{32}$/.test(meta.storeId) ||
-      (mode === 'pq' && !meta.recipient?.startsWith('age1pq1')) ||
+      (mode !== 'local' && !meta.recipient?.startsWith('age1pq1')) ||
       (recoveryIdentity !== undefined &&
         meta.recipient !== (await recoveryRecipient(recoveryIdentity)))
     )

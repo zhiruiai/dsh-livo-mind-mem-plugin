@@ -36,14 +36,16 @@ import {
 } from '../memory/engine.js';
 import { hasDialogueLines, validDialogue } from '../memory/extraction.js';
 import type { MemoryFact, MemoryState } from '../memory/types.js';
-import { factsForWrite, selectMemory } from '../retrieval/selection.js';
+import { privatePolicy } from '../memory/private-fields.js';
 import type { TurnPlan } from '../retrieval/types.js';
 import { createAdmissionQueue } from './admission.js';
-import { localCommandAgents, memoryStartup } from './command-scope.js';
+import { commandHandler, hostRoot, memoryStartup, privateInputs } from './command-scope.js';
+import { guardInbox } from './inbox-guard.js';
+import { privateOperation } from './private-input.js';
 import { control, humanText, singleForget } from './commands.js';
 import type { Config } from './config.js';
 import { measure } from './diagnostics.js';
-import { identity, isPrivateSession } from './identity.js';
+import { digest, identity, isPrivateSession } from './identity.js';
 import { contextMessage, responseContext } from './recall-context.js';
 import { forgetReceipt, installWriteAcknowledgment } from './write-ack.js';
 
@@ -54,21 +56,59 @@ export const name = 'dsh-mind-mem-plugin';
 export const inject = ['agents', 'sessions'];
 
 export function apply(ctx: Context, config: Config = {}): void | Promise<void> {
+  const dual = config.vaultPath !== undefined;
+  const unlock = process.env.MINDMEM_UNLOCK_FD !== undefined;
+  if (
+    dual &&
+    (typeof config.vaultPath !== 'string' ||
+      !config.vaultPath.trim() ||
+      (config.encryption?.mode !== 'local' && config.encryption?.mode !== 'pq'))
+  )
+    throw Error('Dual storage requires vaultPath and a local or pq primary store');
+  if (!dual && config.privateFields !== undefined) throw Error('privateFields requires vaultPath');
+  if (unlock && !dual && config.encryption?.mode !== 'vault')
+    throw Error('A private unlock pipe requires a vault profile');
+  const { idleLockSeconds = 300 } = config;
+  if (
+    (dual || config.encryption?.mode === 'vault') &&
+    (!Number.isInteger(idleLockSeconds) || idleLockSeconds < 1 || idleLockSeconds > 86400)
+  )
+    throw Error('idleLockSeconds must be an integer from 1 to 86400');
   const profile = ctx.get('profileContext');
   const base =
     profile?.dir ?? join(process.env.DSH_HOME?.trim() || join(homedir(), '.dsh'), 'storages');
   const path = config.dbPath ?? join(base, 'mind-mem', 'memory.sqlite');
-  if (path !== ':memory:') mkdirSync(dirname(resolve(path)), { recursive: true, mode: 0o700 });
+  const policy = dual ? privatePolicy(config.privateFields) : undefined;
+  if (policy) {
+    if (resolve(path) === resolve(config.vaultPath!)) throw Error('Use two distinct stores');
+    guardInbox(ctx, policy.sensitive);
+  }
   if (config.encryption !== undefined && config.encryption?.mode !== 'off') {
-    const ready = measure('open', () => MemoryEngine.open(path, config)).then((engine) =>
-      install(ctx, config, engine),
-    );
-    const root = ctx.root ?? ctx;
+    const ready = measure('open', async () => {
+      if (!dual || !unlock)
+        return install(ctx, config, await MemoryEngine.open(path, config), policy);
+      // Start the vault KDF first. Never expose a half-ready pair to the host.
+      const [vault, primary] = await Promise.allSettled([
+        MemoryEngine.open(config.vaultPath!, { encryption: { mode: 'vault' } }),
+        measure('primary', () => MemoryEngine.open(path, config)),
+      ]);
+      if (vault.status === 'rejected') {
+        if (primary.status === 'fulfilled') primary.value.close();
+        throw vault.reason;
+      }
+      if (primary.status === 'rejected') {
+        vault.value.close();
+        throw primary.reason;
+      }
+      install(ctx, config, primary.value, policy, vault.value);
+    });
+    const root = hostRoot(ctx);
     memoryStartup.set(root, ready);
     return ready.finally(() => {
       if (memoryStartup.get(root) === ready) memoryStartup.delete(root);
     });
   }
+  if (path !== ':memory:') mkdirSync(dirname(resolve(path)), { recursive: true, mode: 0o700 });
   install(
     ctx,
     config,
@@ -76,14 +116,70 @@ export function apply(ctx: Context, config: Config = {}): void | Promise<void> {
   );
 }
 
-function install(ctx: Context, config: Config, engine: MemoryEngine) {
+function install(
+  ctx: Context,
+  config: Config,
+  engine: MemoryEngine,
+  policy?: ReturnType<typeof privatePolicy>,
+  second?: MemoryEngine,
+) {
   const profile = ctx.get('profileContext');
   const background = new AbortController();
+  const vault = config.encryption?.mode === 'vault';
+  let safe = vault ? engine : second;
+  const privateCommands = vault || !!policy || config.privateCommands === true;
+  const original = config;
+  if (policy) {
+    const root = hostRoot(ctx);
+    privateInputs.set(root, policy.sensitive);
+    ctx.effect(() => () => {
+      if (privateInputs.get(root) === policy.sensitive) privateInputs.delete(root);
+    });
+    // A pre-existing archive may contain data predating the privacy policy.
+    // Keep it out of automatic retrieval, including the planner and embeddings.
+    config = {
+      ...config,
+      roleId:
+        'dual/' +
+        digest([config.roleId ?? 'assistant', ...(config.privateFields ?? []).slice().sort()]),
+    };
+  }
+  const idleMs = (config.idleLockSeconds ?? 300) * 1000;
+  let expires = 0;
+  let timer: NodeJS.Timeout | undefined;
+  function lock() {
+    clearTimeout(timer);
+    const db = safe;
+    safe = undefined;
+    try {
+      db?.close();
+    } catch {
+      /* Remain locked even when the driver reports an error. */
+    }
+  }
+  function touch() {
+    expires = Date.now() + idleMs;
+  }
+  function remaining() {
+    const left = expires - Date.now();
+    return left > idleMs ? 0 : left;
+  }
+  function checkIdle() {
+    const left = remaining();
+    if (left <= 0) lock();
+    else timer = setTimeout(checkIdle, left).unref();
+  }
   ctx.effect(() => () => {
+    if (background.signal.aborted) return;
     background.abort();
-    engine.close();
+    lock();
+    if (!vault) engine.close();
   });
   if (config.semantic?.persistObservations === false) engine.clearObservationVectors();
+  if (safe) {
+    touch();
+    checkIdle();
+  }
   let clearRecent: (() => void) | undefined;
 
   ctx.inject(['commands'], (commandCtx) =>
@@ -94,29 +190,50 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
       input: {
         hint:
           'get <key> | set <key> = <value> | forget <key|all>' +
-          (config.workflows === true ? ' | flow list | flow show <name>' : ''),
+          (vault || policy ? ' | lock' : '') +
+          (policy ? ' | vault get <key> | vault set <key> = <value> | vault forget <key>' : '') +
+          (config.workflows === true && !privateCommands ? ' | flow list | flow show <name>' : ''),
       },
       recordInput: false,
-      handler({ agent, rawInput, commandId, signal }) {
+      handler: commandHandler(privateCommands, ({ agent, rawInput, commandId, signal }, local) => {
         signal.throwIfAborted();
-        const source = localCommandAgents.has(agent)
-          ? { kind: 'user' }
-          : { kind: 'user', rpcId: 'command' };
-        const scope = identity(profile, config, agent.session, { source });
+        // Also check the deadline synchronously after suspension or a busy event loop.
+        if (safe && remaining() <= 0) lock();
+        const text = rawInput.trim();
+        const privateOp = policy && text !== 'lock' ? privateOperation(text, policy) : undefined;
+        if (privateOp === null)
+          return { kind: 'error', text: 'Private input refused. Use a single supported field.' };
+        const protectedCommand = vault || !!privateOp || (!!policy && text === 'lock');
+        const store = protectedCommand ? safe : engine;
+        if (!store || background.signal.aborted)
+          return { kind: 'error', text: 'Memory locked. Restart DSH to unlock.' };
+        const masked = privateCommands && !local;
+        const source = local ? { kind: 'user' } : { kind: 'user', rpcId: 'command' };
+        const scope = identity(profile, protectedCommand ? original : config, agent.session, {
+          source,
+        });
         if (!scope) return { kind: 'error', text: 'This session has no user-owned memory scope.' };
         const input = {
           ...scope,
           command: true,
           id: commandId,
-          text: rawInput.trim(),
+          text,
           at: Date.now(),
         };
-        if (config.workflows === true && /^flow(?: |$)/u.test(input.text)) {
+        if (protectedCommand && input.text === 'lock') {
+          lock();
+          return { kind: 'success', text: 'Memory locked. Restart DSH to unlock.' };
+        }
+        if (!privateOp && config.workflows === true && /^flow(?: |$)/u.test(input.text)) {
+          if (masked)
+            return { kind: 'error', text: 'Use the local headless command for workflows.' };
           if (!isPrivateSession(profile, config, { source }))
             return { kind: 'error', text: 'Workflows require a private session.' };
-          return engine.workflow(input);
+          const report = store.workflow(input);
+          if (protectedCommand && report.kind === 'success') touch();
+          return report;
         }
-        const operation = control('memory ' + input.text);
+        const operation = privateOp ?? control('memory ' + input.text);
         if (!operation)
           return {
             kind: 'error',
@@ -124,8 +241,9 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
           };
         if (operation.kind === 'write') {
           const report = measure('write', () =>
-            engine.write({
+            store.write({
               ...input,
+              ...(privateOp && { text: 'set ' + operation.key + ' = ' + operation.value }),
               facts: [
                 { key: operation.key, value: operation.value, kind: 'fact', mode: 'explicit' },
               ],
@@ -133,38 +251,59 @@ function install(ctx: Context, config: Config, engine: MemoryEngine) {
           );
           if (report.duplicate)
             return { kind: 'success', text: 'Write command already processed.' };
-          return report.stored
-            ? { kind: 'success', text: 'Saved: ' + operation.key }
-            : { kind: 'error', text: 'The memory could not be saved.' };
+          if (!report.stored) return { kind: 'error', text: 'The memory could not be saved.' };
+          if (protectedCommand) touch();
+          return {
+            kind: 'success',
+            text: masked || privateOp ? 'Saved.' : 'Saved: ' + operation.key,
+          };
         }
         if (operation.kind === 'forget') {
-          const report = measure('forget', () => engine.forget({ ...input, key: operation.key }));
-          clearRecent?.();
+          const report = measure('forget', () => store.forget({ ...input, key: operation.key }));
+          if (!protectedCommand) clearRecent?.();
           const text = forgetReceipt(report);
-          return text
-            ? { kind: 'success', text }
-            : { kind: 'error', text: 'Invalid erasure receipt.' };
+          if (!text) return { kind: 'error', text: 'Invalid erasure receipt.' };
+          if (protectedCommand && !report.duplicate && report.deleted) touch();
+          return { kind: 'success', text: masked ? 'Erased.' : text };
         }
         const result = measure('select', () =>
-          engine.recall({ ...input, selection: { keys: [operation.key] } }),
+          store.recall({
+            ...input,
+            text: protectedCommand ? 'get' : input.text,
+            selection: { keys: [operation.key] },
+          }),
         );
+        const found = result.action === 'clarify' || result.value != null;
+        if (protectedCommand && found) touch();
+        if (masked)
+          return {
+            kind: 'success',
+            text: found
+              ? 'Memory found. Read it with the local headless command.'
+              : 'No memory found.',
+          };
         if (result.action === 'clarify')
           return { kind: 'success', text: 'Conflicting records for ' + operation.key };
-        const text = result.value ?? 'No memory for ' + operation.key;
-        return { kind: 'success', text };
-      },
+        return { kind: 'success', text: result.value ?? 'No memory for ' + operation.key };
+      }),
     }),
   );
-  if (config.commandsOnly === true) return;
+  if (vault || config.commandsOnly === true) return;
   const track = installAnswerCheck(ctx, engine);
   const confirmWrite = installWriteAcknowledgment(ctx, engine);
   const admission = createAdmissionQueue(ctx, engine, background.signal, track, confirmWrite);
   clearRecent = admission.clearRecent;
   ctx.on(
     'agent/pre-step',
-    async ({ agent, signal, modelSelection }, next) => {
+    async ({ agent, signal, modelSelection, messages: pending }, next) => {
+      if (policy && pending?.some((m) => policy.sensitive(humanText(m)))) return { kind: 'reject' };
       const decision = await next();
       if (decision.kind !== 'enter' || signal.aborted) return decision;
+      if (policy && decision.messages.some((m) => policy.sensitive(humanText(m))))
+        return { kind: 'reject' };
+      // Local commands never enter a model turn. Keep security hooks installed eagerly.
+      const { selectMemory, factsForWrite } = await import('../retrieval/selection.js');
+      if (signal.aborted || background.signal.aborted) return decision;
       const session = agent.session;
       const staged = admission.begin(session);
       const singleHuman = decision.messages.filter((m) => m.source?.kind === 'user').length === 1;

@@ -1,0 +1,13 @@
+diff --git a/packages/fs/tool-fs/src/diff.ts b/packages/fs/tool-fs/src/diff.ts
+index b6ab263..2fbe4a2 100644
+--- a/packages/fs/tool-fs/src/diff.ts
++++ b/packages/fs/tool-fs/src/diff.ts
+@@ -4,7 +4,7 @@
+  * @module @deepseek-ai/dsh-tool-fs/src/diff
+  */
+ 
+-import { structuredPatch } from 'diff'
++import { structuredPatch } from 'diff/lib/patch/create.js'
+ import type { FileDiff } from '@deepseek-ai/dsh-tools'
+ 
+ /** Context lines shown on each side of an applied hunk. */

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-export declare function storageCommand([action, ...args]: readonly string[]): Promise<{
+import { type Mode } from './keys.js';
+import { type PasswordReader } from './passphrase.js';
+export declare function storageCommand(args: readonly string[], reader?: PasswordReader): Promise<{
     format: string;
     storeId: string;
     erasuresSha256: string;
@@ -9,7 +11,7 @@ export declare function storageCommand([action, ...args]: readonly string[]): Pr
     format: string;
     storeId: string;
     erasuresSha256: string;
-    mode?: "pq" | "local" | undefined;
+    mode?: Mode | undefined;
     integrity: string;
     recipientSha256?: undefined;
 }>;

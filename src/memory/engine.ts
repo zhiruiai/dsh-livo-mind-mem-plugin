@@ -20,6 +20,7 @@ import {
   supersededByBoundary,
 } from '../language/boundaries.js';
 import { mentionsCueInsteadOfInvoking } from '../language/conversation-act.js';
+import { contact } from './private-fields.js';
 import {
   invokesSpokenCue,
   isSceneReport,
@@ -263,8 +264,10 @@ function reusableView(rows: StoredStateRow[]) {
 }
 
 const unlocked = Symbol('unlocked');
+let protectedStore: typeof import('./protected.js') | undefined;
 
 export class MemoryEngine {
+  readonly #vault: boolean;
   readonly #db: Connection;
   // Reuse SQL plans, binding the scope and time again on every read.
   #headsQuery?: StatementSync;
@@ -291,14 +294,25 @@ export class MemoryEngine {
       shadowed: ReadonlyMap<string, number>;
     };
   };
-  static async open(path: string, options: EngineOptions = {}): Promise<MemoryEngine> {
+  static async open(
+    path: string,
+    options: EngineOptions = {},
+    password?: Buffer,
+  ): Promise<MemoryEngine> {
+    if (password !== undefined && options.encryption?.mode !== 'vault')
+      throw Error('An unlock passphrase requires vault mode');
     if (options.encryption === undefined || options.encryption?.mode === 'off')
       return new MemoryEngine(path, options);
     // Avoid waiting for unrelated DSH startup I/O while resolving this local module.
-    const { openProtected } = createRequire(import.meta.url)(
+    protectedStore ??= createRequire(import.meta.url)(
       './protected.js',
     ) as typeof import('./protected.js');
-    const { db } = await openProtected(path, options.encryption?.mode);
+    const { db } = await protectedStore.openProtected(
+      path,
+      options.encryption.mode,
+      false,
+      password,
+    );
     try {
       const ready = { ...options, [unlocked]: db };
       return new MemoryEngine(path, ready);
@@ -323,6 +337,7 @@ export class MemoryEngine {
         throw new RangeError(`${name} must be between 1 and ${max}`);
     }
     this.#db = options[unlocked] ?? openPlain(path, options.encryption);
+    this.#vault = !!options[unlocked] && options.encryption?.mode === 'vault';
     this.#db.function('mem_legacy_record_field', { deterministic: true }, (key, source) =>
       Number(legacyRecordField(key, source)),
     );
@@ -634,7 +649,18 @@ export class MemoryEngine {
       return ignored;
     const quoted = dialogue || (!input.command && quotedDialogueSource(raw));
     const rules = quoted ? [] : parseBoundaries(raw);
-    if (!rules.length && sensitiveBoundaryInput(raw)) return ignored;
+    if (!rules.length && sensitiveBoundaryInput(raw)) {
+      const fact = input.facts?.[0];
+      if (
+        !this.#vault ||
+        !input.command ||
+        input.facts?.length !== 1 ||
+        !fact ||
+        raw !== 'set ' + fact.key + ' = ' + fact.value ||
+        !contact(fact.key, fact.value)
+      )
+        return ignored;
+    }
     // A revocation can contain a former credential. Only its independently
     // sanitized clauses enter this event's receipt, state, and citations.
     const procedure = rules.length ? safeBoundaryRemainder(raw) : null;

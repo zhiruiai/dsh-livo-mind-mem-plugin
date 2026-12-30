@@ -74,6 +74,25 @@ test('commandsOnly never registers model or session listeners', async (t) => {
   }
 });
 
+test('encrypted startup leaves a missing parent untouched, plain startup creates it', async (t) => {
+  const dir = (await fixture(t))('absent');
+  const dbPath = join(dir, 'memory.sqlite');
+  let dispose;
+  const ctx = {
+    get: () => undefined,
+    inject() {},
+    effect: (setup) => { dispose = setup(); },
+  };
+  await assert.rejects(apply(ctx, { dbPath, encryption: { mode: 'pq' } }));
+  await assert.rejects(stat(dir), { code: 'ENOENT' });
+  await apply(ctx, { dbPath, commandsOnly: true });
+  try {
+    assert((await stat(dbPath)).isFile());
+  } finally {
+    dispose();
+  }
+});
+
 test('headless waits for this host to finish unlocking before dispatching a command', async (t) => {
   const gate = Promise.withResolvers();
   const exit = Promise.withResolvers();

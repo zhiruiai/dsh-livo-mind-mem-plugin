@@ -1,0 +1,47 @@
+diff --git a/apps/cli/src/profile-boot.ts b/apps/cli/src/profile-boot.ts
+index d46028c..564fa26 100644
+--- a/apps/cli/src/profile-boot.ts
++++ b/apps/cli/src/profile-boot.ts
+@@ -230,6 +230,8 @@ async function composeProfile(
+   if (resolvedProfile !== undefined) writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
+   const resolutionOptions = { installAnchor: resolvedProfile?.installAnchor ?? INSTALL_ANCHOR, profile }
+   const resolution = await createRuntimeResolution(resolutionOptions)
++  // Let pending I/O finish between synchronous profile resolution and plugin loading.
++  await new Promise<void>(done => setImmediate(done))
+   reportBundlePluginWarnings(NAME, resolution)
+   return { profile, resolution, overlayPaths: patchFiles.map(file => resolve(file)) }
+ }
+@@ -292,9 +294,10 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
+ 
+   const app: { current?: Context } = {}
+   let disposal: Promise<void> | undefined
++  let detach: (() => void) | undefined
+   const dispose = (): Promise<void> => disposal ??= (async () => {
+     const failures: unknown[] = []
+-    for (const release of [() => app.current?.fiber.dispose(), disposeProxy]) {
++    for (const release of [() => app.current?.fiber.dispose(), disposeProxy, () => detach?.()]) {
+       try { await release() } catch (error) { failures.push(error) }
+     }
+     if (failures.length === 1) throw failures[0]
+@@ -316,11 +319,18 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
+     // SIGTERM is a supervisor's ordinary stop request and exits 0 on every
+     // surface — the launcher does not know whether the app considered its work
+     // complete; SIGINT is a user interrupt and reports 130.
+-    process.on('SIGTERM', () => { interrupt(0) })
+-    process.on('SIGINT', () => { interrupt(130) })
+-    installFailLoud(NAME, process, async () => {
++    const stop = (): void => interrupt(0)
++    const cancel = (): void => interrupt(130)
++    process.on('SIGTERM', stop)
++    process.on('SIGINT', cancel)
++    const unregister = installFailLoud(NAME, process, async () => {
+       await app.current?.fiber.dispose()
+     })
++    detach = () => {
++      process.off('SIGTERM', stop)
++      process.off('SIGINT', cancel)
++      unregister()
++    }
+ 
+     const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME)
+     const profileContext: ProfileContext = {

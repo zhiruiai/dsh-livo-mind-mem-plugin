@@ -1,0 +1,118 @@
+diff --git a/packages/boot/plugin-manager/src/operations.ts b/packages/boot/plugin-manager/src/operations.ts
+index 945c20d..37767fd 100644
+--- a/packages/boot/plugin-manager/src/operations.ts
++++ b/packages/boot/plugin-manager/src/operations.ts
+@@ -3,7 +3,6 @@ import { once } from 'node:events'
+ import { existsSync, readFileSync } from 'node:fs'
+ import { mkdir, mkdtemp, open, rm } from 'node:fs/promises'
+ import { join, resolve } from 'node:path'
+-import { execa } from 'execa'
+ import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
+ import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
+ import {
+@@ -172,6 +171,7 @@ function namedSpecs(args: readonly string[]): string[] {
+  * A path spec is read from disk. A registry spec asks pnpm's own configuration for the version the
+  * range selects and its dsh requirements (`engines` and peerDependencies). A git or tarball spec needs the fetch itself, so the
+  * check after installation is what judges it.
++ * @param execa The process launcher for this operation.
+  * @param dir Profile directory the lookup runs in.
+  * @param spec Anchored install spec.
+  * @param options Pnpm executable, prefix arguments, the caller's bound and signal.
+@@ -180,6 +180,7 @@ function namedSpecs(args: readonly string[]): string[] {
+  * @returns The package manifest, or undefined when reading it would need the installation itself.
+  */
+ async function namedSpecManifest(
++  execa: typeof import('execa').execa,
+   dir: string, spec: string, options: PackageOperationOptions, environment: Readonly<Record<string, string | undefined>>,
+   flags: readonly string[],
+ ): Promise<object | undefined> {
+@@ -306,6 +307,7 @@ export async function runProfilePnpm(
+   context: PackageOperationContext, args: readonly string[], options: PackageOperationOptions,
+ ): Promise<PackageResult> {
+   const dir = context.dir ?? resolveProfileDir(context.profile, context.home)
++  const { execa } = await import('execa')
+   // Before any profile file is read: a recorded run that is still active may be rewriting them.
+   const active = await activeRecordedRun(dir)
+   const logRoot = join(dir, '.plugin-manager', 'logs')
+@@ -368,7 +370,7 @@ export async function runProfilePnpm(
+     // A spec whose manifest cannot be read or validated is left to the run itself and to the check
+     // after installation, which reports what it could not validate.
+     try {
+-      const manifest = await namedSpecManifest(dir, anchorPathSpec(raw, context.cwd), options, environment, registryFlags)
++      const manifest = await namedSpecManifest(execa, dir, anchorPathSpec(raw, context.cwd), options, environment, registryFlags)
+       if (manifest === undefined) continue
+       const issue = evaluatePluginCompatibility(manifest, exemptions)
+       if (issue !== undefined && !issue.exempted) {
+@@ -649,6 +651,7 @@ export interface PackageViewOptions {
+ export async function readProfileRegistry(
+   dir: string, options: { command?: string; args?: readonly string[]; env?: Readonly<Record<string, string>>; timeoutMs: number },
+ ): Promise<string | null> {
++  const { execa } = await import('execa')
+   const result = await execa(options.command ?? 'pnpm', [...options.args ?? [], 'config', 'get', 'registry'], {
+     cwd: dir, env: { ...scrubbedParentEnv(), ...options.env }, extendEnv: false, reject: false, stdin: 'ignore', timeout: options.timeoutMs,
+   })
+@@ -678,6 +681,7 @@ export function registryArguments(registry: Registry): string[] {
+  * @returns pnpm's exit, output, and how the lookup ended.
+  */
+ export async function viewProfilePackage(dir: string, spec: string, options: PackageViewOptions): Promise<PackageViewResult> {
++  const { execa } = await import('execa')
+   const result = await execa(options.command ?? 'pnpm', [
+     ...options.args ?? [], 'view', spec, ...options.fields, '--json',
+     ...registryArguments(options.registry ?? null), '--config.fetch-retries=0',
+diff --git a/packages/boot/plugin-manager/src/github-connection.ts b/packages/boot/plugin-manager/src/github-connection.ts
+index 9a2b877..78b7ad9 100644
+--- a/packages/boot/plugin-manager/src/github-connection.ts
++++ b/packages/boot/plugin-manager/src/github-connection.ts
+@@ -1,7 +1,6 @@
+ /** Bounded Git repository connection checks using the installer's Git configuration and environment. */
+ import { mkdir, mkdtemp, open } from 'node:fs/promises'
+ import { join } from 'node:path'
+-import { execa } from 'execa'
+ import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
+ import { classifyInstallFailure } from './install-failure.ts'
+ import { HTTP_USER_INFO, type ParsedInstallSpec } from './install-spec.ts'
+@@ -58,6 +57,7 @@ export async function checkGithubConnection(
+ export async function checkGitConnection(
+   spec: ParsedInstallSpec & { readonly kind: 'git' }, dir: string, options: GithubConnectionOptions,
+ ): Promise<GithubConnectionFailure | undefined> {
++  const { execa } = await import('execa')
+   const repository = spec.spec.replace(/#.*$/s, '')
+     .replace(/^(?:github|gitlab|bitbucket|gist):/i, `https://${spec.host}/`)
+     .replace(/^git\+/i, '')
+diff --git a/packages/boot/plugin-manager/src/git-transport.ts b/packages/boot/plugin-manager/src/git-transport.ts
+index 199b8f6..99822dc 100644
+--- a/packages/boot/plugin-manager/src/git-transport.ts
++++ b/packages/boot/plugin-manager/src/git-transport.ts
+@@ -1,5 +1,4 @@
+ /** The Git transport an installation of a self-hosted repository uses, chosen by probing access before pnpm starts. */
+-import { execa } from 'execa'
+ import hostedGitInfo from 'hosted-git-info'
+ import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
+ import type { ParsedInstallSpec } from './install-spec.ts'
+@@ -36,12 +35,13 @@ export function sshGitSpec(spec: ParsedInstallSpec): string | undefined {
+  * Probe whether Git can read a repository with the installer's Git configuration and credential helpers. Git's
+  * terminal and askpass prompts are disabled, `core.askPass` included because Windows drops the empty `GIT_ASKPASS`,
+  * and on POSIX the probe has no controlling terminal, so SSH cannot ask about host keys or passphrases either.
++ * @param execa The process launcher shared by both probes.
+  * @param repository The repository URL Git reads.
+  * @param dir The profile directory where installation runs.
+  * @param options The probe deadline, cancellation and environment.
+  * @returns Whether `git ls-remote` listed the repository's HEAD.
+  */
+-async function readable(repository: string, dir: string, options: GitTransportOptions): Promise<boolean> {
++async function readable(execa: typeof import('execa').execa, repository: string, dir: string, options: GitTransportOptions): Promise<boolean> {
+   const result = await execa('git', ['-c', 'core.askPass=', 'ls-remote', '--exit-code', '--', repository, 'HEAD'], {
+     cwd: dir,
+     env: {
+@@ -65,8 +65,9 @@ async function readable(repository: string, dir: string, options: GitTransportOp
+ export async function chooseGitTransport(spec: ParsedInstallSpec, dir: string, options: GitTransportOptions): Promise<string> {
+   const ssh = sshGitSpec(spec)
+   if (ssh === undefined) return spec.spec
++  const { execa } = await import('execa')
+   const strip = (value: string): string => value.replace(/^git\+/i, '').replace(/#.*$/s, '')
+-  if (await readable(strip(spec.spec), dir, options)) return spec.spec
+-  if (options.signal.aborted || !await readable(strip(ssh), dir, options)) return spec.spec
++  if (await readable(execa, strip(spec.spec), dir, options)) return spec.spec
++  if (options.signal.aborted || !await readable(execa, strip(ssh), dir, options)) return spec.spec
+   return ssh
+ }

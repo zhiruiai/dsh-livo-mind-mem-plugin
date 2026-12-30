@@ -1,0 +1,44 @@
+diff --git a/packages/session/session-persistence-jsonl/src/index.ts b/packages/session/session-persistence-jsonl/src/index.ts
+index d96acb8..3366a6e 100644
+--- a/packages/session/session-persistence-jsonl/src/index.ts
++++ b/packages/session/session-persistence-jsonl/src/index.ts
+@@ -1410,7 +1410,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
+     const content = await this.encodeMaterialization(meta, inheritedEventCount, events)
+     /* v8 ignore next -- native Windows coverage exercises this platform dispatch; Linux covers the POSIX peer */
+     if (process.platform === 'win32') {
+-      await this.materializeWin32(project, dir, finalPath, meta.id, content)
++      await this.materializeWin32(dir, finalPath, meta.id, content)
+     } else {
+       await this.materializePosix(project, dir, finalPath, meta.id, content)
+     }
+@@ -1462,14 +1462,11 @@ export class JsonlSessionPersistence extends SessionPersistence {
+ 
+   /* v8 ignore start -- native Windows coverage exercises this integration path */
+   private async materializeWin32(
+-    project: string,
+     dir: string,
+     finalPath: string,
+     id: SessionId,
+     content: Buffer | string,
+   ): Promise<void> {
+-    await ensureDurableDirectoryWin32(this.root)
+-    await ensureDurableDirectoryWin32(project)
+     await ensureDurableDirectoryWin32(dir)
+     await this.rejectExistingLog(finalPath, id)
+     const tmp = await this.writeSyncedTempFile(finalPath, content)
+diff --git a/packages/session/session-persistence-jsonl/src/storage.ts b/packages/session/session-persistence-jsonl/src/storage.ts
+index 597cda2..43ba1d0 100644
+--- a/packages/session/session-persistence-jsonl/src/storage.ts
++++ b/packages/session/session-persistence-jsonl/src/storage.ts
+@@ -257,6 +257,11 @@ export class JsonlSessionHandle implements SessionHandle {
+         /* v8 ignore next -- lock releases reject with Error */
+         failures.push(releaseFailure instanceof Error ? releaseFailure : new Error(errorChain(releaseFailure)))
+       }
++      // A concurrent enqueue may rearm the timer while the joined drain writes its last batch.
++      if (this.buffered.length === 0 && this.batchTimer !== undefined) {
++        clearTimeout(this.batchTimer)
++        this.batchTimer = undefined
++      }
+       this.storage.releaseHandle(this, this.state.materialized)
+       if (failures.length > 1) throw new AggregateError(failures, `session "${this.id}": close failed to drain and to release its write lock`)
+       if (failures[0] !== undefined) throw failures[0]

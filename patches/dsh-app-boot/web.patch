@@ -1,0 +1,95 @@
+diff --git a/packages/web/tool-web/src/fetch.ts b/packages/web/tool-web/src/fetch.ts
+index dfe9367..65956e3 100644
+--- a/packages/web/tool-web/src/fetch.ts
++++ b/packages/web/tool-web/src/fetch.ts
+@@ -6,8 +6,8 @@
+  */
+ 
+ import type { Context } from '@deepseek-ai/cordis'
+-import TurndownService from 'turndown'
+-import { gfm } from '@joplin/turndown-plugin-gfm'
++import { createRequire } from 'node:module'
++import type TurndownService from 'turndown'
+ import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+ import type { GenericCallView, ToolResult, WebFetchResultView } from '@deepseek-ai/dsh-tools'
+ import type { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+@@ -24,13 +24,26 @@ import { addWhenRouteReady } from './readiness.ts'
+  * elements wholesale — turndown's default keeps their text. The instance is
+  * stateless across `turndown()` calls and safe to share.
+  */
+-const turndown = new TurndownService({
+-  headingStyle: 'atx',
+-  codeBlockStyle: 'fenced',
+-  bulletListMarker: '-',
+-})
+-turndown.use(gfm)
+-turndown.addRule('removeNonVisibleContent', {
++let turndown: TurndownService | undefined
++
++/** Load the two CommonJS modules only when the synchronous renderer first converts HTML. */
++function createTurndown(): TurndownService {
++  const load = createRequire(import.meta.url)
++  const TurndownService = load('turndown') as typeof import('turndown')
++  const { gfm } = load('@joplin/turndown-plugin-gfm') as typeof import('@joplin/turndown-plugin-gfm')
++  const turndown = new TurndownService({
++    headingStyle: 'atx',
++    codeBlockStyle: 'fenced',
++    bulletListMarker: '-',
++  })
++  turndown.use(gfm)
++  turndown.addRule('removeNonVisibleContent', removeNonVisibleContent)
++  turndown.addRule('tableCellWithoutSpanExpansion', tableCellWithoutSpanExpansion)
++  turndown.addRule('tableRowWithoutSpanExpansion', tableRowWithoutSpanExpansion)
++  return turndown
++}
++
++const removeNonVisibleContent: TurndownService.Rule = {
+   filter(node) {
+     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED'].includes(node.nodeName)) return true
+     if (node.hasAttribute('hidden') || node.getAttribute('aria-hidden')?.toLowerCase() === 'true') return true
+@@ -48,7 +61,7 @@ turndown.addRule('removeNonVisibleContent', {
+   replacement() {
+     return ''
+   },
+-})
++}
+ 
+ /** Render one GFM table cell without interpreting HTML span counts. */
+ function renderTableCell(content: string, index: number): string {
+@@ -75,7 +88,7 @@ function tableBorder(cell: HTMLTableCellElement): string {
+   return '---'
+ }
+ 
+-turndown.addRule('tableCellWithoutSpanExpansion', {
++const tableCellWithoutSpanExpansion: TurndownService.Rule = {
+   filter: ['th', 'td'],
+   replacement(content, node) {
+     const cell = node as HTMLTableCellElement
+@@ -84,8 +97,8 @@ turndown.addRule('tableCellWithoutSpanExpansion', {
+     // work and output proportional to the source instead of the numeric attribute.
+     return renderTableCell(content, Array.prototype.indexOf.call(row.childNodes, cell))
+   },
+-})
+-turndown.addRule('tableRowWithoutSpanExpansion', {
++}
++const tableRowWithoutSpanExpansion: TurndownService.Rule = {
+   filter: 'tr',
+   replacement(content, node) {
+     const row = node as HTMLTableRowElement
+@@ -94,7 +107,7 @@ turndown.addRule('tableRowWithoutSpanExpansion', {
+       : ''
+     return `\n${content}${border.length > 0 ? `\n${border}` : ''}`
+   },
+-})
++}
+ 
+ /**
+  * Validate value constraints the schema DSL can't express: a non-blank `url`.
+@@ -247,6 +260,7 @@ function renderBody(body: WebFetchBody, maxInputChars: number): RenderedBody {
+   switch (body.kind) {
+     case 'html':
+       if (exceedsConversionDepth(content)) return { text: '[HTML content omitted: unable to convert safely.]', sourceTruncated }
++      turndown ??= createTurndown()
+       try {
+         return { text: turndown.turndown(content), sourceTruncated }
+       } catch {

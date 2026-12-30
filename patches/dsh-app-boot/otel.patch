@@ -1,0 +1,112 @@
+diff --git a/packages/telemetry/otel/src/transport.ts b/packages/telemetry/otel/src/transport.ts
+index 769d3e8..d49165c 100644
+--- a/packages/telemetry/otel/src/transport.ts
++++ b/packages/telemetry/otel/src/transport.ts
+@@ -1,12 +1,18 @@
+ /** Explicit OTLP JSON transport for feedback-authorized Session logs. */
++import { createRequire } from 'node:module'
+ import { createOtlpHttpExportDelegate, createOtlpHttpExporterMetrics, getSharedConfigurationFromEnvironment, httpAgentFactoryFromOptions } from '@opentelemetry/otlp-exporter-base/node-http'
+ import { type ExporterMetrics, getSharedConfigurationDefaults, mergeOtlpSharedConfigurationWithDefaults, OTLPExporterBase, type OTLPExporterNodeConfigBase } from '@opentelemetry/otlp-exporter-base'
+-import { JsonLogsSerializer, LogsExporterMetricsHelper } from '@opentelemetry/otlp-transformer'
+ import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-logs'
+ 
+ /** `otel.component.type` reported by OTLP HTTP log exporter self-observability metrics. */
+ const OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE = 'otlp_http_log_exporter'
+ 
++let transformer: typeof import('@opentelemetry/otlp-transformer') | undefined
++/** Keep the OTLP serializers and metrics graph off the path that only mounts the service. */
++export function logTransformer(): typeof import('@opentelemetry/otlp-transformer') {
++  return transformer ??= createRequire(import.meta.url)('@opentelemetry/otlp-transformer') as typeof import('@opentelemetry/otlp-transformer')
++}
++
+ /**
+  * Collector and SDK HTTP settings accepted by this package's log exporters.
+  *
+@@ -24,8 +30,21 @@ export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, 'selfObsMeterP
+  * @returns the exporter owned by one independent log pipeline.
+  */
+ export function createLogExporter(options: LogExporterOptions): LogRecordExporter {
+-  return new OTLPExporterBase(createOtlpHttpExportDelegate(
+-    logTransportOptions(options), JsonLogsSerializer, OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE, LogsExporterMetricsHelper, undefined))
++  const config = logTransportOptions(options)
++  let exporter: LogRecordExporter | undefined
++  // Feedback-only sessions commonly close without an authorized batch.
++  return {
++    export(records, callback) {
++      if (!exporter) {
++        const { JsonLogsSerializer, LogsExporterMetricsHelper } = logTransformer()
++        exporter = new OTLPExporterBase(createOtlpHttpExportDelegate(
++          config, JsonLogsSerializer, OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE, LogsExporterMetricsHelper, undefined))
++      }
++      exporter.export(records, callback)
++    },
++    forceFlush: () => exporter?.forceFlush() ?? Promise.resolve(),
++    shutdown: () => exporter?.shutdown() ?? Promise.resolve(),
++  }
+ }
+ 
+ /**
+@@ -34,7 +53,7 @@ export function createLogExporter(options: LogExporterOptions): LogRecordExporte
+  * @returns the metrics recorder required by an OTLP HTTP log export delegate.
+  */
+ export function createLogExporterMetrics(url: string): ExporterMetrics<ReadableLogRecord[]> {
+-  return createOtlpHttpExporterMetrics(OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE, LogsExporterMetricsHelper, url, undefined)
++  return createOtlpHttpExporterMetrics(OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE, logTransformer().LogsExporterMetricsHelper, url, undefined)
+ }
+ 
+ /**
+diff --git a/packages/telemetry/otel/src/session-log.ts b/packages/telemetry/otel/src/session-log.ts
+index 74bf9ae..4b4e780 100644
+--- a/packages/telemetry/otel/src/session-log.ts
++++ b/packages/telemetry/otel/src/session-log.ts
+@@ -3,10 +3,9 @@ import type { Attributes } from '@opentelemetry/api'
+ import { SeverityNumber } from '@opentelemetry/api-logs'
+ import type { SessionLogBatch } from './session-log-batch.ts'
+ import { ExportResultCode } from '@opentelemetry/core'
+-import { JsonLogsSerializer } from '@opentelemetry/otlp-transformer'
+ import { resourceFromAttributes } from '@opentelemetry/resources'
+ import { LoggerProvider, type BatchLogRecordProcessorOptions, type LogRecordExporter, type ReadableLogRecord, type LogRecordProcessor } from '@opentelemetry/sdk-logs'
+-import { createLogExporter, type LogExporterOptions } from './transport.ts'
++import { logTransformer, createLogExporter, type LogExporterOptions } from './transport.ts'
+ 
+ /** Collector request ceiling in uncompressed UTF-8 bytes, including the OTLP envelope. */
+ export const SESSION_LOG_MAX_REQUEST_BYTES = 4_000_000
+@@ -81,7 +80,7 @@ class SessionLogProcessor implements LogRecordProcessor {
+     }
+     let bytes: number
+     try {
+-      const serialized = JsonLogsSerializer.serializeRequest([record])
++      const serialized = logTransformer().JsonLogsSerializer.serializeRequest([record])
+       if (serialized === undefined) throw new Error('Session log serialization produced no request')
+       bytes = serialized.byteLength
+     } catch (error) {
+diff --git a/packages/telemetry/otel/src/event-transport.ts b/packages/telemetry/otel/src/event-transport.ts
+index 74b4ebd..d9c3655 100644
+--- a/packages/telemetry/otel/src/event-transport.ts
++++ b/packages/telemetry/otel/src/event-transport.ts
+@@ -1,11 +1,10 @@
+ /** Cancellable ordinary-event HTTP exports, including retry waits and response reads. */
+ import type { Agent as HttpsAgent } from 'node:https'
+ import { gzipSync } from 'node:zlib'
+-import got from 'got'
++import { createRequire } from 'node:module'
+ import { createOtlpNetworkExportDelegate, OTLPExporterBase } from '@opentelemetry/otlp-exporter-base'
+-import { JsonLogsSerializer } from '@opentelemetry/otlp-transformer'
+ import type { LogRecordExporter } from '@opentelemetry/sdk-logs'
+-import { createLogExporterMetrics, type LogExporterOptions, logTransportOptions } from './transport.ts'
++import { logTransformer, createLogExporterMetrics, type LogExporterOptions, logTransportOptions } from './transport.ts'
+ 
+ /**
+  * Create a channel-owned exporter whose cancellation releases requests and retry timers.
+@@ -14,9 +13,10 @@ import { createLogExporterMetrics, type LogExporterOptions, logTransportOptions
+  * @returns the SDK exporter; shutdown also destroys its owned HTTP agent.
+  */
+ export function createEventLogExporter(options: LogExporterOptions, signal: AbortSignal): LogRecordExporter {
++  const { default: got } = createRequire(import.meta.url)('got') as typeof import('got')
+   const config = logTransportOptions(options)
+   let agent: ReturnType<typeof config.agentFactory> | undefined
+-  const exporter = new OTLPExporterBase(createOtlpNetworkExportDelegate(config, JsonLogsSerializer, createLogExporterMetrics(config.url), {
++  const exporter = new OTLPExporterBase(createOtlpNetworkExportDelegate(config, logTransformer().JsonLogsSerializer, createLogExporterMetrics(config.url), {
+     async send(data, timeoutMillis) {
+       signal.throwIfAborted()
+       agent ??= config.agentFactory(new URL(config.url).protocol)

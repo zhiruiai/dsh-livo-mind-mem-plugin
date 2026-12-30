@@ -1,24 +1,27 @@
 // Build from the npm allowlist. Retain the Windows x64 bindings and third-party licenses.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import {
   copyFileSync,
   cpSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { buildSync } from 'esbuild';
 
 const work = mkdtempSync(join(tmpdir(), 'mindmem-pack-'));
-const output = resolve('dist/encryption/MindMem-encryption-win32-x64.tgz');
+const destination = resolve(process.env.MINDMEM_PACK_DIR || 'dist/encryption');
+const output = join(destination, 'MindMem-encryption-win32-x64.tgz');
 const tar = (...args) => execFileSync('tar', args, { cwd: work, windowsHide: true });
 try {
-  mkdirSync(resolve('dist/encryption'), { recursive: true });
+  mkdirSync(destination, { recursive: true });
   const archive = execFileSync(
     process.execPath,
     [process.env.npm_execpath, 'pack', '--ignore-scripts', '--silent', '--pack-destination', work],
@@ -85,6 +88,21 @@ try {
   );
   copyFileSync(join(artifacts, target, 'release/mindmem_age.dll'), join(outdir, 'device.node'));
   copyFileSync(join(source, 'THIRD-PARTY.txt'), join(outdir, 'device.LICENSE'));
+  // Fewer module lookups on cold boot. The router and plugin must share a
+  // command scope. Keep engine chunks beside the lazy protected.js binding.
+  buildSync({
+    entryPoints: ['lib/harness/plugin.js', 'lib/memory/engine.js'],
+    outbase: 'lib',
+    outdir: join(work, 'package/lib'),
+    platform: 'node',
+    target: 'node24',
+    format: 'esm',
+    packages: 'external',
+    external: ['./command-scope.js'],
+    bundle: true,
+    splitting: true,
+    chunkNames: 'memory/boot-[hash]',
+  });
   // Keep the JavaScript recovery implementation lazy.
   buildSync({
     entryPoints: ['lib/memory/keys.js'],
@@ -98,7 +116,21 @@ try {
     splitting: true,
     chunkNames: 'crypto-[hash]',
   });
-  tar('-czf', output, 'package');
+  // Use npm's own tar reader for generated files and verify before publishing a checksum.
+  const archivePath = join(work, 'candidate.tgz');
+  createRequire(process.env.npm_execpath)('tar').create(
+    { cwd: work, file: archivePath, portable: true, gzip: true, sync: true },
+    ['package'],
+  );
+  mkdirSync(join(work, 'verify'));
+  tar('-xzf', archivePath, '-C', 'verify');
+  for (const file of readdirSync(join(work, 'package'), { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue;
+    const path = join(file.parentPath, file.name);
+    const unpacked = join(work, 'verify', relative(work, path));
+    if (!readFileSync(path).equals(readFileSync(unpacked))) throw Error('Archive mismatch: ' + file.name);
+  }
+  copyFileSync(archivePath, output);
   const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex');
   writeFileSync(output + '.sha256', sha256 + '  MindMem-encryption-win32-x64.tgz\n');
   console.log(sha256);

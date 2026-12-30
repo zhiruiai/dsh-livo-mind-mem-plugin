@@ -1,12 +1,15 @@
 import { createRequire } from 'node:module';
 import { lstatSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { StatementSync } from 'node:sqlite';
 import { envelopeFor } from './database.js';
-import { unlockKeys } from './keys.js';
+import { unlockKeys, type Mode } from './keys.js';
+import { takePasswordPipe } from './passphrase.js';
 import { requireSchema, type Connection } from './schema.js';
 
-export function protectedMode(mode: unknown): 'local' | 'pq' {
-  if (mode !== 'local' && mode !== 'pq') throw Error('Expected local or pq protection');
+export function protectedMode(mode: unknown): Mode {
+  if (mode !== 'local' && mode !== 'pq' && mode !== 'vault')
+    throw Error('Expected local, pq or vault protection');
   return mode;
 }
 
@@ -17,11 +20,15 @@ interface CipherDatabase extends Omit<Connection, 'isTransaction'> {
   pragma(sql: string, options: { simple: true }): unknown;
 }
 
+// Resolve the native constructor once. Connections, keys and plans stay per store.
+type CipherDriver = new (path: string, options: object) => CipherDatabase;
+let Driver: CipherDriver | undefined;
+
 export function cipherDatabase(path: string, key: Buffer, readonly = false): Connection {
   if (path.trim() !== path || !lstatSync(path).isFile() || key.length !== 32)
     throw Error('Expected a regular database file and a valid key');
-  const Driver = createRequire(import.meta.url)('better-sqlite3-multiple-ciphers');
-  const db: CipherDatabase = new Driver(path, { readonly, fileMustExist: true, timeout: 10000 });
+  Driver ??= createRequire(import.meta.url)('better-sqlite3-multiple-ciphers') as CipherDriver;
+  const db = new Driver(path, { readonly, fileMustExist: true, timeout: 10000 });
   const raw = Buffer.concat([Buffer.from('raw:bin:'), key]);
   try {
     db.exec('PRAGMA cipher=sqlcipher; PRAGMA legacy=4');
@@ -66,11 +73,88 @@ export function cipherDatabase(path: string, key: Buffer, readonly = false): Con
   }
 }
 
-export async function openProtected(path: string, mode: unknown, readonly = false) {
-  const policy = protectedMode(mode);
-  const envelope = envelopeFor(path);
+// The launcher can overlap one verified connection with DSH bootstrap. Keep
+// the handoff inside this module, never in the environment or a process cache.
+let prepared: ((path: string) => ReturnType<typeof openFile>) | undefined;
+export function prepareVault(path: string) {
+  if (prepared) throw Error('Vault startup already in progress');
+  const password = takePasswordPipe('unlock');
+  if (!password) throw Error('Expected one unlock pipe');
+  // A different module instance must fail closed instead of silently starting locked.
+  process.env.MINDMEM_UNLOCK_FD = 'prepared';
+  const until = performance.now() + 30000;
+  const opening = (async () => {
+    try {
+      const file = lstatSync(path, { bigint: true });
+      const envelope = envelopeFor(path);
+      // The handoff must recheck the exact bytes used for the unlock.
+      return { file, envelope, store: await openFile(path, 'vault', envelope, false, password) };
+    } finally {
+      password.fill(0);
+    }
+  })();
+  const expires = setTimeout(() => {
+    prepared = undefined;
+    void opening.then(({ store }) => store.db.close()).catch(() => {});
+  }, 30000).unref();
+  prepared = async (requested) => {
+    prepared = undefined;
+    clearTimeout(expires);
+    const { file, envelope, store } = await opening;
+    try {
+      const current = lstatSync(requested, { bigint: true });
+      if (
+        performance.now() >= until ||
+        resolve(requested) !== resolve(path) ||
+        !current.isFile() ||
+        file.dev !== current.dev ||
+        file.ino !== current.ino ||
+        envelope !== envelopeFor(requested)
+      )
+        throw Error('Vault changed during startup or unlock expired');
+      return store;
+    } catch (error) {
+      store.db.close();
+      throw error;
+    }
+  };
+  return opening.then(() => {});
+}
+
+export async function openProtected(
+  path: string,
+  mode: unknown,
+  readonly = false,
+  password?: Buffer,
+) {
+  if (mode === 'vault' && !readonly && !password && process.env.MINDMEM_UNLOCK_FD === 'prepared') {
+    delete process.env.MINDMEM_UNLOCK_FD;
+    if (!prepared) throw Error('No matching vault startup or unlock expired');
+    return prepared(path);
+  }
+  return openFile(path, protectedMode(mode), envelopeFor(path), readonly, password);
+}
+
+async function openFile(
+  path: string,
+  policy: Mode,
+  envelope: string | undefined,
+  readonly: boolean,
+  password?: Buffer,
+) {
   if (!envelope || !lstatSync(path).size) throw Error('Missing encrypted store or key envelope');
-  const { key, storeId, recoveryRecipient } = await unlockKeys(envelope, policy);
+  // A DSH terminal may have its own reader. Only the standalone launcher and
+  // storage CLI may prompt. Never let the host treat a password as a message.
+  const piped = policy === 'vault' && !password ? takePasswordPipe('unlock') : undefined;
+  if (policy === 'vault' && !password && !piped)
+    throw Error('Start the vault with scripts/vault.mjs or a private unlock pipe');
+  const { key, storeId, recoveryRecipient } = await unlockKeys(
+    envelope,
+    policy,
+    'live',
+    undefined,
+    password ?? piped,
+  ).finally(() => piped?.fill(0));
   try {
     const db = cipherDatabase(path, key, readonly);
     try {

@@ -27,7 +27,7 @@ export interface BoundaryFact extends BoundaryState {
 // provenance and effective intervals are enforced by the caller's state store.
 const dateSpec = '(?:明天|后天|\\d{4}[-年]\\d{1,2}[-月]\\d{1,2}日?)';
 const schedule = new RegExp('^(?:从|自)?(' + dateSpec + ')(?:开始|起|生效)[，,：: ]*', 'u');
-const credential =
+export const credential =
   /门禁(?:密码|码)|开门(?:密码|码)|门锁(?:密码|码)|门码|取件码|验证码|口令|密码|令牌|私钥|密钥|通行码|PIN\b|password\b|passphrase\b|api[ _-]?key\b|token\b/iu;
 const phone = /手机(?:号码|号)|联系电话|电话号码|电话|(?:旧|老|备用|联系|紧急)号码/u;
 const opaqueLiteral =

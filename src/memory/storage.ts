@@ -18,7 +18,8 @@ import { dirname, join, resolve } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { envelopeFor, suffix } from './database.js';
-import { createKeys, createRecovery, recoveryRecipient, unlockKeys } from './keys.js';
+import { createKeys, createRecovery, recoveryRecipient, unlockKeys, type Mode } from './keys.js';
+import { readPassword, unwrapSecret, wrapSecret, type PasswordReader } from './passphrase.js';
 import { cipherDatabase, openProtected, protectedMode } from './protected.js';
 import {
   clearVectorIndex,
@@ -177,18 +178,40 @@ function verifyCopy(db: Connection, source?: Connection) {
   return info;
 }
 
+async function destinationKeys(mode: Mode, file: string | undefined, ask: PasswordReader) {
+  if ((mode !== 'local') !== !!file) throw Error('Provide an offline key for pq or vault');
+  if (!file) return { mode };
+  const stat = await lstat(file);
+  if (!stat.isFile() || stat.size > 16384) throw Error('Invalid recovery file');
+  const data = await readFile(file);
+  try {
+    if (data.indexOf('AGE-SECRET-KEY-PQ-1') === 0) {
+      if (mode === 'vault') throw Error('Vault requires a new protected recovery key');
+      return { mode, identity: data.toString().trim() };
+    }
+    const recovery = await ask('recovery', false);
+    const clear = await unwrapSecret(data, recovery, 'recovery');
+    try {
+      const password = mode === 'vault' ? await ask('new', true) : undefined;
+      if (password?.equals(recovery))
+        throw Error('Choose different device and recovery passphrases');
+      return { mode, identity: clear.toString(), password };
+    } finally {
+      clear.fill(0);
+    }
+  } finally {
+    data.fill(0);
+  }
+}
+
 async function provision(
   staged: string,
-  mode: 'local' | 'pq',
-  identityPath?: string,
+  { mode, identity, password }: Awaited<ReturnType<typeof destinationKeys>>,
   source?: Connection,
 ) {
-  if ((mode === 'pq') !== !!identityPath)
-    throw Error('Provide an offline identity file only for pq');
-  const identity = identityPath ? (await readFile(identityPath, 'utf8')).trim() : undefined;
   const recipient = identity ? await recoveryRecipient(identity) : undefined;
   const storeId = source ? inspect(source, true).storeId : randomBytes(16).toString('hex');
-  const { key, envelope } = await createKeys(mode, storeId, recipient);
+  const { key, envelope } = await createKeys(mode, storeId, recipient, 'live', undefined, password);
   try {
     const db = cipherDatabase(staged, key);
     try {
@@ -211,7 +234,7 @@ async function provision(
   } finally {
     key.fill(0);
   }
-  const { db } = await openProtected(staged, mode, true);
+  const { db } = await openProtected(staged, mode, true, password);
   try {
     return { mode, ...verifyCopy(db, source) };
   } finally {
@@ -249,6 +272,7 @@ async function snapshot(staged: string, source: ProtectedStore) {
 }
 
 async function restore(
+  ask: PasswordReader,
   snapshot: string,
   checkpoint: string,
   sha256: string,
@@ -279,7 +303,8 @@ async function restore(
       return { ...receipt, ...info };
     }
     const mode = protectedMode(parsed.mode);
-    const identity = identityPath ? (await readFile(identityPath, 'utf8')).trim() : undefined;
+    const target = await destinationKeys(mode, identityPath, ask);
+    const { identity } = target;
     const head = Buffer.alloc(16385),
       fd = await open(packed, 'r');
     try {
@@ -313,7 +338,7 @@ async function restore(
           info.erasuresSha256 !== digest
         )
           throw Error('Snapshot and erasure checkpoint disagree');
-        return { ...receipt, ...(await provision(staged, mode, identityPath, db)) };
+        return { ...receipt, ...(await provision(staged, target, db)) };
       } finally {
         db.close();
       }
@@ -323,17 +348,47 @@ async function restore(
   });
 }
 
-export async function storageCommand([action, ...args]: readonly string[]) {
-  if (action === 'keygen' && args.length === 1) {
+export async function storageCommand(
+  args: readonly string[],
+  reader: PasswordReader = readPassword,
+) {
+  const secrets: Buffer[] = [];
+  try {
+    return await execute(args, async (purpose, confirm) => {
+      const bytes = await reader(purpose, confirm);
+      secrets.push(bytes);
+      return bytes;
+    });
+  } finally {
+    for (const bytes of secrets) bytes.fill(0);
+  }
+}
+
+async function execute([action, ...args]: readonly string[], ask: PasswordReader) {
+  if (
+    action === 'keygen' &&
+    !args[0]?.startsWith('-') &&
+    (args.length === 1 || (args.length === 2 && args[1] === '--protected'))
+  ) {
     const { identity, recipient } = await createRecovery();
-    await writeFile(args[0], identity + '\n', { flag: 'wx', mode: 0o600, flush: true });
+    const plain = Buffer.from(identity + (args[1] ? '' : '\n'));
+    try {
+      const file = args[1]
+        ? await wrapSecret(plain, await ask('recovery', true), 'recovery')
+        : plain;
+      await writeFile(args[0], file, { flag: 'wx', mode: 0o600, flush: true });
+    } finally {
+      plain.fill(0);
+    }
     return { recipientSha256: createHash('sha256').update(recipient).digest('hex') };
   }
   const [path, target] = args;
   if (action === 'init' && (args.length === 2 || args.length === 3))
-    return publish(path, (staged) => provision(staged, protectedMode(target), args[2]));
+    return publish(path, async (staged) =>
+      provision(staged, await destinationKeys(protectedMode(target), args[2], ask)),
+    );
   if (action === 'restore' && (args.length === 4 || args.length === 5))
-    return restore(path, target, args[2], args[3], args[4]);
+    return restore(ask, path, target, args[2], args[3], args[4]);
   if (
     !path ||
     !(
@@ -343,13 +398,21 @@ export async function storageCommand([action, ...args]: readonly string[]) {
     )
   )
     throw Error(
-      'Usage: mindmem-storage keygen NEW_KEY | init NEW_DB local|pq [KEY] | migrate DB NEW_DB local|pq [KEY] | decrypt DB NEW_DB | check DB | backup DB NEW_SNAPSHOT | checkpoint DB NEW_CHECKPOINT | restore SNAPSHOT CHECKPOINT SHA256 NEW_DB [KEY]',
+      'Usage: mindmem-storage keygen NEW_KEY [--protected] | init NEW_DB local|pq|vault [KEY] | migrate DB NEW_DB local|pq|vault [KEY] | decrypt DB NEW_DB | check DB | backup DB NEW_SNAPSHOT | checkpoint DB NEW_CHECKPOINT | restore SNAPSHOT CHECKPOINT SHA256 NEW_DB [KEY]',
     );
   const envelope = envelopeFor(path);
   const readOnly = action !== 'migrate' && action !== 'decrypt';
   if (!readOnly && !(await lstat(path)).isFile()) throw Error('Expected a regular database file');
-  const secured = envelope
-    ? await openProtected(path, JSON.parse(envelope).mode, readOnly)
+  const next =
+    action === 'migrate' ? await destinationKeys(protectedMode(args[2]), args[3], ask) : undefined;
+  const mode = envelope && protectedMode(JSON.parse(envelope).mode);
+  const secured = mode
+    ? await openProtected(
+        path,
+        mode,
+        readOnly,
+        mode === 'vault' ? await ask('unlock', false) : undefined,
+      )
     : undefined;
   const db = secured?.db ?? new DatabaseSync(path, { readOnly });
   try {
@@ -358,7 +421,7 @@ export async function storageCommand([action, ...args]: readonly string[]) {
     if (action === 'check')
       return { integrity: 'ok', ...(secured && { mode: secured.mode }), ...info };
     return await publish(target, async (staged) => {
-      if (action === 'migrate') return provision(staged, protectedMode(args[2]), args[3], db);
+      if (next) return provision(staged, next, db);
       if (action === 'checkpoint') {
         let content = JSON.stringify(info) + '\n';
         if (secured) {

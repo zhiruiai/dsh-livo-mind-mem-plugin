@@ -1,0 +1,302 @@
+diff --git a/packages/boot/app-boot/src/profile-resolution/resolver.ts b/packages/boot/app-boot/src/profile-resolution/resolver.ts
+index 092da27..fca1d61 100644
+--- a/packages/boot/app-boot/src/profile-resolution/resolver.ts
++++ b/packages/boot/app-boot/src/profile-resolution/resolver.ts
+@@ -1,7 +1,7 @@
+ /** In-memory profile package routing for Node's default ESM and CommonJS loaders. */
+ 
+ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+-import { createRequire, isBuiltin } from 'node:module'
++import { createRequire, isBuiltin, Module } from 'node:module'
+ import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
+ import { fileURLToPath, pathToFileURL } from 'node:url'
+ import { getEnvironmentData, setEnvironmentData } from 'node:worker_threads'
+@@ -33,14 +33,18 @@ interface CommonJsModule {
+ 
+ interface InternalModules {
+   esm: ModuleLoaderV1 | ModuleLoaderV2
++  cjs: CommonJsModule
++  modern: boolean
++  imports(): ImportHelpers
++}
++
++interface ImportHelpers {
+   esmDefaultResolve: (
+     specifier: string,
+     context: { parentURL?: string; conditions?: readonly string[] },
+   ) => ResolveResult
+   esmConditions: readonly string[]
+-  cjs: CommonJsModule
+   cjsConditions: ReadonlySet<string>
+-  modern: boolean
+ }
+ 
+ type EsmResolve = (
+@@ -100,7 +104,7 @@ interface ParentRoutes {
+ 
+ type ResolutionRoutes = Map<string, ParentRoutes | false>
+ 
+-/** A published entry with the real directory its modules load from. */
++/** The configured directory is sufficient for entries never compared by real path. */
+ interface CompiledEntry extends RuntimeResolutionEntry {
+   readonly realDir: string
+ }
+@@ -108,6 +112,7 @@ interface CompiledEntry extends RuntimeResolutionEntry {
+ interface CompiledResolution {
+   readonly entries: ReadonlyMap<string, CompiledEntry>
+   readonly bundlePlugins: ReadonlyMap<string, string>
++  readonly bundleParents: Map<string, string>
+   readonly profilesDir: string
+   readonly profileDir: string | undefined
+   readonly profilePaths: readonly string[]
+@@ -184,6 +189,14 @@ function realSpellings(path: string): string[] {
+ }
+ 
+ function canonicalPath(path: string): string {
++  if (process.platform === 'win32' && !('pkg' in process)) {
++    // Skip the component walk only when the native spelling matches exactly.
++    try {
++      if (realpathSync.native(path) === path) return path
++    } catch {
++      // Fall through to the JavaScript resolver, including on virtual filesystems.
++    }
++  }
+   try {
+     return realpathSync(path)
+   } catch {
+@@ -192,23 +205,34 @@ function canonicalPath(path: string): string {
+   }
+ }
+ 
+-function prefixes(path: string): readonly string[] {
++function prefixes(path: string, realDir = canonicalPath(path)): readonly string[] {
+   const configured = resolve(path) + sep
+-  const canonical = canonicalPath(path) + sep
++  const canonical = realDir + sep
+   return canonical === configured ? [configured] : [configured, canonical]
+ }
+ 
+-function compileResolution(resolution: RuntimeResolution): CompiledResolution {
++function compileResolution(resolution: RuntimeResolution, initial = false): CompiledResolution {
++  // Only linked importers use installation prefixes. Refresh also needs active paths for moved directories.
++  const skipInstallation = initial && resolution.linkedRoots.length === 0
++  const entries = new Map<string, CompiledEntry>()
++  const installationPaths = new Set<string>()
++  for (const entry of resolution.entries) {
++    const skip = skipInstallation && entry.scope === 'installation'
++    const realDir = skip ? entry.packageDir : canonicalPath(entry.packageDir)
++    entries.set(entry.name, { ...entry, realDir })
++    if (!skipInstallation && entry.scope === 'installation') {
++      for (const path of prefixes(entry.packageDir, realDir)) installationPaths.add(path)
++    }
++  }
+   return {
+-    entries: new Map(resolution.entries.map(entry => [entry.name, { ...entry, realDir: canonicalPath(entry.packageDir) }])),
++    entries,
++    bundleParents: new Map(),
+     bundlePlugins: new Map((resolution.bundlePlugins ?? []).map(plugin => [plugin.name, plugin.bundleDir])),
+     profilesDir: resolution.profilesDir,
+     profileDir: resolution.profileDir,
+     profilePaths: prefixes(resolution.profilesDir),
+     profile: resolution.profileDir === undefined ? [] : prefixes(resolution.profileDir),
+-    installationPaths: [...new Set(resolution.entries
+-      .filter(entry => entry.scope === 'installation')
+-      .flatMap(entry => prefixes(entry.packageDir)))],
++    installationPaths: [...installationPaths],
+     linkedPaths: resolution.linkedRoots.flatMap(root => prefixes(root.realPath)),
+     localPackageNames: new Set(resolution.localPackageNames),
+     esmRoutes: new Map(),
+@@ -411,6 +435,8 @@ class MovedDirectories {
+   /** Previous directory to current directory, both with a trailing separator. */
+   private readonly targets = new Map<string, string>()
+ 
++  get active(): boolean { return this.targets.size !== 0 }
++
+   /**
+    * Record that a package moved from one directory to another. Every spelling of the previous directory leads to the
+    * current one. A directory that an earlier move led to the previous one now leads to the current one as well, since
+@@ -432,6 +458,7 @@ class MovedDirectories {
+    * @param current The real directories the published resolution maps.
+    */
+   forget(current: readonly string[]): void {
++    if (this.targets.size === 0) return
+     const active = new Set<string>()
+     for (const dir of current) for (const spelling of spellings(dir)) active.add(spelling)
+     for (const [key, value] of [...this.targets]) {
+@@ -465,7 +492,7 @@ class ResolutionRouter {
+   private readonly moved = new MovedDirectories()
+ 
+   constructor(resolution: RuntimeResolution, private readonly nodeModulePaths: (directory: string) => string[]) {
+-    this.current = compileResolution(resolution)
++    this.current = compileResolution(resolution, true)
+     this.linkedTargets = new Map(resolution.linkedRoots.map(root => [root.name, root.realPath]))
+   }
+ 
+@@ -533,6 +560,8 @@ class ResolutionRouter {
+     return this.moved.relocate(filename, parent)
+   }
+ 
++  get hasMoves(): boolean { return this.moved.active }
++
+   /** Whether a module path has an interception layer: it lies in the profiles tree, the active profile, or a linked root. */
+   hasInterceptionLayerForPath(path: string): boolean {
+     return findInterceptionLayer(path, this.current) !== undefined
+@@ -702,7 +731,11 @@ class ResolutionRouter {
+     if (bundleDir === undefined) return undefined
+     // The row resolves again as an import of the bundle it is bound to. The importer is the bundle's real manifest:
+     // the source launcher maps a workspace package to its sources only for an importer outside node_modules.
+-    const bundle = join(canonicalPath(bundleDir), 'package.json')
++    let bundle = resolution.bundleParents.get(bundleDir)
++    if (bundle === undefined) {
++      bundle = join(canonicalPath(bundleDir), 'package.json')
++      resolution.bundleParents.set(bundleDir, bundle)
++    }
+     const imported = this.routeUrl(request, pathToFileURL(bundle).href)
+     // Where the bundle's own import continues natively, Node continues from the bundle, not from the profile directory.
+     const state: ResolutionRouteState = imported === undefined || imported.route.kind === 'native'
+@@ -765,40 +798,43 @@ function internalModules(): InternalModules {
+   const esmModule = addon.requireBuiltin('internal/modules/esm/loader') as {
+     getOrInitializeCascadedLoader(): ModuleLoaderV1 | ModuleLoaderV2
+   }
+-  const cjsModule = addon.requireBuiltin('internal/modules/cjs/loader') as { Module: CommonJsModule }
+-  const cjsHelpers = addon.requireBuiltin('internal/modules/helpers') as {
+-    getCjsConditions(): ReadonlySet<string>
+-  }
+-  const esmUtils = addon.requireBuiltin('internal/modules/esm/utils') as {
+-    getDefaultConditions(): readonly string[]
+-  }
+-  const esmResolve = addon.requireBuiltin('internal/modules/esm/resolve') as {
+-    defaultResolve(
+-      specifier: string,
+-      context: { parentURL?: string; conditions?: readonly string[] },
+-    ): ResolveResult
+-  }
++  const cjs = Module as unknown as CommonJsModule
+   const esm = esmModule.getOrInitializeCascadedLoader()
+   const modern = 'getOrCreateModuleJob' in esm
+   /* v8 ignore start -- the supported Node 24/26 matrix validates each available Internal interface */
+   if (typeof esm.resolveSync !== 'function'
+     || typeof Reflect.get(esm, modern ? 'getOrCreateModuleJob' : 'getModuleJobForImport') !== 'function'
+     || (!modern && typeof Reflect.get(esm, 'resolve') !== 'function')
+-    || typeof cjsModule.Module._resolveFilename !== 'function'
+-    || typeof cjsHelpers.getCjsConditions !== 'function'
+-    || typeof esmUtils.getDefaultConditions !== 'function'
+-    || typeof esmResolve.defaultResolve !== 'function') {
++    || typeof cjs._resolveFilename !== 'function') {
+     throw new Error('profile resolution: unsupported Node module loader')
+   }
+   /* v8 ignore stop */
+-  return {
+-    esm,
+-    esmDefaultResolve: (specifier, context) => esmResolve.defaultResolve(specifier, context),
+-    esmConditions: esmUtils.getDefaultConditions(),
+-    cjs: cjsModule.Module,
+-    cjsConditions: cjsHelpers.getCjsConditions(),
+-    modern,
++  let helpers: ImportHelpers | undefined
++  // Only scoped package #imports need these native lookups. Retain Node's conditions per interception.
++  function imports(): ImportHelpers {
++    if (helpers) return helpers
++    const cjsHelpers = addon.requireBuiltin('internal/modules/helpers') as {
++      getCjsConditions(): ReadonlySet<string>
++    }
++    const esmUtils = addon.requireBuiltin('internal/modules/esm/utils') as {
++      getDefaultConditions(): readonly string[]
++    }
++    const esmResolve = addon.requireBuiltin('internal/modules/esm/resolve') as {
++      defaultResolve(
++        specifier: string,
++        context: { parentURL?: string; conditions?: readonly string[] },
++      ): ResolveResult
++    }
++    if (typeof cjsHelpers.getCjsConditions !== 'function' || typeof esmUtils.getDefaultConditions !== 'function'
++      || typeof esmResolve.defaultResolve !== 'function') throw new Error('profile resolution: unsupported Node module loader')
++    helpers = {
++      esmDefaultResolve: (specifier, context) => esmResolve.defaultResolve(specifier, context),
++      esmConditions: esmUtils.getDefaultConditions(),
++      cjsConditions: cjsHelpers.getCjsConditions(),
++    }
++    return helpers
+   }
++  return { esm, cjs, modern, imports }
+ }
+ 
+ /**
+@@ -858,7 +894,7 @@ function throwWithoutCjsAnchor(error: unknown, anchor: string): never {
+ export function installRuntimeInterception(
+   resolution: RuntimeResolution,
+ ): RuntimeInterception {
+-  const { esm, esmDefaultResolve, esmConditions, cjs, cjsConditions, modern } = internalModules()
++  const { esm, cjs, imports, modern } = internalModules()
+   const router = new ResolutionRouter(resolution, directory => cjs._nodeModulePaths(directory))
+   let delegatedEsm: { parent: string | undefined; request: string } | undefined
+ 
+@@ -869,11 +905,12 @@ export function installRuntimeInterception(
+       if (delegated !== undefined && delegated.parent === parent && delegated.request === request) {
+         return native(request, parent, attributes)
+       }
+-      if (parent === undefined || !router.hasInterceptionLayerForUrl(parent)) return native(request, parent, attributes)
++      if (parent === undefined || request[0] === '.' || request.startsWith('node:')
++        || !router.hasInterceptionLayerForUrl(parent)) return native(request, parent, attributes)
+       const state = router.routeUrl(request, parent)
+       if (state === undefined) {
+         const target = request[0] === '#'
+-          ? packageImportsTarget(fileURLToPath(parent), request, esmConditions)
++          ? packageImportsTarget(fileURLToPath(parent), request, imports().esmConditions)
+           : undefined
+         if (target === undefined) return native(request, parent, attributes)
+         const restoreImporter = (error: unknown): never => throwWithImporter(error, target.parentURL, parent)
+@@ -916,7 +953,7 @@ export function installRuntimeInterception(
+     }
+     // Node's last real-path step, for routed and native requests alike, may follow a link it resolved earlier.
+     const relocate = (result: ResolveResult, parent: string | undefined): ResolveResult => {
+-      if (!result.url.startsWith('file:')) return result
++      if (!router.hasMoves || !result.url.startsWith('file:')) return result
+       const url = new URL(result.url)
+       const filename = fileURLToPath(url)
+       const relocated = router.relocate(filename, parent?.startsWith('file:') === true ? fileURLToPath(parent) : undefined)
+@@ -1006,7 +1043,7 @@ export function installRuntimeInterception(
+     target: { specifier: string; parentURL: string }, conditions: Iterable<string>,
+   ): string => {
+     const state = router.routeUrl(target.specifier, target.parentURL)
+-    const resolveFrom = (parentURL: string): string => fileURLToPath(esmDefaultResolve(
++    const resolveFrom = (parentURL: string): string => fileURLToPath(imports().esmDefaultResolve(
+       target.specifier, { parentURL, conditions: [...conditions] },
+     ).url)
+     /* v8 ignore next -- the target manifest was found inside the established profile scope */
+@@ -1017,7 +1054,8 @@ export function installRuntimeInterception(
+     return resolveFrom(pathToFileURL(route.entry.declarer).href)
+   }
+   const wrappedFilename: CommonJsModule['_resolveFilename'] = (request, parent, main, options) => {
+-    if (delegatedCjs || !parent?.filename || options?.paths !== undefined) {
++    if (delegatedCjs || !parent?.filename || options?.paths !== undefined
++      || request[0] === '.' || request.startsWith('node:')) {
+       return originalFilename.call(cjs, request, parent, main, options)
+     }
+     const parentFilename = parent.filename
+@@ -1036,11 +1074,11 @@ export function installRuntimeInterception(
+       },
+     })
+     if (state === undefined) {
+-      const scoped = router.hasInterceptionLayerForPath(parentFilename)
+-      const conditions = options?.conditions ?? cjsConditions
+-      const target = request[0] === '#' && scoped
+-        ? packageImportsTarget(parentFilename, request, conditions)
+-        : undefined
++      if (request[0] !== '#' || !router.hasInterceptionLayerForPath(parentFilename)) {
++        return originalFilename.call(cjs, request, parent, main, options)
++      }
++      const conditions = options?.conditions ?? imports().cjsConditions
++      const target = packageImportsTarget(parentFilename, request, conditions)
+       if (target === undefined) return originalFilename.call(cjs, request, parent, main, options)
+       return resolvePackageImportCjs(target, conditions)
+     }
+@@ -1070,7 +1108,7 @@ export function installRuntimeInterception(
+   }
+   const relocatedFilename: CommonJsModule['_resolveFilename'] = (request, parent, main, options) => {
+     const filename = wrappedFilename(request, parent, main, options)
+-    return isAbsolute(filename) ? router.relocate(filename, parent?.filename ?? undefined) : filename
++    return router.hasMoves && isAbsolute(filename) ? router.relocate(filename, parent?.filename ?? undefined) : filename
+   }
+   cjs._resolveFilename = relocatedFilename
+ 

@@ -45,7 +45,7 @@ const past = /[去前]年|上个?月|上一?(?:学期|[期届场轮季])|上周(
 // cannot link two different orders, routes or storage locations.
 const code =
   /(?<![\w.夜-])(?:[A-Z]{1,6}-?\d{1,8}[A-Z]?|夜?\d{1,5}路|[1-9]\d{0,4}号(?:柜|楼|门|线|车|箱|桌|仓|站|机|座|树))(?![\w-])/gu;
-const codes = (s: string) => new Set(s.match(code));
+export const codes = (s: string) => new Set(s.match(code));
 
 function describe(text: string) {
   const normalized = normalizeWeekdays(text);

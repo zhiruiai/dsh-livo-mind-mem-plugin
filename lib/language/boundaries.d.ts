@@ -12,6 +12,7 @@ export interface BoundaryFact extends BoundaryState {
     quote: string;
     startDate?: string;
 }
+export declare const credential: RegExp;
 export declare function sensitiveBoundaryInput(text: string): boolean;
 export declare function parseBoundaries(text: string): BoundaryFact[];
 export declare function safeBoundarySource(text: string): string | null;

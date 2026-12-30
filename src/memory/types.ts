@@ -113,7 +113,7 @@ export interface TopicHint {
 
 export interface EngineOptions {
   /** Encrypted stores must first be provisioned by mindmem-storage. */
-  encryption?: { mode: 'off' | 'local' | 'pq' };
+  encryption?: { mode: 'off' | 'local' | 'pq' | 'vault' };
   observationDays?: number;
   observationLimit?: number;
   /** Opt in to keeping standalone quotes for disjoint, verified profile fields. */

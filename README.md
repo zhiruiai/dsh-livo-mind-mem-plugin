@@ -98,13 +98,20 @@ flowchart TD
 
 ## 后量子加密
 
-**记忆存在自己的设备上，换机时也能带走加密备份。** Windows x64 和 [Linux x64](docs/linux-encryption.md) 预览构建支持三种模式。
+**记忆存在自己的设备上，换机时也能带走加密备份。** Windows x64 和 [Linux x64](docs/linux-encryption.md) 的当前源码提供四种模式。
 
 | 模式 | 数据库 | 使用场景 |
 | --- | --- | --- |
 | `off` · 默认 | 明文 SQLite | 试用，或由外部环境保护数据文件 |
 | `local` | AES-256 加密数据页，逐页校验 | Windows 使用 DPAPI，Linux 使用系统钥匙串或 systemd 凭据 |
 | `pq` | 同样的数据页加密，另用 X25519 + [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) 混合保护密钥 | 保留离线恢复私钥，支持加密备份与换机恢复 |
+| [`vault` 保险库](docs/privacy-encryption.md#保险库) | 在 `pq` 基础上增加独立口令，恢复私钥另设口令 | 日常解锁同时需要设备凭据和口令。只用显式命令，默认闲置 5 分钟上锁 |
+
+**[双库协同](docs/privacy-encryption.md#双库协同)**　给 `local` 或 `pq` 普通库配上独立的 `vaultPath`。普通偏好和项目约定照常自动记忆、跨会话召回。识别到的私人字段单独处理，锁上保险库也不影响日常对话。
+
+Windows 桌面部署可查阅[双库冷启动实测与可选 DSH 宿主补丁](https://github.com/zhiruiai/dsh-livo-mind-mem-plugin/blob/main/patches/dsh-app-boot/RESULTS.md)。补丁需单独安装，完整启动额外耗时 P95 尚未达到 50 毫秒。
+
+单独使用 `vault` 时关闭自动采集和模型注入。私密正文仅在本机 Headless 终端显示，命令历史和 Web 只收回执。自动识别有边界，未标记的敏感资料请用[专用启动器](docs/privacy-encryption.md#双库协同)明确存入保险库。需要 Node.js 24.7+ 和含 `scripts/vault.mjs` 的构建。
 
 后量子保护在打开连接时解封密钥。日常读写复用连接。在一次 Windows x64 单进程测试中，`pq` 开库 P95 为 **34.35 毫秒**，比 `local` 多 **2.31 毫秒**。这里只计开库阶段。[测试环境与并发数据](docs/encryption-results.md)
 

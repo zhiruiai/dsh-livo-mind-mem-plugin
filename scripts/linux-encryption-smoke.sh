@@ -7,6 +7,8 @@ trap 'rm -rf -- "$work"' EXIT
 export CREDENTIALS_DIRECTORY="$work"
 head -c 32 /dev/urandom > "$work/mindmem.key"
 chmod 0400 "$work/mindmem.key"
+node scripts/vault-smoke.mjs
+node scripts/dual-smoke.mjs
 node scripts/benchmark-encryption.mjs 2 2
 
 unset CREDENTIALS_DIRECTORY

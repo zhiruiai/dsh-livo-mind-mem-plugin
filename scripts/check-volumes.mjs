@@ -1,5 +1,6 @@
 // Use only the installed, verified plugin. Test fresh files on the three actual filesystems.
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { mkdtemp, readFile, realpath, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +11,7 @@ let result;
 try {
   const [plugin, ...roots] = process.argv.slice(2);
   const mode = roots.length === 4 ? roots.pop() : 'off';
-  assert(['off', 'local', 'pq'].includes(mode));
+  assert(['off', 'local', 'pq', 'vault'].includes(mode));
   assert(plugin && roots.length === 3 && roots.every(Boolean));
   stage = 'plugin';
   const dir = await realpath(plugin);
@@ -18,7 +19,11 @@ try {
   assert(pkg.name === 'dsh-mind-mem-plugin' && pkg.version === '1.1.0-rc.17');
   const load = (name) => import(pathToFileURL(join(dir, 'lib', 'memory', name + '.js')).href);
   const { MemoryEngine } = await load('engine');
-  const { storageCommand } = await load('storage');
+  const { storageCommand: run } = await load('storage');
+  const vault = mode === 'vault';
+  const password = vault ? randomBytes(24).toString('hex') : undefined;
+  const recovery = vault ? randomBytes(24).toString('hex') : undefined;
+  const storageCommand = (args) => run(args, async use => Buffer.from(use === 'recovery' ? recovery : password));
   stage = 'directories';
   for (const root of roots) {
     const path = await realpath(root);
@@ -30,9 +35,9 @@ try {
   const checkpoint = join(work[1], 'erasure.json');
   const restored = join(work[2], 'restored.sqlite');
   stage = 'write';
-  const keys = mode === 'pq' ? [join(work[2], 'offline.key')] : [];
-  const open = (path) => MemoryEngine.open(path, { encryption: { mode } });
-  if (keys.length) await storageCommand(['keygen', ...keys]);
+  const keys = mode === 'pq' || vault ? [join(work[2], 'offline.key')] : [];
+  const open = (path) => MemoryEngine.open(path, { encryption: { mode } }, vault ? Buffer.from(password) : undefined);
+  if (keys.length) await storageCommand(['keygen', ...keys, ...(vault ? ['--protected'] : [])]);
   if (mode !== 'off') await storageCommand(['init', source, mode, ...keys]);
   const db = await open(source);
   const scope = { role: 'drill', subject: 'probe', speaker: 'probe', audience: ['probe'] };

@@ -9,8 +9,98 @@
 | `off`，默认 | Node 内置 SQLite，明文 | 有文件权限的用户 | 普通 SQLite 快照与删除检查点 |
 | `local` | AES-256 加密页与逐页认证 | Windows 当前用户或 Linux 设备凭据 | 需要原设备的解锁能力 |
 | `pq` | 与 `local` 相同 | 本机用户持有的设备密钥 | 加密快照、最新检查点、可信回执和离线恢复私钥 |
+| `vault` | 与 `pq` 相同 | 设备凭据和独立的日常口令 | 与 `pq` 相同，恢复私钥必须加密并使用另一条口令 |
 
 选 `local` 适合只在一台设备上工作的人。需要换机或长期保留备份时选 `pq`。**只有 `off` 会写明文数据库。** 只关闭后量子保护时，应迁移到 `local`。
+
+## 双库协同
+
+需要跨会话自动记忆、又要在本机单独保管私人资料时，使用一个 `local` 或 `pq` 普通库和一个 `vault` 保险库。**普通库仍会把相关记忆交给配置的回答模型，保险库只供本机命令读取。** 两库分别管理连接、密钥、备份、恢复和删除，没有跨库复制或联合检索。
+
+1. 先在受限目录按下方[保险库步骤](#保险库)初始化 `vault.sqlite`，移走恢复文件。再执行 `node ./lib/memory/storage.js init D:/Private/MindMem/general.sqlite local` 新建普通库。需要 `pq` 时按[新建与启用](#新建与启用)另备一套恢复密钥。
+2. 在已安装当前构建的专用 DSH profile 中使用以下本地 `dual.patch.yml`，路径替换为本机绝对路径。`privateFields` 填字段名称，切勿填写真实内容。Linux 先配置设备凭据。
+
+```yaml
+- id: dsh-mind-mem-plugin
+  config:
+    dbPath: D:/Private/MindMem/general.sqlite
+    encryption: { mode: local }
+    vaultPath: D:/Private/MindMem/vault.sqlite
+    privateFields: [客户暗号, 项目保密代号]
+    idleLockSeconds: 300
+```
+
+3. 在同一工作区运行 `node scripts/vault.mjs ./dual.patch.yml chat`。每次输入一条消息。口令留空可仅使用普通库。输入保险库口令后才允许保存或读取受支持的私人字段。输入不会回显，请使用可信终端。普通对话需要配置好 DSH 回答模型。
+
+| 输入示例 | 处理结果 |
+| --- | --- |
+| 我的标记色是青瓷绿。 | 通过普通记忆流程自动提取，原话进入普通会话 |
+| 我的标记色是什么？ | 即使保险库处于锁定状态，也可以按身份和工作区召回 |
+| 我的客户暗号是琥珀绣球。 | 命中自定义字段，已解锁时写入保险库，跳过模型和普通会话入队 |
+| 我的客户暗号是什么？ | 已解锁时仅在本地 Headless 输出答案 |
+| `/mindmem vault set 私人备注 = 雨后看展` | 明确指定保险库，适用于无法自动识别的内容 |
+| `/mindmem vault get 私人备注` | 在本机查看，Web 仅返回状态 |
+| `/mindmem vault forget 私人备注` | 删除该私人字段，普通库保持不变 |
+| `/mindmem lock` | 立即关闭当前进程的保险库，普通记忆继续工作 |
+
+识别采用本机规则，支持手机号、邮箱、家庭住址、身份证号、生日、微信号、真实姓名及自定义字段的简单声明和查询。系统拦截可识别的口令、令牌、私钥和无法安全分开的混合聊天。保险库锁定时拒绝私人操作，不降级到普通库。普通库访问不会延长保险库解锁时间。`/mindmem forget all` 只清当前身份的普通库范围，清理私人范围需单独使用 `/mindmem vault forget all`。
+
+**Web 使用**　运行 `node scripts/vault.mjs ./dual.patch.yml web`。普通聊天照常使用。私人内容请通过原生命令，例如 `/mindmem 我的客户暗号是琥珀绣球。`。直接粘贴到普通输入框时，已识别的敏感文字会被拒绝入队。默认 Web 会话彼此隔离，切换 profile 或工作区会改变可见范围，单人专用的 Web profile 可使用固定 `userId`。不要在多人共享的 profile 配置同一个 `userId`。
+
+**范围变化**　为隔离历史数据，双库普通记忆使用独立的作用域。首次开启或改变私人字段清单后，之前的普通记忆暂时不可见。恢复原配置可以重新访问原范围，旧记录仍在原库。已有会话可能携带旧消息，请从新会话开始。
+
+**保护边界**　规则不能识别所有隐私语义。不要在普通聊天中输入未经标记的秘密，特别是省略字段名的值。无法判断时用专用启动器和 `/mindmem vault set`。双库不清除旧日志，也不保护剪贴板、附件、终端输出、早于插件读取输入的程序或被控制的宿主。本构建在 DSH 0.2.2-rc.5 和 0.3.0-rc.4 上验证了 `agent.inbox.splice` 入队路径。升级 DSH 后请先在隔离环境执行 `node scripts/dual-smoke.mjs` 复测。
+
+### 双库冷启动与复测
+
+使用上面的单个绝对路径 `vaultPath` 和专用启动器时，Headless 与 Web 可以在 DSH 加载期间验证保险库。仅支持标准安装目录和示例格式的 YAML 或 JSON 数组。复杂配置、引号包裹的 YAML 路径或自定义安装位置可能回到插件加载后并行开库。口令留空的双库聊天只开普通库。
+
+保险库连接只供本次启动领取一次。领取时再次核对路径、文件身份和密钥信封。30 秒内未领取即失效，启动超时或口令错误需要重启。两库都通过校验后才可使用。没有跨进程的解锁缓存，日常闲置锁定规则不变。
+
+- 冷启动对照使用 `node scripts/benchmark-dual.mjs 20 report.json`，可设置 `DSH_SMOKE_PACKAGE` 指向待测安装包。每轮交替顺序，分别启动仅使用 `pq` 和同时解锁双库的真实 DSH 进程。加 `--local` 换成 `local` 主库。加 `--locked` 另测锁定启动。使用不存在的报告文件名。
+- 加 `--control` 可在每轮再运行一次完全相同的单库命令。`wall.controlDelta` 衡量重复启动的波动，不从验收结果里扣除。完整命令以 `wall.pairedDelta.p95Ms` 判断，分别计算两组 P95 再相减会改变含义。
+- `preOpen` 记录插件开始开库前的耗时。`dual.slack` 是开始开库的时间减去保险库准备完成的时间，正值表示准备工作提前完成，负值表示仍有重叠。
+- `dual.prepare` 包含与宿主重叠的保险库准备时间。`open` 是插件打开并安装的时间，`dual.residual` 为双库这段时间减去同进程主库打开时间。`ready` 从 Node 进程启动计至插件就绪，`wall` 计入创建进程、执行读取和退出。`pairedDelta` 是每对的双库减单库。不能把提前完成的工作算作零成本。
+- `node scripts/dual-smoke.mjs` 用回环模型检查隔离。实测在线模型时设置 `SODU_BASE_URL` 和 `SODU_MODEL`，运行 `node scripts/dual-smoke.mjs --live` 并在终端隐藏输入凭据。普通合成对话会发送至指定的兼容接口。测试代理在转发前检查私人测试标记，并验证模型原始响应和 DSH 最终答案。
+
+## 保险库
+
+适合需要隔离私人资料的工作区。需要含 `scripts/vault.mjs` 的构建和 [Node.js 24.7 或更高版本](https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptoargon2algorithm-parameters-callback)。Windows 使用当前账户 DPAPI，Linux 先准备[设备凭据](linux-encryption.md)。请在个人专用的可信 DSH profile 安装本构建，确认没有其他插件记录输入或输出。
+
+**两种解锁途径请分开保管。** 正常工作用设备凭据和日常口令。离线恢复用受保护的恢复文件和恢复口令，无需原设备或原日常口令。请让密码管理器分别生成两条独立的长随机口令。两条口令均须单行且为 12 至 1024 字节，程序拒绝复用同一口令。若两种途径都丢失，数据无法找回。
+
+先准备好限制访问的目录。以下示例中 `E:` 为可移除的离线介质。
+
+```powershell
+$tool = './lib/memory/storage.js'
+$db = 'D:/Private/MindMem/vault.sqlite'
+$key = 'E:/Recovery/vault.key'
+node $tool keygen $key --protected
+if ($LASTEXITCODE) { throw 'Recovery key creation failed' }
+node $tool init $db vault $key
+if ($LASTEXITCODE) { throw 'Initialization failed' }
+node $tool check $db
+```
+
+在本机终端按提示输入，输入时不回显。先创建恢复口令，初始化时验证它，再设置日常口令。核验后请移走恢复介质。**已有库请先停写和备份**，将上面的 `init` 换成 `node $tool migrate 'D:/Private/MindMem/old.sqlite' $db vault $key`。换口令时也可用同一命令迁移到新路径。怀疑恢复密钥泄露时须重新生成恢复文件并重做备份。旧库、旧备份和已有 DSH 会话不会被改写，原有凭据对旧副本仍然有效。
+
+将下面的配置保存为本地 `vault.patch.yml`，替换为实际绝对路径，文件中只放非敏感配置。
+
+```yaml
+- id: dsh-mind-mem-plugin
+  config:
+    dbPath: D:/Private/MindMem/vault.sqlite
+    encryption: { mode: vault }
+    idleLockSeconds: 300
+```
+
+在同一工作区执行 `node scripts/vault.mjs ./vault.patch.yml`。先输入日常口令，再按提示输入 `set 测试 = 青瓷绿`。再次运行并输入 `get 测试`，本地终端会显示结果。启动器自动加上 `/mindmem`，命令和口令分别通过标准输入与一次性专用管道传给 DSH。每次运行都需解锁。使用普通终端时避免录屏和输出重定向。
+
+- **会话范围**　保险库强制关闭自动采集、召回注入和模型钩子。插件让 DSH 跳过命令参数记录，并在持久化前把输出和异常替换成状态。会话仍能看见命令发生的时间、名称及状态。其他模式可同时设置 `commandsOnly: true` 和 `privateCommands: true` 获得命令隔离。
+- **Web**　运行 `node scripts/vault.mjs ./vault.patch.yml web`，仅监听本机。Web 只回报保存、命中、删除等状态。默认 Web 会话与 Headless 的身份范围不同，不保证互相可见。输入 `/mindmem lock` 或闲置 300 秒即关闭此进程的数据库连接，需重启解锁。超时可设 1 到 86400 秒，其他进程独立计时。
+- **边界**　普通聊天、历史会话、浏览器、终端输出、外部日志及其他插件均不在保护范围内。不要把口令或私密资料发进普通聊天。掌握已解锁进程、得到明文数据库密钥或同时得到恢复文件和恢复口令的人仍可能读取数据。Windows 未接入 Hello 或 TPM 硬件证明，Linux 可按系统部署选用 TPM 绑定凭据。
+- **实现**　沿用 `pq` 的混合密钥封套。设备私钥和恢复私钥分别使用独立随机盐、[RFC 9106 第二组推荐的 Argon2id 参数](https://www.rfc-editor.org/rfc/rfc9106.html#section-4)（64 MiB，3 遍，4 路）和 AES-256-GCM 保护。只在建库、解锁或恢复时派生密钥，已打开的连接仍走原有 SQLite 读写路径。程序尽可能清空可写缓冲区，无法保证运行时的所有副本都被立即擦除。
+- **集成**　直接使用 TypeScript 时传入 `await MemoryEngine.open(path, { encryption: { mode: 'vault' } }, passwordBuffer)`，调用方在 `finally` 中清空口令并在使用后关闭连接。独立引擎由调用方管理超时。非交互启动器只在 `MINDMEM_UNLOCK_FD`、`MINDMEM_NEW_FD` 或 `MINDMEM_RECOVERY_FD` 中传递管道描述符编号（至少 3），日常启动仅用第一项。每条管道写入一次口令后立即关闭，禁止将口令写入参数、环境变量或配置。
 
 ## 新建与启用
 
@@ -107,6 +197,9 @@ node $tool check $restored
 
 ```powershell
 node scripts/check-volumes.mjs . $env:TEMP $env:TEMP $env:TEMP pq
+node scripts/check-volumes.mjs . $env:TEMP $env:TEMP $env:TEMP vault
+node scripts/benchmark-sqlite.mjs 120 10 20 --vault
+node scripts/vault-smoke.mjs
 node scripts/benchmark-sqlite.mjs 100 10 100
 node scripts/benchmark-encryption.mjs 6 180
 ```

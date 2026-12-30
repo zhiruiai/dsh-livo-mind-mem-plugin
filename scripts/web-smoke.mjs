@@ -9,14 +9,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { findDsh } from './dsh-cli.mjs';
+import { startVault } from './vault.mjs';
 
 const run = promisify(execFile);
 
-export async function withWeb({ cli, cwd, env, patch }, test) {
+export async function withWeb({ cli, cwd, env, patch, password }, test) {
   const args = [cli, 'web'];
   if (patch) args.push('--patch', patch);
   args.push('--host', '127.0.0.1', '--port', '0', '--no-open');
-  const host = spawn(process.execPath, args, {
+  const host = password ? startVault({ cli, patch, cwd, env, capture: true }, password) : spawn(process.execPath, args, {
     cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
   });
   const closed = new Promise((done) => host.once('close', done));
@@ -56,7 +57,7 @@ async function connect(host, cwd) {
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<html\b/iu);
 
-  async function rpc(method, args) {
+  async function rpc(method, args, expectError = false) {
     const rpcId = randomUUID();
     const reply = await fetch(new URL('/api/' + method, url.origin), {
       method: 'POST',
@@ -67,6 +68,10 @@ async function connect(host, cwd) {
     assert.equal(reply.status, 200, method);
     const body = await reply.json();
     assert.equal(body.rpcId, rpcId, method);
+    if (expectError) {
+      assert.equal(body.result.ok, false, method + ' was not blocked');
+      return body.result.error;
+    }
     assert.equal(body.result.ok, true, method + ': ' + (body.result.error?.code ?? 'failed'));
     return body.result.value;
   }

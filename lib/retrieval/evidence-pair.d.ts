@@ -1,3 +1,4 @@
+export declare const codes: (s: string) => Set<string>;
 export declare function sharedClues(anchor: string, question: string): string[];
 export declare function separateChange<T extends {
     value: string;

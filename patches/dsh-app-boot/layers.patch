@@ -1,0 +1,111 @@
+diff --git a/packages/boot/app-boot/src/profile.ts b/packages/boot/app-boot/src/profile.ts
+index 748e5fa..ac96899 100644
+--- a/packages/boot/app-boot/src/profile.ts
++++ b/packages/boot/app-boot/src/profile.ts
+@@ -334,8 +334,8 @@ function pointsInto(link: string, root: string): boolean {
+ }
+ 
+ /** Read one package manifest while traversing a dependency graph. */
+-function readPackageManifest(anchor: string): ProfileManifest {
+-  return JSON.parse(readFileSync(anchor, 'utf8')) as ProfileManifest
++function readPackageManifest(anchor: string, source = readFileSync(anchor, 'utf8')): ProfileManifest {
++  return JSON.parse(source) as ProfileManifest
+ }
+ 
+ /** Return dependency names that may be imported by a loader-visible plugin. */
+@@ -355,6 +355,29 @@ function collectInstallationScopePackages(
+ } {
+   // Real declaring paths keep workspace symlinks under node_modules from disabling tsx path mappings.
+   const canonicalAnchor = join(realModuleDirectory(dirname(installAnchor)), basename(installAnchor))
++  const layers = new Map<string, boolean>()
++  // Index ordinary siblings only within this traversal. Never infer absence or follow a link from a listing.
++  const parents = new Map<string, Set<string> | null>()
++  function installedDirectory(dir: string): string {
++    if (process.platform !== 'win32' || Reflect.get(process, 'pkg') !== undefined) return realModuleDirectory(dir)
++    const parent = dirname(dir)
++    let names = parents.get(parent)
++    if (names === undefined) parents.set(parent, null)
++    else if (names === null) {
++      names = new Set<string>()
++      parents.set(parent, names)
++      try {
++        if (realModuleDirectory(parent) === parent) {
++          for (const item of readdirSync(parent, { withFileTypes: true })) {
++            if (item.isDirectory() && !item.isSymbolicLink()) names.add(item.name)
++          }
++        }
++      } catch {
++        names.clear()
++      }
++    }
++    return names?.has(basename(dir)) ? dir : realModuleDirectory(dir)
++  }
+   const appManifest = readPackageManifest(canonicalAnchor)
+   const links = new Map<string, string>()
+   const declarers = new Map<string, string>()
+@@ -371,20 +394,31 @@ function collectInstallationScopePackages(
+   // map itself (first resolution wins, matching Node's own nearest-wins).
+   const queue: { anchor: string; manifest: ProfileManifest }[] = [{ anchor: canonicalAnchor, manifest: appManifest }]
+   for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
++    let lookup: NodeJS.Require | undefined
+     // Peer dependencies participate: Service Definition packages (dsh-subprocess,
+     // dsh-compaction, ...) are peers of their implementations, never plain
+     // dependencies, yet out-of-tree plugins import them directly.
+     /* v8 ignore next -- a real app manifest always declares dependencies */
+     for (const dep of profileDependencyNames(next.manifest)) {
+       if (links.has(dep)) continue
+-      const dir = packageDirFromAnchor(next.anchor, dep)
++      let source: string | undefined
++      const dir = packageDirFromAnchor(lookup ??= createRequire(next.anchor), dep, layers, candidate => {
++        if (!parents.get(dirname(candidate))?.has(basename(candidate)) || skippedBundles.has(dep)) return false
++        // A successful read replaces an existence probe. On failure retain the original lookup and error behavior.
++        try {
++          source = readFileSync(join(candidate, 'package.json'), 'utf8')
++          return true
++        } catch {
++          return false
++        }
++      })
+       // A declared-but-uninstalled dependency cannot be a loader-visible
+       // plugin; skip it rather than fail the whole boot.
+       if (dir === undefined) continue
+-      const manifestPath = join(realModuleDirectory(dir), 'package.json')
++      const manifestPath = join(installedDirectory(dir), 'package.json')
+       let manifest: ProfileManifest
+       try {
+-        manifest = skippedBundles.has(dep) ? readProfileManifest('dsh', dir) : readPackageManifest(manifestPath)
++        manifest = skippedBundles.has(dep) ? readProfileManifest('dsh', dir) : readPackageManifest(manifestPath, source)
+       } catch (error) {
+         if (!skippedBundles.has(dep)) throw error
+         continue
+@@ -729,12 +763,27 @@ function dropRetiredBundles(dir: string, manifest: ProfileManifest): ProfileMani
+  * matches what the Loader would import from the same anchor, and
+  * `existsSync` follows the symlinks pnpm's isolated layout uses.
+  */
+-function packageDirFromAnchor(anchor: string, packageName: string): string | undefined {
++function packageDirFromAnchor(
++  anchor: string | NodeJS.Require, packageName: string, layers?: Map<string, boolean>,
++  probe?: (candidate: string) => boolean,
++): string | undefined {
++  const lookup = typeof anchor === 'string' ? createRequire(anchor) : anchor
+   // resolve.paths returns null only for builtins, which no bundle name is.
+   /* v8 ignore next */
+-  for (const searchPath of createRequire(anchor).resolve.paths(packageName) ?? []) {
++  for (const searchPath of lookup.resolve.paths(packageName) ?? []) {
++    if (layers) {
++      if (!layers.has(searchPath)) {
++        try {
++          layers.set(searchPath, statSync(searchPath, { throwIfNoEntry: false }) !== undefined)
++        } catch {
++          // A child may be accessible even if its parent cannot be inspected.
++          layers.set(searchPath, true)
++        }
++      }
++      if (!layers.get(searchPath)) continue
++    }
+     const candidate = join(searchPath, packageName)
+-    if (existsSync(join(candidate, 'package.json'))) return candidate
++    if (probe?.(candidate) || existsSync(join(candidate, 'package.json'))) return candidate
+   }
+   return undefined
+ }

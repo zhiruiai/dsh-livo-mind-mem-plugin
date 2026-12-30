@@ -17,7 +17,7 @@ interface SceneCue {
 }
 export declare class MemoryEngine {
     #private;
-    static open(path: string, options?: EngineOptions): Promise<MemoryEngine>;
+    static open(path: string, options?: EngineOptions, password?: Buffer): Promise<MemoryEngine>;
     constructor(path: string | Buffer | URL, options?: EngineOptions);
     close(): void;
     clearObservationVectors(): void;
