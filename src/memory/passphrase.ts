@@ -45,7 +45,10 @@ function fromPipe(value: string) {
       n--;
       if (bytes[n - 1] === 13) n--;
     }
-    return Buffer.from(bytes.subarray(0, n));
+    // Never transfer a slab shared with unrelated data to the unlock worker.
+    const result = Buffer.alloc(n);
+    bytes.copy(result, 0, 0, n);
+    return result;
   } finally {
     bytes.fill(0);
     closeSync(fd);

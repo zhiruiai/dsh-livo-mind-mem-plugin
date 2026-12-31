@@ -1,6 +1,6 @@
 // Exercise the actual release build, including its default Node ESM/CJS loaders.
 import assert from 'node:assert/strict';
-import {
+import fs, {
   mkdtempSync,
   mkdirSync,
   realpathSync,
@@ -23,7 +23,7 @@ const load = (p) =>
     url(join(dirname(process.env.DSH_CLI_JS), '../node_modules/@deepseek-ai', p, 'lib/index.js'))
   );
 const { Context } = await load('cordis');
-const { PluginPackages, createRuntimeResolution } = await load('dsh-app-boot');
+const { PluginPackages, createRuntimeResolution, prepareProfileEntries } = await load('dsh-app-boot');
 const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-hmr-check-')));
 const ctx = new Context();
 const file = (p, s) => {
@@ -127,6 +127,25 @@ try {
   file(manifest, '{"name":"test-meta","version":"2"}');
   assert.equal(read(true).version, '2');
   assert.equal(read(), cached);
+  // Only the host version is stable within one synchronous preflight.
+  const runtime = join(dirname(process.env.DSH_CLI_JS), '../node_modules/@deepseek-ai/dsh-app-boot/package.json');
+  const original = fs.readFileSync;
+  let reads = 0;
+  try {
+    fs.readFileSync = (path, ...args) => {
+      if (path === runtime) reads++;
+      return original(path, ...args);
+    };
+    const host = { get: (key) => key === 'profileContext' ? { dir: profileDir } : ctx.get(key) };
+    const rows = Array.from({ length: 100 }, (_, i) => ({ id: String(i), name: 'test-meta' }));
+    for (const pass of [1, 2]) {
+      const checked = prepareProfileEntries(host, rows, parent);
+      assert.equal(checked.filter((row) => !row.disabled).length, rows.length);
+      assert.equal(reads, pass);
+    }
+  } finally {
+    fs.readFileSync = original;
+  }
   file(manifest, '{');
   assert.throws(() => read(true), SyntaxError);
   unlinkSync(manifest);

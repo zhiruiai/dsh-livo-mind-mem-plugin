@@ -96,20 +96,23 @@ testEncryptedStore('early vault unlock is single use, expires and rejects change
   const code = `
     import assert from 'node:assert/strict';
     import { mock } from 'node:test';
-    import { writeFileSync } from 'node:fs';
+    import { readFileSync, writeFileSync } from 'node:fs';
     import { openProtected, prepareVault } from './lib/memory/protected.js';
-    const [path, mode] = process.argv.slice(1);
+    const [path, mode, worker] = process.argv.slice(1);
     const take = () => openProtected(path, 'vault');
     if (mode === 'expire') mock.timers.enable({ apis:['setTimeout'] });
-    const ready = prepareVault(path);
+    const ready = prepareVault(path, !!worker);
     if (mode === 'wrong') {
       await assert.rejects(ready, /Cannot unlock/);
       await assert.rejects(take(), /Cannot unlock/);
     } else if (mode === 'changed') {
+      const original = readFileSync(path+'.sealed');
+      if (worker) await ready;
       const promised = take();
       writeFileSync(path+'.sealed', '{}');
       await ready;
       await assert.rejects(promised, /changed/);
+      writeFileSync(path+'.sealed', original);
     } else {
       await ready;
       if (mode === 'expire') {
@@ -119,17 +122,27 @@ testEncryptedStore('early vault unlock is single use, expires and rejects change
     }
     await assert.rejects(take(), /private unlock pipe/);
   `;
-  for (const mode of ['success', 'wrong', 'expire', 'changed']) {
-    const child = spawn(process.execPath, ['--input-type=module', '-e', code, path, mode], {
-      env: { ...process.env, MINDMEM_UNLOCK_FD: '3' },
-      stdio: ['ignore', 'ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-      timeout: 20000,
-    });
-    const err = [];
-    child.stderr.on('data', (b) => err.push(b));
-    child.stdio[3].on('error', () => {}).end(mode === 'wrong' ? secret() : credentials.unlock);
-    assert.equal((await once(child, 'close'))[0], 0, mode + ': ' + Buffer.concat(err).toString());
+  for (const worker of process.platform === 'win32' ? ['', 'worker'] : ['']) {
+    for (const mode of ['success', 'wrong', 'expire', 'changed']) {
+      const child = spawn(
+        process.execPath,
+        ['--input-type=module', '-e', code, path, mode, worker],
+        {
+          env: { ...process.env, MINDMEM_UNLOCK_FD: '3' },
+          stdio: ['ignore', 'ignore', 'pipe', 'pipe'],
+          windowsHide: true,
+          timeout: 20000,
+        },
+      );
+      const err = [];
+      child.stderr.on('data', (b) => err.push(b));
+      child.stdio[3].on('error', () => {}).end(mode === 'wrong' ? secret() : credentials.unlock);
+      assert.equal(
+        (await once(child, 'close'))[0],
+        0,
+        worker + mode + ': ' + Buffer.concat(err).toString(),
+      );
+    }
   }
 });
 

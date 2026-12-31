@@ -1,11 +1,15 @@
+import { channel } from 'node:diagnostics_channel';
 import { createRequire } from 'node:module';
 import { lstatSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { StatementSync } from 'node:sqlite';
 import { envelopeFor } from './database.js';
-import { unlockKeys, type Mode } from './keys.js';
+import type { Mode } from './keys.js';
+import { prepareKey } from './background.js';
 import { takePasswordPipe } from './passphrase.js';
 import { requireSchema, type Connection } from './schema.js';
+
+declare const MINDMEM_WIN_UNLOCK: boolean;
 
 export function protectedMode(mode: unknown): Mode {
   if (mode !== 'local' && mode !== 'pq' && mode !== 'vault')
@@ -23,6 +27,7 @@ interface CipherDatabase extends Omit<Connection, 'isTransaction'> {
 // Resolve the native constructor once. Connections, keys and plans stay per store.
 type CipherDriver = new (path: string, options: object) => CipherDatabase;
 let Driver: CipherDriver | undefined;
+const sqliteOpen = channel('dsh-mind-mem.sqlite-open');
 
 export function cipherDatabase(path: string, key: Buffer, readonly = false): Connection {
   if (path.trim() !== path || !lstatSync(path).isFile() || key.length !== 32)
@@ -76,7 +81,10 @@ export function cipherDatabase(path: string, key: Buffer, readonly = false): Con
 // The launcher can overlap one verified connection with DSH bootstrap. Keep
 // the handoff inside this module, never in the environment or a process cache.
 let prepared: ((path: string) => ReturnType<typeof openFile>) | undefined;
-export function prepareVault(path: string) {
+export function prepareVault(
+  path: string,
+  background = typeof MINDMEM_WIN_UNLOCK !== 'undefined' && MINDMEM_WIN_UNLOCK,
+) {
   if (prepared) throw Error('Vault startup already in progress');
   const password = takePasswordPipe('unlock');
   if (!password) throw Error('Expected one unlock pipe');
@@ -88,9 +96,13 @@ export function prepareVault(path: string) {
       const file = lstatSync(path, { bigint: true });
       const envelope = envelopeFor(path);
       // The handoff must recheck the exact bytes used for the unlock.
-      return { file, envelope, store: await openFile(path, 'vault', envelope, false, password) };
+      return {
+        file,
+        envelope,
+        store: await openFile(path, 'vault', envelope, false, password, background),
+      };
     } finally {
-      password.fill(0);
+      if (password.byteLength) password.fill(0);
     }
   })();
   const expires = setTimeout(() => {
@@ -141,21 +153,25 @@ async function openFile(
   envelope: string | undefined,
   readonly: boolean,
   password?: Buffer,
+  background = false,
 ) {
   if (!envelope || !lstatSync(path).size) throw Error('Missing encrypted store or key envelope');
   // A DSH terminal may have its own reader. Only the standalone launcher and
   // storage CLI may prompt. Never let the host treat a password as a message.
+  const keys = background
+    ? undefined
+    : (createRequire(import.meta.url)('./keys.js') as typeof import('./keys.js'));
   const piped = policy === 'vault' && !password ? takePasswordPipe('unlock') : undefined;
   if (policy === 'vault' && !password && !piped)
     throw Error('Start the vault with scripts/vault.mjs or a private unlock pipe');
-  const { key, storeId, recoveryRecipient } = await unlockKeys(
-    envelope,
-    policy,
-    'live',
-    undefined,
-    password ?? piped,
+  const { key, storeId, recoveryRecipient } = await (
+    background && password && policy === 'vault'
+      ? prepareKey(envelope, password)
+      : keys!.unlockKeys(envelope, policy, 'live', undefined, password ?? piped)
   ).finally(() => piped?.fill(0));
   try {
+    // A preloaded vault can reach SQLite well before the plugin's open operation.
+    sqliteOpen.publish(policy === 'vault' ? 'vault' : 'primary');
     const db = cipherDatabase(path, key, readonly);
     try {
       requireSchema(db, true);

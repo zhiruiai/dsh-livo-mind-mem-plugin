@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { channel } from 'node:diagnostics_channel';
 import { createRequire } from 'node:module';
 import { unwrapSecret, wrapSecret } from './passphrase.js';
 
@@ -139,10 +140,14 @@ export async function unlockKeys(
           if (mode === 'vault') {
             if (!password) throw Error();
             // Load the JS hybrid provider while Argon2id runs in the worker pool.
-            const [opened, loaded] = await Promise.allSettled([
+            const pending = Promise.allSettled([
               unwrapSecret(secret, password, 'device'),
               nativeDevice ? undefined : import('age-encryption'),
             ]);
+            const phase = channel('dsh-mind-mem.unlock');
+            phase.publish('sent');
+            const [opened, loaded] = await pending;
+            phase.publish('back');
             if (opened.status === 'rejected') throw opened.reason;
             secret.fill(0);
             secret = opened.value;

@@ -103,6 +103,17 @@ try {
     splitting: true,
     chunkNames: 'memory/boot-[hash]',
   });
+  // One shared protected module owns the one-shot handoff in the Windows package.
+  buildSync({
+    entryPoints: ['lib/memory/protected.js'],
+    outdir,
+    define: { MINDMEM_WIN_UNLOCK: 'true' },
+    platform: 'node',
+    target: 'node24',
+    format: 'esm',
+    packages: 'external',
+    bundle: true,
+  });
   // Keep the JavaScript recovery implementation lazy.
   buildSync({
     entryPoints: ['lib/memory/keys.js'],
@@ -128,7 +139,8 @@ try {
     if (!file.isFile()) continue;
     const path = join(file.parentPath, file.name);
     const unpacked = join(work, 'verify', relative(work, path));
-    if (!readFileSync(path).equals(readFileSync(unpacked))) throw Error('Archive mismatch: ' + file.name);
+    if (!readFileSync(path).equals(readFileSync(unpacked)))
+      throw Error('Archive mismatch: ' + file.name);
   }
   copyFileSync(archivePath, output);
   const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex');

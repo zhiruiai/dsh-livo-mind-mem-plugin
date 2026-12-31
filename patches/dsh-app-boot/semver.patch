@@ -1,0 +1,155 @@
+diff --git a/packages/boot/app-boot/src/plugin-compatibility.ts b/packages/boot/app-boot/src/plugin-compatibility.ts
+index 2e4ca57..ce1339f 100644
+--- a/packages/boot/app-boot/src/plugin-compatibility.ts
++++ b/packages/boot/app-boot/src/plugin-compatibility.ts
+@@ -2,7 +2,8 @@
+
+ import fs from 'node:fs'
+ import { fileURLToPath } from 'node:url'
+-import semver from 'semver'
++import semverSatisfies from 'semver/functions/satisfies.js'
++import semverValid from 'semver/functions/valid.js'
+
+ /** Unmet dsh requirements and the exact plugin/runtime exemption decision. */
+ export interface PluginCompatibility {
+@@ -22,7 +23,7 @@ function objectOf(value: unknown, field: string): Record<string, unknown> {
+ }
+
+ function runtimeVersionOf(value: unknown): string {
+-  if (typeof value !== 'string' || semver.valid(value) === null) {
++  if (typeof value !== 'string' || semverValid(value) === null) {
+     throw new Error(`Invalid dsh runtime version: ${JSON.stringify(value)}; expected a semantic version`)
+   }
+   return value
+@@ -49,7 +50,7 @@ export function getDshRuntimeVersion(): string {
+ }
+
+ function satisfies(runtimeVersion: string, range: string): boolean {
+-  return range.trim() !== '' && semver.satisfies(runtimeVersion, range, { includePrerelease: true })
++  return range.trim() !== '' && semverSatisfies(runtimeVersion, range, { includePrerelease: true })
+ }
+
+ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: string): Record<string, string> {
+diff --git a/packages/boot/app-boot/src/profile-compatibility.ts b/packages/boot/app-boot/src/profile-compatibility.ts
+index e0cf107..632d16c 100644
+--- a/packages/boot/app-boot/src/profile-compatibility.ts
++++ b/packages/boot/app-boot/src/profile-compatibility.ts
+@@ -2,7 +2,7 @@
+ import { readFileSync } from 'node:fs'
+ import { mkdir } from 'node:fs/promises'
+ import { join } from 'node:path'
+-import { parse } from 'semver'
++import parse from 'semver/functions/parse.js'
+ import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
+ import { getDshRuntimeVersion } from './plugin-compatibility.ts'
+
+diff --git a/packages/boot/plugin-manager/src/bundle-detail.ts b/packages/boot/plugin-manager/src/bundle-detail.ts
+index 5cd16f4..5cc6869 100644
+--- a/packages/boot/plugin-manager/src/bundle-detail.ts
++++ b/packages/boot/plugin-manager/src/bundle-detail.ts
+@@ -3,7 +3,7 @@
+  * official bundle the installation offers, before it is installed, from the npm file CDNs at its offered version. Reads
+  * keep no state; an image request resolves its bundle and document again.
+  */
+-import semver from 'semver'
++import semverValid from 'semver/functions/valid.js'
+ import { resolveBundleDir } from '@deepseek-ai/dsh-app-boot'
+ import type { ProfileContext } from '@deepseek-ai/dsh-app-boot'
+ import {
+@@ -45,7 +45,7 @@ function filesOf(bundle: BundleInfo, preferred: readonly string[], options: Bund
+     return localFiles(dir, String(bundle.version))
+   }
+   const version = bundle.installTarget?.version
+-  if (version === undefined || semver.valid(version) !== version) return undefined
++  if (version === undefined || semverValid(version) !== version) return undefined
+   const sources = npmFileSourceOrder(options.npmFileSources, preferred)
+   return npmFiles(bundle.name, version, sources, { timeoutMs: options.timeoutMs, lifetime: options.lifetime })
+ }
+diff --git a/packages/boot/plugin-manager/src/index.ts b/packages/boot/plugin-manager/src/index.ts
+index 331ccb0..cd9c735 100644
+--- a/packages/boot/plugin-manager/src/index.ts
++++ b/packages/boot/plugin-manager/src/index.ts
+@@ -9,7 +9,8 @@ import { Context } from '@deepseek-ai/cordis'
+ import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
+ import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+ import z from '@deepseek-ai/schemastery'
+-import semver from 'semver'
++import semverGt from 'semver/functions/gt.js'
++import semverValid from 'semver/functions/valid.js'
+ import { TypertRemoteService, Remote, RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+ import { detailImageResponse, NPM_FILE_SOURCES } from '@deepseek-ai/dsh-plugin-detail'
+ import type { NpmFileSource } from '@deepseek-ai/dsh-plugin-detail/types'
+@@ -196,7 +197,7 @@ function updateRefusal<B extends Pick<BundleInfo, 'name' | 'installed' | 'availa
+   // A management bundle cannot be removed, so it cannot be replaced either.
+   if (bundle.readOnlyReason !== undefined) return `${bundle.name} carries plugin management and cannot be removed`
+   const installed = bundle.version
+-  if (installed === undefined || semver.valid(installed) === null) return `${bundle.name} declares no semver version`
++  if (installed === undefined || semverValid(installed) === null) return `${bundle.name} declares no semver version`
+   // Only a pinned commit reinstalls the removed version when its replacement fails.
+   const origin = pinnedGitOrigin(bundle.source)
+   if (origin !== undefined) return { kind: 'git', bundle, installed, source: bundle.source, origin }
+@@ -807,7 +808,7 @@ export class PluginManager extends TypertRemoteService {
+     })
+     if (typeof target === 'string') return refusedBefore({ code: 'invalid-spec', diagnostic: target })
+     const { bundle } = target
+-    if (semver.valid(version) === null || !semver.gt(version, from)) {
++    if (semverValid(version) === null || !semverGt(version, from)) {
+       return refusedBefore({ code: 'invalid-spec', diagnostic: `${version} is not a version newer than the installed ${from}` })
+     }
+     const planned = target.kind === 'git'
+diff --git a/packages/boot/plugin-manager/src/versions.ts b/packages/boot/plugin-manager/src/versions.ts
+index 7b5d75c..db1a881 100644
+--- a/packages/boot/plugin-manager/src/versions.ts
++++ b/packages/boot/plugin-manager/src/versions.ts
+@@ -1,5 +1,8 @@
+ /** Read `pnpm view` answers about a package's published versions. */
+-import semver from 'semver'
++import semverGt from 'semver/functions/gt.js'
++import semverPrerelease from 'semver/functions/prerelease.js'
++import semverRcompare from 'semver/functions/rcompare.js'
++import semverValid from 'semver/functions/valid.js'
+
+ /** The fields a version listing prints for the package: every version, its publication times, and its dist-tags. */
+ export const VERSION_LIST_FIELDS = ['versions', 'time', 'dist-tags'] as const
+@@ -43,15 +46,15 @@ export function newerVersions(answer: unknown, installed: string): PublishedVers
+   const time = recordOf(fields?.time) ?? {}
+   const tags = Object.entries(recordOf(fields?.['dist-tags']) ?? {})
+   return listed
+-    .filter((version): version is string => typeof version === 'string' && semver.valid(version) !== null && semver.gt(version, installed))
+-    .sort(semver.rcompare)
++    .filter((version): version is string => typeof version === 'string' && semverValid(version) !== null && semverGt(version, installed))
++    .sort(semverRcompare)
+     .map((version) => {
+       const published = time[version]
+       return {
+         version,
+         ...typeof published === 'string' ? { publishedAt: published } : {},
+         tags: tags.filter(([, tagged]) => tagged === version).map(([tag]) => tag),
+-        prerelease: semver.prerelease(version) !== null,
++        prerelease: semverPrerelease(version) !== null,
+       }
+     })
+ }
+diff --git a/packages/llm/llm-deepseek/src/listed-catalog.ts b/packages/llm/llm-deepseek/src/listed-catalog.ts
+index 89c16ab..ea3e7de 100644
+--- a/packages/llm/llm-deepseek/src/listed-catalog.ts
++++ b/packages/llm/llm-deepseek/src/listed-catalog.ts
+@@ -1,5 +1,6 @@
+ /** A listed catalog: version gating, this build's model knowledge, and deployment overrides. */
+-import semver from 'semver'
++import semverGte from 'semver/functions/gte.js'
++import semverValid from 'semver/functions/valid.js'
+ import { APP_IDENTITY, LlmError } from '@deepseek-ai/dsh-llm'
+ import type { LlmModelBadge } from '@deepseek-ai/dsh-llm'
+ import { assertNever } from '@deepseek-ai/dsh-util-values'
+@@ -79,8 +80,8 @@ function gateOf(entry: ListingEntry, known: boolean, clientVersion: string, prob
+     case 'none':
+       return known ? undefined : { kind: 'unsupported' }
+     case 'min-version':
+-      if (semver.valid(requirement.version) === null) break
+-      return semver.gte(clientVersion, requirement.version)
++      if (semverValid(requirement.version) === null) break
++      return semverGte(clientVersion, requirement.version)
+         ? undefined
+         : { kind: 'upgrade-required', requiredVersion: requirement.version }
+     case 'invalid':

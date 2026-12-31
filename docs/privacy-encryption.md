@@ -15,6 +15,34 @@
 
 ## 双库协同
 
+### 桌面主进程复用
+
+在可信主进程中给每个已登录用户和工作区各建一个实例。先为专用的 DSH `headless` 配置安装同一版 MindMem，并按下文建立两库。传入独立 Node 可执行文件、DSH 的 `lib/bin.js`、工作目录和双库补丁的绝对路径。Windows 预加载要求补丁里的 `vaultPath` 是明确的绝对路径。应用自行接入电源事件，不会自动改写已有的桌面客户端。
+
+```js
+import { openDesktop } from 'dsh-mind-mem-plugin/desktop';
+
+// password 是专用 Buffer。调用后内容会被清零。
+const memory = await openDesktop(
+  { node, cli, cwd, patch, env, powerMonitor, signal: session.signal },
+  password,
+);
+try {
+  await memory.command('set 标记色 = 青瓷绿');
+  const result = await memory.command('get 标记色');
+  // result.kind 为 success 或 error。只把允许展示的内容交给当前用户。
+} finally {
+  await memory.close();
+}
+```
+
+- `env` 应只含该用户所需的系统环境和专用 `DSH_HOME`。Electron 需指定独立 Node。实例只处理串行的本地 `/mindmem` 命令，参数中省略前缀。命令结果可能含明文，请勿记录，把任意命令执行权保留在主进程内。
+- 一次启动只交接一次解锁结果。Windows 专用包通过临时工作线程完成密钥准备，SQLite 连接始终属于当前 DSH 进程。热更新或切换身份、工作区前中止旧实例，再用新授权创建实例。不要把实例放进跨用户连接池。
+- `command('lock')` 只锁私密库。普通读写不会延长私密库闲置时限。锁屏、挂起和关机事件由接入方通过 `powerMonitor` 转发，分别对应 `lock-screen`、`suspend` 和 `shutdown`。退出登录时调用 `session.abort()` 并等待 `close()`。中断时写操作可能已经提交，恢复后先查询结果。
+- 无外部模型的验收命令为 `node scripts/benchmark-dual.mjs 20 fresh.json --control --desktop --gate`。它分别检验命令和桌面启动期间能直接测到的额外阻塞，同时保留整程耗时与单库重复启动的对照。主进程复用只减少后续命令的开销，首次启动仍需等待 DSH 就绪。
+
+### 配置
+
 需要跨会话自动记忆、又要在本机单独保管私人资料时，使用一个 `local` 或 `pq` 普通库和一个 `vault` 保险库。**普通库仍会把相关记忆交给配置的回答模型，保险库只供本机命令读取。** 两库分别管理连接、密钥、备份、恢复和删除，没有跨库复制或联合检索。
 
 1. 先在受限目录按下方[保险库步骤](#保险库)初始化 `vault.sqlite`，移走恢复文件。再执行 `node ./lib/memory/storage.js init D:/Private/MindMem/general.sqlite local` 新建普通库。需要 `pq` 时按[新建与启用](#新建与启用)另备一套恢复密钥。

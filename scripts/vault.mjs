@@ -34,23 +34,32 @@ function startupArgs(env, patch, profile) {
   return ['--import', pathToFileURL(entry).href];
 }
 
-export function startVault({ cli, patch, cwd, env, capture, imports = [] }, password, task) {
+export function startVault(
+  { cli, patch, cwd, env, capture, imports = [], desktop = false, node = process.execPath },
+  password,
+  task,
+) {
+  const started = performance.now();
   const admin = fileURLToPath(new URL('../headless-admin.patch.yml', import.meta.url));
-  const args = task
+  const headless = desktop || task;
+  const args = headless
     ? ['headless', '--patch', admin, '--patch', patch, '-']
     : ['web', '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open'];
   const output = capture ? 'pipe' : 'inherit';
   const locked = env.MINDMEM_DUAL === '1' && !password?.length;
   const launchEnv = { ...env };
   delete launchEnv.MINDMEM_START_VAULT;
+  delete launchEnv.MINDMEM_DESKTOP;
+  if (desktop) launchEnv.MINDMEM_DESKTOP = '1';
   if (locked) delete launchEnv.MINDMEM_UNLOCK_FD;
   else launchEnv.MINDMEM_UNLOCK_FD = '3';
   const early = locked ? [] : startupArgs(launchEnv, patch, args[0]);
-  const child = spawn(process.execPath, [...imports, ...early, cli, ...args], {
+  const setupMs = performance.now() - started;
+  const child = spawn(node, [...imports, ...early, cli, ...args], {
     cwd,
     env: launchEnv,
     windowsHide: true,
-    stdio: [task ? 'pipe' : 'ignore', output, output, locked ? 'ignore' : 'pipe'],
+    stdio: [headless ? 'pipe' : 'ignore', output, output, locked ? 'ignore' : 'pipe'],
     timeout: capture && task ? 60000 : 0,
   });
   // The host may reject the profile and close either pipe during startup.
@@ -66,9 +75,11 @@ export function startVault({ cli, patch, cwd, env, capture, imports = [] }, pass
       });
     } else pipe.end(bytes, () => bytes.fill(0));
   }
+  const beforePipe = performance.now();
   if (!locked) send(child.stdio[3], password);
+  const pipeMs = performance.now() - beforePipe;
   if (task) send(child.stdin, task);
-  return child;
+  return Object.assign(child, { setupMs: setupMs + pipeMs });
 }
 
 if (

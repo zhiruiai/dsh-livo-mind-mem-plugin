@@ -3,7 +3,7 @@ import test from 'node:test';
 import { MemoryEngine } from '../lib/memory/engine.js';
 import { privatePolicy } from '../lib/memory/private-fields.js';
 import { privateOperation } from '../lib/harness/private-input.js';
-import { memoryStartup } from '../lib/harness/command-scope.js';
+import { memoryStartup, privateInputs } from '../lib/harness/command-scope.js';
 import { apply } from '../lib/harness/plugin.js';
 
 test('private routing is local, bilingual, conservative and label-aware', () => {
@@ -92,8 +92,52 @@ function dualHost(t, unlock = true) {
     privateFields: ['暗号'],
     idleLockSeconds: 1,
   };
-  return { ctx, events, start: () => apply(ctx, config) };
+  return { ctx, events, start: () => apply(ctx, config), dispose: () => cleanup.splice(0).reverse().forEach(f => f()) };
 }
+
+test('retired unlock cannot replace a later activation or leak either connection', async (t) => {
+  const first = dualHost(t), next = dualHost(t);
+  const root = {};
+  first.ctx.root = next.ctx.root = root;
+  const wait = Promise.withResolvers();
+  const stores = Array.from({ length: 4 }, () => {
+    const store = new MemoryEngine(':memory:');
+    t.mock.method(store, 'close');
+    return store;
+  });
+  let n = 0;
+  t.mock.method(MemoryEngine, 'open', async () => {
+    const i = n++;
+    if (i < 2) await wait.promise;
+    return stores[i];
+  });
+  const old = first.start();
+  first.dispose();
+  await next.start();
+  const active = privateInputs.get(root);
+  assert.equal(typeof active, 'function');
+  wait.resolve();
+  await assert.rejects(old, /disposed/);
+  assert.equal(first.events.command, undefined);
+  assert.equal(privateInputs.get(root), active);
+  assert.deepEqual(stores.map(s => s.close.mock.callCount()), [1, 1, 0, 0]);
+  next.dispose();
+  assert(!privateInputs.has(root));
+  assert.deepEqual(stores.map(s => s.close.mock.callCount()), [1, 1, 1, 1]);
+  assert.equal(next.events.command({ rawInput: 'get a', signal: new AbortController().signal }).kind, 'error');
+});
+
+test('a Cordis fiber invalidated before effect cleanup never publishes the pair', async (t) => {
+  const { ctx, start, events } = dualHost(t);
+  ctx.fiber = { uid: 1 };
+  const close = t.mock.fn();
+  t.mock.method(MemoryEngine, 'open', async () => ({ close }));
+  const job = start();
+  ctx.fiber.uid = null;
+  await assert.rejects(job, /disposed/);
+  assert.equal(close.mock.callCount(), 2);
+  assert(!memoryStartup.has(ctx) && !privateInputs.has(ctx) && !events.command);
+});
 
 for (const failed of ['primary', 'safe']) {
   test('dual startup waits for and closes its peer when ' + failed + ' fails', async (t) => {

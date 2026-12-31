@@ -84,13 +84,31 @@ export function apply(ctx: Context, config: Config = {}): void | Promise<void> {
     guardInbox(ctx, policy.sensitive);
   }
   if (config.encryption !== undefined && config.encryption?.mode !== 'off') {
+    // A generation may be disposed while its opens are still in flight.
+    let retired = false;
+    ctx.effect?.(() => () => {
+      retired = true;
+    });
+    const activate = (primary: MemoryEngine, safe?: MemoryEngine) => {
+      if (retired || ctx.fiber?.uid === null) {
+        try {
+          safe?.close();
+        } finally {
+          primary.close();
+        }
+        throw Error('Memory activation was disposed during unlock');
+      }
+      install(ctx, config, primary, policy, safe);
+    };
     const ready = measure('open', async () => {
-      if (!dual || !unlock)
-        return install(ctx, config, await MemoryEngine.open(path, config), policy);
-      // Start the vault KDF first. Never expose a half-ready pair to the host.
+      if (!dual || !unlock) return activate(await MemoryEngine.open(path, config));
+      // Load the shared module on the same path as a single-store start when the KDF
+      // is already running. Claim the one-use handoff before yielding to the host.
+      const openMain = () => measure('primary', () => MemoryEngine.open(path, config));
+      const started = process.env.MINDMEM_UNLOCK_FD === 'prepared' ? openMain() : undefined;
       const [vault, primary] = await Promise.allSettled([
         MemoryEngine.open(config.vaultPath!, { encryption: { mode: 'vault' } }),
-        measure('primary', () => MemoryEngine.open(path, config)),
+        started ?? openMain(),
       ]);
       if (vault.status === 'rejected') {
         if (primary.status === 'fulfilled') primary.value.close();
@@ -100,7 +118,7 @@ export function apply(ctx: Context, config: Config = {}): void | Promise<void> {
         vault.value.close();
         throw primary.reason;
       }
-      install(ctx, config, primary.value, policy, vault.value);
+      activate(primary.value, vault.value);
     });
     const root = hostRoot(ctx);
     memoryStartup.set(root, ready);

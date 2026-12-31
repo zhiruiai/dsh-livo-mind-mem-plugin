@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -17,6 +18,7 @@ import { findDsh } from './dsh-cli.mjs';
 import { modelFixture } from './dual-fixture.mjs';
 import { liveGateway } from './dual-gateway.mjs';
 import { startVault } from './vault.mjs';
+import { openDesktop } from './desktop.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const cli = await findDsh();
@@ -165,6 +167,37 @@ try {
     console.log('PASS live headless cross-session recall and vault isolation');
   }
   const requests = model.requests.length;
+  const powerMonitor = new EventEmitter();
+  const options = { node: process.execPath, cli, patch, cwd, env, powerMonitor };
+  const wrong = Buffer.from(recovery);
+  await assert.rejects(openDesktop(options, wrong));
+  assert(wrong.every((byte) => byte === 0));
+  for (const event of ['close', 'lock-screen', 'suspend', 'shutdown', 'abort']) {
+    const controller = new AbortController();
+    const desktop = await openDesktop(
+      { ...options, signal: controller.signal },
+      Buffer.from(password),
+    );
+    try {
+      const pending = desktop.command('vault set 代号 = 混合样本月白');
+      await assert.rejects(desktop.command('get 暖色'), /busy/);
+      if (event === 'close') {
+        const closing = desktop.close();
+        assert.equal((await pending).kind, 'success');
+        assert.equal(await closing, 0);
+      } else {
+        assert.equal((await pending).kind, 'success');
+        if (event === 'abort') controller.abort();
+        else powerMonitor.emit(event);
+      }
+      await assert.rejects(desktop.command('vault get 代号'), /closed/);
+    } finally {
+      await desktop.close();
+    }
+    assert.deepEqual(powerMonitor.eventNames(), []);
+    assert.equal(model.requests.length, requests);
+  }
+  console.log('PASS desktop invalid password, in-flight close, power events and abort');
   await withWeb({ cli, cwd, env, patch, password }, async ({ rpc, create, command }) => {
     const sessionId = await create();
     const prompt = (text, deny = false) =>
@@ -182,9 +215,16 @@ try {
       );
     const rejected = await prompt('我的客户暗号是独立保密样本。', true);
     clean(JSON.stringify(rejected), 'Web rejection');
+    assert.equal(await command(sessionId, 'set 暖色 = 琥珀'), 'Saved.');
     assert.equal(await command(sessionId, '我的客户暗号是琥珀绣球。'), 'Saved.');
-    assert.match(await command(sessionId, '我的客户暗号是什么？'), /^Memory found\./);
-    assert.match(await command(sessionId, 'lock'), /locked/);
+    // One Web host owns the connections. Each session still owns its records.
+    const second = await create();
+    assert.notEqual(second, sessionId);
+    for (const query of ['get 暖色', '我的客户暗号是什么？']) {
+      assert.equal(await command(second, query), 'No memory found.');
+      assert.match(await command(sessionId, query), /^Memory found\./);
+    }
+    assert.match(await command(second, 'lock'), /locked/);
     const { result } = await rpc('commands/execute', {
       agentId: sessionId,
       line: '/mindmem get 客户暗号',
@@ -192,6 +232,8 @@ try {
     });
     assert.equal(result.kind, 'error');
     assert.match(result.text, /locked/);
+    assert.match(await command(sessionId, 'get 暖色'), /^Memory found\./);
+    assert.equal(await command(second, 'get 暖色'), 'No memory found.');
     assert.equal(model.requests.length, requests);
     assert.equal((await prompt('我的标记色是银杏黄。')).accepted, true);
     const deadline = Date.now() + (live ? 60000 : 15000);

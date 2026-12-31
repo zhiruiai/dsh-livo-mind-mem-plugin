@@ -29,6 +29,7 @@
       "default": "./lib/harness/headless-router.js"
     },
     "./headless-admin.patch.yml": "./headless-admin.patch.yml",
+    "./desktop": "./scripts/desktop.mjs",
     "./chinese-local.patch.yml": "./chinese-local.patch.yml",
     "./chinese-rerank.patch.yml": "./chinese-rerank.patch.yml",
     "./cordis.patch.yml": "./cordis.patch.yml",
@@ -50,6 +51,7 @@
     "./scripts/gateway-config.cjs",
     "./scripts/web-smoke.mjs",
     "./scripts/vault.mjs",
+    "./scripts/desktop.mjs",
     "./scripts/vault-smoke.mjs",
     "./scripts/dual-smoke.mjs",
     "./scripts/dual-fixture.mjs",
